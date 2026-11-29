@@ -52,10 +52,10 @@ test("Every NBL member can recover their own TikTok submissions, without invente
  assert.match(ui,/byId\("recentList"\)/);
  assert.match(ui,/inspectHistory\(entry\.publish_id,button\.textContent\)/);
  assert.doesNotMatch(ui,/job=entry\.publish_id|job=b\.posts\[0\]/);
- assert.match(ui,/c\.production\?"production":"sandbox"/);
+ assert.match(ui,/c\.sandbox\?"sandbox":"production"/);
  assert.match(page,/id="recent" hidden/);
  assert.match(page,/id="recentList"/);
- assert.match(page,/tiktok\.mjs\?v=20261129-tiktok-recovery/);
+ assert.match(page,/tiktok\.mjs\?v=20261129-clean/);
  assert.match(ui,/SEND_TO_USER_INBOX:"TikTok delivered the video to your inbox; it is NOT publicly posted/);
  assert.doesNotMatch(ui,/founderOnly|isFounderOnly|FOUNDER_ONLY/);
 });
@@ -75,7 +75,7 @@ test("TikTok readiness can be verified before any file is selected or uploaded",
  assert.ok(end>start);
  const preflight=ui.slice(start,end);
  assert.doesNotMatch(preflight,/call\("upload"|new FormData|f\.set\("file"/);
- assert.match(preflight,/No video uploaded/);
+ assert.match(preflight,/Checking your connection/);
 });
 test("an older inbox notification cannot become the current job automatically",()=>{
  assert.match(page,/id="historyShell" class="history" hidden/);
@@ -93,8 +93,8 @@ test("an actual new send requires authorization, chosen file, valid duration and
  assert.match(ui,/byId\("selectedState"\)\.textContent=/);
  assert.match(ui,/const b=await call\("upload",\{\},f\)/);
  assert.match(page,/No video selected · nothing sent/);
- assert.match(page,/Sandbox testing is private/);
- assert.match(page,/Try the TikTok <strong>mobile app<\/strong>/);
+ assert.match(page,/Private test videos won\'t be public/);
+ assert.doesNotMatch(page,/Old TikTok notifications won\'t open|Testing the connection does not prove/);
  assert.doesNotMatch(ui,/postSay\("TikTok confirms the post is published\."\)/);
 });
 
@@ -104,4 +104,29 @@ test("TikTok upload timeout and uncertain receipt preserve manual recovery",()=>
  assert.match(ui,/if\(e\.publish_id\)\{job=e\.publish_id;byId\("check"\)\.hidden=false;void loadRecent\(\);poll\(job,n,0\);\}/);
  assert.match(ui,/else void loadRecent\(\)/);
  assert.match(ui,/byId\("consent"\)\.checked=false;\s*busy=false/);
+});
+
+test("TikTok customer flow hides unavailable production instead of showing disabled internal options",()=>{
+ assert.match(page,/id="environmentWrap" hidden/);
+ assert.match(ui,/byId\("environmentWrap"\)\.hidden=!\(c\.sandbox&&c\.production\)/);
+ assert.match(ui,/byId\("environment"\)\.value=c\.sandbox\?"sandbox":"production"/);
+ assert.match(page,/id="accountOptions" hidden/);
+ assert.match(page,/id="currentUpload" hidden/);
+ assert.doesNotMatch(page,/TikTok environment|No video has been sent by this check|Old TikTok notifications won't open|production access|upload endpoint|provider status/i);
+ assert.match(page,/id="consent" required/);
+ assert.match(page,/value="draft"/);
+ assert.match(page,/value="direct"/);
+});
+
+test("Pulse Live public surface is not an engineering release note",()=>{
+ assert.match(home,/Check Live connection/);
+ assert.doesNotMatch(home,/Check real Stream readiness|shared pilot reserve|Google and Facebook relays are paused for this test|only Stream Video|no broadcast/i);
+});
+
+test("private Sandbox test prefers Direct Post without a second creator API call",()=>{
+ assert.match(ui,/byId\("kind"\)\.value=scopes\.includes\("video\.publish"\)\?"direct":"draft"/);
+ assert.match(ui,/if\(creator\)\{showCreatorInfo\(creator\);update\(\);return;\}/);
+ assert.match(ui,/if\(mode\(\)==="sandbox"&&Array\.from\(byId\("privacy"\)\.options\)\.some\(v=>v\.value==="SELF_ONLY"\)\)/);
+ assert.match(ui,/byId\("privacy"\)\.value="SELF_ONLY"/);
+ assert.match(page,/Private test videos won\'t be public/);
 });
