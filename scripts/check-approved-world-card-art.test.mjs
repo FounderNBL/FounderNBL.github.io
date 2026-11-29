@@ -7,6 +7,7 @@ const approved=[
  ["NBL_Clothing_Co.png","f06b568f","clothing.html"],
  ["NBL_Music_Productions%20(1).png","32e2b3ba","studio/"],
  ["NBL_Studios.png","c342a8ee","studios.html"],
+ ["About_NBLWorld_Card.png","fcfba2cd","about.html"],
  ["NBL_University.png","5fa210ae","https://nblschool.com/"]
 ];
 test("exact uploaded assets survive and browser references are cache refreshed",()=>{
@@ -16,28 +17,28 @@ test("exact uploaded assets survive and browser references are cache refreshed",
   assert.ok(source.includes('href="'+href+'"'),href+" was changed");
  }
 });
-test("all five World Cards have equal 4:3 frames and uncropped artwork",()=>{
+test("all six World Cards have equal 4:3 frames and uncropped artwork",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
  const cards=[...grid.matchAll(/<a class="world-card official-art reveal" href="([^"]+)" style="--nbl-world-card-art:url\('([^']+)'\)"><div class="media"><img src="([^"]+)"/g)];
- assert.equal(cards.length,5,"all five active cards must use the same background-fill/foreground-art system");
+ assert.equal(cards.length,6,"all six active cards must use the same background-fill/foreground-art system");
  for(const [,href,background,foreground] of cards){
   assert.equal(background,foreground,"soft backdrop must use the SAME Founder-approved image as the visible cover for "+href);
   assert.ok(href,"Each card must remain clickable");
  }
- assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All five cards must be equal 4:3 frames");
+ assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All six cards must be equal 4:3 frames");
  assert.match(source,/grid-auto-rows:1fr;align-items:stretch/,"Grid must keep equal row heights");
  assert.match(source,/\.world-card\.official-art \.media::before\{/,"Letterbox fill must use a background layer");
  assert.match(source,/background-image:var\(--nbl-world-card-art\)/,"Letterbox fill must reuse original art, never a replacement image");
  assert.match(source,/object-fit:contain;object-position:center;background:transparent/,"Other World cards must preserve uncropped artwork");
- assert.match(source,/\.world-grid \.world-card\.official-art\[href="books\.html"\] \.media img\{\s*object-fit:cover;object-position:center center\s*\}/,"Books alone must fill and center its 4:3 World-card frame");
+ assert.doesNotMatch(source,/\.world-grid \.world-card\.official-art\[href="books\.html"\] \.media img\{/,"No card-specific crop");
  assert.match(source,/\.world-card\.official-art \.card-body\{/,"Original approved art includes its titles; duplicate overlays stay hidden");
  assert.match(source,/\.world-card\.official-art::after\{display:none\}/);
  assert.match(source,/\.world-card\.official-art:focus-visible\{/);
  assert.match(source,/@media\(max-width:520px\)\{\.world-card\.official-art\{width:100%;max-width:520px/,"Mobile cards should use the available width");
 });
-test("Founder's five homepage destinations preserve the approved order with University last",()=>{
+test("Founder's six homepage destinations preserve the approved order with University last",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
- const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","New Beansland University"];
+ const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","New Beansland University"];
  const actual=grid.split('<h3>').slice(1).map(part=>part.split('</h3>')[0]);
  assert.deepEqual(actual,names,"no extra homepage destinations or reordered cards");
  assert.ok(!grid.includes("The City"),"The City belongs inside Stories, not as a homepage card");
@@ -92,3 +93,5 @@ test("Pulse and Messenger fit the screen without cropping artwork or touching th
  assert.match(source,/@media\(max-width:760px\)\{[\s\S]*?\.pulse-world-door \.social-door-grid\{grid-template-columns:1fr/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.card-body\{[\s\S]*?min-height:0;height:auto/);
 });
+
+test("Report actual PNG dimensions and Music aspect ratio",()=>{const sizes=[...approved,...["NBL_Books_New.png","NBL-Books-Patch.png","NBL-Clothing-Patch.png","NBL_Studios (1).png"].filter(name=>existsSync(new URL("../"+name,import.meta.url))).map(name=>[name])].map(([name])=>{const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));assert.equal(b.subarray(12,16).toString(),"IHDR");return {name,width:b.readUInt32BE(16),height:b.readUInt32BE(20)};});console.log("World card actual source dimensions:",JSON.stringify(sizes));const music=sizes.find(x=>x.name.includes("Music_Productions"));assert.ok(Math.abs(music.width/music.height-4/3)<0.02);});
