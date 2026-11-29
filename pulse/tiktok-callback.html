@@ -16,11 +16,21 @@
 <a class="back" href="/pulse/">← Pulse</a>
 <p class="eyebrow">NBL PULSE</p>
 <h1>Share to TikTok</h1>
-<p>Choose a video and share it with your connected account.</p>
+<p>Share your video using TikTok, or connect your account to post through Pulse.</p>
 </header>
-<p id="status" role="status" aria-live="polite">Connecting…</p>
+<section id="tiktokDeviceShare" aria-labelledby="tiktokDeviceShareTitle">
+<h2 id="tiktokDeviceShareTitle">Share with TikTok</h2>
+<p>Choose your video. On your phone, use Share and select TikTok. You approve the final post inside TikTok.</p>
+<label for="tiktokDeviceFile">Video from your device</label>
+<input id="tiktokDeviceFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/*">
+<button id="tiktokDeviceShareButton" type="button" disabled>Share from device</button>
+<a class="tiktok-web-upload" href="https://www.tiktok.com/upload" target="_blank" rel="noopener noreferrer">Open TikTok upload</a>
+<p id="tiktokDeviceShareStatus" role="status" aria-live="polite">Files stay on your device until you choose where to share them.</p>
+</section>
+<p id="status" role="status" aria-live="polite">Checking your NBL connection…</p>
 <section id="settings" hidden>
-<h2>Your TikTok</h2>
+<h2>Post directly from Pulse</h2>
+<p class="mode-note">Available for invited private test accounts. Everyone can use device sharing above.</p>
 <p id="identity"></p>
 <div id="environmentWrap" hidden>
 <label for="environment">Posting account</label>
