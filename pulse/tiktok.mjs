@@ -32,14 +32,14 @@ async function call(action,fields={},form=null){
 
 function deviceShareStatus(message){byId("tiktokDeviceShareStatus").textContent=message;}
 const deviceFile=byId("tiktokDeviceFile"),deviceShareButton=byId("tiktokDeviceShareButton");
-function updateDeviceShare(){
+function updateDeviceShare(preserveStatus=false){
  const file=deviceFile.files?.[0];
  const valid=!!file&&file.size>0&&(file.type.startsWith("video/")||/\.(mp4|mov|webm)$/i.test(file.name));
  deviceShareButton.disabled=!valid||typeof navigator.share!=="function";
  if(!file)deviceShareStatus("Files stay on your device until you choose where to share them.");
  else if(!valid)deviceShareStatus("Choose an MP4, MOV or WebM video.");
- else if(typeof navigator.share!=="function")deviceShareStatus("Device sharing is not available here. Choose Open TikTok upload instead.");
- else deviceShareStatus("Ready. Choose Share from device, then select TikTok.");
+ else if(typeof navigator.share!=="function") {if(!preserveStatus)deviceShareStatus("Device sharing is not available here. Choose Open TikTok upload instead.");}
+ else if(!preserveStatus)deviceShareStatus("Ready. Choose Share from device, then select TikTok.");
 }
 deviceFile.addEventListener("change",updateDeviceShare);
 deviceShareButton.addEventListener("click",async()=>{
@@ -59,7 +59,7 @@ deviceShareButton.addEventListener("click",async()=>{
  }catch(error){
   deviceShareStatus(error?.name==="AbortError"?"Sharing canceled. Nothing posted by Pulse.":
    "Device sharing was unavailable. Open TikTok upload and choose the video there.");
- }finally{updateDeviceShare();}
+ }finally{updateDeviceShare(true);}
 });
 updateDeviceShare();
 
@@ -213,7 +213,7 @@ async function init(){
    const pending=JSON.parse(sessionStorage.getItem("nbl-tiktok-oauth")||"null");sessionStorage.removeItem("nbl-tiktok-oauth");
    if(!pending||pending.member!==member||incoming.state!==pending.state||!c[pending.mode]){say("Authorization state expired. Connect again.");return;}
    byId("environment").value=pending.mode;
-   if(incoming.error){say("TikTok authorization was declined.");return;}
+   if(incoming.error){say(pending.mode==="sandbox"?"TikTok could not connect this account for private testing. Choose Share from device above, or use an invited test account.":"TikTok authorization was not completed. Please try again.");return;}
    await call("callback",{code:incoming.code,state:incoming.state});
   }
   await connection();
