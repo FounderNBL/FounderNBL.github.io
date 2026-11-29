@@ -63,3 +63,13 @@ footer{padding-top:24px;text-align:center;font-size:.85rem}
 #settings button:disabled{cursor:wait}
 .current{border-color:#665070}
 @media(max-width:480px){#accountOptions>summary{min-height:44px;display:flex;align-items:center}}
+
+/* All-resident sharing stays independent of TikTok developer account approval. */
+#tiktokDeviceShare{background:linear-gradient(120deg,#1b2530,#22172e);border-color:#66818f}
+#tiktokDeviceShare p{max-width:660px}
+#tiktokDeviceShareStatus{font-size:.9rem;color:#d5f0ed;overflow-wrap:anywhere}
+#tiktokDeviceShareButton{background:#25856f;border-color:#76cfb7}
+#tiktokDeviceShareButton:hover:not(:disabled){background:#1d9e7b}
+.tiktok-web-upload{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 18px;margin:10px 0 0;border:1px solid #8966a9;border-radius:11px;text-decoration:none;font-weight:700;background:#2e2041;color:#f3d7ff}
+.tiktok-web-upload:focus-visible{outline:3px solid #b9eeff;outline-offset:3px}
+@media(max-width:480px){.tiktok-web-upload{width:100%}}
