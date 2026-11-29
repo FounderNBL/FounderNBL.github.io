@@ -41,7 +41,7 @@ function updateDeviceShare(preserveStatus=false){
  else if(typeof navigator.share!=="function") {if(!preserveStatus)deviceShareStatus("Device sharing is not available here. Choose Open TikTok upload instead.");}
  else if(!preserveStatus)deviceShareStatus("Ready. Choose Share from device, then select TikTok.");
 }
-deviceFile.addEventListener("change",updateDeviceShare);
+deviceFile.addEventListener("change",()=>updateDeviceShare());
 deviceShareButton.addEventListener("click",async()=>{
  const file=deviceFile.files?.[0];
  if(!file||deviceShareButton.disabled||typeof navigator.share!=="function")return;
