@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 const source=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const approved=[
- ["NBL_Books_New.png","4da94563","books.html"],
+ ["NBL_Books.png","e7397f38","books.html"],
  ["NBL_Clothing_Co.png","f06b568f","clothing.html"],
  ["NBL_Music_Productions%20(1).png","32e2b3ba","studio/"],
  ["NBL_Studios.png","c342a8ee","studios.html"],
@@ -94,4 +94,4 @@ test("Pulse and Messenger fit the screen without cropping artwork or touching th
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.card-body\{[\s\S]*?min-height:0;height:auto/);
 });
 
-test("Report actual PNG dimensions and Music aspect ratio",()=>{const sizes=approved.map(([name])=>{const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));assert.equal(b.subarray(12,16).toString(),"IHDR");return {name,width:b.readUInt32BE(16),height:b.readUInt32BE(20)};});console.log("World card actual source dimensions:",JSON.stringify(sizes));const music=sizes.find(x=>x.name.includes("Music_Productions"));assert.ok(Math.abs(music.width/music.height-4/3)<0.02);});
+test("Report actual PNG dimensions and Music aspect ratio",()=>{const sizes=[...approved,["NBL_Books_New.png"],["NBL-Books-Patch.png"],["NBL-Clothing-Patch.png"],["NBL_Studios (1).png"]].map(([name])=>{const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));assert.equal(b.subarray(12,16).toString(),"IHDR");return {name,width:b.readUInt32BE(16),height:b.readUInt32BE(20)};});console.log("World card actual source dimensions:",JSON.stringify(sizes));const music=sizes.find(x=>x.name.includes("Music_Productions"));assert.ok(Math.abs(music.width/music.height-4/3)<0.02);});
