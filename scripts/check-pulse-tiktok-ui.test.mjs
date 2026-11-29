@@ -130,3 +130,18 @@ test("private Sandbox test prefers Direct Post without a second creator API call
  assert.match(ui,/byId\("privacy"\)\.value="SELF_ONLY"/);
  assert.match(page,/Private test videos won\'t be public/);
 });
+
+test("every Pulse visitor has an independent free device-to-TikTok sharing path",()=>{
+ assert.match(page,/id="tiktokDeviceShare"/);
+ assert.match(page,/id="tiktokDeviceFile" type="file"/);
+ assert.match(page,/id="tiktokDeviceShareButton" type="button" disabled/);
+ assert.match(page,/href="https:\/\/www\.tiktok\.com\/upload"/);
+ assert.match(ui,/navigator\.canShare\(payload\)/);
+ assert.match(ui,/await navigator\.share\(payload\)/);
+ assert.match(ui,/Device sharing was unavailable/);
+ assert.match(ui,/Sharing canceled\. Nothing posted by Pulse/);
+ assert.doesNotMatch(ui,/navigator\.share\(payload\)[\s\S]{0,200}call\("upload"/);
+ assert.match(home,/href="\/pulse\/tiktok-callback\.html">Share to TikTok/);
+ assert.match(page,/Available for invited private test accounts/);
+ assert.match(page,/id="consent" required/);
+});
