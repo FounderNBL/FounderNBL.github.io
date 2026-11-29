@@ -257,3 +257,21 @@ footer a{color:#eac682}
 .thread-search input:focus{border-color:#dfb774;box-shadow:0 0 0 2px #c7964e30}
 .thread-search input::placeholder{color:#aebaca}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* Pulse Connect mobile: let the thread list use one natural page scroll.
+   The conversation keeps its own bounded message scroller so the composer
+   remains reachable and messages do not drag the entire page. */
+@media(max-width:790px){
+  .chat-app:not(.chat-open){overflow:visible;min-height:0;height:auto}
+  .chat-app:not(.chat-open) .sidebar{
+    min-height:0;height:auto;max-height:none;
+    overflow:visible;overscroll-behavior:auto;
+    -webkit-overflow-scrolling:auto;
+  }
+  .chat-app.chat-open .conversation{min-height:0}
+  .chat-app.chat-open .messages{
+    overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-y;
+  }
+}

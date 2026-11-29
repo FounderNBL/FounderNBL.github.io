@@ -12,11 +12,11 @@
   <link rel="icon" type="image/svg+xml" href="/messenger/icon.svg">
   <link rel="apple-touch-icon" href="/assets/brand/nbl-official-mark.png?v=9e7ecbb9">
   <link rel="stylesheet" href="/messenger/app.css?v=20261108-incoming-calls">
-  <link rel="stylesheet" href="/messenger/messenger-skin.css?v=20261120-sound-choice">
+  <link rel="stylesheet" href="/messenger/messenger-skin.css?v=20261128-mobile-scroll">
   <script defer src="/social-realtime.js?v=20261126-reconnect"></script>
   <script defer src="/nbl-infinity-sound.js?v=20261019"></script>
   <script defer src="/messenger/sounds.js?v=20261120-sound-library"></script>
-  <script defer src="/messenger/app.js?v=20261121-pulse-connect-v1"></script>
+  <script defer src="/messenger/app.js?v=20261129-gmail-delete-scroll"></script>
 </head>
 <body>
   <header class="topbar">
@@ -44,6 +44,21 @@
           <button class="btn small" type="button" data-chat-signout>Sign out</button>
         </div></details>
       </div>
+      <details class="account-settings" data-chat-gmail hidden id="gmail">
+        <summary>Gmail · Check my email</summary>
+        <p class="hint" data-chat-gmail-status role="status" aria-live="polite">Open to check your connected Gmail.</p>
+        <form data-chat-gmail-form hidden>
+          <label for="pulse-gmail-filter">Show</label>
+          <select id="pulse-gmail-filter" data-chat-gmail-filter><option value="in:inbox">Inbox</option><option value="in:inbox is:unread">Unread</option><option value="in:inbox category:primary">Primary</option><option value="in:inbox category:updates">Updates</option><option value="in:inbox category:promotions">Promotions</option></select>
+          <label for="pulse-gmail-query">Search email</label>
+          <input id="pulse-gmail-query" type="search" data-chat-gmail-query maxlength="100" placeholder="Sender or subject" autocomplete="off">
+          <button class="btn primary" type="submit">Check emails</button>
+        </form>
+        <div data-chat-gmail-results aria-label="Email previews"></div>
+        <a class="btn small" href="/account.html">Manage Gmail connection</a>
+        <a class="btn small" href="/chat.html">Ask Beans</a>
+        <a class="btn small" href="https://mail.google.com/" target="_blank" rel="noopener noreferrer">Open Gmail</a>
+      </details>
       <section id="messenger-account-settings" class="account-settings" data-chat-account-settings hidden aria-label="My Messenger account">
         <div class="account-heading">
           <div>
