@@ -250,3 +250,11 @@ document.addEventListener("pulse:member-inbox-open", () => switchView("messages"
 const insightsPanel = document.querySelector(".pulse-rail-insights");
 const menu = $("#pulseMenuView");
 if (insightsPanel && menu && insightsPanel.parentElement !== menu) menu.append(insightsPanel);
+
+// An opt-in push notification opens the actual Live view, not a hidden
+// backstage panel. The viewer still joins only after authenticated status.
+if(new URL(location.href).searchParams.get("view")==="live"){
+ const openLiveFromAlert=()=>switchView("live");
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openLiveFromAlert,{once:true});
+ else setTimeout(openLiveFromAlert,0);
+}

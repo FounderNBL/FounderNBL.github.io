@@ -177,6 +177,87 @@ async function liveApi(action, body = {}, auth = "required") {
   }
 }
 
+
+const LIVE_PUSH_ENDPOINT="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-messenger-push";
+let pulseLiveAlertsBusy=false;
+function liveAlertsUi(enabled,message){
+ const on=$("#pulseLiveAlertsEnable"),off=$("#pulseLiveAlertsDisable"),status=$("#pulseLiveAlertsStatus");
+ if(on){on.hidden=enabled;on.disabled=pulseLiveAlertsBusy;}
+ if(off){off.hidden=!enabled;off.disabled=pulseLiveAlertsBusy;}
+ if(status)status.textContent=message;
+}
+async function livePushApi(action,more={}){
+ const token=await clerkToken(),user=state.userId;
+ const response=await fetch(LIVE_PUSH_ENDPOINT,{method:"POST",headers:{
+  "content-type":"application/json",authorization:"Bearer "+token
+ },cache:"no-store",body:JSON.stringify({action,...more}),signal:AbortSignal.timeout(15000)});
+ const data=await response.json().catch(()=>({}));
+ if(user!==state.userId||state.clerk?.user?.id!==user)throw Error("NBL account changed. Reload Pulse.");
+ if(!response.ok||data.ok!==true)throw Error(data.reason||"Pulse Live alerts unavailable.");
+ return data;
+}
+function livePushPublicKey(input){
+ const raw=String(input||"").replace(/-/g,"+").replace(/_/g,"/");
+ const decoded=atob(raw.padEnd(Math.ceil(raw.length/4)*4,"="));
+ return Uint8Array.from(decoded,c=>c.charCodeAt(0));
+}
+async function livePushSubscription(create=false){
+ if(!("serviceWorker" in navigator)||!("Notification" in window)||!("PushManager" in window))
+  throw Error("Background notifications are not supported in this browser.");
+ const reg=create?await navigator.serviceWorker.register("/messenger/sw.js",{scope:"/messenger/"}):
+  await navigator.serviceWorker.getRegistration("/messenger/");
+ if(!reg)return {reg:null,sub:null};
+ const sub=await reg.pushManager.getSubscription();
+ return {reg,sub};
+}
+async function checkPulseLiveAlerts(){
+ try{
+  if(!("Notification" in window)||window.Notification.permission!=="granted"){
+   liveAlertsUi(false,"Live alerts are off. Enable them on this device if you want to know when someone goes live.");
+   return;
+  }
+  const {sub}=await livePushSubscription();
+  if(!sub){liveAlertsUi(false,"Live alerts are off on this device.");return;}
+  const result=await livePushApi("live_alert_status",{endpoint:sub.endpoint});
+  liveAlertsUi(result.enabled===true,result.enabled?"Live alerts are on for this device.":"Live alerts are off on this device.");
+ }catch{liveAlertsUi(false,"Sign in to NBL to check your Live alerts.");}
+}
+async function enablePulseLiveAlerts(){
+ if(pulseLiveAlertsBusy)return;
+ pulseLiveAlertsBusy=true;liveAlertsUi(false,"Checking this device's Live notification permission…");
+ try{
+  if(!("Notification" in window))throw Error("Your browser cannot show background notifications.");
+  // Request permission only from the actual user click. Never prompt on page load.
+  const permission=window.Notification.permission==="granted"?"granted":await window.Notification.requestPermission();
+  if(permission!=="granted")throw Error("Allow notifications in your browser settings to receive Live alerts.");
+  const config=await livePushApi("push_config");
+  const key=livePushPublicKey(config.publicKey);
+  const {reg,sub:existing}=await livePushSubscription(true);
+  if(!reg)throw Error("This browser cannot subscribe to Live alerts.");
+  let sub=existing;
+  if(sub?.options?.applicationServerKey){
+   const prior=new Uint8Array(sub.options.applicationServerKey);
+   if(prior.length!==key.length||prior.some((v,i)=>v!==key[i]))
+    throw Error("Notification key changed. Update your Pulse Connect phone alerts first.");
+  }
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await livePushApi("push_subscribe",{subscription:sub.toJSON()});
+  const result=await livePushApi("live_alert_set",{endpoint:sub.endpoint,enabled:true});
+  liveAlertsUi(result.enabled===true,"Live alerts enabled for this device. You can turn them off without disabling private messages.");
+ }catch(error){liveAlertsUi(false,error?.message||"Could not enable Live alerts.");}
+ finally{pulseLiveAlertsBusy=false;const on=$("#pulseLiveAlertsEnable"),off=$("#pulseLiveAlertsDisable");if(on)on.disabled=false;if(off)off.disabled=false;}
+}
+async function disablePulseLiveAlerts(){
+ if(pulseLiveAlertsBusy)return;
+ pulseLiveAlertsBusy=true;
+ try{
+  const {sub}=await livePushSubscription();
+  if(sub)await livePushApi("live_alert_set",{endpoint:sub.endpoint,enabled:false});
+  liveAlertsUi(false,"Live alerts disabled on this device. Private message notifications are unchanged.");
+ }catch(error){liveAlertsUi(true,error?.message||"Could not disable Live alerts.");}
+ finally{pulseLiveAlertsBusy=false;const on=$("#pulseLiveAlertsEnable"),off=$("#pulseLiveAlertsDisable");if(on)on.disabled=false;if(off)off.disabled=false;}
+}
+
 // --- Timers / polling ---
 function fmtElapsed(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -908,6 +989,9 @@ export function initPulseLive() {
   syncScreenOption();
   option?.addEventListener("change", syncScreenOption);
   mobile.addEventListener("change", () => { placeLivePanel(); syncScreenOption(); });
+  $("#pulseLiveAlertsEnable")?.addEventListener("click", () => { void enablePulseLiveAlerts(); });
+  $("#pulseLiveAlertsDisable")?.addEventListener("click", () => { void disablePulseLiveAlerts(); });
+  void checkPulseLiveAlerts();
   $("#pulseLiveStart")?.addEventListener("click", () => { void onStart(); });
   $("#pulseLiveCameraToggle")?.addEventListener("click", () => { void toggleHostMedia("camera"); });
   $("#pulseLiveMicToggle")?.addEventListener("click", () => { void toggleHostMedia("microphone"); });

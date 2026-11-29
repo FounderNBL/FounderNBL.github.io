@@ -208,6 +208,11 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   <div class="pulse-live" id="pulseLive"><strong>● Go Live</strong>
   <p class="pulse-live-status" id="pulseLiveStatus" role="status" aria-live="polite">Checking Pulse Live…</p>
   <button id="pulseLiveCheck" type="button" class="btn small">Check real Stream readiness · no broadcast</button><p id="pulseLiveCheckStatus" class="pulse-live-meta" role="status" aria-live="polite">Not checked. This reads Stream health without starting a broadcast.</p>
+  <div id="pulseLiveAlerts" aria-label="Optional Pulse Live phone notifications">
+    <button id="pulseLiveAlertsEnable" type="button" class="btn small">🔔 Notify me when anyone goes live</button>
+    <button id="pulseLiveAlertsDisable" type="button" class="btn small" hidden>Turn off Live alerts</button>
+    <p id="pulseLiveAlertsStatus" class="pulse-live-meta" role="status" aria-live="polite">Live alerts are off until enabled on this device. No automatic notifications or subscriptions.</p>
+  </div>
   <div id="pulseLiveAdmin" hidden aria-label="Founder livestream controls">
     <button id="pulseLiveToggle" type="button" class="pulse-live-danger" aria-describedby="pulseLiveStatus">Turn Pulse Live ON</button>
   </div>
