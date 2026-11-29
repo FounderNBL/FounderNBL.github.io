@@ -73,7 +73,7 @@ test("the existing controller checks connection, expands preparation, and NEVER 
  assert.equal($("historyShell").hidden,false,"Earlier submission is visible as history only");
  assert.equal($("recentList").children.length,1);
  await $("preflight").listeners.click();
- assert.match($("readiness").textContent,/TikTok verified your account/);
+ assert.match($("readiness").textContent,/Account verified/);
  assert.equal($("prepare").hidden,false);
  assert.equal($("post").hidden,true);
  $("prepare").listeners.click();
@@ -96,7 +96,7 @@ test("the existing controller checks connection, expands preparation, and NEVER 
 test("failed read-only TikTok verification blocks the video form without a send",async()=>{
  const {$,calls}=await setup({creatorFail:true});
  await $("preflight").listeners.click();
- assert.match($("readiness").textContent,/Connection check failed/);
+ assert.match($("readiness").textContent,/Could not verify account/);
  assert.equal($("prepare").hidden,true);
  assert.equal($("post").hidden,true);
  assert.equal($("send").disabled,true);
