@@ -55,7 +55,7 @@ assert.match(app, /data-chat-founder-marker hidden/);
 assert.doesNotMatch(app, /Class Chat|Study Hall|Student rooms|University Social Chat|University enrollment|university-campus\.html/);
 assert.match(app, /data-chat-account-toggle/);
 assert.doesNotMatch(app, /pulse-embedded|iframe/);
-assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261120-sound-choice"/);
+assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261129-natural-touch-scroll"/);
 assert.match(app,/data-chat-app hidden/);
 assert.match(app, /data-chat-profile-form/);
 assert.match(app, /data-chat-open-clerk/);
@@ -220,3 +220,9 @@ assert.match(soundScript,/VALID_FILE/);
 assert.match(soundScript,/selected,muted/);
 assert.doesNotMatch(soundScript,/AudioContext\(\)|new Notification\(/);
 console.log("PASS: Per-account Messenger sound settings use NBL original files, no private data or background-audio claim.");
+
+// The actual gesture is exercised in the existing mobile Chromium browser suite.
+const mobileSkin=read("messenger/messenger-skin.css");
+assert.match(mobileSkin,/\.chat-app:not\(\.chat-open\) \.sidebar\{\s*height:auto;min-height:0;max-height:none;overflow:visible;\s*overscroll-behavior:auto;touch-action:auto/);
+assert.match(mobileSkin,/\.chat-app\.chat-open \.messages\{[\s\S]*?overscroll-behavior-y:auto;touch-action:auto/);
+assert.doesNotMatch(app,/user-scalable=no|maximum-scale=1(?:[,"]|$)/);
