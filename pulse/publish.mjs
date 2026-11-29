@@ -21,6 +21,7 @@ async function token(){
 async function api(slug,action,body,form=null){
  const auth=await token();
  const url=ROOT+slug+(action||"");
+ if(form){for(const [key,value] of Object.entries(body||{}))form.set(key,String(value));}
  const options={method:"POST",headers:{"authorization":"Bearer "+auth,...(form?{}:{"content-type":"application/json"})},
   body:form||JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(form?100000:25000)};
  const r=await fetch(url,options);
