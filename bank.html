@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>NBL · Private account</title><link rel="stylesheet" href="/nbl-world-header.css"><script defer src="/nbl-world-header.js"></script><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>NBL · Private account</title><link rel="stylesheet" href="/nbl-world-header.css"><script defer src="/nbl-product-plans.js?v=20261109-live-memberships"></script><script defer src="/nbl-world-header.js"></script><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#07131f;color:#f0ece5;font:16px/1.5 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:125px 20px 60px}h1,h2{color:#efc66f}h1{font-size:clamp(2rem,5vw,3.4rem);margin:0}section{border:1px solid #4b4539;border-radius:14px;background:#102237;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.metric{padding:12px;background:#091a28;border-radius:8px;overflow-wrap:anywhere}.metric strong{display:block;font-size:1.4rem}a{color:#efc66f}button{font:inherit;background:#efc66f;color:#15202b;border:0;border-radius:9px;padding:10px 16px;cursor:pointer}button:disabled{opacity:.5}[hidden]{display:none!important}.muted{color:#b9c6cf}ul{padding-left:22px}li{padding:6px 0;overflow-wrap:anywhere}
 </style></head><body><main>
 <h1>Private account</h1><p id="gate" role="status">Checking authorization…</p><a id="signin" hidden href="https://accounts.newbeansland.org/sign-in?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fbank.html">Sign in</a>
@@ -33,6 +33,20 @@ function render(data){
   metric(financials,label+" · Gross charges",money(row?.gross_charge_cents),row?.complete_export===true?"Complete USD transaction export":"Unknown or incomplete");
   metric(financials,label+" · Fees",money(row?.payment_fee_cents));
   metric(financials,label+" · Recorded payouts",money(row?.payout_cents),"Not external bank cash or an expense");
+ }
+ const playMoney=(currency,raw)=>{
+  if(typeof raw!=="string"||!/^[-]?\d+$/.test(raw))return "Unknown";
+  const n=BigInt(raw),absolute=n<0n?-n:n;
+  const whole=absolute/1000000000n,frac=(absolute%1000000000n).toString().padStart(9,"0").replace(/0+$/,"");
+  return (n<0n?"-":"")+currency+" "+whole.toLocaleString()+(frac?"."+frac:"");
+ };
+ const play=treasury.googlePlay;
+ if(!Array.isArray(play)||!play.length)metric(financials,"Google Play orders",Array.isArray(play)?"No recorded orders":"Unknown","Verified subscription receipts only");
+ else for(const row of play){
+  metric(financials,"Google Play · "+row.currency+" observed charges",playMoney(row.currency,row.observed_gross_nanos),row.order_count+" verified order records");
+  metric(financials,"Google Play · "+row.currency+" reported proceeds",playMoney(row.currency,row.reported_revenue_nanos),"After reported deductions; not confirmed cash");
+  metric(financials,"Google Play · refund review",amount(row.refund_review_count),"Orders with refund activity");
+  if(row.currency==="USD")metric(financials,"Internal Beanies value equivalent",amount(row.internalBeaniesEquivalent),"Accounting reference only; not issued credits or spending power");
  }
  metric(financials,"Bag wallets",amount(treasury.bagWalletCount));metric(financials,"Bag ledger entries",amount(treasury.bagLedgerCount));
  metric(financials,"Provider auto-refill",f.providerAutoRefillEnabled?"On":"Off");metric(financials,"Founder payout",f.founderPayoutEnabled?"On":"Off");
