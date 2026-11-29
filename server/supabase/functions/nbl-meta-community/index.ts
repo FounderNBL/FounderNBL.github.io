@@ -297,8 +297,9 @@ async function actions(req,user,route){
   if(!message.trim()&&!mediaURL)return json(req,{ok:false,reason:"message_or_media_required"},400);
   const credit="Originally on NBL Pulse · @NBLFounderOfficial";
   const sharedMessage=message.trim().slice(0,1500-credit.length-2)+(message.trim()?"\n\n":"")+credit;
-  const params=mediaType==="image"?{url:mediaURL.href,caption:sharedMessage,published:"true"}:
-   mediaType==="video"?{file_url:mediaURL.href,description:sharedMessage,published:"true"}:
+  const mediaHref=mediaURL?.href||"";
+  const params=mediaType==="image"?{url:mediaHref,caption:sharedMessage,published:"true"}:
+   mediaType==="video"?{file_url:mediaHref,description:sharedMessage,published:"true"}:
    {message:sharedMessage,...(target?{link:target.href}:{})};
   const endpoint=mediaType==="image"?page.id+"/photos":mediaType==="video"?page.id+"/videos":page.id+"/feed";
   const r=await graph("POST",endpoint,page.token,params);
