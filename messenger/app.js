@@ -927,11 +927,66 @@ async function reportMessage(messageId){
     status("Report recorded for review.");
   }catch(error){status(error.message||"Report could not be submitted.");}
 }
+
+let gmailRequest=0;
+function resetPulseGmail(){
+  gmailRequest++;
+  const panel=$("[data-chat-gmail]");
+  if(!panel)return;
+  panel.hidden=true;panel.open=false;
+  $("[data-chat-gmail-form]").hidden=true;
+  $("[data-chat-gmail-filter]").value="in:inbox";
+  $("[data-chat-gmail-query]").value="";
+  $("[data-chat-gmail-results]").replaceChildren();
+  $("[data-chat-gmail-status]").textContent="Open to check your connected Gmail.";
+  $("[data-chat-gmail-form] button").disabled=false;
+}
+async function checkPulseGmail(){
+  const panel=$("[data-chat-gmail]");
+  const userId=state.clerk?.user?.id,generation=authSyncGeneration,run=++gmailRequest;
+  const current=()=>panel.open&&!panel.hidden&&run===gmailRequest&&generation===authSyncGeneration&&state.clerk?.isSignedIn&&state.clerk?.user?.id===userId;
+  if(!userId||!current())return;
+  const form=$("[data-chat-gmail-form]"),results=$("[data-chat-gmail-results]"),info=$("[data-chat-gmail-status]"),button=form.querySelector("button");
+  results.replaceChildren();button.disabled=true;info.textContent="Checking your Gmail…";
+  async function request(body){
+    const token=await authToken();
+    if(!current())throw Error("NBL account changed.");
+    const response=await fetch("https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-connect",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body),cache:"no-store",credentials:"omit"});
+    if(!current())throw Error("NBL account changed.");
+    const data=await response.json().catch(()=>({}));
+    if(!current())throw Error("NBL account changed.");
+    if(!response.ok||data.ok===false)throw Error(data.message||"Gmail could not be checked.");
+    return data;
+  }
+  try{
+    const config=await request({operation:"status"});
+    if(!current())return;
+    const connected=(config.connections||[]).some(x=>x.provider==="gmail");
+    form.hidden=!connected;
+    if(!connected){info.textContent="Connect your Gmail once in NBL Account to check email here.";return;}
+    const filter=$("[data-chat-gmail-filter]").value;
+    const q=$("[data-chat-gmail-query]").value.trim().slice(0,100);
+    const data=await request({operation:"gmail_search",query:(filter+" "+q).trim()});
+    if(!current())return;
+    const messages=Array.isArray(data.messages)?data.messages:[];
+    for(const mail of messages){
+      const article=document.createElement("article");article.className="account-settings";
+      const title=document.createElement("strong");title.textContent=(mail.unread?"Unread · ":"")+(mail.subject||"(No subject)");
+      const meta=document.createElement("p");meta.className="hint";meta.textContent=[mail.from,mail.date].filter(Boolean).join(" · ");
+      const preview=document.createElement("p");preview.textContent=String(mail.snippet||"").slice(0,360);
+      article.append(title,meta,preview);results.append(article);
+    }
+    info.textContent=messages.length?messages.length+" matching email previews. No messages changed.":"No matching messages returned.";
+  }catch(error){if(current())info.textContent=error.message||"Gmail unavailable.";}
+  finally{if(current())button.disabled=false;}
+}
+
 async function syncClerkSession(){
   const userId=state.clerk?.isSignedIn&&state.clerk?.session?state.clerk.user?.id||null:null;
   if(userId===activeAuthUserId)return;
   activeAuthUserId=userId;
   const generation=++authSyncGeneration;
+  resetPulseGmail();
   // Existing DMs are private. Clear them synchronously before any new requests.
   state.realtimeStop?.();state.inboxStop?.();
   state.realtimeStop=null;state.inboxStop=null;state.realtimeThread=null;
@@ -976,6 +1031,8 @@ async function syncClerkSession(){
   }
   $("[data-chat-guest]").hidden=true;
   $("[data-chat-userbar]").hidden=false;
+  $("[data-chat-gmail]").hidden=false;
+  if(location.hash==="#gmail")$("[data-chat-gmail]").open=true;
   $("[data-chat-app]").hidden=false;
   void loadMessengerSounds(userId,generation);
   watchInbox();
@@ -999,6 +1056,8 @@ async function boot(){
     $("[data-chat-account-settings]").hidden=true;
     $("[data-chat-account-toggle]").setAttribute("aria-expanded","false");
   });
+  $("[data-chat-gmail]").addEventListener("toggle",()=>{if($("[data-chat-gmail]").open)void checkPulseGmail();else{gmailRequest++;$("[data-chat-gmail-results]").replaceChildren();$("[data-chat-gmail-form] button").disabled=false;}});
+  $("[data-chat-gmail-form]").addEventListener("submit",event=>{event.preventDefault();void checkPulseGmail();});
   $("[data-chat-profile-form]").addEventListener("submit",event=>{void saveAccountUsername(event);});
   $("[data-chat-open-clerk]").addEventListener("click",manageLoginConnections);
   $("[data-chat-download-messages]").addEventListener("click",()=>{void downloadRecentMessages();});
