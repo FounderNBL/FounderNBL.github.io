@@ -55,7 +55,7 @@ assert.match(app, /data-chat-founder-marker hidden/);
 assert.doesNotMatch(app, /Class Chat|Study Hall|Student rooms|University Social Chat|University enrollment|university-campus\.html/);
 assert.match(app, /data-chat-account-toggle/);
 assert.doesNotMatch(app, /pulse-embedded|iframe/);
-assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261120-sound-choice"/);
+assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261128-mobile-scroll"/);
 assert.match(app,/data-chat-app hidden/);
 assert.match(app, /data-chat-profile-form/);
 assert.match(app, /data-chat-open-clerk/);
