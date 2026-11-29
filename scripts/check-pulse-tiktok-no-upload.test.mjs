@@ -10,6 +10,7 @@ function element(id){
    children:[],files:[],options:[],listeners:{},style:{},
    addEventListener(kind,handler){this.listeners[kind]=handler;},
    append(...children){this.children.push(...children);},
+   add(child){this.options.push(child);this.children.push(child);},
    replaceChildren(...children){this.children=[...children];if(id==="privacy")this.options=children;},
    removeAttribute(){},load(){},reset(){this.checked=false;},
    scrollIntoView(){},setAttribute(){},after(){}};
@@ -78,6 +79,8 @@ test("the existing controller checks connection, expands preparation, and NEVER 
  assert.equal($("post").hidden,true);
  $("prepare").listeners.click();
  assert.equal($("post").hidden,false);
+ assert.equal($("kind").value,"direct","Sandbox tests prefer real private Direct Post when authorized");
+ assert.equal($("privacy").value,"SELF_ONLY","Sandbox defaults to private-only video");
  assert.equal($("send").disabled,true,"No selected file means no send");
  let prevented=false;
  await $("post").listeners.submit({preventDefault(){prevented=true;}});
