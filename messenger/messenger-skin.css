@@ -276,14 +276,18 @@ footer a{color:#eac682}
   }
   .sidebar .form-row,.sidebar .notification-actions,.sidebar .thread-search{min-width:0;max-width:100%}
   .sidebar .notification-actions .btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  /* Use the SAME document scroll for an open chat, not a second touch surface. */
   .chat-app.chat-open .conversation{
-    height:max(300px,calc(100dvh - 146px));min-height:0;max-width:100%;
+    height:auto;min-height:max(300px,calc(100dvh - 146px));max-width:100%;
     overflow:visible;touch-action:auto
   }
   .chat-app.chat-open .messages{
-    flex:1 1 0;min-width:0;min-height:0;max-height:none;
-    overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;touch-action:auto;
-    -webkit-overflow-scrolling:touch
+    flex:1 0 auto;min-width:0;min-height:180px;max-height:none;
+    overflow:visible;overscroll-behavior:auto;touch-action:auto;
+    overflow-wrap:anywhere
+  }
+  .chat-app.chat-open .composer{
+    position:sticky;bottom:0;z-index:4;background:#0f1e2c
   }
   .conversation-head,.composer{flex-shrink:0;min-width:0;max-width:100%}
   .composer textarea{min-width:0;font-size:16px}

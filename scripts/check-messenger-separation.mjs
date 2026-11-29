@@ -55,7 +55,7 @@ assert.match(app, /data-chat-founder-marker hidden/);
 assert.doesNotMatch(app, /Class Chat|Study Hall|Student rooms|University Social Chat|University enrollment|university-campus\.html/);
 assert.match(app, /data-chat-account-toggle/);
 assert.doesNotMatch(app, /pulse-embedded|iframe/);
-assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261129-natural-touch-scroll"/);
+assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261129-single-page-scroll"/);
 assert.match(app,/data-chat-app hidden/);
 assert.match(app, /data-chat-profile-form/);
 assert.match(app, /data-chat-open-clerk/);
@@ -64,7 +64,7 @@ assert.match(app, /data-chat-download-messages/);
 assert.ok(!js.includes("openUserProfile("), "The broken embedded Clerk profile action must not be used");
 assert.ok(js.includes('location.assign(ACCOUNT_PORTAL+"/user?redirect_url="+encodeURIComponent(returnUrl));'),
   "Manage connections must navigate to the hosted Clerk profile and back to Messenger");
-assert.ok(app.includes('/messenger/app.js?v=20261121-pulse-connect-v1'),
+assert.ok(app.includes('/messenger/app.js?v=20261129-single-page-scroll'),
   "Pulse Messenger must load the current account and call handler");
 assert.match(js, /accountRequest\("profile"/);
 assert.match(js, /filter\(row=>row\.thread_type==="direct"\)/);
@@ -180,7 +180,7 @@ assert.match(js,/function needsIphoneHomeScreen\(\)/);
 assert.match(js,/navigator\.standalone===true/);
 assert.match(js,/Add to Home Screen/);
 assert.match(app,/apple-touch-icon/);
-assert.match(app,/app\.js\?v=20261121-pulse-connect-v1/);
+assert.match(app,/app\.js\?v=20261129-single-page-scroll/);
 assert.match(callPage,/id="callSound"/);
 assert.match(callJs,/async function enableRemoteSound\(\)/);
 assert.match(callJs,/await audio\.play\(\)/);
@@ -224,5 +224,7 @@ console.log("PASS: Per-account Messenger sound settings use NBL original files, 
 // The actual gesture is exercised in the existing mobile Chromium browser suite.
 const mobileSkin=read("messenger/messenger-skin.css");
 assert.match(mobileSkin,/\.chat-app:not\(\.chat-open\) \.sidebar\{\s*height:auto;min-height:0;max-height:none;overflow:visible;\s*overscroll-behavior:auto;touch-action:auto/);
-assert.match(mobileSkin,/\.chat-app\.chat-open \.messages\{[\s\S]*?overscroll-behavior-y:auto;touch-action:auto/);
+assert.match(mobileSkin,/\.chat-app\.chat-open \.messages\{[\s\S]*?overflow:visible;overscroll-behavior:auto;touch-action:auto/);
+assert.match(mobileSkin,/\.chat-app\.chat-open \.composer\{\s*position:sticky;bottom:0/);
+assert.match(js,/nearPageBottom=mobilePage/);
 assert.doesNotMatch(app,/user-scalable=no|maximum-scale=1(?:[,"]|$)/);
