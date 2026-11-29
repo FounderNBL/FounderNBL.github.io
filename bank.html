@@ -23,9 +23,21 @@ function render(data){
  const f=data.founder; if(data.ok!==true||!f||!Array.isArray(f.resources)||!Array.isArray(f.accounts))throw Error("Unauthorized or unavailable");
  const financials=$("financials"),resources=$("resources"),customers=$("customers");financials.replaceChildren();resources.replaceChildren();customers.replaceChildren();
  metric(financials,"Verified net surplus",money(f.financials?.netSurplusCents));metric(financials,"NBL operating reserve",money(f.financials?.nblOperatingReserveCents));metric(financials,"Founder allocation",money(f.financials?.founderProfitCents));metric(financials,"External bank cash","Unknown","External bank statement not connected");
+ const treasury=f.treasury||{};
+ const snapshots=Array.isArray(treasury.merchantSnapshots)?treasury.merchantSnapshots:[];
+ for(const merchant of ["new_beansland","nblbooks"]){
+  const label=merchant==="new_beansland"?"New Beansland":"NBLBOOKS";
+  const row=snapshots.find(x=>x.merchant_key===merchant&&x.currency==="usd");
+  metric(financials,label+" · Stripe available",money(row?.available_cents),row?.observed_at?"Verified snapshot: "+String(row.observed_at):"No verified snapshot");
+  metric(financials,label+" · Stripe pending",money(row?.pending_cents));
+  metric(financials,label+" · Gross charges",money(row?.gross_charge_cents),row?.complete_export===true?"Complete USD transaction export":"Unknown or incomplete");
+  metric(financials,label+" · Fees",money(row?.payment_fee_cents));
+  metric(financials,label+" · Recorded payouts",money(row?.payout_cents),"Not external bank cash or an expense");
+ }
+ metric(financials,"Bag wallets",amount(treasury.bagWalletCount));metric(financials,"Bag ledger entries",amount(treasury.bagLedgerCount));
  metric(financials,"Provider auto-refill",f.providerAutoRefillEnabled?"On":"Off");metric(financials,"Founder payout",f.founderPayoutEnabled?"On":"Off");
  const seen=new Set();for(const r of f.resources){seen.add(String(r.provider_key).toLowerCase());metric(resources,String(r.provider_key)+" · "+String(r.resource_key),amount(r.verified_available),String(r.resource_unit)+" · "+String(r.funding_kind)+" · "+(r.verified_at||"not verified"));}
- for(const name of ["Stripe","Google Cloud","Firebase","OpenAI","Stream","ElevenLabs","Runway","Canva","Adobe","GitHub","Cloudflare","Supabase","Mureka","Tavily"]){if(!seen.has(name.toLowerCase()))metric(resources,name,"Unknown","No verified resource snapshot");}
+ for(const name of ["Google Cloud","Firebase","OpenAI","Stream","ElevenLabs","Runway","Canva","Adobe","GitHub","Cloudflare","Supabase","Mureka","Tavily"]){if(!seen.has(name.toLowerCase()))metric(resources,name,"Unknown","No verified resource snapshot");}
  for(const a of f.accounts){metric(customers,"Account "+String(a.accountId), "Studios: "+amount(a.studios?.creditsRemaining), "Beans replies: "+(a.beans?.unlimitedByPrivilege?"Founder":amount(a.beans?.paidRepliesRemaining))+" · Get More: "+amount(a.beans?.purchasedTopupRepliesRemaining));}
  $("page").textContent="Page "+(f.accountsPage+1)+" · "+f.accountCount+" account records";$("prev").disabled=f.accountsPage<=0;$("next").disabled=(f.accountsPage+1)*f.accountsPerPage>=f.accountCount;
  $("asof").textContent="Retrieved "+new Date().toLocaleString()+". Provider verification times are shown separately.";
