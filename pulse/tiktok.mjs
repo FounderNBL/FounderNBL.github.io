@@ -31,9 +31,10 @@ async function call(action,fields={},form=null){
 }
 function clear(){
  gen++;historyRun++;account="";scopes=[];creator=null;job=null;duration=0;preflightPassed=false;
+ byId("connect").hidden=false;byId("accountOptions").hidden=true;byId("currentUpload").hidden=true;
  byId("post").hidden=true;byId("disconnect").hidden=true;byId("list").hidden=true;byId("videos").replaceChildren();byId("identity").textContent="";byId("check").hidden=true;byId("recent").hidden=true;byId("recentList").replaceChildren();byId("historyShell").hidden=true;byId("historyStatus").textContent="";
- byId("preflight").disabled=true;byId("prepare").hidden=true;byId("readiness").textContent="Not checked. No video has been sent by this check.";byId("selectedState").textContent="No video selected · nothing sent.";postSay("No new video sent in this session.");
- byId("post").reset();byId("prepare").textContent="Prepare a video (do not send yet)";byId("direct").hidden=true;byId("brand").hidden=true;byId("brandedConsent").hidden=true;byId("privacy").replaceChildren(new Option("Choose privacy",""));
+ byId("preflight").disabled=true;byId("prepare").hidden=true;byId("readiness").textContent="Connect to get started.";byId("selectedState").textContent="No video selected · nothing sent.";postSay("No new video sent in this session.");
+ byId("post").reset();byId("prepare").textContent="Choose a video";byId("direct").hidden=true;byId("brand").hidden=true;byId("brandedConsent").hidden=true;byId("privacy").replaceChildren(new Option("Choose privacy",""));
  if(previewURL)URL.revokeObjectURL(previewURL);previewURL="";byId("preview").removeAttribute("src");byId("preview").replaceChildren();byId("preview").load();byId("preview").hidden=true;
 }
 function update(){
@@ -104,7 +105,7 @@ byId("preflight").addEventListener("click",async()=>{
  if(busy||!account)return;
  const n=gen,m=mode(),a=account;
  busy=true;preflightPassed=false;byId("prepare").hidden=true;byId("post").hidden=true;
- byId("preflight").disabled=true;byId("readiness").textContent="Checking connected TikTok permissions. No video will be uploaded.";
+ byId("preflight").disabled=true;byId("readiness").textContent="Checking your connection…";
  update();
  try{
   const b=await call("connection");
@@ -120,12 +121,10 @@ byId("preflight").addEventListener("click",async()=>{
   }
   if(n!==gen||m!==mode()||a!==account)return;
   preflightPassed=true;byId("prepare").hidden=false;
-  byId("readiness").textContent=b.scopes.includes("video.publish")
-   ?"TikTok verified your account through a read-only creator check. No video uploaded. Full transfer is NOT tested until you choose a file and send it."
-   :"Pulse verified the saved upload permission. TikTok transfer is NOT tested. No video uploaded.";
+  byId("readiness").textContent="Account verified. Choose a video.";
  }catch(e){
   if(n===gen&&m===mode()&&a===account){
-   preflightPassed=false;byId("readiness").textContent="Connection check failed: "+e.message+". No video sent. Reconnect TikTok or try again.";
+   preflightPassed=false;byId("readiness").textContent="Could not verify account: "+e.message+". Try again.";
   }
  }finally{
   busy=false;if(n===gen&&m===mode()&&a===account)byId("preflight").disabled=false;update();
@@ -133,7 +132,7 @@ byId("preflight").addEventListener("click",async()=>{
 });
 byId("prepare").addEventListener("click",()=>{
  if(!preflightPassed||!account||busy)return;
- byId("post").hidden=false;byId("prepare").textContent="Video preparation opened below";
+ byId("post").hidden=false;byId("prepare").hidden=true;
  if(byId("kind").value==="direct"&&scopes.includes("video.publish"))void loadCreator();
  byId("post").scrollIntoView({behavior:"smooth",block:"start"});
 });
@@ -142,15 +141,17 @@ async function connection(){
  clear();const n=gen,m=mode();
  try{
   const b=await call("connection");if(n!==gen||m!==mode())return;
-  if(!b.connected){say("Connect your TikTok account to begin.");return;}
-  account=b.account_ref;scopes=b.scopes;byId("identity").textContent="Connected TikTok account: "+b.label;
+  if(!b.connected){say("Connect your TikTok account to get started.");return;}
+  account=b.account_ref;scopes=b.scopes;byId("identity").textContent="Connected as "+b.label;
+  byId("connect").hidden=true;byId("accountOptions").hidden=false;
   byId("disconnect").hidden=false;byId("list").hidden=!scopes.includes("video.list");
   byId("kind").options[0].disabled=!scopes.includes("video.upload");byId("kind").options[1].disabled=!scopes.includes("video.publish");
   byId("kind").value=scopes.includes("video.upload")?"draft":"direct";
   byId("post").hidden=true;preflightPassed=false;
   byId("preflight").disabled=!scopes.includes("video.upload")&&!scopes.includes("video.publish");
-  byId("readiness").textContent="Connected, but not tested. Run Test connection before preparing a video. No video has been sent.";
-  say(m==="sandbox"?"TikTok sandbox connected: test uploads cannot be public. Public posting requires approved production access.":"TikTok production connected. Public visibility depends on TikTok approval and the available privacy choices.");
+  byId("readiness").textContent="Ready to check.";
+  byId("modeNotice").textContent=m==="sandbox"?"Private test · Your test uploads are not public.":"";
+  say("TikTok connected.");
   await loadRecent();
   // No automatic TikTok creator calls or uploads: the next check requires a tap.
  }catch(e){say(e.message);}finally{update();}
@@ -162,8 +163,9 @@ async function init(){
   clerk.addListener?.(s=>{if(s.user?.id!==member){clear();member=null;byId("settings").hidden=true;say("NBL account changed. Return to Pulse and reopen this page.");}});
   const c=await call("configuration");byId("settings").hidden=false;
   for(const o of byId("environment").options)o.disabled=!c[o.value];
+  byId("environmentWrap").hidden=!(c.sandbox&&c.production);
   if(!c.sandbox&&!c.production){byId("connect").disabled=true;say("TikTok is not enabled for this environment. Sandbox credentials are required before review.");return;}
-  byId("environment").value=c.production?"production":"sandbox";
+  byId("environment").value=c.sandbox?"sandbox":"production";
   if(incoming.code||incoming.error){
    const pending=JSON.parse(sessionStorage.getItem("nbl-tiktok-oauth")||"null");sessionStorage.removeItem("nbl-tiktok-oauth");
    if(!pending||pending.member!==member||incoming.state!==pending.state||!c[pending.mode]){say("Authorization state expired. Connect again.");return;}
@@ -209,7 +211,7 @@ for(const id of ["privacy","comment","duet","stitch","commercial","own_brand","p
 byId("commercial").addEventListener("change",()=>{if(!byId("commercial").checked){byId("own_brand").checked=false;byId("paid_brand").checked=false;}update();});
 byId("post").addEventListener("submit",async ev=>{
  ev.preventDefault();if(!preflightPassed||byId("send").disabled||busy||!byId("consent").checked||!byId("file").files?.[0])return;
- const n=gen;busy=true;byId("environment").disabled=true;byId("connect").disabled=true;byId("disconnect").disabled=true;update();postSay("Sending your selected video to TikTok…");
+ const n=gen;busy=true;byId("currentUpload").hidden=false;byId("environment").disabled=true;byId("connect").disabled=true;byId("disconnect").disabled=true;update();postSay("Sending video to TikTok…");
  try{
   const f=new FormData();f.set("file",byId("file").files[0]);f.set("account",account);f.set("kind",byId("kind").value);f.set("duration",String(duration));f.set("title",byId("title").value);f.set("privacy",byId("privacy").value);
   for(const id of ["comment","duet","stitch","commercial","own_brand","paid_brand","consent"])f.set(id,byId(id).checked?"yes":"no");
