@@ -49,15 +49,24 @@ function update(){
  const validFile=!!chosenFile&&["video/mp4","video/quicktime","video/webm"].includes(chosenFile.type)&&chosenFile.size>0&&chosenFile.size<=20*1024*1024;
  byId("send").disabled=busy||!preflightPassed||!account||!validFile||!byId("consent").checked||!Number.isFinite(duration)||duration<=0||(direct&&(!creator||!byId("privacy").value||duration>creator.max_video_post_duration_sec||(byId("commercial").checked&&!byId("own_brand").checked&&!byId("paid_brand").checked)));
 }
+function showCreatorInfo(details){
+ creator=details;
+ byId("creator").textContent="Posting to "+creator.creator_nickname+" (@"+creator.creator_username+") · maximum "+creator.max_video_post_duration_sec+" seconds";
+ byId("privacy").replaceChildren(new Option("Choose privacy",""));
+ const names={PUBLIC_TO_EVERYONE:"Everyone",MUTUAL_FOLLOW_FRIENDS:"Friends",FOLLOWER_OF_CREATOR:"Followers",SELF_ONLY:"Only me"};
+ for(const v of creator.privacy_level_options||[])if(names[v]&&(mode()!=="sandbox"||v==="SELF_ONLY"))byId("privacy").add(new Option(names[v],v));
+ // Sandbox is a real private Direct Post test, not an invitation to publish.
+ // Server independently enforces sandbox_private_only and creator choices.
+ if(mode()==="sandbox"&&Array.from(byId("privacy").options).some(v=>v.value==="SELF_ONLY"))
+  byId("privacy").value="SELF_ONLY";
+ for(const name of ["comment","duet","stitch"]){byId(name).checked=false;byId(name).disabled=!!creator[name+"_disabled"];}
+}
 async function loadCreator(){
- creator=null;update();const n=gen,m=mode();
+ if(creator){showCreatorInfo(creator);update();return;}
+ update();const n=gen,m=mode();
  try{
   const b=await call("creator");if(n!==gen||m!==mode())return;
-  creator=b.creator;byId("creator").textContent="Posting to "+creator.creator_nickname+" (@"+creator.creator_username+") · maximum "+creator.max_video_post_duration_sec+" seconds";
-  byId("privacy").replaceChildren(new Option("Choose privacy",""));
-  const names={PUBLIC_TO_EVERYONE:"Everyone",MUTUAL_FOLLOW_FRIENDS:"Friends",FOLLOWER_OF_CREATOR:"Followers",SELF_ONLY:"Only me"};
-  for(const v of creator.privacy_level_options||[])if(names[v]&&(mode()!=="sandbox"||v==="SELF_ONLY"))byId("privacy").add(new Option(names[v],v));
-  for(const name of ["comment","duet","stitch"]){byId(name).checked=false;byId(name).disabled=!!creator[name+"_disabled"];}
+  showCreatorInfo(b.creator);
  }catch(e){postSay(e.message);}finally{update();}
 }
 async function loadRecent(){
@@ -146,7 +155,7 @@ async function connection(){
   byId("connect").hidden=true;byId("accountOptions").hidden=false;
   byId("disconnect").hidden=false;byId("list").hidden=!scopes.includes("video.list");
   byId("kind").options[0].disabled=!scopes.includes("video.upload");byId("kind").options[1].disabled=!scopes.includes("video.publish");
-  byId("kind").value=scopes.includes("video.upload")?"draft":"direct";
+  byId("kind").value=scopes.includes("video.publish")?"direct":"draft";
   byId("post").hidden=true;preflightPassed=false;
   byId("preflight").disabled=!scopes.includes("video.upload")&&!scopes.includes("video.publish");
   byId("readiness").textContent="Ready to check.";
