@@ -29,6 +29,40 @@ async function call(action,fields={},form=null){
  const b=await r.json().catch(()=>({ok:false,reason:"unreadable_response"}));
  if(!r.ok||!b.ok){const e=Error(String(b.reason||"request_failed").replaceAll("_"," "));e.publish_id=b.publish_id;throw e;}return b;
 }
+
+function deviceShareStatus(message){byId("tiktokDeviceShareStatus").textContent=message;}
+const deviceFile=byId("tiktokDeviceFile"),deviceShareButton=byId("tiktokDeviceShareButton");
+function updateDeviceShare(){
+ const file=deviceFile.files?.[0];
+ const valid=!!file&&file.size>0&&(file.type.startsWith("video/")||/\.(mp4|mov|webm)$/i.test(file.name));
+ deviceShareButton.disabled=!valid||typeof navigator.share!=="function";
+ if(!file)deviceShareStatus("Files stay on your device until you choose where to share them.");
+ else if(!valid)deviceShareStatus("Choose an MP4, MOV or WebM video.");
+ else if(typeof navigator.share!=="function")deviceShareStatus("Device sharing is not available here. Choose Open TikTok upload instead.");
+ else deviceShareStatus("Ready. Choose Share from device, then select TikTok.");
+}
+deviceFile.addEventListener("change",updateDeviceShare);
+deviceShareButton.addEventListener("click",async()=>{
+ const file=deviceFile.files?.[0];
+ if(!file||deviceShareButton.disabled||typeof navigator.share!=="function")return;
+ const payload={files:[file]};
+ if(typeof navigator.canShare==="function"&&!navigator.canShare(payload)){
+  deviceShareStatus("Your browser cannot share this file. Open TikTok upload and choose it there.");
+  return;
+ }
+ deviceShareButton.disabled=true;
+ try{
+  // A native OS share sheet is a user-initiated handoff. It cannot post for
+  // the member, choose a destination, or assert that TikTok published.
+  await navigator.share(payload);
+  deviceShareStatus("Sent to your device's share menu. Finish posting in TikTok.");
+ }catch(error){
+  deviceShareStatus(error?.name==="AbortError"?"Sharing canceled. Nothing posted by Pulse.":
+   "Device sharing was unavailable. Open TikTok upload and choose the video there.");
+ }finally{updateDeviceShare();}
+});
+updateDeviceShare();
+
 function clear(){
  gen++;historyRun++;account="";scopes=[];creator=null;job=null;duration=0;preflightPassed=false;
  byId("connect").hidden=false;byId("accountOptions").hidden=true;byId("currentUpload").hidden=true;
