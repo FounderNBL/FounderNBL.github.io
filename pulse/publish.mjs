@@ -178,6 +178,7 @@ async function instagram(){
 }
 async function tiktok(){
  if(state.locked)return;
+ if(state.tkId){show("tkStatus","This video was already sent to TikTok. Use Check TikTok post before trying again.");return;}
  try{
   const kind=validate(),f=file();
   if(kind!=="video"||!f||f.size>20*1024*1024)throw Error("Choose an MP4/MOV/WebM video under 20 MB for TikTok.");
@@ -247,6 +248,14 @@ async function start(){
  }catch(e){show("shareStatus",errorText(e));locked(true);}
 }
 $("shareFile").addEventListener("change",preview);
+$("shareCaption").addEventListener("input",()=>{
+ state.fbDone=false;
+ if(state.igContainer&&!state.igDone){
+  state.igContainer=null;state.igReady=false;
+  $("shareInstagram").textContent="Prepare Instagram post";
+  show("igStatus","Caption changed. Prepare the Instagram post again.");
+ }
+});
 $("shareFacebook").addEventListener("click",facebook);
 $("shareInstagram").addEventListener("click",instagram);
 $("shareTikTok").addEventListener("click",tiktok);
