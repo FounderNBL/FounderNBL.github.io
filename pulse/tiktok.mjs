@@ -16,8 +16,18 @@ async function call(action,fields={},form=null){
  if(!token||clerk.user?.id!==member||activeMode!==mode())throw Error("Sign in to NBL first.");
  const payload=form||{action,mode:mode(),...fields};
  if(form){form.set("action",action);form.set("mode",mode());}
- const r=await fetch(api,{method:"POST",headers:{authorization:"Bearer "+token,...(form?{}:{"content-type":"application/json"})},body:form||JSON.stringify(payload)});
- const b=await r.json();if(!r.ok||!b.ok){const e=Error(String(b.reason||"request_failed").replaceAll("_"," "));e.publish_id=b.publish_id;throw e;}return b;
+ let r;
+ try{
+  r=await fetch(api,{method:"POST",headers:{authorization:"Bearer "+token,...(form?{}:{"content-type":"application/json"})},body:form||JSON.stringify(payload),cache:"no-store",
+   signal:typeof AbortSignal==="undefined"?undefined:AbortSignal.timeout(form?95000:25000)});
+ }catch(error){
+  const timeout=error?.name==="TimeoutError"||error?.name==="AbortError";
+  throw Error(form
+   ?(timeout?"Upload response timed out. TikTok may still have the video. Check earlier submissions before retrying.":"Upload connection interrupted. Check earlier submissions before retrying.")
+   :(timeout?"TikTok connection check timed out. Try again.":"TikTok network unavailable. Try again."));
+ }
+ const b=await r.json().catch(()=>({ok:false,reason:"unreadable_response"}));
+ if(!r.ok||!b.ok){const e=Error(String(b.reason||"request_failed").replaceAll("_"," "));e.publish_id=b.publish_id;throw e;}return b;
 }
 function clear(){
  gen++;historyRun++;account="";scopes=[];creator=null;job=null;duration=0;preflightPassed=false;
@@ -205,8 +215,17 @@ byId("post").addEventListener("submit",async ev=>{
   for(const id of ["comment","duet","stitch","commercial","own_brand","paid_brand","consent"])f.set(id,byId(id).checked?"yes":"no");
   f.set("branded_consent",byId("consent").checked&&byId("paid_brand").checked?"yes":"no");
   const b=await call("upload",{},f);if(n!==gen)return;job=b.publish_id;byId("check").hidden=false;postSay("TikTok confirmed file upload. Processing is not yet complete.");void loadRecent();byId("consent").checked=false;poll(job,n,0);
- }catch(e){if(n===gen){if(e.publish_id){job=e.publish_id;byId("check").hidden=false;void loadRecent();}postSay(e.message);}}
- finally{busy=false;byId("environment").disabled=false;byId("connect").disabled=false;byId("disconnect").disabled=false;update();}
+ }catch(e){if(n===gen){
+  if(e.publish_id){job=e.publish_id;byId("check").hidden=false;void loadRecent();poll(job,n,0);}
+  else void loadRecent();
+  postSay(e.message+" · Check the earlier TikTok submissions before sending this video again.");
+ }}
+ finally{
+  // Every attempt needs a fresh opt-in; an uncertain response never permits
+  // an accidental second submit of the same video.
+  byId("consent").checked=false;
+  busy=false;byId("environment").disabled=false;byId("connect").disabled=false;byId("disconnect").disabled=false;update();
+ }
 });
 function poll(id,n,i){if(i>=15||n!==gen||job!==id)return;setTimeout(async()=>{if(n!==gen||job!==id)return;try{const b=await call("status",{publish_id:id});if(n!==gen||job!==id)return;const messages={PROCESSING_UPLOAD:"TikTok is processing the upload.",PROCESSING_DOWNLOAD:"TikTok is fetching the video.",SEND_TO_USER_INBOX:"TikTok delivered the video to your inbox; it is NOT publicly posted. Finish it in TikTok. If the notification does not open, publishing remains incomplete.",PUBLISH_COMPLETE:"TikTok confirms the post is published.",FAILED:"TikTok reports the post failed."};postSay((messages[b.status]||b.status)+(b.reason?" · "+b.reason:""));if(!["SEND_TO_USER_INBOX","PUBLISH_COMPLETE","FAILED"].includes(b.status))poll(id,n,i+1);}catch(e){if(n===gen)postSay("Automatic status check unavailable. Use Check posting status.");}},12000);}
 byId("check").addEventListener("click",async()=>{if(!job)return;const n=gen,requestedJob=job;byId("check").disabled=true;try{const b=await call("status",{publish_id:requestedJob});if(n!==gen||job!==requestedJob)return;const messages={PROCESSING_UPLOAD:"TikTok is processing the upload.",PROCESSING_DOWNLOAD:"TikTok is fetching the video.",SEND_TO_USER_INBOX:"TikTok delivered the video to your inbox; it is NOT publicly posted. Finish it in TikTok. If the notification does not open, publishing remains incomplete.",PUBLISH_COMPLETE:"TikTok confirms the post is published.",FAILED:"TikTok reports the post failed."};postSay((messages[b.status]||b.status)+(b.reason?" · "+b.reason:""));}catch(e){postSay(e.message);}finally{byId("check").disabled=false;}});
