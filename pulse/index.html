@@ -207,7 +207,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   </nav>
   <div class="pulse-live" id="pulseLive"><strong>● Go Live</strong>
   <p class="pulse-live-status" id="pulseLiveStatus" role="status" aria-live="polite">Checking Pulse Live…</p>
-  <button id="pulseLiveCheck" type="button" class="btn small">Check real Stream readiness · no broadcast</button><p id="pulseLiveCheckStatus" class="pulse-live-meta" role="status" aria-live="polite">Not checked. This reads Stream health without starting a broadcast.</p>
+  <button id="pulseLiveCheck" type="button" class="btn small">Check Live connection</button><p id="pulseLiveCheckStatus" class="pulse-live-meta" role="status" aria-live="polite">Check your Live connection before starting.</p>
   <div id="pulseLiveAlerts" aria-label="Optional Pulse Live phone notifications">
     <button id="pulseLiveAlertsEnable" type="button" class="btn small">🔔 Notify me when anyone goes live</button>
     <button id="pulseLiveAlertsDisable" type="button" class="btn small" hidden>Turn off Live alerts</button>
@@ -219,8 +219,8 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   <p><span class="pulse-live-badge pulse-live-badge-off" id="pulseLiveBadge" hidden>LIVE</span> <span class="pulse-live-meta" id="pulseLiveViewers" hidden></span> <span class="pulse-live-meta" id="pulseLiveElapsed" hidden></span></p>
   <p class="pulse-live-title" id="pulseLiveTitle" hidden></p>
   <div id="pulseLiveSetup" hidden>
-    <p class="pulse-live-meta">NBL members · 20 free Live minutes each UTC calendar month, no rollover · maximum 5 minutes per broadcast · up to 25 viewers. Two starts per resident per 24 hours. The shared pilot reserve permits up to 120 total starts monthly, subject to budget availability. Founder operations have separate allowances.</p>
-    <p id="pulseLiveStreamOnlyNote" class="pulse-live-meta">Stream Video only. Start Live opens your private backstage preview; press Go Live when ready. Google and Facebook relays are paused for this test.</p>
+    <p class="pulse-live-meta">Members get 20 free Live minutes each month. Each broadcast is up to 5 minutes, with up to 25 viewers.</p>
+    <p id="pulseLiveStreamOnlyNote" class="pulse-live-meta">Preview your camera and microphone privately before going live.</p>
     <div id="pulseLiveDestinationOption" hidden>
       <label for="pulseLiveDestination">Broadcast destination</label>
       <select id="pulseLiveDestination" aria-describedby="pulseLiveDestinationStatus">
@@ -234,10 +234,10 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <label for="pulseLiveTitleInput">Broadcast title</label>
     <input id="pulseLiveTitleInput" type="text" maxlength="140" value="NBL Pulse Live" autocomplete="off">
      <label id="pulseLiveRecordOption" class="pulse-live-check" hidden><input id="pulseLiveRecord" type="checkbox"> Save this Live video (optional)</label>
-    <p id="pulseLiveRecordNote" class="pulse-live-meta" hidden>Founder only. Recording starts after Go Live, may incur Stream recording/storage charges, and can take time to process. Leave unchecked for a live-only broadcast. Earlier broadcasts cannot be saved retroactively.</p>
+    <p id="pulseLiveRecordNote" class="pulse-live-meta" hidden>Saving a recording may incur storage charges. Leave this unchecked for live-only video.</p>
     <label class="pulse-live-check" for="pulseLiveScreenOnly"><input id="pulseLiveScreenOnly" type="checkbox"> Share screen (desktop) — camera OFF</label>
     <label id="pulseLiveScreenMicOption" class="pulse-live-check" for="pulseLiveScreenMic" hidden><input id="pulseLiveScreenMic" type="checkbox"> Include my microphone with screen sharing</label>
-    <p class="pulse-live-meta">Camera and microphone are the normal mode. Start Live asks for needed browser permissions and opens a private backstage preview. You control each device before pressing Go Live. Screen sharing is optional on supported desktops.</p>
+    <p class="pulse-live-meta">Check your camera and microphone in the private preview. Press Go Live when you are ready.</p>
 <details id="pulseLiveBeatsControls" class="ps-live-beats"><summary>LiveBeats · camera effects and my music (optional)</summary>
       <label for="pulseLiveBeatsEffect">Live camera effect</label>
       <select id="pulseLiveBeatsEffect"><option value="none" selected>None · original camera</option><option value="glow">Glow lighting</option><option value="noir">Noir · black and white</option><option value="face">FaceBeats · blush and lip tint (MediaPipe, on-device)</option></select>
@@ -245,7 +245,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       <input type="file" id="pulseLiveBeatsMusic" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4">
       <label for="pulseLiveBeatsMusicVolume">Music volume</label><input type="range" id="pulseLiveBeatsMusicVolume" min="0" max="80" value="20">
       <label class="pulse-live-check"><input type="checkbox" id="pulseLiveBeatsRights"> I own this recording or have permission to broadcast it</label>
-      <p id="pulseLiveBeatsStatus" class="pulse-live-meta" role="status">Choose effects before Start Live. If unavailable, normal Stream camera and microphone stay usable. Background music requires your microphone to be on.</p>
+      <p id="pulseLiveBeatsStatus" class="pulse-live-meta" role="status">Choose effects before starting. Background music requires your microphone to be on.</p>
       </details>
         <button id="pulseLiveStart" type="button" class="pulse-live-primary">Start Live</button>
      <button id="pulseLiveFindRecording" type="button">My saved Live videos</button>
