@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/pulse/pulse-studios.css?v=20261123-free-beats-v2">
 <script defer src="/studio/still-launcher.js?v=20261127-portable-camera-v1"></script>
 <script type="module" src="/pulse/pulse-studios.mjs?v=20261123-free-beats-v1"></script>
-<script type="module" src="/pulse/studios-media.mjs?v=20261123-free-beats-v1"></script>
+<script type="module" src="/pulse/studios-media.mjs?v=20261129-voice-track-v1"></script>
 <script type="module" src="/pulse/still-intake.mjs?v=20261127-customer-v1"></script>
 <script type="module" src="/pulse/pulse-google-insights.mjs?v=20261118-consent-v1"></script>
 <style>
@@ -504,6 +504,12 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <label>End time (seconds) <input id="psVideoEnd" type="number" min=".1" step=".1" value="30"></label>
         <label>Shape <select id="psVideoAspect"><option value="original">Original</option><option value="portrait">Vertical 9:16</option><option value="square">Square</option><option value="landscape">Wide 16:9</option></select></label>
         <label>Caption <input id="psVideoCaption" maxlength="90" placeholder="Optional text on video"></label>
+        <label>Original video sound volume <input id="psVideoOriginalVolume" type="range" min="0" max="100" value="100"></label>
+        <label>VoiceBeats dialogue / narration (optional) <input id="psVideoVoiceFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4"></label>
+        <label>Voice start, seconds after trim begins <input id="psVideoVoiceStart" type="number" min="0" max="60" step=".1" value="0"></label>
+        <label>Voice volume <input id="psVideoVoiceVolume" type="range" min="0" max="100" value="100"></label>
+        <label class="ps-rights"><input type="checkbox" id="psVideoVoiceRights"> I own or have permission to use this dialogue recording</label>
+        <p>Voice plays once, starting at the chosen offset, and stops at the end of the clip. Set original sound to zero to replace it. <a href="/studio/google.html?kind=video#studioVoiceBeats" target="_blank" rel="noopener noreferrer">Founder: generate Beans dialogue</a>.</p>
         <label>Background music (optional, your own or licensed) <input id="psVideoMusicFile" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4"></label>
         <label>Music volume <input id="psVideoMusicVolume" type="range" min="0" max="100" value="25"></label>
         <label class="ps-rights"><input type="checkbox" id="psVideoMusicRights"> I own or have permission to use this video background music</label>
