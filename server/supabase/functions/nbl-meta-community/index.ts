@@ -255,7 +255,7 @@ async function actions(req,user,route){
  }
  if(route==="/review/diagnostics")return json(req,{ok:true,instagram:await instagramReviewDiagnostics(),facebook_oauth_ready:APP_ID===PULSE_APP_ID&&APP_SECRET.length>=16,facebook_connected:!!(await facebookPage(user))});
  if(route==="/facebook/begin")return beginFacebook(req,user);
- if(route==="/facebook/posts"||route==="/facebook/publish"){
+ if(route==="/facebook/posts"||route==="/facebook/publish"||route==="/facebook/media-publish"){
   const page=await facebookPage(user);
   if(!page)return json(req,{ok:false,reason:"facebook_page_not_connected"},409);
   if(route==="/facebook/posts"){
@@ -265,27 +265,55 @@ async function actions(req,user,route){
     ?json(req,{ok:true,page_name:page.name,posts:r.body.data.map(safePagePost)})
     :json(req,{ok:false,reason:"facebook_page_permission_or_token_unavailable"},502);
   }
+
   const message=body.message,link=body.link;
-  if(body.confirm!=="publish"||typeof message!=="string"||!message.trim()||message.length>1500)
+  if(body.confirm!=="publish"||typeof message!=="string"||message.length>1500)
    return json(req,{ok:false,reason:"explicit_confirm_and_message_required"},400);
-  if(typeof link!=="string"||link.length>400)return json(req,{ok:false,reason:"invalid_pulse_link"},400);
-  let target;
-  try{
-   target=new URL(link);
-   if(target.origin!=="https://newbeansland.org"||target.pathname!=="/pulse/"||
-     !/^[A-Za-z0-9._:-]{1,160}$/.test(target.searchParams.get("post")||"")||
-     target.searchParams.size!==1||target.hash)throw Error();
-  }catch{return json(req,{ok:false,reason:"invalid_pulse_link"},400);}
-  // The Page is still the publisher; credit the original verified Pulse user.
+  // Existing Pulse link-sharing stays available, while text-only and
+  // image/video posts can now go directly to the authorized Page.
+  let target=null;
+  if(link!==undefined&&link!==null&&link!==""){
+   if(typeof link!=="string"||link.length>400)return json(req,{ok:false,reason:"invalid_pulse_link"},400);
+   try{
+    target=new URL(link);
+    if(target.origin!=="https://newbeansland.org"||target.pathname!=="/pulse/"||
+      !/^[A-Za-z0-9._:-]{1,160}$/.test(target.searchParams.get("post")||"")||
+      target.searchParams.size!==1||target.hash)throw Error();
+   }catch{return json(req,{ok:false,reason:"invalid_pulse_link"},400);}
+  }
+  const mediaType=route==="/facebook/media-publish"?String(body.media_type||""):"";
+  let mediaURL=null;
+  if(mediaType){
+   if(!["image","video"].includes(mediaType))return json(req,{ok:false,reason:"unsupported_facebook_media"},400);
+   try{
+    mediaURL=new URL(String(body.media_url||""));
+    if(mediaURL.protocol!=="https:"||mediaURL.username||mediaURL.password||
+       mediaURL.port||mediaURL.hash||!mediaURL.hostname.endsWith(".stream-io-cdn.com")||
+       !mediaURL.pathname.startsWith("/")||mediaURL.pathname.length<2)throw Error();
+   }catch{return json(req,{ok:false,reason:"invalid_media_url"},400);}
+  }else if(route==="/facebook/media-publish"){
+   return json(req,{ok:false,reason:"media_required"},400);
+  }
+  if(!message.trim()&&!mediaURL)return json(req,{ok:false,reason:"message_or_media_required"},400);
   const credit="Originally on NBL Pulse · @NBLFounderOfficial";
-  const sharedMessage=message.trim().slice(0,1500-credit.length-2)+"\n\n"+credit;
-  const r=await graph("POST",page.id+"/feed",page.token,{message:sharedMessage,link:target.href});
-  if(!r.ok||typeof r.body?.id!=="string")return json(req,{ok:false,reason:"facebook_publish_rejected"},502);
-  const posted=await graph("GET",String(r.body.id),page.token,{fields:"permalink_url"});
+  const sharedMessage=message.trim().slice(0,1500-credit.length-2)+(message.trim()?"\n\n":"")+credit;
+  const params=mediaType==="image"?{url:mediaURL.href,caption:sharedMessage,published:"true"}:
+   mediaType==="video"?{file_url:mediaURL.href,description:sharedMessage,published:"true"}:
+   {message:sharedMessage,...(target?{link:target.href}:{})};
+  const endpoint=mediaType==="image"?page.id+"/photos":mediaType==="video"?page.id+"/videos":page.id+"/feed";
+  const r=await graph("POST",endpoint,page.token,params);
+  if(!r.ok||typeof r.body?.id!=="string")
+   return json(req,{ok:false,reason:"facebook_publish_rejected"},502);
+  const postId=String(r.body.post_id||r.body.id);
+  const posted=await graph("GET",postId,page.token,{fields:"permalink_url"});
   const url=typeof posted.body?.permalink_url==="string"&&
    /^https:\/\/(?:www\.)?facebook\.com\//.test(posted.body.permalink_url)
     ?posted.body.permalink_url:null;
-  return json(req,{ok:true,published:true,post_id:r.body.id,post_url:url});
+  // Facebook may still process a video after accepting its upload URL.
+  // A Graph id is a real acceptance receipt, not proof the video is playable.
+  return json(req,{ok:true,accepted:true,published:mediaType!=="video",
+   media_type:mediaType||"text",post_id:postId,post_url:url});
+
  }
  if(route==="/instagram/media"||route==="/instagram/comments"||route==="/instagram/reply"){
   const ig=await instagramId();
