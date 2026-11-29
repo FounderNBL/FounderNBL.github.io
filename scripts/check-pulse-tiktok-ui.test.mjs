@@ -122,3 +122,11 @@ test("Pulse Live public surface is not an engineering release note",()=>{
  assert.match(home,/Check Live connection/);
  assert.doesNotMatch(home,/Check real Stream readiness|shared pilot reserve|Google and Facebook relays are paused for this test|only Stream Video|no broadcast/i);
 });
+
+test("private Sandbox test prefers Direct Post without a second creator API call",()=>{
+ assert.match(ui,/byId\("kind"\)\.value=scopes\.includes\("video\.publish"\)\?"direct":"draft"/);
+ assert.match(ui,/if\(creator\)\{showCreatorInfo\(creator\);update\(\);return;\}/);
+ assert.match(ui,/if\(mode\(\)==="sandbox"&&Array\.from\(byId\("privacy"\)\.options\)\.some\(v=>v\.value==="SELF_ONLY"\)\)/);
+ assert.match(ui,/byId\("privacy"\)\.value="SELF_ONLY"/);
+ assert.match(page,/Private test videos won\'t be public/);
+});
