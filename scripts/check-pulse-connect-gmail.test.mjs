@@ -9,7 +9,8 @@ test("Gmail previews belong in Pulse Connect, with existing account consent",()=
  assert.match(account,/inbox.href="\/messenger\/#gmail"/);
  assert.match(account,/operation:"gmail_begin"/);
  assert.match(account,/operation:"gmail_disconnect"/);
- assert.doesNotMatch(account,/operation:"gmail_search"/);
+ assert.match(account,/operation:"gmail_search"/);
+ assert.match(account,/operation:"gmail_read"/);
  assert.match(app,/operation:"gmail_search"/);
  assert.doesNotMatch(app,/operation:"gmail_(?:send|delete|read|begin)"/);
 });

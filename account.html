@@ -446,7 +446,37 @@
             :"Gmail inbox connection is being verified. Signing in with Google does not give Beans access to your mail.";
         gmailCard.append(gmailTitle,gmailInfo);
         if(gmailConnected){
-          const inbox=document.createElement("a");inbox.href="/messenger/#gmail";inbox.textContent="Check emails in Pulse Connect";inbox.className="btn";
+          const lookup=document.createElement("div");lookup.className="row";
+          const query=document.createElement("input");query.type="search";query.placeholder="Search my Gmail";query.maxLength=160;query.setAttribute("aria-label","Search connected Gmail");
+          const search=document.createElement("button");search.type="button";search.textContent="Find emails";
+          const found=document.createElement("div");found.className="fulfillment-list";
+          search.onclick=async()=>{
+            search.disabled=true;found.replaceChildren();nblConnectStatus.textContent="Checking your authorized Gmail…";
+            try{
+              const results=await connectFetch({operation:"gmail_search",query:query.value||"in:inbox"});
+              const emails=Array.isArray(results.messages)?results.messages:[];
+              for(const mail of emails){
+                const item=document.createElement("article");item.className="fulfillment-item";
+                const name=document.createElement("h4");name.textContent=String(mail.subject||"(No subject)");
+                const meta=document.createElement("p");meta.className="fulfillment-meta";
+                meta.textContent=String(mail.from||"")+" · "+String(mail.date||"")+" · "+String(mail.snippet||"");
+                const read=document.createElement("button");read.type="button";read.textContent="Read message";
+                const body=document.createElement("pre");body.style.whiteSpace="pre-wrap";body.style.overflowWrap="anywhere";
+                read.onclick=async()=>{
+                  read.disabled=true;
+                  try{
+                    const full=await connectFetch({operation:"gmail_read",messageId:mail.id});
+                    body.textContent=String(full.message?.body||"No plain text available.").slice(0,6000);
+                  }catch(error){body.textContent=error.message||"Cannot read that email."}
+                  finally{read.disabled=false}
+                };
+                item.append(name,meta,read,body);found.append(item);
+              }
+              nblConnectStatus.textContent=emails.length+" email previews from your connected Gmail. No messages were changed.";
+            }catch(error){nblConnectStatus.textContent=error.message||"Could not read Gmail."}
+            finally{search.disabled=false}
+          };
+          lookup.append(query,search);
           const disconnect=document.createElement("button");disconnect.type="button";disconnect.className="danger";disconnect.textContent="Disconnect Gmail";
           disconnect.onclick=async()=>{
             if(!confirm("Disconnect Gmail from Beans? NBL will delete its stored access tokens."))return;
@@ -454,7 +484,8 @@
             try{await connectFetch({operation:"gmail_disconnect"});await renderConnect();}
             catch(error){nblConnectStatus.textContent=error.message||"Could not disconnect Gmail.";disconnect.disabled=false}
           };
-          gmailCard.append(inbox,disconnect);
+          const inbox=document.createElement("a");inbox.href="/messenger/#gmail";inbox.textContent="Check emails in Pulse Connect";inbox.className="btn";
+          gmailCard.append(inbox,lookup,found,disconnect);
         }else if(gmailProvider?.configured){
           const connect=document.createElement("button");connect.type="button";connect.textContent="Connect my Gmail · Read only";
           connect.onclick=async()=>{
@@ -496,7 +527,7 @@
           const link=document.createElement("a");link.className="button";link.href="/still.html";link.textContent="Manage Canva in Still";card.append(title,details,link);nblConnectApps.append(card);
         }
         nblConnectStatus.textContent=connectParam==="gmail_connected"
-          ?"Your Gmail is connected read-only. Check your emails in Pulse Connect or ask Beans."
+          ?"Your Gmail is connected read-only. You may review your authorized email above."
           :connectParam==="gmail_failed"||connectParam==="gmail_expired"||connectParam==="gmail_cancelled"
             ?"Gmail authorization did not finish. No inbox permission was granted."
           :connectParam==="canva_connected"
