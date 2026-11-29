@@ -52,7 +52,7 @@ test("Every NBL member can recover their own TikTok submissions, without invente
  assert.match(ui,/byId\("recentList"\)/);
  assert.match(ui,/inspectHistory\(entry\.publish_id,button\.textContent\)/);
  assert.doesNotMatch(ui,/job=entry\.publish_id|job=b\.posts\[0\]/);
- assert.match(ui,/c\.production\?"production":"sandbox"/);
+ assert.match(ui,/c\.sandbox\?"sandbox":"production"/);
  assert.match(page,/id="recent" hidden/);
  assert.match(page,/id="recentList"/);
  assert.match(page,/tiktok\.mjs\?v=20261129-clean/);
@@ -94,7 +94,7 @@ test("an actual new send requires authorization, chosen file, valid duration and
  assert.match(ui,/const b=await call\("upload",\{\},f\)/);
  assert.match(page,/No video selected · nothing sent/);
  assert.match(page,/Private test videos won\'t be public/);
- assert.match(page,/Try the TikTok <strong>mobile app<\/strong>/);
+ assert.doesNotMatch(page,/Old TikTok notifications won\'t open|Testing the connection does not prove/);
  assert.doesNotMatch(ui,/postSay\("TikTok confirms the post is published\."\)/);
 });
 
@@ -116,4 +116,9 @@ test("TikTok customer flow hides unavailable production instead of showing disab
  assert.match(page,/id="consent" required/);
  assert.match(page,/value="draft"/);
  assert.match(page,/value="direct"/);
+});
+
+test("Pulse Live public surface is not an engineering release note",()=>{
+ assert.match(home,/Check Live connection/);
+ assert.doesNotMatch(home,/Check real Stream readiness|shared pilot reserve|Google and Facebook relays are paused for this test|only Stream Video|no broadcast/i);
 });
