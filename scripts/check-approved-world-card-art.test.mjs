@@ -35,11 +35,15 @@ test("all five World Cards have equal 4:3 frames and uncropped artwork",()=>{
  assert.match(source,/\.world-card\.official-art:focus-visible\{/);
  assert.match(source,/@media\(max-width:520px\)\{\.world-card\.official-art\{width:100%;max-width:520px/,"Mobile cards should use the available width");
 });
-test("Founder's five homepage destinations preserve the approved order with University last",()=>{
+test("Founder's six homepage destinations preserve the approved order with University last",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
- const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","New Beansland University"];
+ const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","New Beansland University"];
  const actual=grid.split('<h3>').slice(1).map(part=>part.split('</h3>')[0]);
- assert.deepEqual(actual,names,"no extra homepage destinations or reordered cards");
+ assert.deepEqual(actual,names,"six homepage destinations in approved order");
+ assert.match(grid,/class="world-card official-art about-world-card reveal" href="about\.html"/);
+ assert.match(source,/href="governing-maxims\.html"/);
+ assert.match(readFileSync(new URL("../about.html",import.meta.url),"utf8"),/href="governing-maxims\.html"/);
+ assert.ok(existsSync(new URL("../governing-maxims.html",import.meta.url)));
  assert.ok(!grid.includes("The City"),"The City belongs inside Stories, not as a homepage card");
  assert.ok(grid.includes('src="NBL_University.png?v=5fa210ae"'),"University existing art must remain");
  assert.match(grid,/class="world-card official-art reveal" href="https:\/\/nblschool\.com\/"/,"University full artwork must not be cropped");
