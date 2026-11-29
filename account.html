@@ -129,6 +129,17 @@
           <a class="button" href="/pricing.html">See current NBL prices</a>
           <a class="button" href="/pulse/">Visit Pulse</a>
         </div>
+        <details id="nblBankStatement"><summary>Your Beanies statement</summary>
+          <p class="status">Private account activity. Beanies are NBL service credits, not cash deposits.</p>
+          <button type="button" id="nblBankLoadStatement">Load my statement</button>
+          <p id="nblBankStatementStatus" class="status" role="status"></p>
+          <ul id="nblBankStatementRows"></ul>
+          <button type="button" id="nblBankNextStatement" hidden>More entries</button>
+        </details>
+        <details id="nblBankCompany" hidden><summary>NBL company reporting · Founder only</summary>
+          <p class="status" id="nblBankCompanyStatus" role="status"></p>
+          <button type="button" id="nblBankRefreshCompany">Refresh company summary</button>
+        </details>
         <p class="status">Want to subscribe to Beans? Use Membership &amp; billing above. Beans can explain options, but never pays or confirms checkout without you.</p>
       </section>
 
@@ -544,6 +555,78 @@
       }catch(error){nblConnectStatus.textContent=error.message||"NBL Connect is not ready yet."}
     };
 
+    const bankStatement=document.getElementById("nblBankStatement");
+    const bankRows=document.getElementById("nblBankStatementRows");
+    const bankStatus=document.getElementById("nblBankStatementStatus");
+    const bankNext=document.getElementById("nblBankNextStatement");
+    const bankCompany=document.getElementById("nblBankCompany");
+    const bankCompanyStatus=document.getElementById("nblBankCompanyStatus");
+    let bankOffset=0,bankEpoch=0,bankBusy=false;
+    const bankIdentity=()=>String(clerk.user?.id||clerk.session?.user?.id||"");
+    const bankSession=()=>String(clerk.session?.id||"");
+    const clearBank=()=>{
+      bankEpoch++;bankBusy=false;bankOffset=0;bankRows.replaceChildren();
+      bankStatus.textContent="";bankNext.hidden=true;
+      bankCompany.hidden=true;bankCompanyStatus.textContent="";
+    };
+    const bankStillCurrent=(id,sid,epoch)=>Boolean(clerk.isSignedIn&&id&&sid&&bankIdentity()===id&&bankSession()===sid&&id===initializedAccountId&&bankEpoch===epoch);
+    let bankLastSession=bankSession();
+    clerk.addListener?.(()=>{
+      const sid=bankSession();
+      if(!clerk.isSignedIn||bankIdentity()!==initializedAccountId||sid!==bankLastSession)clearBank();
+      bankLastSession=sid;
+    });
+    window.addEventListener("pagehide",clearBank);
+    const bankRead=async(view,offset=0)=>{
+      const id=bankIdentity(),sid=bankSession(),epoch=bankEpoch;
+      const t=await token();
+      if(!t||!bankStillCurrent(id,sid,epoch))throw Error("Account changed.");
+      const url=new URL("https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-bag");
+      url.searchParams.set("view",view);
+      if(view==="statement")url.searchParams.set("offset",String(offset));
+      const response=await fetch(url,{method:"GET",cache:"no-store",headers:{Accept:"application/json",Authorization:"Bearer "+t}});
+      const data=await response.json().catch(()=>({}));
+      if(!bankStillCurrent(id,sid,epoch))throw Error("Account changed.");
+      if(!response.ok||data.ok!==true||data.scope!==(view==="statement"?"own":"company"))throw Error("Report is unavailable.");
+      return data;
+    };
+    const loadBankStatement=async(reset)=>{
+      if(bankBusy)return;
+      const epoch=bankEpoch;
+      bankBusy=true;bankNext.hidden=true;
+      if(reset){bankOffset=0;bankRows.replaceChildren();}
+      bankStatus.textContent="Loading your statement…";
+      try{
+        const data=await bankRead("statement",bankOffset);
+        if(epoch!==bankEpoch)return;
+        if(!Array.isArray(data.entries)||data.unit!=="beanies")throw Error("Statement unavailable.");
+        for(const entry of data.entries){
+          const li=document.createElement("li");
+          li.textContent=[String(entry.createdAt||"").slice(0,10),String(entry.event||"").replaceAll("_"," "),String(entry.bucket||""),String(entry.changeUnits)+" Beanies","balance "+String(entry.balanceAfterUnits)].join(" · ");
+          bankRows.append(li);
+        }
+        bankStatus.textContent=bankRows.children.length?"Your recorded Beanies activity.":"No Beanies transactions recorded.";
+        bankOffset=Number.isSafeInteger(data.nextOffset)?data.nextOffset:0;
+        bankNext.hidden=!bankOffset;
+      }catch{if(epoch===bankEpoch)bankStatus.textContent="Your statement is not available yet.";}
+      finally{if(epoch===bankEpoch)bankBusy=false;}
+    };
+    const loadBankCompany=async()=>{
+      const epoch=bankEpoch;
+      bankCompany.hidden=true;bankCompanyStatus.textContent="";
+      try{
+        const data=await bankRead("company");
+        if(epoch!==bankEpoch)return;
+        const b=data.bag;
+        if(!b||!Number.isSafeInteger(b.walletCount)||!Number.isSafeInteger(b.ledgerEntryCount))return;
+        bankCompanyStatus.textContent=b.walletCount+" wallets · "+b.ledgerEntryCount+" Beanies ledger entries. Treasury: "+(data.treasury?.status==="not_reconciled"?"not yet reconciled":"report unavailable")+". No cash balance is estimated.";
+        bankCompany.hidden=false;
+      }catch{ /* Denied or unavailable: no private details displayed. */ }
+    };
+    document.getElementById("nblBankLoadStatement").addEventListener("click",()=>loadBankStatement(true));
+    bankNext.addEventListener("click",()=>loadBankStatement(false));
+    document.getElementById("nblBankRefreshCompany").addEventListener("click",loadBankCompany);
+    bankStatement.addEventListener("toggle",()=>{if(!bankStatement.open){bankEpoch++;bankBusy=false;bankOffset=0;bankRows.replaceChildren();bankNext.hidden=true;bankStatus.textContent="";}});
     const renderBag=async()=>{
       const status=document.getElementById("nblBagStatus");
       const balance=document.getElementById("nblBagBalance");
@@ -847,7 +930,7 @@
     };
 
     try{
-      await Promise.all([renderSummary(),renderHistory(),renderMembership(),renderDeliveries(),renderConnect(),renderStarterAuto(),renderBag()]);
+      await Promise.all([renderSummary(),renderHistory(),renderMembership(),renderDeliveries(),renderConnect(),renderStarterAuto(),renderBag(),loadBankCompany()]);
       if(checkoutParams.get("checkout")==="success"){
         for(let attempt=0;attempt<3;attempt++){
           await new Promise(resolve=>setTimeout(resolve,1500));
