@@ -5,6 +5,9 @@ on:
     paths:
       - "messenger/firebase-web.js"
       - "messenger/index.html"
+      - "messenger/app.js"
+      - "account.html"
+      - "scripts/check-pulse-connect-gmail.test.mjs"
       - "social-realtime.js"
       - "scripts/check-pulse-connect-realtime.test.mjs"
       - "messenger/FIREBASE_WEB_INTEGRATION.md"
@@ -30,6 +33,8 @@ jobs:
         run: node scripts/check-messenger-separation.mjs
       - name: Verify private realtime recovery
         run: node --test scripts/check-pulse-connect-realtime.test.mjs
+      - name: Verify personal Gmail preview and account isolation
+        run: node --test scripts/check-pulse-connect-gmail.test.mjs
       - name: Explain this offline check
         if: always()
         run: |
