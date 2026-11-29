@@ -42,7 +42,7 @@ test("Studio user interface is in the REAL Pulse profile, composer and live; uni
   for(const id of ["psOpenProfile","psOpenPost","psOpenMenu","pulseStudiosDialog","psPhotoCanvas","psPhotoFile","psFaceDetect","psDownloadPhoto","psUsePost","psUseProfile","psVideoPlayer","psVideoStage","psMusicPlayer","psMusicExport","pulseLiveBeatsControls","pulseLiveBeatsRights"]){
     assert.ok(ids.includes(id),"missing "+id);
   }
-  assert.match(html,/pulse-studios\.mjs\?v=20261123-free-beats-v1/);
+  assert.match(html,/pulse-studios\.mjs\?v=20261129-free-profile/);
   assert.match(html,/studios-media\.mjs\?v=20261123-free-beats-v1/);
   assert.match(html,/pulse-studios\.css\?v=20261123-free-beats-v2/);
   assert.match(css,/\.ps-dialog/);
@@ -69,4 +69,13 @@ test("FaceBeats is opt-in and free Google MediaPipe tracking works locally",()=>
   assert.match(liveHost,/await joinWithoutCapture\(state\.call\)/);
   assert.match(liveHost,/await state\.call\.camera\.enable\(\)/);
   assert.doesNotMatch(live,/getUserMedia\s*\(/,"Camera permissions are owned by original Stream call");
+});
+
+test("Profile editing remains free and optional Still creation uses its existing route",()=>{
+  assert.match(html,/id="psOpenProfile"[^>]*>Edit picture · Free/);
+  assert.match(html,/href="\/still\.html#image-production-title"/);
+  assert.match(html,/No plan, Beanies or AI credits required for basic editing/);
+  assert.match(read("studio/still-library-ui.mjs"),/still_target=profile&still_media=/);
+  assert.match(read("pulse/still-intake.mjs"),/openPulseStudios\(profileRequested\?"profile":"download",kind\)/);
+  assert.match(photo,/modal\.close\(\);\s*\$\("#saveProfileAvatar"\)\?\.focus\(\)/);
 });
