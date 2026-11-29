@@ -19,7 +19,7 @@ function element(id){
  return e;
 }
 async function setup({creatorFail=false}={}){
- const ids=new Map(),calls=[];
+ const ids=new Map(),calls=[],shares=[];
  const $=id=>{if(!ids.has(id))ids.set(id,element(id));return ids.get(id);};
  for(const name of ["environment","kind","post","file","send","consent","settings",
    "preflight","prepare","recent","recentList","historyShell","historyStatus",
@@ -49,7 +49,8 @@ async function setup({creatorFail=false}={}){
  };
  const location={href:"https://newbeansland.org/pulse/tiktok-callback.html",
    pathname:"/pulse/tiktok-callback.html",search:""};
- const context={document,window:{Clerk:clerk},fetch,location,
+ const navigator={share:async payload=>{shares.push(payload);},canShare:payload=>payload.files?.length===1};
+ const context={document,window:{Clerk:clerk},navigator,fetch,location,
    URL,Blob,FormData,Date,Option:class{constructor(name,value){this.name=name;this.value=value;}},
    history:{replaceState(){}},sessionStorage:{getItem(){return null;},removeItem(){}},
    confirm(){return false;},setTimeout(){throw Error("No timers or real polling in preflight");},
@@ -64,7 +65,7 @@ async function setup({creatorFail=false}={}){
  }
  assert.equal($("preflight").disabled,false,
    "Connection should finish: "+$("status").textContent+"; calls="+calls.join(","));
- return {ids,$,calls};
+ return {ids,$,calls,shares};
 }
 test("the existing controller checks connection, expands preparation, and NEVER uploads without a file",async()=>{
  const {ids,$,calls}=await setup();
@@ -104,4 +105,19 @@ test("failed read-only TikTok verification blocks the video form without a send"
  assert.equal($("post").hidden,true);
  assert.equal($("send").disabled,true);
  assert.equal(calls.includes("upload"),false);
+});
+
+test("any member's device handoff shares only after an explicit click and never calls our posting API",async()=>{
+ const {$,calls,shares}=await setup();
+ assert.equal($("tiktokDeviceShareButton").disabled,true,"no file: no share");
+ $("tiktokDeviceFile").files=[{name:"my-video.mp4",type:"video/mp4",size:1024}];
+ $("tiktokDeviceFile").listeners.change();
+ assert.equal($("tiktokDeviceShareButton").disabled,false);
+ assert.equal(shares.length,0,"file selection cannot publish");
+ await $("tiktokDeviceShareButton").listeners.click();
+ assert.equal(shares.length,1,"native share menu opened on explicit click");
+ assert.equal(shares[0].files[0].name,"my-video.mp4");
+ assert.deepEqual(calls.filter(x=>["upload","begin","callback"].includes(x)),[],
+  "device handoff never touches TikTok developer APIs or OpenAI");
+ assert.match($("tiktokDeviceShareStatus").textContent,/Finish posting in TikTok/);
 });
