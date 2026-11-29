@@ -55,7 +55,7 @@ test("Every NBL member can recover their own TikTok submissions, without invente
  assert.match(ui,/c\.production\?"production":"sandbox"/);
  assert.match(page,/id="recent" hidden/);
  assert.match(page,/id="recentList"/);
- assert.match(page,/tiktok\.mjs\?v=20261124-readiness-v2/);
+ assert.match(page,/tiktok\.mjs\?v=20261129-tiktok-recovery/);
  assert.match(ui,/SEND_TO_USER_INBOX:"TikTok delivered the video to your inbox; it is NOT publicly posted/);
  assert.doesNotMatch(ui,/founderOnly|isFounderOnly|FOUNDER_ONLY/);
 });
@@ -96,4 +96,12 @@ test("an actual new send requires authorization, chosen file, valid duration and
  assert.match(page,/Sandbox testing is private/);
  assert.match(page,/Try the TikTok <strong>mobile app<\/strong>/);
  assert.doesNotMatch(ui,/postSay\("TikTok confirms the post is published\."\)/);
+});
+
+test("TikTok upload timeout and uncertain receipt preserve manual recovery",()=>{
+ assert.match(ui,/AbortSignal\.timeout\(form\?95000:25000\)/);
+ assert.match(ui,/Check earlier submissions before retrying/);
+ assert.match(ui,/if\(e\.publish_id\)\{job=e\.publish_id;byId\("check"\)\.hidden=false;void loadRecent\(\);poll\(job,n,0\);\}/);
+ assert.match(ui,/else void loadRecent\(\)/);
+ assert.match(ui,/byId\("consent"\)\.checked=false;\s*busy=false/);
 });
