@@ -64,7 +64,7 @@ assert.match(app, /data-chat-download-messages/);
 assert.ok(!js.includes("openUserProfile("), "The broken embedded Clerk profile action must not be used");
 assert.ok(js.includes('location.assign(ACCOUNT_PORTAL+"/user?redirect_url="+encodeURIComponent(returnUrl));'),
   "Manage connections must navigate to the hosted Clerk profile and back to Messenger");
-assert.ok(app.includes('/messenger/app.js?v=20261129-single-page-scroll'),
+assert.ok(app.includes('/messenger/app.js?v=20261129-gmail-delete-single-scroll'),
   "Pulse Messenger must load the current account and call handler");
 assert.match(js, /accountRequest\("profile"/);
 assert.match(js, /filter\(row=>row\.thread_type==="direct"\)/);
@@ -82,7 +82,7 @@ assert.match(js, /navigator\.clipboard\?\.writeText/);
 assert.ok(js.includes('$("[data-chat-invite]").hidden=true;'), "Account switch must hide prior account welcome");
 assert.match(js, /navigator\.contacts\?\.select/);
 assert.doesNotMatch(app, /type="file"/);
-assert.match(sw, /nbl-messenger-shell-20261109-live-ringing/);
+assert.match(sw, /nbl-messenger-shell-20261129-gmail-delete-single-scroll/);
 assert.match(sw,/messenger\/messenger-skin.css/);
 
 
@@ -180,7 +180,7 @@ assert.match(js,/function needsIphoneHomeScreen\(\)/);
 assert.match(js,/navigator\.standalone===true/);
 assert.match(js,/Add to Home Screen/);
 assert.match(app,/apple-touch-icon/);
-assert.match(app,/app\.js\?v=20261129-single-page-scroll/);
+assert.match(app,/app\.js\?v=20261129-gmail-delete-single-scroll/);
 assert.match(callPage,/id="callSound"/);
 assert.match(callJs,/async function enableRemoteSound\(\)/);
 assert.match(callJs,/await audio\.play\(\)/);
@@ -228,3 +228,8 @@ assert.match(mobileSkin,/\.chat-app\.chat-open \.messages\{[\s\S]*?overflow:visi
 assert.match(mobileSkin,/\.chat-app\.chat-open \.composer\{\s*position:sticky;bottom:0/);
 assert.match(js,/nearPageBottom=mobilePage/);
 assert.doesNotMatch(app,/user-scalable=no|maximum-scale=1(?:[,"]|$)/);
+
+assert.match(js,/message\.sender\?\.userId===actor/,"Own-message controls use verified sender");
+assert.match(js,/action:"delete_message",messageId:message.id,threadId/);
+assert.match(js,/result\.deleted!==true/);
+assert.match(js,/removedOwnMessages\.clear\(\)/);
