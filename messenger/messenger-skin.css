@@ -257,3 +257,35 @@ footer a{color:#eac682}
 .thread-search input:focus{border-color:#dfb774;box-shadow:0 0 0 2px #c7964e30}
 .thread-search input::placeholder{color:#aebaca}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* Mobile Pulse Connect: one native document scroll for the inbox. Do not
+   create a nested scroll trap or require browser zoom to reach controls. */
+@media(max-width:790px){
+  html{scroll-padding-top:76px;overflow-x:clip;overscroll-behavior-y:auto}
+  body{max-width:100%;overflow-x:clip;touch-action:auto}
+  main,.intro,.chat-app,.sidebar,.conversation{min-width:0;max-width:100%}
+  .topbar{min-width:0;max-width:100%;gap:8px}
+  .topbar .brand{min-width:0;overflow-wrap:anywhere}
+  .topbar nav{flex-shrink:1;min-width:0}
+  .intro .userbar{max-width:100%;min-width:0;overflow-wrap:anywhere}
+  .intro .userbar>span,.thread,.thread strong,.thread small{min-width:0;overflow-wrap:anywhere}
+  .chat-app{overflow:visible;height:auto;min-height:0;touch-action:auto}
+  .chat-app:not(.chat-open) .sidebar{
+    height:auto;min-height:0;max-height:none;overflow:visible;
+    overscroll-behavior:auto;touch-action:auto
+  }
+  .sidebar .form-row,.sidebar .notification-actions,.sidebar .thread-search{min-width:0;max-width:100%}
+  .sidebar .notification-actions .btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .chat-app.chat-open .conversation{
+    height:max(300px,calc(100dvh - 146px));min-height:0;max-width:100%;
+    overflow:visible;touch-action:auto
+  }
+  .chat-app.chat-open .messages{
+    flex:1 1 0;min-width:0;min-height:0;max-height:none;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:auto;touch-action:auto;
+    -webkit-overflow-scrolling:touch
+  }
+  .conversation-head,.composer{flex-shrink:0;min-width:0;max-width:100%}
+  .composer textarea{min-width:0;font-size:16px}
+  .thread-search input,.sidebar input,.sidebar select{font-size:16px}
+}
