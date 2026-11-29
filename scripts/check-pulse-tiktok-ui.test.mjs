@@ -16,7 +16,7 @@ test("Existing TikTok backend and member-bound OAuth stay connected",()=>{
  assert.match(page,/name="referrer" content="no-referrer"/);
 });
 test("Video goes directly to TikTok only with explicit consent and creator privacy",()=>{
- assert.match(home,/href="\/pulse\/tiktok-callback\.html"[^>]*>Share to TikTok/);
+ assert.match(home,/href="\/pulse\/publish\.html">Post to Facebook · Instagram · TikTok/);
  assert.match(ui,/f\.set\("file",byId\("file"\)\.files\[0\]\)/);
  assert.match(ui,/f\.set\("kind",byId\("kind"\)\.value\)/);
  assert.match(ui,/for\(const id of \["comment","duet","stitch","commercial","own_brand","paid_brand","consent"\]\)/);

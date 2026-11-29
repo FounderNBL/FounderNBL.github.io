@@ -59,7 +59,7 @@ jobs:
         run: |
           node --check pulse/live.mjs
           node --check pulse/instagram-inbox.mjs
-          node --test scripts/check-pulse-instagram-inbox.test.mjs scripts/check-pulse-live-ig-real-diagnostics.test.mjs scripts/check-pulse-live-alerts.test.mjs
+          node --test scripts/check-pulse-instagram-inbox.test.mjs scripts/check-pulse-live-ig-real-diagnostics.test.mjs scripts/check-pulse-live-alerts.test.mjs scripts/check-pulse-social-publish.test.mjs
       - name: Verify TikTok account preflight cannot upload files or reuse old job status
         run: node --test scripts/check-pulse-tiktok-ui.test.mjs scripts/check-pulse-tiktok-no-upload.test.mjs
       - name: Verify private friend migration and Clerk backend actions

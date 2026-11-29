@@ -1,0 +1,263 @@
+// NBL Pulse posting: existing Clerk, Stream, official Meta and TikTok APIs.
+// Each button is an explicit member action. No provider is marked posted
+// until the actual API returns a receipt. Go Live is deliberately untouched.
+import {FeedsClient} from "https://esm.sh/@stream-io/feeds-client@2.9.0?bundle";
+const ROOT="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/";
+const CLERK_KEY="pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
+const $=id=>document.getElementById(id);
+const state={clerk:null,owner:"",client:null,uploaded:null,source:null,sourceURL:null,tkId:null,tkAccount:null,tkCreator:null,igContainer:null,igReady:false,igDone:false,locked:false,fbDone:false};
+const text=()=> $("shareCaption").value.trim();
+const file=()=> $("shareFile").files?.[0]||null;
+const consent=()=> $("shareConsent").checked;
+function show(id,value){$(id).textContent=value;}
+function errorText(e){return String(e?.message||"Service unavailable").replaceAll("_"," ").slice(0,220);}
+function sameAccount(){return state.clerk?.user?.id===state.owner&&state.clerk?.session;}
+async function token(){
+ if(!sameAccount())throw Error("Sign in to NBL again.");
+ const jwt=await state.clerk.session.getToken();
+ if(!jwt||!sameAccount())throw Error("NBL sign-in expired.");
+ return jwt;
+}
+async function api(slug,action,body,form=null){
+ const auth=await token();
+ const url=ROOT+slug+(action||"");
+ if(form){for(const [key,value] of Object.entries(body||{}))form.set(key,String(value));}
+ const options={method:"POST",headers:{"authorization":"Bearer "+auth,...(form?{}:{"content-type":"application/json"})},
+  body:form||JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(form?100000:25000)};
+ const r=await fetch(url,options);
+ const data=await r.json().catch(()=>({}));
+ if(!sameAccount())throw Error("NBL account changed. Reload this page.");
+ if(!r.ok||data.ok!==true){
+  const err=Error(String(data.reason||"provider_request_failed"));
+  err.publish_id=typeof data.publish_id==="string"?data.publish_id:null;
+  throw err;
+ }
+ return data;
+}
+function currentSignature(){const f=file();return [f?.name||"",f?.size||0,f?.lastModified||0].join(":");}
+function mediaKind(){const f=file();if(!f)return "text";if(f.type.startsWith("image/"))return "image";if(f.type.startsWith("video/"))return "video";return "invalid";}
+function validate(){
+ const f=file(),kind=mediaKind();
+ if(!text()&&!f)throw Error("Add words, a picture, or a video.");
+ if(!consent())throw Error("Confirm you have permission to share this content.");
+ if(text().length>1500)throw Error("Caption is too long.");
+ if(f&&(f.size<1||f.size>40*1024*1024))throw Error("This file must be 40 MB or less.");
+ if(f&&kind==="image"&&!["image/jpeg","image/png","image/webp"].includes(f.type))throw Error("Choose a JPG, PNG or WebP picture.");
+ if(f&&kind==="video"&&!["video/mp4","video/webm","video/quicktime"].includes(f.type))throw Error("Choose an MP4, MOV or WebM video.");
+ return kind;
+}
+function locked(on){
+ state.locked=on;
+ for(const key of ["shareFacebook","shareInstagram","shareTikTok","shareTikTokCheck"]){
+  const b=$(key);if(b&&!b.hidden)b.disabled=on;
+ }
+}
+async function ensureStreamMedia(){
+ const kind=validate();
+ if(kind==="text")return null;
+ const signature=currentSignature();
+ if(state.uploaded?.signature===signature)return state.uploaded.url;
+ const t=await token();
+ const response=await fetch(ROOT+"nbl-stream",{method:"POST",
+  headers:{"authorization":"Bearer "+t,"content-type":"application/json"},cache:"no-store",
+  body:JSON.stringify({action:"session"}),signal:AbortSignal.timeout(15000)});
+ const d=await response.json();
+ if(!response.ok||d.ok!==true||d.user?.id!==state.owner||!d.key||!d.token)
+  throw Error("Pulse media connection unavailable.");
+ const client=new FeedsClient(d.key,{timeout:10000});
+ await client.connectUser({id:d.user.id,name:d.user.name||"NBL member"},d.token);
+ let result;
+ try{
+  const f=file();
+  if(kind==="image"){
+   // Meta's Instagram photo endpoint expects JPEG.
+   const input=f.type==="image/jpeg"?f:await toJpeg(f);
+   result=await client.uploadImage({file:input});
+  }else result=await client.uploadFile({file:f});
+ }finally{await client.disconnectUser?.().catch(()=>{});}
+ const url=new URL(String(result?.file||""));
+ if(url.protocol!=="https:"||!url.hostname.endsWith(".stream-io-cdn.com")||url.username||url.password||url.hash||url.port)
+  throw Error("Pulse media upload was not verified.");
+ state.uploaded={url:url.href,signature};
+ return url.href;
+}
+async function toJpeg(f){
+ const picture=await createImageBitmap(f);
+ try{
+  const canvas=document.createElement("canvas");
+  canvas.width=picture.width;canvas.height=picture.height;
+  if(canvas.width<1||canvas.height<1||canvas.width*canvas.height>28_000_000)throw Error("Image dimensions unsupported.");
+  const ctx=canvas.getContext("2d");if(!ctx)throw Error("Photo conversion unavailable.");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(picture,0,0);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(Error("Photo conversion failed.")),"image/jpeg",0.91));
+  return new File([blob],f.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg"});
+ }finally{picture.close();}
+}
+async function duration(f){
+ const player=document.createElement("video"),url=URL.createObjectURL(f);
+ try{
+  player.preload="metadata";
+  return await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error("Could not read video duration.")),12000);
+   player.onloadedmetadata=()=>{clearTimeout(timer);resolve(player.duration);};
+   player.onerror=()=>{clearTimeout(timer);reject(Error("Video is not playable."));};
+   player.src=url;
+  });
+ }finally{player.removeAttribute("src");player.load();URL.revokeObjectURL(url);}
+}
+function preview(){
+ state.uploaded=null;state.igContainer=null;state.igReady=false;state.igDone=false;state.fbDone=false;state.tkId=null;
+ $("shareInstagram").textContent="Prepare Instagram post";
+ $("shareTikTokCheck").hidden=true;
+ const f=file(),kind=mediaKind();
+ $("sharePreview").hidden=true;$("photoPreview").hidden=true;
+ if(state.sourceURL)URL.revokeObjectURL(state.sourceURL);
+ state.sourceURL=f?URL.createObjectURL(f):null;
+ if(kind==="image"){$("photoPreview").src=state.sourceURL;$("photoPreview").hidden=false;}
+ if(kind==="video"){$("sharePreview").src=state.sourceURL;$("sharePreview").hidden=false;}
+ show("shareFileStatus",!f?"Text-only posts work on Facebook. Instagram needs a photo or video; TikTok accepts private test videos.":f.name);
+}
+async function facebook(){
+ if(state.locked||state.fbDone)return;
+ try{
+  const kind=validate();locked(true);
+  show("fbStatus","Sending to Facebook…");
+  const url=kind==="text"?null:await ensureStreamMedia();
+  const action=kind==="text"?"/facebook/publish":"/facebook/media-publish";
+  const response=await api("nbl-meta-community",action,
+    {confirm:"publish",message:text(),...(url?{media_type:kind,media_url:url}:{})});
+  if(!response.accepted&&!response.published)throw Error("Facebook did not confirm the post.");
+  state.fbDone=true;
+  show("fbStatus",kind==="video"?"Facebook received your video and is processing it.":"Posted to Facebook.");
+  if(response.post_url){
+   const a=document.createElement("a");a.href=response.post_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="View Facebook post";
+   $("fbStatus").append(" ",a);
+  }
+ }catch(e){show("fbStatus","Facebook: "+errorText(e));}
+ finally{locked(false);}
+}
+async function instagram(){
+ if(state.locked||state.igDone)return;
+ try{
+  const kind=validate();
+  if(kind==="text")throw Error("Instagram needs a photo or video with your caption.");
+  locked(true);
+  if(!state.igContainer){
+   show("igStatus","Preparing media on Instagram…");
+   const url=await ensureStreamMedia();
+   const body={confirm:"prepare",caption:text(),...(kind==="video"?{media_type:"REELS",video_url:url}:{image_url:url})};
+   const res=await api("nbl-instagram-connect","/publish/prepare",body);
+   if(!/^\d{6,30}$/.test(String(res.container_id||"")))throw Error("Meta did not issue a media receipt.");
+   state.igContainer=res.container_id;
+   state.igReady=kind==="image";
+   $("shareInstagram").textContent=kind==="image"?"Publish Instagram photo":"Check Reel processing";
+   show("igStatus","Instagram received the media. The final publish is still yours to approve.");
+  }else if(!state.igReady){
+   const res=await api("nbl-instagram-connect","/publish/status",{confirm:"status",creation_id:state.igContainer});
+   if(res.ready===true){
+    state.igReady=true;$("shareInstagram").textContent="Publish Instagram Reel";
+    show("igStatus","Instagram is ready. Tap Publish to finish.");
+   }else if(res.terminal){
+    state.igContainer=null;$("shareInstagram").textContent="Prepare Instagram post";
+    throw Error("Instagram media failed or expired.");
+   }else show("igStatus","Instagram is still processing. Check again.");
+  }else{
+   if(!confirm("Publish this content to the connected NBL Instagram account?"))return;
+   const out=await api("nbl-instagram-connect","/publish/confirm",
+     {confirm:"confirm",creation_id:state.igContainer});
+   if(out.published!==true)throw Error("Instagram did not confirm posting.");
+   state.igDone=true;show("igStatus","Published on Instagram.");
+   $("shareInstagram").textContent="Published on Instagram";
+   if(typeof out.permalink==="string"&&/^https:\/\/(?:www\.)?instagram\.com\//.test(out.permalink)){
+    const a=document.createElement("a");a.href=out.permalink;a.target="_blank";a.rel="noopener noreferrer";a.textContent="View Instagram post";
+    $("igStatus").append(" ",a);
+   }
+  }
+ }catch(e){show("igStatus","Instagram: "+errorText(e));}
+ finally{locked(false);}
+}
+async function tiktok(){
+ if(state.locked)return;
+ if(state.tkId){show("tkStatus","This video was already sent to TikTok. Use Check TikTok post before trying again.");return;}
+ try{
+  const kind=validate(),f=file();
+  if(kind!=="video"||!f||f.size>20*1024*1024)throw Error("Choose an MP4/MOV/WebM video under 20 MB for TikTok.");
+  locked(true);show("tkStatus","Checking the connected TikTok account…");
+  const connected=await api("nbl-tiktok-connect","",{action:"connection",mode:"sandbox"});
+  if(!connected.connected||!connected.scopes?.includes("video.publish"))
+   throw Error("Connect your authorized TikTok test account first.");
+  const creator=await api("nbl-tiktok-connect","",{action:"creator",mode:"sandbox"});
+  if(!creator.creator?.privacy_level_options?.includes("SELF_ONLY"))
+   throw Error("This TikTok account does not allow private posting.");
+  const seconds=await duration(f);
+  if(!Number.isFinite(seconds)||seconds<=0||seconds>creator.creator.max_video_post_duration_sec)
+   throw Error("TikTok does not accept this video duration.");
+  if(!confirm("Post this video privately to your connected TikTok account?"))return;
+  const form=new FormData();
+  for(const [key,val] of Object.entries({account:connected.account_ref,kind:"direct",duration:String(seconds),title:text(),privacy:"SELF_ONLY",consent:"yes",
+    comment:"no",duet:"no",stitch:"no",commercial:"no",own_brand:"no",paid_brand:"no",branded_consent:"no"}))form.set(key,val);
+  form.set("file",f);
+  show("tkStatus","Uploading video to TikTok…");
+  const result=await api("nbl-tiktok-connect","",{action:"upload",mode:"sandbox"},form);
+  if(!result.publish_id)throw Error("TikTok did not return a publishing receipt.");
+  state.tkId=result.publish_id;$("shareTikTokCheck").hidden=false;
+  show("tkStatus","TikTok accepted the upload. Check status to verify the actual post.");
+ }catch(e){
+  if(e.publish_id){state.tkId=e.publish_id;$("shareTikTokCheck").hidden=false;}
+  show("tkStatus","TikTok: "+errorText(e));
+ }finally{locked(false);}
+}
+async function tiktokStatus(){
+ if(!state.tkId||state.locked)return;
+ try{
+  locked(true);
+  const d=await api("nbl-tiktok-connect","",{action:"status",mode:"sandbox",publish_id:state.tkId});
+  const states={PUBLISH_COMPLETE:"TikTok confirms the private post is published.",
+   SEND_TO_USER_INBOX:"TikTok sent your draft to the mobile app; finish it there.",
+   PROCESSING_UPLOAD:"TikTok is processing the upload.",PROCESSING_DOWNLOAD:"TikTok is processing the video.",
+   FAILED:"TikTok reports that the post failed."};
+  show("tkStatus",states[d.status]||"TikTok status: "+String(d.status||"unknown"));
+ }catch(e){show("tkStatus","Status check unavailable: "+errorText(e));}
+ finally{locked(false);}
+}
+async function start(){
+ try{
+  if(!window.Clerk){
+   await new Promise((resolve,reject)=>{
+    const tag=document.createElement("script");tag.src="https://clerk.newbeansland.org/npm/@clerk/clerk-js@6/dist/clerk.browser.js";
+    tag.setAttribute("data-clerk-publishable-key",CLERK_KEY);
+    tag.onload=resolve;tag.onerror=()=>reject(Error("Sign-in could not load."));
+    document.head.append(tag);
+   });
+  }
+  await window.Clerk.load();state.clerk=window.Clerk;
+  state.owner=state.clerk.user?.id||"";
+  if(!sameAccount())throw Error("Sign in to NBL through Pulse to post.");
+  show("shareStatus","Signed in. Choose content and a destination.");
+  state.clerk.addListener?.(a=>{if(a.user?.id!==state.owner){locked(true);show("shareStatus","NBL account changed. Reload this page.");}});
+  try{
+   const fb=await api("nbl-meta-community","/status",{});
+   show("fbStatus",fb.facebook_connected?"Connected: "+String(fb.facebook_page||"Facebook Page"):"Facebook Page not connected. Open Pulse Menu to connect.");
+   show("igStatus",fb.instagram_connected?"NBL Instagram is connected.":"Instagram is not connected to this publisher.");
+  }catch(e){show("fbStatus","Facebook account unavailable: "+errorText(e));show("igStatus","Instagram account unavailable.");}
+  try{
+   const tk=await api("nbl-tiktok-connect","",{action:"connection",mode:"sandbox"});
+   show("tkStatus",tk.connected?"TikTok connected for private posts.":"Connect TikTok for private posts.");
+  }catch(e){show("tkStatus","TikTok account unavailable: "+errorText(e));}
+  locked(false);
+ }catch(e){show("shareStatus",errorText(e));locked(true);}
+}
+$("shareFile").addEventListener("change",preview);
+$("shareCaption").addEventListener("input",()=>{
+ state.fbDone=false;
+ if(state.igContainer&&!state.igDone){
+  state.igContainer=null;state.igReady=false;
+  $("shareInstagram").textContent="Prepare Instagram post";
+  show("igStatus","Caption changed. Prepare the Instagram post again.");
+ }
+});
+$("shareFacebook").addEventListener("click",facebook);
+$("shareInstagram").addEventListener("click",instagram);
+$("shareTikTok").addEventListener("click",tiktok);
+$("shareTikTokCheck").addEventListener("click",tiktokStatus);
+preview();void start();

@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const page=read("pulse/publish.html"),ui=read("pulse/publish.mjs");
+const backend=read("server/supabase/functions/nbl-meta-community/index.ts");
+const home=read("pulse/index.html"),instagram=read("server/supabase/functions/nbl-instagram-connect/index.ts");
+test("all three destinations are discoverable directly from Pulse",()=>{
+ assert.match(home,/href="\/pulse\/publish\.html">Post to Facebook · Instagram · TikTok/);
+ assert.match(home,/href="\/pulse\/publish\.html">Post to social apps/);
+ assert.match(page,/id="shareFacebook"/);assert.match(page,/id="shareInstagram"/);assert.match(page,/id="shareTikTok"/);
+ assert.match(page,/id="shareCaption"/);assert.match(page,/id="shareFile"/);
+ assert.match(page,/id="shareConsent"/);
+ assert.match(page,/src="\/pulse\/publish\.mjs\?v=20261129-multi-v1"/);
+});
+test("Facebook sends text, photo and video through actual Graph API receipts",()=>{
+ assert.match(ui,/facebook\/media-publish/);
+ assert.match(ui,/nbl-meta-community/);
+ assert.match(backend,/page\.id\+"\/photos"/);
+ assert.match(backend,/page\.id\+"\/videos"/);
+ assert.match(backend,/page\.id\+"\/feed"/);
+ assert.match(backend,/facebook\/media-publish/);
+ assert.match(backend,/mediaURL\.hostname\.endsWith\("\.stream-io-cdn\.com"\)/);
+ assert.match(backend,/page\.token/);
+ assert.match(backend,/body\.confirm!=="publish"/);
+ assert.match(backend,/accepted:true,published:mediaType!=="video"/);
+ assert.doesNotMatch(backend,/return json\(req,\{ok:true,accepted:true\}[\s\S]{0,10}/);
+});
+test("Instagram requires a real private media container, readiness and explicit final confirmation",()=>{
+ for(const path of ["/publish/prepare","/publish/status","/publish/confirm"])assert.ok(ui.includes(path));
+ assert.match(instagram,/founderPublish\(req,"prepare"\)/);
+ assert.match(instagram,/founderPublish\(req,"status"\)/);
+ assert.match(instagram,/founderPublish\(req,"confirm"\)/);
+ assert.match(ui,/state\.igContainer=res\.container_id/);
+ assert.match(ui,/if\(!confirm\("Publish this content/);
+ assert.match(ui,/out\.published!==true/);
+ assert.match(ui,/new File\(\[blob\]/);
+});
+test("TikTok direct video posts only use authorized sandbox private account and real provider receipt",()=>{
+ assert.match(ui,/action:"connection",mode:"sandbox"/);
+ assert.match(ui,/action:"creator",mode:"sandbox"/);
+ assert.match(ui,/privacy_level_options\?\.includes\("SELF_ONLY"\)/);
+ assert.match(ui,/privacy:"SELF_ONLY",consent:"yes"/);
+ assert.match(ui,/if\(!result\.publish_id\)throw Error/);
+ assert.match(ui,/state\.tkId=result\.publish_id/);
+ assert.match(ui,/action:"status",mode:"sandbox",publish_id:state\.tkId/);
+ assert.match(ui,/for\(const \[key,value\] of Object\.entries\(body\|\|\{\}\)\)form\.set/);
+});
+test("No auto posts, no Go Live, no credentials, no fake provider success",()=>{
+ assert.doesNotMatch(ui,/STREAM_API_SECRET|NBL_CONNECT_TOKEN_AES_KEY|SERVICE_ROLE_KEY|INSTAGRAM_TOKEN/);
+ assert.doesNotMatch(ui,/nbl-live|go-live|createBroadcast/);
+ assert.match(ui,/state\.owner/);
+ assert.match(ui,/if\(!consent\(\)\)throw Error/);
+ assert.match(ui,/state\.clerk\.addListener/);
+ assert.match(ui,/await api\("nbl-meta-community"/);
+ const result=spawnSync(process.execPath,["--check",new URL("../pulse/publish.mjs",import.meta.url).pathname]);
+ assert.equal(result.status,0,result.stderr.toString());
+});
