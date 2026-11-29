@@ -1,6 +1,6 @@
 // Pulse Studios — MusicBeats & VideoBeats. User-owned local media only.
 // Never uploads, publishes, or starts a paid call.
-import {AUDIO_TYPES,VIDEO_TYPES,STUDIO_LIMITS,validateLocalFile,makeWav,fileToInput} from "./studios-core.mjs";
+import {AUDIO_TYPES,VIDEO_TYPES,STUDIO_LIMITS,validateLocalFile,makeWav,fileToInput,voiceTrackWindow} from "./studios-core.mjs";
 const $=s=>document.querySelector(s);
 const btn=id=>$(id);
 const state={audio:null,beat:null,video:null,videoUrl:null,audioUrl:null,beatUrl:null,audioBuffer:null,beatBuffer:null,busy:false};
@@ -83,7 +83,7 @@ async function exportVideo(){
   const [w,h]=sizeForVideo(video,$("#psVideoAspect")?.value||"original");
   const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;const ctx=canvas.getContext("2d");
   if(!ctx)throw Error("Video canvas is unavailable.");
-  let animation=0,audioContext=null,musicSource=null,recorder=null,stopped=false;
+  let animation=0,audioContext=null,musicSource=null,voiceSource=null,voiceWindow=null,recorder=null,stopped=false;
   const draw=()=>{if(stopped)return;drawVideoFrame(ctx,video,w,h,$("#psVideoCaption")?.value);animation=requestAnimationFrame(draw);};
   const output=canvas.captureStream(24),chunks=[];
   try{
@@ -92,7 +92,17 @@ async function exportVideo(){
     const dest=audioContext.createMediaStreamDestination();
     // Recorded audio: local video soundtrack (not the speaker output).
     const source=audioContext.createMediaElementSource(video);
-    source.connect(dest);source.connect(audioContext.destination);
+    const originalGain=audioContext.createGain();originalGain.gain.value=Math.max(0,Math.min(1,num("#psVideoOriginalVolume",100)/100));source.connect(originalGain);originalGain.connect(dest);originalGain.connect(audioContext.destination);
+    const voiceFile=$("#psVideoVoiceFile")?.files?.[0];
+    if(voiceFile){
+      if(!$("#psVideoVoiceRights")?.checked)throw Error("Confirm you have permission to use the dialogue recording.");
+      validateLocalFile(voiceFile,AUDIO_TYPES,STUDIO_LIMITS.audioBytes);
+      const voiceBuffer=await audioContext.decodeAudioData(await voiceFile.arrayBuffer());
+      voiceWindow=voiceTrackWindow(span,num("#psVideoVoiceStart"),voiceBuffer.duration);
+      voiceSource=audioContext.createBufferSource();voiceSource.buffer=voiceBuffer;voiceSource.loop=false;
+      const voiceGain=audioContext.createGain();voiceGain.gain.value=Math.min(1,Math.max(0,num("#psVideoVoiceVolume",100)/100));
+      voiceSource.connect(voiceGain).connect(dest);
+    }
     const musicFile=$("#psVideoMusicFile")?.files?.[0];
     if(musicFile){
       if(!$("#psVideoMusicRights")?.checked)throw Error("Confirm you own or have permission to use this background music.");
@@ -106,8 +116,9 @@ async function exportVideo(){
     recorder=new MediaRecorder(output,{mimeType:mime,videoBitsPerSecond:2200000});
     recorder.addEventListener("dataavailable",e=>{if(e.data?.size)chunks.push(e.data);});
     const finished=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(Error("Video encoding failed."));});
-    recorder.start(1000);musicSource?.start();
     await audioContext.resume();
+    recorder.start(1000);musicSource?.start();
+    if(voiceSource&&voiceWindow)voiceSource.start(audioContext.currentTime+voiceWindow.offset,0,voiceWindow.duration);
     await video.play();
     notice("#psVideoStatus","Exporting video locally…");
     const deadline=Date.now()+Math.min(90,span*3+15)*1000;
@@ -124,6 +135,7 @@ async function exportVideo(){
     stopped=true;cancelAnimationFrame(animation);video.pause();
     if(recorder?.state==="recording")recorder.stop();
     try{musicSource?.stop();}catch{}
+    try{voiceSource?.stop();}catch{}
     output.getTracks().forEach(track=>track.stop());
     if(audioContext){try{await audioContext.close();}catch{}}
     // An HTMLMediaElement can have one MediaElementAudioSourceNode for life.

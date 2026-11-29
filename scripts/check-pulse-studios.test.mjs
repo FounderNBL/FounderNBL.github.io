@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {aspectFor,outputSize,coverGeometry,makeWav,validateLocalFile,IMAGE_TYPES,STUDIO_LIMITS} from "../pulse/studios-core.mjs";
+import {aspectFor,outputSize,coverGeometry,makeWav,validateLocalFile,IMAGE_TYPES,STUDIO_LIMITS,voiceTrackWindow} from "../pulse/studios-core.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const html=read("pulse/index.html"),photo=read("pulse/pulse-studios.mjs"),media=read("pulse/studios-media.mjs"),live=read("pulse/studios-live.mjs"),liveHost=read("pulse/live.mjs"),css=read("pulse/pulse-studios.css");
 test("PhotoBeats framing exports real square, portrait and landscape pixel dimensions",()=>{
@@ -43,7 +43,7 @@ test("Studio user interface is in the REAL Pulse profile, composer and live; uni
     assert.ok(ids.includes(id),"missing "+id);
   }
   assert.match(html,/pulse-studios\.mjs\?v=20261123-free-beats-v1/);
-  assert.match(html,/studios-media\.mjs\?v=20261123-free-beats-v1/);
+  assert.match(html,/studios-media\.mjs\?v=20261129-voice-track-v1/);
   assert.match(html,/pulse-studios\.css\?v=20261123-free-beats-v2/);
   assert.match(css,/\.ps-dialog/);
   assert.ok(html.indexOf('id="pulseLiveBeatsControls"')<html.indexOf('id="pulseLiveStart"'),"Set live effects BEFORE starting Stream");
@@ -70,3 +70,5 @@ test("FaceBeats is opt-in and free Google MediaPipe tracking works locally",()=>
   assert.match(liveHost,/await state\.call\.camera\.enable\(\)/);
   assert.doesNotMatch(live,/getUserMedia\s*\(/,"Camera permissions are owned by original Stream call");
 });
+
+test("VoiceBeats uses local one-shot dialogue with trim-relative timing and explicit rights",()=>{assert.deepEqual(voiceTrackWindow(8,2,12),{offset:2,duration:6});assert.deepEqual(voiceTrackWindow(8,0,3),{offset:0,duration:3});for(const a of [[8,8,1],[8,-1,1],[61,0,2],[8,0,0]])assert.throws(()=>voiceTrackWindow(...a));assert.match(media,/voiceSource\.loop=false/);assert.match(media,/voiceSource\.start\(audioContext\.currentTime\+voiceWindow\.offset,0,voiceWindow\.duration\)/);assert.match(media,/psVideoVoiceRights/);assert.match(media,/psVideoOriginalVolume/);for(const id of ["psVideoVoiceFile","psVideoVoiceStart","psVideoVoiceVolume","psVideoVoiceRights","psVideoOriginalVolume"])assert.ok(html.includes('id="'+id+'"'));});

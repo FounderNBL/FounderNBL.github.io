@@ -44,3 +44,9 @@ export function fileToInput(input,file){
   input.files=transfer.files;
   input.dispatchEvent(new Event("change",{bubbles:true}));
 }
+
+// Voice timing is relative to the selected video trim, never loop dialogue.
+export function voiceTrackWindow(span,offset,duration){
+ if(![span,offset,duration].every(Number.isFinite)||span<=0||span>STUDIO_LIMITS.maxVideoSeconds||offset<0||offset>=span||duration<=0)throw Error("Choose a voice start within the video trim.");
+ return {offset,duration:Math.min(duration,span-offset)};
+}
