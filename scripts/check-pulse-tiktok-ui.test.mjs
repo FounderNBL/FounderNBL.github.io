@@ -109,7 +109,7 @@ test("TikTok upload timeout and uncertain receipt preserve manual recovery",()=>
 test("TikTok customer flow hides unavailable production instead of showing disabled internal options",()=>{
  assert.match(page,/id="environmentWrap" hidden/);
  assert.match(ui,/byId\("environmentWrap"\)\.hidden=!\(c\.sandbox&&c\.production\)/);
- assert.match(ui,/byId\("environment"\)\.value=c\.sandbox\?"sandbox":"production"/);
+ assert.match(ui,/byId\("environment"\)\.value=c\.production\?"production":"sandbox"/);
  assert.match(page,/id="accountOptions" hidden/);
  assert.match(page,/id="currentUpload" hidden/);
  assert.doesNotMatch(page,/TikTok environment|No video has been sent by this check|Old TikTok notifications won't open|production access|upload endpoint|provider status/i);
