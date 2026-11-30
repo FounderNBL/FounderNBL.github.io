@@ -42,6 +42,7 @@ async function refresh(){
       }));
       if(item.kind==="image"){
         row.append(link("Edit in Pulse", "/pulse/?still_media="+encodeURIComponent(item.id)));
+        row.append(link("Use as Pulse profile picture · Free", "/pulse/?still_target=profile&still_media="+encodeURIComponent(item.id)));
         row.append(link("Advanced editor", "/studio/still-editor.html?still_media="+encodeURIComponent(item.id)));
       }else if(item.kind==="project"){
         row.append(link("Reopen layered project", "/studio/still-editor.html?still_media="+encodeURIComponent(item.id)));
