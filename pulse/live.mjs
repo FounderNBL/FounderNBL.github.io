@@ -489,6 +489,7 @@ async function joinAsWebRtcViewer(callId) {
     show("#pulseLiveViewer", true); // Otherwise all WebRTC tracks are in a hidden parent.
     startSoundWatch();
     state.sub = state.call.state.participants$.subscribe(renderViewerParticipants);
+    showError(""); // A successful, visible viewer retry clears the previous join error.
   } catch (error) {
     await teardownStream(); // Clean up failed joins instead of holding an invisible paid slot.
     throw error;
