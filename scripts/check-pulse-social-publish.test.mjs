@@ -6,13 +6,14 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const page=read("pulse/publish.html"),ui=read("pulse/publish.mjs");
 const backend=read("server/supabase/functions/nbl-meta-community/index.ts");
 const home=read("pulse/index.html"),instagram=read("server/supabase/functions/nbl-instagram-connect/index.ts");
-test("all three destinations are discoverable directly from Pulse",()=>{
- assert.match(home,/href="\/pulse\/publish\.html">Post to Facebook · Instagram · TikTok/);
+const x=read("server/supabase/functions/nbl-x-connect/index.ts");
+test("all four destinations are discoverable directly from Pulse",()=>{
+ assert.match(home,/href="\/pulse\/publish\.html">Post to Facebook · Instagram · TikTok · X/);
  assert.match(home,/href="\/pulse\/publish\.html">Post to social apps/);
- assert.match(page,/id="shareFacebook"/);assert.match(page,/id="shareInstagram"/);assert.match(page,/id="shareTikTok"/);
+ assert.match(page,/id="shareFacebook"/);assert.match(page,/id="shareInstagram"/);assert.match(page,/id="shareTikTok"/);assert.match(page,/id="shareX"/);assert.match(page,/id="connectX"/);
  assert.match(page,/id="shareCaption"/);assert.match(page,/id="shareFile"/);
  assert.match(page,/id="shareConsent"/);
- assert.match(page,/src="\/pulse\/publish\.mjs\?v=20261129-member-publish-v1"/);
+ assert.match(page,/src="\/pulse\/publish\.mjs\?v=20261130-x-text-v1"/);
 });
 test("Facebook sends text, photo and video through actual Graph API receipts",()=>{
  assert.match(ui,/facebook\/media-publish/);
@@ -74,3 +75,36 @@ test("No auto posts, no Go Live, no credentials, no fake provider success",()=>{
  assert.match(read("pulse/tiktok.mjs"),/value=c\.production\?"production":"sandbox"/);
  assert.match(page,/id="connectMeta"/);
  });
+
+test("X uses member-owned OAuth PKCE, encrypted credentials and explicit actual API publishing",()=>{
+ assert.match(ui,/api\("nbl-x-connect","",\{action:"configuration"\}\)/);
+ assert.match(ui,/async function xConnect\(/);
+ assert.match(ui,/async function xPost\(/);
+ assert.match(ui,/async function xDisconnect\(/);
+ assert.match(ui,/if\(!confirm\("Publish this text to your connected X account/);
+ assert.match(ui,/result\.published!==true/);
+ assert.match(ui,/state\.xDone=true/);
+ assert.match(x,/code_challenge_method:"S256"/);
+ assert.match(x,/nbl_connect_oauth_states/);
+ assert.match(x,/\.eq\("provider","x"\)/);
+ assert.match(x,/\.is\("consumed_at",null\)/);
+ assert.match(x,/seal\(grant\.access_token\)/);
+ assert.match(x,/\.eq\("clerk_user_id",owner\)/);
+ assert.match(x,/await jwtVerify\(/);
+ assert.match(x,/path\.endsWith\("\/nbl-x-connect\/callback"\)/);
+ assert.match(x,/await xApi\("POST","\/2\/tweets",auth\.token,\{text\}\)/);
+ assert.match(x,/payload\?\.confirm!=="publish"/);
+ assert.match(x,/x_media_not_supported_yet/);
+ assert.match(x,/redirect:"error"/);
+ assert.match(x,/x_post_status_unknown_do_not_retry_blindly/);
+ assert.doesNotMatch(ui,/NBL_PULSE_X_CLIENT_SECRET|NBL_CONNECT_TOKEN_AES_KEY|SUPABASE_SERVICE_ROLE_KEY/);
+ assert.doesNotMatch(x,/console\.log\(/);
+});
+test("X provider shares existing connection tables and requires encrypted PKCE",()=>{
+ const migration=read("server/supabase/migrations/20261130_pulse_x_oauth_provider.sql");
+ assert.match(migration,/nbl_connected_accounts_provider_check/);
+ assert.match(migration,/nbl_connect_oauth_states_provider_check/);
+ assert.match(migration,/nbl_connect_sensitive_pkce_check/);
+ assert.match(migration,/pkce_verifier_ciphertext IS NOT NULL/);
+ assert.doesNotMatch(migration,/CREATE TABLE/i);
+});
