@@ -1,11 +1,11 @@
-// NBL Pulse posting: existing Clerk, Stream, official Meta and TikTok APIs.
+// NBL Pulse posting: existing Clerk, Stream, official Meta, TikTok and X APIs.
 // Each button is an explicit member action. No provider is marked posted
 // until the actual API returns a receipt. Go Live is deliberately untouched.
 import {FeedsClient} from "https://esm.sh/@stream-io/feeds-client@2.9.0?bundle";
 const ROOT="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/";
 const CLERK_KEY="pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
 const $=id=>document.getElementById(id);
-const state={clerk:null,owner:"",client:null,uploaded:null,source:null,sourceURL:null,tkId:null,tkAccount:null,tkCreator:null,igContainer:null,igReady:false,igDone:false,locked:false,fbDone:false,official:false,fbConnected:false,igConnected:false,igReceipt:null,tkConnected:false,tkProduction:false,signedIn:false,metaLoginReady:false};
+const state={clerk:null,owner:"",client:null,uploaded:null,source:null,sourceURL:null,tkId:null,tkAccount:null,tkCreator:null,igContainer:null,igReady:false,igDone:false,locked:false,fbDone:false,official:false,fbConnected:false,igConnected:false,igReceipt:null,tkConnected:false,tkProduction:false,signedIn:false,metaLoginReady:false,xConnected:false,xConfigured:false,xDone:false,xAccount:null};
 const text=()=> $("shareCaption").value.trim();
 const file=()=> $("shareFile").files?.[0]||null;
 const consent=()=> $("shareConsent").checked;
@@ -50,10 +50,12 @@ function validate(){
 }
 function locked(on){
  state.locked=on;
- for(const key of ["shareFacebook","shareInstagram","shareTikTok","shareTikTokCheck"]){
-  const b=$(key);if(b&&!b.hidden)b.disabled=on||!sameAccount()||(key==="shareFacebook"&&!state.fbConnected)||(key==="shareInstagram"&&!state.igConnected)||(key==="shareTikTok"&&!state.tkConnected&&!state.tkProduction);
+ for(const key of ["shareFacebook","shareInstagram","shareTikTok","shareTikTokCheck","shareX"]){
+  const b=$(key);if(b&&!b.hidden)b.disabled=on||!sameAccount()||(key==="shareFacebook"&&!state.fbConnected)||(key==="shareInstagram"&&!state.igConnected)||(key==="shareTikTok"&&!state.tkConnected&&!state.tkProduction)||(key==="shareX"&&!state.xConnected||state.xDone);
  }
  $("connectMeta").disabled=on||!sameAccount()||!state.metaLoginReady;
+ $("connectX").disabled=on||!sameAccount()||!state.xConfigured;
+ $("disconnectX").disabled=on||!sameAccount()||!state.xConnected;
  for(const key of ["shareCaption","shareFile","shareConsent"])$(key).disabled=on||!sameAccount();
 }
 async function ensureStreamMedia(){
@@ -110,7 +112,7 @@ async function duration(f){
  }finally{player.removeAttribute("src");player.load();URL.revokeObjectURL(url);}
 }
 function preview(){
- state.uploaded=null;state.igContainer=null;state.igReceipt=null;state.igReady=false;state.igDone=false;state.fbDone=false;state.tkId=null;
+ state.uploaded=null;state.igContainer=null;state.igReceipt=null;state.igReady=false;state.igDone=false;state.fbDone=false;state.tkId=null;state.xDone=false;
  $("shareInstagram").textContent="Prepare Instagram post";
  $("shareTikTokCheck").hidden=true;
  const f=file(),kind=mediaKind();
@@ -119,7 +121,7 @@ function preview(){
  state.sourceURL=f?URL.createObjectURL(f):null;
  if(kind==="image"){$("photoPreview").src=state.sourceURL;$("photoPreview").hidden=false;}
  if(kind==="video"){$("sharePreview").src=state.sourceURL;$("sharePreview").hidden=false;}
- show("shareFileStatus",!f?"Text-only posts work on Facebook. Instagram needs a photo or video; TikTok supports video through its connected posting flow.":f.name);
+ show("shareFileStatus",!f?"Text-only posts work on Facebook and X. Instagram needs a photo or video; TikTok supports video through its connected posting flow.":f.name);
 }
 async function facebook(){
  if(state.locked||state.fbDone)return;
@@ -227,6 +229,51 @@ async function tiktokStatus(){
  }catch(e){show("tkStatus","Status check unavailable: "+errorText(e));}
  finally{locked(false);}
 }
+async function xPost(){
+ if(state.locked||state.xDone)return;
+ try{
+  validate();
+  if(file())throw Error("X supports text-only posting in Pulse right now. Remove the photo or video.");
+  const words=text();
+  if(!words||[...words].length>280)throw Error("X text must be 1–280 characters.");
+  if(!state.xConnected)throw Error("Connect your X account first.");
+  if(!confirm("Publish this text to your connected X account? X may charge API credits."))return;
+  locked(true);show("xStatus","Sending to X…");
+  const result=await api("nbl-x-connect","",{action:"publish",confirm:"publish",text:words});
+  if(result.published!==true||!/^\\d{1,30}$/.test(String(result.post_id||"")))throw Error("X did not confirm the post.");
+  state.xDone=true;
+  show("xStatus","Published to X.");
+  if(typeof result.post_url==="string"&&/^https:\/\/x\.com\/i\/web\/status\/\d{1,30}$/.test(result.post_url)){
+   const a=document.createElement("a");a.href=result.post_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="View X post";
+   $("xStatus").append(" ",a);
+  }
+ }catch(e){show("xStatus","X: "+errorText(e));}
+ finally{locked(false);}
+}
+async function xConnect(){
+ if(state.locked||!sameAccount()||!state.xConfigured)return;
+ try{
+  locked(true);show("xStatus","Opening X authorization…");
+  const result=await api("nbl-x-connect","",{action:"begin"});
+  const u=new URL(result.authorization_url);
+  if(u.protocol!=="https:"||u.hostname!=="x.com"||u.pathname!=="/i/oauth2/authorize")throw Error("Unexpected X authorization address.");
+  location.assign(u.href);
+ }catch(e){show("xStatus","X: "+errorText(e));locked(false);}
+}
+async function xDisconnect(){
+ if(state.locked||!state.xConnected||!sameAccount())return;
+ if(!confirm("Disconnect this X account from Pulse? Existing X posts remain on X."))return;
+ try{
+  locked(true);
+  const r=await api("nbl-x-connect","",{action:"disconnect",confirm:"disconnect"});
+  if(r.disconnected!==true)throw Error("X did not confirm the disconnection.");
+  state.xConnected=false;state.xAccount=null;state.xDone=false;
+  $("disconnectX").hidden=true;$("connectX").textContent="Connect X account";
+  show("xStatus","X account disconnected. Posts already on X were not deleted.");
+ }catch(e){show("xStatus","X: "+errorText(e));}
+ finally{locked(false);}
+}
+
 async function start(){
  try{
   if(!window.Clerk){
@@ -243,7 +290,7 @@ async function start(){
   show("shareStatus","Signed in. Choose content and a destination.");
   const returned=new URL(location.href).searchParams.get("facebook_connect");
   if(returned){history.replaceState(null,"",location.pathname);if(returned==="select_one_managed_page")show("shareStatus","Meta returned multiple Pages or no eligible Page. Reconnect and select one Page you manage.");else if(returned!=="connected")show("shareStatus","Meta connection: "+returned.replaceAll("_"," "));}
-  state.clerk.addListener?.(a=>{if(a.user?.id!==state.owner){state.fbConnected=false;state.igConnected=false;state.tkConnected=false;state.tkProduction=false;state.igReceipt=null;state.igContainer=null;state.tkId=null;locked(true);show("shareStatus","NBL account changed. Reload this page.");}});
+  state.clerk.addListener?.(a=>{if(a.user?.id!==state.owner){state.fbConnected=false;state.igConnected=false;state.tkConnected=false;state.tkProduction=false;state.igReceipt=null;state.igContainer=null;state.tkId=null;state.xConnected=false;state.xConfigured=false;state.xDone=false;state.xAccount=null;locked(true);show("shareStatus","NBL account changed. Reload this page.");}});
   try{
    let fb=await api("nbl-meta-community","/member/status",{});
    state.official=fb.is_founder===true;
@@ -267,12 +314,27 @@ async function start(){
     show("tkStatus",tk.connected?"TikTok connected for private posts.":"TikTok private testing is available to authorized test accounts; public access depends on TikTok approval.");
    }else show("tkStatus","TikTok connection is not available from the provider.");
   }catch(e){show("tkStatus","TikTok account unavailable: "+errorText(e));}
+  try{
+   const connected=new URL(location.href).searchParams.get("x_connect");
+   if(connected){
+    history.replaceState(null,"",location.pathname);
+    show("xStatus",connected==="connected"?"X authorization received. Checking your linked account…":"X connection: "+connected.replaceAll("_"," "));
+   }
+   const x=await api("nbl-x-connect","",{action:"configuration"});
+   state.xConfigured=x.configured===true;
+   state.xConnected=x.connected===true;
+   state.xAccount=typeof x.account==="string"?x.account:null;
+   $("disconnectX").hidden=!state.xConnected;
+   $("connectX").textContent=state.xConnected?"Reconnect/change X account":"Connect X account";
+   show("xStatus",state.xConnected?"Connected: "+(state.xAccount||"X account")+". Text posts are ready.":
+    state.xConfigured?"Connect your own X account to post text.":"X posting needs the NBL X developer app credentials.");
+  }catch(e){show("xStatus","X account unavailable: "+errorText(e));}
   locked(false);
  }catch(e){show("shareStatus",errorText(e));locked(true);}
 }
 $("shareFile").addEventListener("change",preview);
 $("shareCaption").addEventListener("input",()=>{
- state.fbDone=false;
+ state.fbDone=false;state.xDone=false;
  if(state.igContainer&&!state.igDone){
   state.igContainer=null;state.igReady=false;
   $("shareInstagram").textContent="Prepare Instagram post";
@@ -291,4 +353,7 @@ $("shareFacebook").addEventListener("click",facebook);
 $("shareInstagram").addEventListener("click",instagram);
 $("shareTikTok").addEventListener("click",tiktok);
 $("shareTikTokCheck").addEventListener("click",tiktokStatus);
+$("shareX").addEventListener("click",xPost);
+$("connectX").addEventListener("click",xConnect);
+$("disconnectX").addEventListener("click",xDisconnect);
 preview();void start();
