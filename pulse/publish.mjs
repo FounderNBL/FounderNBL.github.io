@@ -240,7 +240,7 @@ async function xPost(){
   if(!confirm("Publish this text to your connected X account? X may charge API credits."))return;
   locked(true);show("xStatus","Sending to X…");
   const result=await api("nbl-x-connect","",{action:"publish",confirm:"publish",text:words});
-  if(result.published!==true||!/^\\d{1,30}$/.test(String(result.post_id||"")))throw Error("X did not confirm the post.");
+  if(result.published!==true||!/^[0-9]{1,30}$/.test(String(result.post_id||"")))throw Error("X did not confirm the post.");
   state.xDone=true;
   show("xStatus","Published to X.");
   if(typeof result.post_url==="string"&&/^https:\/\/x\.com\/i\/web\/status\/\d{1,30}$/.test(result.post_url)){
