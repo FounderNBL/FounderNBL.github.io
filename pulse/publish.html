@@ -23,7 +23,7 @@
 .note{color:#d5c3e7;font-size:.88rem}
 @media(max-width:650px){#shareActions,.social-picker{grid-template-columns:1fr}#shareActions button{margin:3px 0}}
 </style>
-<script type="module" src="/pulse/publish.mjs?v=20261129-multi-v1"></script>
+<script type="module" src="/pulse/publish.mjs?v=20261129-member-publish-v1"></script>
 </head><body><main>
 <header class="hero"><a class="back" href="/pulse/">← Pulse</a><p class="eyebrow">NBL PULSE</p>
 <h1>Post to your accounts</h1><p>Write a caption, add a photo or video, then choose where to post.</p>
@@ -34,13 +34,15 @@
 <textarea id="shareCaption" rows="4" maxlength="1500" placeholder="Write your post…"></textarea>
 <label for="shareFile">Picture or video (optional)</label>
 <input id="shareFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
-<p id="shareFileStatus" class="note" role="status">Text-only Facebook posts are supported. Instagram needs a photo or video; TikTok currently supports private test videos.</p>
+<p id="shareFileStatus" class="note" role="status">Text-only Facebook posts are supported. Instagram needs a photo or video; TikTok supports video; visibility depends on your authorized account.</p>
 <img id="photoPreview" alt="Selected photo preview" hidden>
 <video id="sharePreview" controls playsinline hidden></video>
 <label><input id="shareConsent" type="checkbox"> I own or have permission to post this content.</label>
 <div class="social-network">
 <h3>Facebook</h3><p id="fbStatus" class="account-status" role="status">Checking connection…</p>
 <button id="shareFacebook" type="button" disabled>Post to Facebook</button>
+<button id="connectMeta" type="button" disabled>Connect your Meta account</button>
+<p class="note">Connect a Page you manage. For Instagram, link your professional Instagram account to that Page. If you manage multiple Pages, select one when granting access.</p>
 </div>
 <div class="social-network">
 <h3>Instagram</h3><p id="igStatus" class="account-status" role="status">Checking connection…</p>
@@ -48,7 +50,7 @@
 </div>
 <div class="social-network">
 <h3>TikTok</h3><p id="tkStatus" class="account-status" role="status">Checking connection…</p>
-<button id="shareTikTok" type="button" disabled>Post privately to TikTok</button>
+<button id="shareTikTok" type="button" disabled>Post to TikTok</button>
 <button id="shareTikTokCheck" type="button" hidden>Check TikTok post</button>
 <a href="/pulse/tiktok-callback.html">Manage TikTok connection</a>
 </div>

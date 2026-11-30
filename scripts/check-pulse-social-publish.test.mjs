@@ -12,7 +12,7 @@ test("all three destinations are discoverable directly from Pulse",()=>{
  assert.match(page,/id="shareFacebook"/);assert.match(page,/id="shareInstagram"/);assert.match(page,/id="shareTikTok"/);
  assert.match(page,/id="shareCaption"/);assert.match(page,/id="shareFile"/);
  assert.match(page,/id="shareConsent"/);
- assert.match(page,/src="\/pulse\/publish\.mjs\?v=20261129-multi-v1"/);
+ assert.match(page,/src="\/pulse\/publish\.mjs\?v=20261129-member-publish-v1"/);
 });
 test("Facebook sends text, photo and video through actual Graph API receipts",()=>{
  assert.match(ui,/facebook\/media-publish/);
@@ -37,7 +37,7 @@ test("Instagram requires a real private media container, readiness and explicit 
  assert.match(ui,/out\.published!==true/);
  assert.match(ui,/new File\(\[blob\]/);
 });
-test("TikTok direct video posts only use authorized sandbox private account and real provider receipt",()=>{
+test("TikTok private test stays private while configured production uses the existing full posting screen",()=>{
  assert.match(ui,/action:"connection",mode:"sandbox"/);
  assert.match(ui,/action:"creator",mode:"sandbox"/);
  assert.match(ui,/privacy_level_options\?\.includes\("SELF_ONLY"\)/);
@@ -57,3 +57,19 @@ test("No auto posts, no Go Live, no credentials, no fake provider success",()=>{
  const result=spawnSync(process.execPath,["--check",new URL("../pulse/publish.mjs",import.meta.url).pathname]);
  assert.equal(result.status,0,result.stderr.toString());
 });
+
+ test("Member publishing uses only owner-bound Page tokens, not official NBL credentials",()=>{
+ assert.match(backend,/path\.startsWith\("\/member\/"\)/);
+ assert.match(backend,/const route=path\.slice\("\/member"\.length\),id=await member\(req\)/);
+ assert.match(backend,/\.eq\("clerk_user_id",user\)\.eq\("provider","facebook"\)/);
+ assert.match(backend,/memberMode\?await memberPage\(user\):await facebookPage\(user\)/);
+ assert.match(backend,/memberInstagram\(page\)/);
+ assert.match(backend,/receiptData\(user,page,ig,id\)/);
+ assert.match(backend,/creation_not_owned/);
+ assert.match(ui,/metaPath\(action\)/);
+ assert.match(ui,/instagramApi\("prepare",body\)/);
+ assert.match(ui,/state\.igReceipt=res\.receipt/);
+ assert.match(ui,/state\.tkProduction=config\.production===true/);
+ assert.match(read("pulse/tiktok.mjs"),/value=c\.production\?"production":"sandbox"/);
+ assert.match(page,/id="connectMeta"/);
+ });
