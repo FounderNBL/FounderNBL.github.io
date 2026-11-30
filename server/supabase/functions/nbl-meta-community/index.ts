@@ -29,7 +29,7 @@ function json(req,data,status=200){
  return new Response(JSON.stringify(data),{status,headers:h});
 }
 function finish(status){return Response.redirect("https://newbeansland.org/pulse/?facebook_connect="+encodeURIComponent(status),303);}
-async function founder(req){
+async function member(req){
  const value=req.headers.get("authorization")||"";
  if(!/^Bearer\s+/.test(value))return null;
  try{
@@ -37,9 +37,17 @@ async function founder(req){
   const {payload}=await jwtVerify(jwt,JWKS,{issuer:ISSUER});
   const id=typeof payload.sub==="string"?payload.sub:"";
   if(!id)return null;
-  const row=await DB.from("nbl_chat_usage_accounts").select("role").eq("clerk_user_id",id).maybeSingle();
-  return !row.error&&row.data?.role==="founder"?id:null;
+  return id;
  }catch{return null;}
+}
+async function isFounderId(id){
+ const row=await DB.from("nbl_chat_usage_accounts").select("role").eq("clerk_user_id",id).maybeSingle();
+ if(row.error)throw Error("account_role_unavailable");
+ return row.data?.role==="founder";
+}
+async function founder(req){
+ const id=await member(req);
+ return id&&await isFounderId(id)?id:null;
 }
 async function key(){
  if(AES_KEY){
@@ -183,7 +191,7 @@ async function ownMedia(id,account){
  const items=r.body.data.filter(m=>numberId(String(m.id||"")));
  return {ok:true,items,idIsMine:id?items.some(m=>String(m.id)===id):undefined};
 }
-async function beginFacebook(req,user){
+async function beginFacebook(req,user,memberMode=false){
  if(APP_ID!==PULSE_APP_ID||APP_SECRET.length<16)
   return json(req,{ok:false,reason:"facebook_oauth_secrets_unavailable"},503);
  const nonce=b64(crypto.getRandomValues(new Uint8Array(32))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
@@ -196,7 +204,7 @@ async function beginFacebook(req,user){
  const u=new URL("https://www.facebook.com/"+API+"/dialog/oauth");
  for(const [k,v] of Object.entries({
   client_id:APP_ID,redirect_uri:CALLBACK,state:nonce,response_type:"code",
-  scope:"pages_show_list,pages_read_engagement,pages_manage_posts,pages_read_user_content"
+  scope:memberMode?"pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish":"pages_show_list,pages_read_engagement,pages_manage_posts,pages_read_user_content"
  }))u.searchParams.set(k,v);
  return json(req,{ok:true,authorization_url:u.toString()});
 }
@@ -226,37 +234,100 @@ async function facebookCallback(req){
   if(typeof long?.access_token==="string")userToken=long.access_token;
   const pages=await graph("GET","me/accounts",userToken,{fields:"id,name,access_token,tasks",limit:"100"});
   if(!pages.ok||!Array.isArray(pages.body?.data))return finish("pages_unavailable");
+  const official=await isFounderId(user);
+  // Owner grants are selected by Meta, never from a browser-supplied Page ID.
+  // The Founder keeps the existing official Page. Other members use only
+  // their own explicitly authorized non-NBL Page, with creation tasks.
   const owned=pages.body.data.filter(p=>
     numberId(String(p.id||""))&&typeof p.access_token==="string"&&
-    /^New Beansland(?:\s*™)?$/i.test(String(p.name||"").trim())&&
-    (!Array.isArray(p.tasks)||p.tasks.includes("CREATE_CONTENT")||p.tasks.includes("MANAGE")));
-  if(owned.length!==1)return finish("official_page_not_found");
+    (official?/^New Beansland(?:\s*™)?$/i.test(String(p.name||"").trim()):!/^New Beansland(?:\s*™)?$/i.test(String(p.name||"").trim()))&&
+    (official?(!Array.isArray(p.tasks)||p.tasks.includes("CREATE_CONTENT")||p.tasks.includes("MANAGE")):
+      (Array.isArray(p.tasks)&&(p.tasks.includes("CREATE_CONTENT")||p.tasks.includes("MANAGE")))));
+  if(!official&&pages.body.paging?.next)return finish("select_one_managed_page");
+  if(owned.length!==1)return finish(official?"official_page_not_found":"select_one_managed_page");
   const page=owned[0],enc=await seal(page.access_token);
   const saved=await DB.from("nbl_connected_accounts").upsert({
    clerk_user_id:user,provider:"facebook",external_account_id:String(page.id),external_label:String(page.name),
-   ...enc,token_expires_at:null,permissions:{flow:"facebook_page_login",scope_requested:[
-      "pages_show_list","pages_read_engagement","pages_manage_posts","pages_read_user_content"]},
+   ...enc,token_expires_at:null,permissions:{flow:"facebook_page_login",scope_requested:official?[
+      "pages_show_list","pages_read_engagement","pages_manage_posts","pages_read_user_content"]:[
+      "pages_show_list","pages_read_engagement","pages_manage_posts","instagram_basic","instagram_content_publish"]},
    connected_at:now,updated_at:now
   },{onConflict:"clerk_user_id,provider"});
   if(saved.error)return finish("save_failed");
   return finish("connected");
  }catch{return finish("unavailable");}
 }
-async function actions(req,user,route){
+async function memberPage(user){
+ const page=await facebookPage(user);
+ // The official NBL Page is not a member publishing destination.
+ return page&&!/^New Beansland(?:\s*™)?$/i.test(String(page.name||"").trim())?page:null;
+}
+async function memberInstagram(page){
+ if(!page)return null;
+ const r=await graph("GET",page.id,page.token,{fields:"instagram_business_account{id,username}"});
+ const ig=r.body?.instagram_business_account;
+ if(!r.ok||!numberId(String(ig?.id||""))||typeof ig?.username!=="string"||ig.username.toLowerCase()==="nbl_world")return null;
+ return {id:String(ig.id),username:ig.username,token:page.token};
+}
+async function receiptKey(){
+ if(APP_SECRET.length<16)throw Error("meta_not_configured");
+ return crypto.subtle.importKey("raw",text.encode(APP_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+}
+const receiptData=(user,page,ig,id)=>text.encode(JSON.stringify(["pulse-member-ig-v1",user,page.id,ig.id,id]));
+async function memberInstagramAction(req,user,body,kind){
+ const page=await memberPage(user),ig=await memberInstagram(page);
+ if(!ig)return json(req,{ok:false,reason:"connect_your_instagram_professional_account"},409);
+ if(body.confirm!==kind)return json(req,{ok:false,reason:"explicit_confirmation_required"},400);
+ if(kind==="prepare"){
+  const reel=body.media_type==="REELS";
+  if(typeof body.caption!=="string"||body.caption.length>2100)return json(req,{ok:false,reason:"invalid_caption"},400);
+  let u;
+  try{u=new URL(String(reel?body.video_url:body.image_url));if(u.protocol!=="https:"||u.username||u.password||u.port||u.hash||!u.hostname.endsWith(".stream-io-cdn.com")||u.pathname.length<2)throw Error();}
+  catch{return json(req,{ok:false,reason:"invalid_pulse_media"},400);}
+  const r=await graph("POST",ig.id+"/media",ig.token,reel?{media_type:"REELS",video_url:u.href,caption:body.caption}:{image_url:u.href,caption:body.caption});
+  const id=String(r.body?.id||"");if(!r.ok||!numberId(id))return json(req,{ok:false,reason:"instagram_media_prepare_rejected"},502);
+  const receipt=b64(new Uint8Array(await crypto.subtle.sign("HMAC",await receiptKey(),receiptData(user,page,ig,id))));
+  return json(req,{ok:true,container_id:id,receipt,published:false,account:"@"+ig.username});
+ }
+ const id=body.creation_id;
+ if(!numberId(id)||typeof body.receipt!=="string"||!/^[A-Za-z0-9+/]{43}=$/.test(body.receipt))return json(req,{ok:false,reason:"invalid_creation_receipt"},400);
+ const sig=Uint8Array.from(atob(body.receipt),c=>c.charCodeAt(0));
+ if(!await crypto.subtle.verify("HMAC",await receiptKey(),sig,receiptData(user,page,ig,id)))return json(req,{ok:false,reason:"creation_not_owned"},403);
+ const status=await graph("GET",id,ig.token,{fields:"status_code"});
+ if(!status.ok)return json(req,{ok:false,reason:"instagram_status_unavailable"},502);
+ const code=String(status.body?.status_code||"UNKNOWN");
+ if(kind==="status")return json(req,{ok:true,ready:code==="FINISHED",terminal:["ERROR","EXPIRED","PUBLISHED"].includes(code),status_code:code});
+ if(code!=="FINISHED")return json(req,{ok:false,reason:"instagram_not_ready"},409);
+ const posted=await graph("POST",ig.id+"/media_publish",ig.token,{creation_id:id});
+ if(!posted.ok||!numberId(String(posted.body?.id||"")))return json(req,{ok:false,reason:"instagram_publish_rejected"},502);
+ const link=await graph("GET",String(posted.body.id),ig.token,{fields:"permalink"});
+ const permalink=typeof link.body?.permalink==="string"&&/^https:\/\/(?:www\.)?instagram\.com\//.test(link.body.permalink)?link.body.permalink:null;
+ return json(req,{ok:true,published:true,media_id:String(posted.body.id),permalink,account:"@"+ig.username});
+}
+async function actions(req,user,route,memberMode=false){
  const raw=await req.text();
  if(raw.length>4096)return json(req,{ok:false,reason:"request_too_large"},413);
  let body;
  try{body=raw?JSON.parse(raw):{};if(!body||typeof body!=="object"||Array.isArray(body))throw Error();}
  catch{return json(req,{ok:false,reason:"invalid_json"},400);}
+ if(route==="/status"&&memberMode){
+  const official=await isFounderId(user);
+  if(official)return json(req,{ok:true,is_founder:true});
+  const page=await memberPage(user),ig=await memberInstagram(page);
+  return json(req,{ok:true,is_founder:false,facebook_connected:!!page,facebook_page:page?.name||null,
+   instagram_connected:!!ig,instagram_account:ig?"@"+ig.username:null,facebook_login_ready:APP_ID===PULSE_APP_ID&&APP_SECRET.length>=16});
+ }
+ if(memberMode&&["/instagram/prepare","/instagram/status","/instagram/confirm"].includes(route))
+  return memberInstagramAction(req,user,body,route.split("/").pop());
  if(route==="/status"){
   const [page,ig]=await Promise.all([facebookPage(user),instagramId()]);
   return json(req,{ok:true,facebook_connected:!!page,facebook_page:page?.name||null,
    instagram_connected:!!ig,facebook_login_ready:/^\d{6,24}$/.test(APP_ID)&&APP_SECRET.length>=16});
  }
  if(route==="/review/diagnostics")return json(req,{ok:true,instagram:await instagramReviewDiagnostics(),facebook_oauth_ready:APP_ID===PULSE_APP_ID&&APP_SECRET.length>=16,facebook_connected:!!(await facebookPage(user))});
- if(route==="/facebook/begin")return beginFacebook(req,user);
+ if(route==="/facebook/begin")return beginFacebook(req,user,memberMode);
  if(route==="/facebook/posts"||route==="/facebook/publish"||route==="/facebook/media-publish"){
-  const page=await facebookPage(user);
+  const page=memberMode?await memberPage(user):await facebookPage(user);
   if(!page)return json(req,{ok:false,reason:"facebook_page_not_connected"},409);
   if(route==="/facebook/posts"){
    const r=await graph("GET",page.id+"/posts",page.token,
@@ -296,7 +367,7 @@ async function actions(req,user,route){
   }
   if(!message.trim()&&!mediaURL)return json(req,{ok:false,reason:"message_or_media_required"},400);
   const credit="Originally on NBL Pulse · @NBLFounderOfficial";
-  const sharedMessage=message.trim().slice(0,1500-credit.length-2)+(message.trim()?"\n\n":"")+credit;
+  const sharedMessage=memberMode?message.trim():message.trim().slice(0,1500-credit.length-2)+(message.trim()?"\n\n":"")+credit;
   const mediaHref=mediaURL?.href||"";
   const params=mediaType==="image"?{url:mediaHref,caption:sharedMessage,published:"true"}:
    mediaType==="video"?{file_url:mediaHref,description:sharedMessage,published:"true"}:
@@ -354,11 +425,21 @@ Deno.serve(async(req)=>{
  const path=split>=0?pathname.slice(split+"/nbl-meta-community".length)||"/":pathname;
  if(req.method==="OPTIONS")return json(req,{ok:true});
  if(req.method==="GET"&&path==="/facebook/callback")return facebookCallback(req);
- if(req.method==="GET"&&path==="/")return json(req,{ok:true,service:"nbl_meta_community",founder_only:true});
+ if(req.method==="GET"&&path==="/")return json(req,{ok:true,service:"nbl_meta_community",member_publishing:true,official_admin:"founder_only"});
  if(req.method!=="POST")return json(req,{ok:false,reason:"method_not_allowed"},405);
  const origin=req.headers.get("origin")||"";
  if(origin&&!ALLOWED.has(origin))return json(req,{ok:false,reason:"origin_not_allowed"},403);
- const id=await founder(req);
- if(!id)return json(req,{ok:false,reason:"founder_access_required"},403);
- try{return await actions(req,id,path);}catch{return json(req,{ok:false,reason:"service_unavailable"},503);}
+ try{
+  if(path.startsWith("/member/")){
+   const route=path.slice("/member".length),id=await member(req);
+   if(!id)return json(req,{ok:false,reason:"sign_in_required"},401);
+   if(!["/status","/facebook/begin","/facebook/publish","/facebook/media-publish","/instagram/prepare","/instagram/status","/instagram/confirm"].includes(route))
+    return json(req,{ok:false,reason:"not_found"},404);
+   if(route!=="/status"&&await isFounderId(id))return json(req,{ok:false,reason:"use_official_publisher"},403);
+   return await actions(req,id,route,true);
+  }
+  const id=await founder(req);
+  if(!id)return json(req,{ok:false,reason:"founder_access_required"},403);
+  return await actions(req,id,path);
+ }catch{return json(req,{ok:false,reason:"service_unavailable"},503);}
 });
