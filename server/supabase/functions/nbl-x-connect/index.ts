@@ -105,9 +105,11 @@ async function connectionStatus(req:Request,owner:string){
  if(!configured())return response(req,{ok:true,configured:false,connected:false,reason:"x_app_not_configured"});
  try{
   const row=await account(owner);
+  const reusable=!!row&&(!row.token_expires_at||Date.parse(row.token_expires_at)>Date.now()+90_000||
+    !!(row.refresh_ciphertext&&row.refresh_nonce));
   return response(req,{ok:true,configured:true,connected:!!row,
    account:row?String(row.external_label||"X account").slice(0,80):null,
-   text_only:true,can_publish:!!row,paid_api:true});
+   text_only:true,can_publish:reusable,paid_api:true});
  }catch{return response(req,{ok:false,reason:"x_account_store_unavailable"},503);}
 }
 async function begin(req:Request,owner:string){
@@ -151,7 +153,7 @@ async function callback(req:Request){
   const profile=me.data?.data;
   if(!me.ok||!/^\d{1,30}$/.test(String(profile?.id||""))||typeof profile.username!=="string")
    return finish("x_account_verification_failed");
-  const grantScopes=typeof grant.scope==="string"?grant.scope.split(/\s+/):SCOPES;
+  const grantScopes=typeof grant.scope==="string"?grant.scope.split(/\s+/):[];
   if(!grantScopes.includes("tweet.write"))return finish("x_write_permission_missing");
   const at=await seal(grant.access_token);
   const refresh=typeof grant.refresh_token==="string"&&grant.refresh_token?await seal(grant.refresh_token):null;
@@ -206,7 +208,7 @@ async function publish(req:Request,owner:string,payload:any){
  const id=String(posted.data?.data?.id||"");
  if(!posted.ok||!/^\d{1,30}$/.test(id))
   return response(req,{ok:false,reason:posted.status===401||posted.status===403?"x_permission_or_credits_required":
-   posted.status===429?"x_rate_limit_reached":posted.status===0?"x_post_status_unknown_do_not_retry_blindly":"x_provider_rejected_post",
+   posted.status===429?"x_rate_limit_reached":(posted.status===0||posted.status>=500)?"x_post_status_unknown_do_not_retry_blindly":"x_provider_rejected_post",
    provider_status:posted.status||null},502);
  return response(req,{ok:true,published:true,post_id:id,post_url:"https://x.com/i/web/status/"+id});
 }
