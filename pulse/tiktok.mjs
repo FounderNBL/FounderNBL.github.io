@@ -173,8 +173,8 @@ async function init(){
   const c=await call("configuration");byId("settings").hidden=false;
   for(const o of byId("environment").options)o.disabled=!c[o.value];
   byId("environmentWrap").hidden=!(c.sandbox&&c.production);
-  if(!c.sandbox&&!c.production){byId("connect").disabled=true;say("TikTok is not enabled for this environment. Sandbox credentials are required before review.");return;}
-  byId("environment").value=c.sandbox?"sandbox":"production";
+  if(!c.sandbox&&!c.production){byId("connect").disabled=true;say("TikTok connection is not available from the provider yet.");return;}
+  byId("environment").value=c.production?"production":"sandbox";
   if(incoming.code||incoming.error){
    const pending=JSON.parse(sessionStorage.getItem("nbl-tiktok-oauth")||"null");sessionStorage.removeItem("nbl-tiktok-oauth");
    if(!pending||pending.member!==member||incoming.state!==pending.state||!c[pending.mode]){say("Authorization state expired. Connect again.");return;}

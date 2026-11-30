@@ -52,10 +52,10 @@ test("Every NBL member can recover their own TikTok submissions, without invente
  assert.match(ui,/byId\("recentList"\)/);
  assert.match(ui,/inspectHistory\(entry\.publish_id,button\.textContent\)/);
  assert.doesNotMatch(ui,/job=entry\.publish_id|job=b\.posts\[0\]/);
- assert.match(ui,/c\.sandbox\?"sandbox":"production"/);
+ assert.match(ui,/c\.production\?"production":"sandbox"/);
  assert.match(page,/id="recent" hidden/);
  assert.match(page,/id="recentList"/);
- assert.match(page,/tiktok\.mjs\?v=20261129-clean/);
+ assert.match(page,/tiktok\.mjs\?v=20261129-member-production/);
  assert.match(ui,/SEND_TO_USER_INBOX:"TikTok delivered the video to your inbox; it is NOT publicly posted/);
  assert.doesNotMatch(ui,/founderOnly|isFounderOnly|FOUNDER_ONLY/);
 });
@@ -109,7 +109,7 @@ test("TikTok upload timeout and uncertain receipt preserve manual recovery",()=>
 test("TikTok customer flow hides unavailable production instead of showing disabled internal options",()=>{
  assert.match(page,/id="environmentWrap" hidden/);
  assert.match(ui,/byId\("environmentWrap"\)\.hidden=!\(c\.sandbox&&c\.production\)/);
- assert.match(ui,/byId\("environment"\)\.value=c\.sandbox\?"sandbox":"production"/);
+ assert.match(ui,/byId\("environment"\)\.value=c\.production\?"production":"sandbox"/);
  assert.match(page,/id="accountOptions" hidden/);
  assert.match(page,/id="currentUpload" hidden/);
  assert.doesNotMatch(page,/TikTok environment|No video has been sent by this check|Old TikTok notifications won't open|production access|upload endpoint|provider status/i);

@@ -5,10 +5,12 @@ import {FeedsClient} from "https://esm.sh/@stream-io/feeds-client@2.9.0?bundle";
 const ROOT="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/";
 const CLERK_KEY="pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
 const $=id=>document.getElementById(id);
-const state={clerk:null,owner:"",client:null,uploaded:null,source:null,sourceURL:null,tkId:null,tkAccount:null,tkCreator:null,igContainer:null,igReady:false,igDone:false,locked:false,fbDone:false};
+const state={clerk:null,owner:"",client:null,uploaded:null,source:null,sourceURL:null,tkId:null,tkAccount:null,tkCreator:null,igContainer:null,igReady:false,igDone:false,locked:false,fbDone:false,official:false,fbConnected:false,igConnected:false,igReceipt:null,tkConnected:false,tkProduction:false,signedIn:false,metaLoginReady:false};
 const text=()=> $("shareCaption").value.trim();
 const file=()=> $("shareFile").files?.[0]||null;
 const consent=()=> $("shareConsent").checked;
+const metaPath=path=>state.official?path:"/member"+path;
+const instagramApi=(kind,body)=>state.official?api("nbl-instagram-connect","/publish/"+kind,body):api("nbl-meta-community","/member/instagram/"+kind,{...body,...(state.igReceipt?{receipt:state.igReceipt}:{})});
 function show(id,value){$(id).textContent=value;}
 function errorText(e){return String(e?.message||"Service unavailable").replaceAll("_"," ").slice(0,220);}
 function sameAccount(){return state.clerk?.user?.id===state.owner&&state.clerk?.session;}
@@ -49,8 +51,10 @@ function validate(){
 function locked(on){
  state.locked=on;
  for(const key of ["shareFacebook","shareInstagram","shareTikTok","shareTikTokCheck"]){
-  const b=$(key);if(b&&!b.hidden)b.disabled=on;
+  const b=$(key);if(b&&!b.hidden)b.disabled=on||!sameAccount()||(key==="shareFacebook"&&!state.fbConnected)||(key==="shareInstagram"&&!state.igConnected)||(key==="shareTikTok"&&!state.tkConnected&&!state.tkProduction);
  }
+ $("connectMeta").disabled=on||!sameAccount()||!state.metaLoginReady;
+ for(const key of ["shareCaption","shareFile","shareConsent"])$(key).disabled=on||!sameAccount();
 }
 async function ensureStreamMedia(){
  const kind=validate();
@@ -106,7 +110,7 @@ async function duration(f){
  }finally{player.removeAttribute("src");player.load();URL.revokeObjectURL(url);}
 }
 function preview(){
- state.uploaded=null;state.igContainer=null;state.igReady=false;state.igDone=false;state.fbDone=false;state.tkId=null;
+ state.uploaded=null;state.igContainer=null;state.igReceipt=null;state.igReady=false;state.igDone=false;state.fbDone=false;state.tkId=null;
  $("shareInstagram").textContent="Prepare Instagram post";
  $("shareTikTokCheck").hidden=true;
  const f=file(),kind=mediaKind();
@@ -115,16 +119,18 @@ function preview(){
  state.sourceURL=f?URL.createObjectURL(f):null;
  if(kind==="image"){$("photoPreview").src=state.sourceURL;$("photoPreview").hidden=false;}
  if(kind==="video"){$("sharePreview").src=state.sourceURL;$("sharePreview").hidden=false;}
- show("shareFileStatus",!f?"Text-only posts work on Facebook. Instagram needs a photo or video; TikTok accepts private test videos.":f.name);
+ show("shareFileStatus",!f?"Text-only posts work on Facebook. Instagram needs a photo or video; TikTok supports video through its connected posting flow.":f.name);
 }
 async function facebook(){
  if(state.locked||state.fbDone)return;
  try{
-  const kind=validate();locked(true);
+  const kind=validate();
+  if(!confirm("Publish this content to your connected Facebook Page?"))return;
+  locked(true);
   show("fbStatus","Sending to Facebook…");
   const url=kind==="text"?null:await ensureStreamMedia();
   const action=kind==="text"?"/facebook/publish":"/facebook/media-publish";
-  const response=await api("nbl-meta-community",action,
+  const response=await api("nbl-meta-community",metaPath(action),
     {confirm:"publish",message:text(),...(url?{media_type:kind,media_url:url}:{})});
   if(!response.accepted&&!response.published)throw Error("Facebook did not confirm the post.");
   state.fbDone=true;
@@ -146,24 +152,24 @@ async function instagram(){
    show("igStatus","Preparing media on Instagram…");
    const url=await ensureStreamMedia();
    const body={confirm:"prepare",caption:text(),...(kind==="video"?{media_type:"REELS",video_url:url}:{image_url:url})};
-   const res=await api("nbl-instagram-connect","/publish/prepare",body);
+   const res=await instagramApi("prepare",body);
    if(!/^\d{6,30}$/.test(String(res.container_id||"")))throw Error("Meta did not issue a media receipt.");
-   state.igContainer=res.container_id;
-   state.igReady=kind==="image";
-   $("shareInstagram").textContent=kind==="image"?"Publish Instagram photo":"Check Reel processing";
+   state.igContainer=res.container_id;state.igReceipt=res.receipt||null;
+   state.igReady=state.official&&kind==="image";
+   $("shareInstagram").textContent=state.igReady?"Publish Instagram photo":"Check Instagram processing";
    show("igStatus","Instagram received the media. The final publish is still yours to approve.");
   }else if(!state.igReady){
-   const res=await api("nbl-instagram-connect","/publish/status",{confirm:"status",creation_id:state.igContainer});
+   const res=await instagramApi("status",{confirm:"status",creation_id:state.igContainer});
    if(res.ready===true){
-    state.igReady=true;$("shareInstagram").textContent="Publish Instagram Reel";
+    state.igReady=true;$("shareInstagram").textContent=kind==="image"?"Publish Instagram photo":"Publish Instagram Reel";
     show("igStatus","Instagram is ready. Tap Publish to finish.");
    }else if(res.terminal){
     state.igContainer=null;$("shareInstagram").textContent="Prepare Instagram post";
     throw Error("Instagram media failed or expired.");
    }else show("igStatus","Instagram is still processing. Check again.");
   }else{
-   if(!confirm("Publish this content to the connected NBL Instagram account?"))return;
-   const out=await api("nbl-instagram-connect","/publish/confirm",
+   if(!confirm("Publish this content to your connected Instagram account?"))return;
+   const out=await instagramApi("confirm",
      {confirm:"confirm",creation_id:state.igContainer});
    if(out.published!==true)throw Error("Instagram did not confirm posting.");
    state.igDone=true;show("igStatus","Published on Instagram.");
@@ -178,6 +184,7 @@ async function instagram(){
 }
 async function tiktok(){
  if(state.locked)return;
+ if(state.tkProduction){location.assign("/pulse/tiktok-callback.html");return;}
  if(state.tkId){show("tkStatus","This video was already sent to TikTok. Use Check TikTok post before trying again.");return;}
  try{
   const kind=validate(),f=file();
@@ -234,15 +241,31 @@ async function start(){
   state.owner=state.clerk.user?.id||"";
   if(!sameAccount())throw Error("Sign in to NBL through Pulse to post.");
   show("shareStatus","Signed in. Choose content and a destination.");
-  state.clerk.addListener?.(a=>{if(a.user?.id!==state.owner){locked(true);show("shareStatus","NBL account changed. Reload this page.");}});
+  const returned=new URL(location.href).searchParams.get("facebook_connect");
+  if(returned){history.replaceState(null,"",location.pathname);if(returned==="select_one_managed_page")show("shareStatus","Meta returned multiple Pages or no eligible Page. Reconnect and select one Page you manage.");else if(returned!=="connected")show("shareStatus","Meta connection: "+returned.replaceAll("_"," "));}
+  state.clerk.addListener?.(a=>{if(a.user?.id!==state.owner){state.fbConnected=false;state.igConnected=false;state.tkConnected=false;state.tkProduction=false;state.igReceipt=null;state.igContainer=null;state.tkId=null;locked(true);show("shareStatus","NBL account changed. Reload this page.");}});
   try{
-   const fb=await api("nbl-meta-community","/status",{});
-   show("fbStatus",fb.facebook_connected?"Connected: "+String(fb.facebook_page||"Facebook Page"):"Facebook Page not connected. Open Pulse Menu to connect.");
-   show("igStatus",fb.instagram_connected?"NBL Instagram is connected.":"Instagram is not connected to this publisher.");
+   let fb=await api("nbl-meta-community","/member/status",{});
+   state.official=fb.is_founder===true;
+   if(state.official)fb=await api("nbl-meta-community","/status",{});
+   state.fbConnected=fb.facebook_connected===true;
+   state.igConnected=fb.instagram_connected===true;
+   state.metaLoginReady=fb.facebook_login_ready===true;
+   show("fbStatus",state.fbConnected?"Connected: "+String(fb.facebook_page||"Facebook Page"):"Connect your Facebook Page to post.");
+   show("igStatus",state.igConnected?"Connected: "+(fb.instagram_account||"NBL Instagram"):"Connect a Facebook Page linked to your professional Instagram account.");
+   $("connectMeta").textContent=state.fbConnected?"Reconnect or change your Meta account":"Connect your Meta account";
   }catch(e){show("fbStatus","Facebook account unavailable: "+errorText(e));show("igStatus","Instagram account unavailable.");}
   try{
-   const tk=await api("nbl-tiktok-connect","",{action:"connection",mode:"sandbox"});
-   show("tkStatus",tk.connected?"TikTok connected for private posts.":"Connect TikTok for private posts.");
+   const config=await api("nbl-tiktok-connect","",{action:"configuration"});
+   state.tkProduction=config.production===true;
+   if(state.tkProduction){
+    $("shareTikTok").textContent="Continue to TikTok";
+    show("tkStatus","Connect and post to your own TikTok account. Choose visibility in the TikTok posting screen.");
+   }else if(config.sandbox){
+    const tk=await api("nbl-tiktok-connect","",{action:"connection",mode:"sandbox"});
+    state.tkConnected=tk.connected===true;
+    show("tkStatus",tk.connected?"TikTok connected for private posts.":"TikTok private testing is available to authorized test accounts; public access depends on TikTok approval.");
+   }else show("tkStatus","TikTok connection is not available from the provider.");
   }catch(e){show("tkStatus","TikTok account unavailable: "+errorText(e));}
   locked(false);
  }catch(e){show("shareStatus",errorText(e));locked(true);}
@@ -255,6 +278,14 @@ $("shareCaption").addEventListener("input",()=>{
   $("shareInstagram").textContent="Prepare Instagram post";
   show("igStatus","Caption changed. Prepare the Instagram post again.");
  }
+});
+$("connectMeta").addEventListener("click",async()=>{
+ if(state.locked||!sameAccount())return;
+ try{locked(true);const result=await api("nbl-meta-community",metaPath("/facebook/begin"),{});
+  const u=new URL(result.authorization_url);
+  if(u.protocol!=="https:"||u.hostname!=="www.facebook.com")throw Error("Unexpected authorization address.");
+  location.assign(u.href);
+ }catch(e){show("fbStatus",errorText(e));locked(false);}
 });
 $("shareFacebook").addEventListener("click",facebook);
 $("shareInstagram").addEventListener("click",instagram);
