@@ -1,4 +1,4 @@
-// NBL Pulse — Founder-only Meta Page posting + Instagram comment tools.
+// NBL Pulse — member-owned Meta publishing and separate Founder-only official Page/comment tools.
 // Owns Meta Page OAuth and posting only; livestream media remains in the separate Pulse service.
 // No Meta token or Page credential ever leaves this service.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -219,13 +219,16 @@ async function facebookCallback(req){
   .select("clerk_user_id").maybeSingle();
  const user=r.data?.clerk_user_id;
  if(r.error||!user)return finish("expired");
+ let official;
+ try{official=await isFounderId(user);}catch{return finish("unavailable");}
+ const finishFor=status=>official?finish(status):Response.redirect("https://newbeansland.org/pulse/publish.html?facebook_connect="+encodeURIComponent(status),303);
  try{
   const tokenUrl=new URL(GRAPH+"oauth/access_token");
   for(const [k,v] of Object.entries({client_id:APP_ID,client_secret:APP_SECRET,redirect_uri:CALLBACK,code}))
    tokenUrl.searchParams.set(k,v);
   const response=await fetch(tokenUrl,{signal:AbortSignal.timeout(15000)});
   const grant=await response.json().catch(()=>null);
-  if(!response.ok||typeof grant?.access_token!=="string")return finish("exchange_failed");
+  if(!response.ok||typeof grant?.access_token!=="string")return finishFor("exchange_failed");
   let userToken=grant.access_token;
   // Prefer a long-lived grant. Page tokens are stored encrypted, not in browser data.
   const long=await fetch(GRAPH+"oauth/access_token?"+new URLSearchParams({
@@ -233,8 +236,7 @@ async function facebookCallback(req){
   }),{signal:AbortSignal.timeout(15000)}).then(r=>r.json()).catch(()=>null);
   if(typeof long?.access_token==="string")userToken=long.access_token;
   const pages=await graph("GET","me/accounts",userToken,{fields:"id,name,access_token,tasks",limit:"100"});
-  if(!pages.ok||!Array.isArray(pages.body?.data))return finish("pages_unavailable");
-  const official=await isFounderId(user);
+  if(!pages.ok||!Array.isArray(pages.body?.data))return finishFor("pages_unavailable");
   // Owner grants are selected by Meta, never from a browser-supplied Page ID.
   // The Founder keeps the existing official Page. Other members use only
   // their own explicitly authorized non-NBL Page, with creation tasks.
@@ -243,8 +245,8 @@ async function facebookCallback(req){
     (official?/^New Beansland(?:\s*™)?$/i.test(String(p.name||"").trim()):!/^New Beansland(?:\s*™)?$/i.test(String(p.name||"").trim()))&&
     (official?(!Array.isArray(p.tasks)||p.tasks.includes("CREATE_CONTENT")||p.tasks.includes("MANAGE")):
       (Array.isArray(p.tasks)&&(p.tasks.includes("CREATE_CONTENT")||p.tasks.includes("MANAGE")))));
-  if(!official&&pages.body.paging?.next)return finish("select_one_managed_page");
-  if(owned.length!==1)return finish(official?"official_page_not_found":"select_one_managed_page");
+  if(!official&&pages.body.paging?.next)return finishFor("select_one_managed_page");
+  if(owned.length!==1)return finishFor(official?"official_page_not_found":"select_one_managed_page");
   const page=owned[0],enc=await seal(page.access_token);
   const saved=await DB.from("nbl_connected_accounts").upsert({
    clerk_user_id:user,provider:"facebook",external_account_id:String(page.id),external_label:String(page.name),
@@ -253,9 +255,9 @@ async function facebookCallback(req){
       "pages_show_list","pages_read_engagement","pages_manage_posts","instagram_basic","instagram_content_publish"]},
    connected_at:now,updated_at:now
   },{onConflict:"clerk_user_id,provider"});
-  if(saved.error)return finish("save_failed");
-  return finish("connected");
- }catch{return finish("unavailable");}
+  if(saved.error)return finishFor("save_failed");
+  return finishFor("connected");
+ }catch{return finishFor("unavailable");}
 }
 async function memberPage(user){
  const page=await facebookPage(user);

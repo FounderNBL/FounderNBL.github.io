@@ -28,7 +28,8 @@ test("Facebook sends text, photo and video through actual Graph API receipts",()
  assert.doesNotMatch(backend,/return json\(req,\{ok:true,accepted:true\}[\s\S]{0,10}/);
 });
 test("Instagram requires a real private media container, readiness and explicit final confirmation",()=>{
- for(const path of ["/publish/prepare","/publish/status","/publish/confirm"])assert.ok(ui.includes(path));
+ assert.match(ui,/api\("nbl-instagram-connect","\/publish\/"\+kind,body\)/);
+ for(const kind of ["prepare","status","confirm"])assert.ok(ui.includes('instagramApi("'+kind+'"'));
  assert.match(instagram,/founderPublish\(req,"prepare"\)/);
  assert.match(instagram,/founderPublish\(req,"status"\)/);
  assert.match(instagram,/founderPublish\(req,"confirm"\)/);

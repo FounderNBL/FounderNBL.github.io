@@ -54,6 +54,7 @@ function locked(on){
   const b=$(key);if(b&&!b.hidden)b.disabled=on||!sameAccount()||(key==="shareFacebook"&&!state.fbConnected)||(key==="shareInstagram"&&!state.igConnected)||(key==="shareTikTok"&&!state.tkConnected&&!state.tkProduction);
  }
  $("connectMeta").disabled=on||!sameAccount()||!state.metaLoginReady;
+ for(const key of ["shareCaption","shareFile","shareConsent"])$(key).disabled=on||!sameAccount();
 }
 async function ensureStreamMedia(){
  const kind=validate();
@@ -123,7 +124,9 @@ function preview(){
 async function facebook(){
  if(state.locked||state.fbDone)return;
  try{
-  const kind=validate();locked(true);
+  const kind=validate();
+  if(!confirm("Publish this content to your connected Facebook Page?"))return;
+  locked(true);
   show("fbStatus","Sending to Facebook…");
   const url=kind==="text"?null:await ensureStreamMedia();
   const action=kind==="text"?"/facebook/publish":"/facebook/media-publish";
@@ -238,7 +241,9 @@ async function start(){
   state.owner=state.clerk.user?.id||"";
   if(!sameAccount())throw Error("Sign in to NBL through Pulse to post.");
   show("shareStatus","Signed in. Choose content and a destination.");
-  state.clerk.addListener?.(a=>{if(a.user?.id!==state.owner){locked(true);show("shareStatus","NBL account changed. Reload this page.");}});
+  const returned=new URL(location.href).searchParams.get("facebook_connect");
+  if(returned){history.replaceState(null,"",location.pathname);if(returned==="select_one_managed_page")show("shareStatus","Meta returned multiple Pages or no eligible Page. Reconnect and select one Page you manage.");else if(returned!=="connected")show("shareStatus","Meta connection: "+returned.replaceAll("_"," "));}
+  state.clerk.addListener?.(a=>{if(a.user?.id!==state.owner){state.fbConnected=false;state.igConnected=false;state.tkConnected=false;state.tkProduction=false;state.igReceipt=null;state.igContainer=null;state.tkId=null;locked(true);show("shareStatus","NBL account changed. Reload this page.");}});
   try{
    let fb=await api("nbl-meta-community","/member/status",{});
    state.official=fb.is_founder===true;
