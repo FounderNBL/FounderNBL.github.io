@@ -155,14 +155,14 @@ async function callback(req:Request){
   if(!grantScopes.includes("tweet.write"))return finish("x_write_permission_missing");
   const at=await seal(grant.access_token);
   const refresh=typeof grant.refresh_token==="string"&&grant.refresh_token?await seal(grant.refresh_token):null;
-  const now=new Date().toISOString();
+  const connectedAt=new Date().toISOString();
   const stored=await DB.from("nbl_connected_accounts").upsert({
    clerk_user_id:row.clerk_user_id,provider:"x",
    external_account_id:String(profile.id),external_label:"@"+profile.username.slice(0,30),
    token_ciphertext:at.ciphertext,token_nonce:at.nonce,token_expires_at:expiry(grant.expires_in),
    refresh_ciphertext:refresh?.ciphertext||null,refresh_nonce:refresh?.nonce||null,
    refresh_expires_at:null,permissions:{scopes:grantScopes,posting:"text",api:"x_v2",verified_user:true},
-   connected_at:now,updated_at:now
+   connected_at:connectedAt,updated_at:connectedAt
   },{onConflict:"clerk_user_id,provider"});
   return finish(stored.error?"x_account_save_failed":"connected");
  }catch{return finish("x_connection_unavailable");}
