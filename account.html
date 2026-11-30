@@ -484,7 +484,8 @@
             try{await connectFetch({operation:"gmail_disconnect"});await renderConnect();}
             catch(error){nblConnectStatus.textContent=error.message||"Could not disconnect Gmail.";disconnect.disabled=false}
           };
-          gmailCard.append(lookup,found,disconnect);
+          const inbox=document.createElement("a");inbox.href="/messenger/#gmail";inbox.textContent="Check emails in Pulse Connect";inbox.className="btn";
+          gmailCard.append(inbox,lookup,found,disconnect);
         }else if(gmailProvider?.configured){
           const connect=document.createElement("button");connect.type="button";connect.textContent="Connect my Gmail · Read only";
           connect.onclick=async()=>{
