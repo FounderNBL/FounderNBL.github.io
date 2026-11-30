@@ -633,6 +633,8 @@ async function loadThreads(){
 function renderMessages(messages){
   const area=$("[data-chat-messages]");
   const atBottom=area.scrollHeight-area.scrollTop-area.clientHeight<120;
+  const mobilePage=window.matchMedia("(max-width:790px)").matches&&$("[data-chat-app]").classList.contains("chat-open");
+  const nearPageBottom=mobilePage&&area.getBoundingClientRect().bottom<=window.innerHeight+120;
   area.replaceChildren();
   if(!messages.length){area.append(node("p","hint","Nothing here yet. Say hello!"));return;}
   const me=String(state.me?.handle||"").toLowerCase();
@@ -668,7 +670,9 @@ function renderMessages(messages){
     }
     area.append(bubble);
   }
-  if(atBottom)area.scrollTop=area.scrollHeight;
+  if(mobilePage){
+    if(nearPageBottom&&$("[data-chat-app]").classList.contains("chat-open"))$("[data-chat-send-form]").scrollIntoView({block:"end",behavior:"instant"});
+  }else if(atBottom)area.scrollTop=area.scrollHeight;
 }
 function watchOpenThread(id){
   if(state.realtimeThread===id)return;

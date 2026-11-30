@@ -35,9 +35,18 @@ test("Pulse Connect mobile: one finger scrolls inbox and conversation without zo
   });
   await expect(page.locator(".conversation")).toBeVisible();
   const box=await page.locator("[data-chat-messages]").boundingBox();expect(box.height).toBeGreaterThan(100);
-  const y=Math.min(box.y+box.height-20,690);
-  await swipe(Math.floor(width/2),y,Math.min(220,y-box.y-15));
-  await expect.poll(()=>page.locator("[data-chat-messages]").evaluate(e=>e.scrollTop)).toBeGreaterThan(30);
+  expect(await page.locator("[data-chat-messages]").evaluate(e=>getComputedStyle(e).overflowY)).toBe("visible");
+  // Allow the previous native fling to settle and start inside the visible messages.
+  await page.waitForTimeout(300);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  const visible=await page.locator("[data-chat-messages]").boundingBox();
+  const y=Math.min(visible.y+visible.height-20,520);
+  expect(y-visible.y).toBeGreaterThan(100);
+  const hit=await page.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest("[data-chat-messages]"),{x:Math.floor(width/2),y});
+  expect(hit).toBe(true);
+  await swipe(Math.floor(width/2),y,Math.min(220,y-visible.y-15));
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(30);
+  expect(await page.locator("[data-chat-messages]").evaluate(e=>e.scrollTop)).toBe(0);
   await expect(page.locator("[data-chat-compose]")).toBeVisible();
   expect(await page.evaluate(()=>visualViewport.scale)).toBeCloseTo(1,1);
  }
