@@ -760,6 +760,10 @@ async function onStart() {
   if (destination === "facebook" && !state.facebookReady) { showError("Facebook relay is not ready. Choose Pulse only."); return; }
   if (!["pulse","facebook","google"].includes(destination)) return;
   const screenOnly = $("#pulseLiveScreenOnly")?.checked === true;
+  if (screenOnly && $("#pulseLiveBeatsMusic")?.files?.length) {
+    showError("Selected LiveBeats music needs the microphone. Turn off screen-only mode to include your song.");
+    return;
+  }
   const screenMic = screenOnly && $("#pulseLiveScreenMic")?.checked === true;
   setBusy(true); showError(""); setStatus("Starting your backstage…");
   let stage="requesting a verified NBL backstage session";
