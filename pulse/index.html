@@ -94,7 +94,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link rel="stylesheet" href="/pulse/pulse-founder-ui.css?v=20261118-live-visibility">
 <link rel="stylesheet" href="/pulse/pulse-mobile-app.css?v=20261121-pulse-connect-v1" media="(max-width: 760px)">
 <script type="module" src="/pulse/pulse-invites.mjs?v=20261110-cross-app"></script>
-<script type="module" src="/pulse/live.mjs?v=20261123-stream-only-pilot-v1"></script>
+<script type="module" src="/pulse/live.mjs?v=20261130-replay-music-fix-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-story-highlights.css?v=20261121-existing-video">
 <script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261121-existing-video"></script>
 <link rel="stylesheet" href="/pulse/pulse-meta-business.css?v=20261121-live-meta-business-v1">
@@ -247,8 +247,9 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       <label for="pulseLiveBeatsMusic">Background music from my device (audio file)</label>
       <input type="file" id="pulseLiveBeatsMusic" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4">
       <label for="pulseLiveBeatsMusicVolume">Music volume</label><input type="range" id="pulseLiveBeatsMusicVolume" min="0" max="80" value="20">
+      <label class="pulse-live-check" for="pulseLiveBeatsMonitor"><input type="checkbox" id="pulseLiveBeatsMonitor" checked> Hear music on my device (headphones recommended)</label>
       <label class="pulse-live-check"><input type="checkbox" id="pulseLiveBeatsRights"> I own this recording or have permission to broadcast it</label>
-      <p id="pulseLiveBeatsStatus" class="pulse-live-meta" role="status">Choose effects before starting. Background music requires your microphone to be on.</p>
+      <p id="pulseLiveBeatsStatus" class="pulse-live-meta" role="status">Choose your song before Start Live. The full song streams when you press Go Live, repeats if needed, and stops when Live ends. Background music uses your microphone's outgoing audio.</p>
       </details>
         <button id="pulseLiveStart" type="button" class="pulse-live-primary">Start Live</button>
      <button id="pulseLiveFindRecording" type="button">My saved Live videos</button>

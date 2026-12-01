@@ -71,6 +71,24 @@ test("FaceBeats is opt-in and free Google MediaPipe tracking works locally",()=>
   assert.doesNotMatch(live,/getUserMedia\s*\(/,"Camera permissions are owned by original Stream call");
 });
 
+test("LiveBeats plays selected music at Go Live for any song duration and stops on teardown",()=>{
+  assert.match(live,/createMediaElementSource\(player\)/);
+  assert.match(live,/URL\.createObjectURL\(file\)/);
+  assert.match(live,/player\.loop=true/);
+  assert.match(live,/monitorGain\.connect\(ctx\.destination\)/);
+  assert.match(live,/monitor\?\.addEventListener\("change",syncVolume\)/);
+  assert.match(liveHost,/Selected LiveBeats music needs the microphone/);
+  assert.match(html,/id="pulseLiveBeatsMonitor" checked/);
+  assert.match(live,/player\.pause\(\)/);
+  assert.doesNotMatch(live,/decodeAudioData|STUDIO_LIMITS\.audioBytes/);
+  assert.match(live,/cleanup\.startMusic=/);
+  assert.match(live,/cleanup\.stopMusic=/);
+  assert.match(liveHost,/state\.liveBeatsCleanup\?\.startMusic\?\.\(\)/);
+  assert.match(liveHost,/state\.liveBeatsCleanup\?\.stopMusic\?\.\(\)/);
+  assert.match(liveHost,/state\.liveBeatsCleanup\?\.\(\)/);
+  assert.match(html,/20261130-replay-music-fix-v1/);
+});
+
 test("Profile editing remains free and optional Still creation uses its existing route",()=>{
   assert.match(html,/id="psOpenProfile"[^>]*>Edit picture · Free/);
   assert.match(html,/href="\/still\.html#image-production-title"/);

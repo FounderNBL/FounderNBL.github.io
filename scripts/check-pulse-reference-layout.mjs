@@ -141,6 +141,20 @@ assert.match(liveClient,/window\.confirm\("Permanently delete this saved Pulse L
 assert.match(liveClient,/if \(deleted\?\.deleted !== true\)/);
 assert.match(liveClient,/row\.remove\(\)/);
 console.log("PASS Pulse delete recording requires confirmation and provider success.");
+assert.match(liveClient,/async function prepareReplayBeat\(item, button\)/,
+  "Saved Live replay must have a draft preparation path");
+assert.match(liveClient,/postReplay\.addEventListener\("click"/,
+  "Saved recordings must show the optional Add-to-Beat draft button");
+assert.match(liveClient,/40 \* 1024 \* 1024/,
+  "Saved replay draft must respect existing Pulse video size limit");
+assert.match(liveClient,/input\.dispatchEvent\(new Event\("change"/,
+  "Saved replay must use the existing validated Beat media input");
+assert.match(liveClient,/pulseComposerTriggerBtn/,
+  "Saved replay must open the existing composer for review");
+assert.match(html,/pulse\/live\.mjs\?v=20261130-replay-beat-draft-v1/,
+  "Replay draft script cache version must be current");
+console.log("PASS Saved Live replay prepares the existing Pulse Beat draft without auto-publishing.");
+
 
 
 // The actual Pulse audience must discover a broadcast, not a saved video or an
