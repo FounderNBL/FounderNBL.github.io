@@ -8,14 +8,14 @@ const repair=read(".github/agents/the-fixer.agent.md");
 const contract=read("docs/maintenance/NBL_MAINTENANCE_CHARACTER.md");
 const tools=s=>JSON.parse(s.match(/^tools:\s*(\[[^\n]+\])/m)?.[1]||"null");
 
-test("NBL Maintenance is one character with two existing technical modes",()=>{
-  assert.match(inspect,/^name: NBL Maintenance - Inspect$/m);
-  assert.match(repair,/^name: NBL Maintenance - Repair$/m);
-  assert.match(inspect,/same New Beansland maintenance character|one New Beansland maintenance character/);
-  assert.match(repair,/same New Beansland maintenance character/);
+test("Doc is the Founder-approved name for one character with two existing technical modes",()=>{
+  assert.match(inspect,/^name: Doc - Inspect$/m);
+  assert.match(repair,/^name: Doc - Repair$/m);
+  assert.match(inspect,/Founder-named New Beansland Maintenance character/);
+  assert.match(repair,/Founder-named New Beansland Maintenance character/);
   assert.match(contract,/INSPECTOR\.HEALTH/);
   assert.match(contract,/FIXER\.REPAIR/);
-  assert.match(contract,/Founder has \*\*not\*\* selected a final personal character name/);
+  assert.match(contract,/Founder-approved character name \(December 1, 2026\): Doc/);
 });
 test("inspect stays read-only, repair remains scoped and Founder-approved",()=>{
   for(const s of [inspect,repair]){
