@@ -96,8 +96,8 @@ test("nbl-my-pulse function: Clerk JWT, service-role, all six actions", () => {
   assert.doesNotMatch(fnCode, /createSession|getToken|mint/i);
   assert.doesNotMatch(fnSrc, /console\.(log|warn|error)\([^)]*(body|token|secret)/i);
   // Same CORS allowlist as nbl-meta-business.
-  assert.match(fnSrc, /https:\/\/newbeansland\.org/);
-  assert.match(fnSrc, /https:\/\/foundernbl\.github\.io/);
+  assert.match(fnSrc, /"https:\/\/newbeansland\.org"/);
+  assert.match(fnSrc, /"https:\/\/foundernbl\.github\.io"/);
 });
 
 test("migration lives in Pulse (Pulse-owned tables); website holds only the function copy", () => {
