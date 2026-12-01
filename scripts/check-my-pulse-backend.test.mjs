@@ -82,11 +82,12 @@ test("nbl-my-pulse function: Clerk JWT, service-role, all six actions", () => {
   assert.match(fnSrc, /\.eq\("clerk_user_id", userId\)/);
   // Background monitoring is refused server-side too.
   assert.match(fnSrc, /background_not_available/);
-  // Server-side posting does not exist: only the browser confirmation counts.
+  // A resident confirmation cannot set a delegated provider receipt.
   assert.match(fnSrc, /server_publish_unavailable/);
   assert.match(fnSrc, /postedVia !== "browser" && postedVia !== "workflow"/);
   assert.match(fnSrc, /PR #12/);
   assert.match(fnSrc, /draft_not_approved/);
+  assert.match(fnSrc, /is\("muse_revision", null\)/);
   // Drafts are capped at the Beat length and "posted" is never settable via save.
   assert.match(fnSrc, /draftBody\.length > 1500/);
   assert.match(fnSrc, /DRAFT_SAVE_STATUSES/);
@@ -110,8 +111,10 @@ test("migration lives in Pulse (Pulse-owned tables); website holds only the func
   assert.match(fnSrc, /postedVia !== "browser" && postedVia !== "workflow"/);
 });
 
-test("frontend never posts from My Pulse and never claims a server publish", () => {
+test("frontend review does not call the agent publish action or impersonate a receipt", () => {
   assert.doesNotMatch(beansSrc, /posted_via: "server"/);
-  assert.match(beansSrc, /There is no server post button/);
+  assert.doesNotMatch(beansSrc, /api\("muse_publish"/);
+  assert.match(beansSrc, /Approve this revision for Muse/);
+  assert.match(beansSrc, /muse_receipt/);
   assert.match(beansSrc, /no background monitoring/);
 });
