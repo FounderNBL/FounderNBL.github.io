@@ -48,6 +48,19 @@ test("Studio user interface is in the REAL Pulse profile, composer and live; uni
   assert.match(css,/\.ps-dialog/);
   assert.ok(html.indexOf('id="pulseLiveBeatsControls"')<html.indexOf('id="pulseLiveStart"'),"Set live effects BEFORE starting Stream");
 });
+test("Still stays inside camera/editing tools, never floats around the site",()=>{
+  const header=read("nbl-world-header.js");
+  const stillPage=read("still.html");
+  const launcher=read("studio/still-launcher.js");
+  assert.doesNotMatch(header,/still-launcher\\.js/, "Global NBL header must not inject a floating Still launcher");
+  assert.doesNotMatch(html,/still-launcher\\.js/, "Pulse must not inject a floating Still launcher");
+  assert.match(stillPage,/href="\\/studio\\/still-camera\\.html"/, "Still camera must remain available on its editing page");
+  assert.match(stillPage,/href="\\/studio\\/still-editor\\.html"/, "Still editor must stay available");
+  assert.match(html,/id="psOpenPost"/, "Pulse photo-editor entry remains available");
+  assert.match(html,/id="psOpenMenu"/, "Pulse Studios editing entry remains available");
+  assert.match(launcher,/nbl-still-camera-launcher/, "Existing portable camera code remains preserved for authorized use");
+});
+
 test("Studio never publishes, calls AI, uploads files or accesses provider secrets",()=>{
   for(const src of [photo,media,live]){
     assert.doesNotMatch(src,/\bfetch\s*\(|\.uploadImage\s*\(|\.uploadFile\s*\(|requestSubmit\s*\(|addActivity\s*\(|openai\.com\/v1|generativelanguage\.googleapis\.com|service_role/i);
