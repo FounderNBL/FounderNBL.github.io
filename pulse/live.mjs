@@ -836,9 +836,13 @@ async function onStart() {
 async function onGoLive() {
   if (state.busy || !state.callId || state.mode !== "backstage") return;
   if (!state.screenOnly && state.call?.camera.state.status !== "enabled" && state.call?.microphone.state.status !== "enabled") { showError("Turn on at least one device before broadcasting, or end and choose screen sharing."); return; }
+  if (state.liveBeatsCleanup?.hasMusic && state.call?.microphone.state.status !== "enabled") { showError("Turn on your microphone to send selected LiveBeats music to viewers."); return; }
+  // Begin audio in the Go Live gesture (mobile browsers block late autoplay).
+  const musicStart = state.liveBeatsCleanup?.startMusic?.();
   setBusy(true); showError("");
   let choosingScreen = false;
   try {
+    if (musicStart) await musicStart;
     if (state.screenOnly && !state.screenReady) {
       choosingScreen = true;
       setStatus("Choose a window or screen to broadcast. Camera stays OFF; microphone follows your setting.");
@@ -860,12 +864,13 @@ async function onGoLive() {
     setStatus("You are LIVE on Pulse" + (data.facebook?.status === "live" ? " and Facebook" : data.facebook?.status === "connecting" ? " · Facebook connecting" : data.google?.requested ? " · Google relay requested" : ""));
     startTimer();
   } catch (e) {
+    state.liveBeatsCleanup?.stopMusic?.();
     if (choosingScreen) {
       setStatus("Backstage — you are NOT live. Camera and microphone remain OFF.");
       showError("Choose a screen or window when Edge asks. Press Go Live again if you cancelled.");
     } else {
       setStatus("Backstage — you are NOT live. Press Go Live to retry.");
-      showError(plainError(e));
+      showError(state.liveBeatsCleanup?.hasMusic && /music|song|audio/i.test(String(e?.message||"")) ? String(e.message) : plainError(e));
     }
   } finally { setBusy(false); }
 }
@@ -1064,6 +1069,7 @@ export function initPulseLive() {
     }
   });
   window.addEventListener("pagehide", () => {
+    state.liveBeatsCleanup?.(); state.liveBeatsCleanup = null;
     stopPoll(); stopTimer();
     // Leave only — never POST end on unload (a refresh must not kill the stream).
     try { void state.call?.leave(); } catch {}
