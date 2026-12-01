@@ -1,0 +1,38 @@
+/* My Pulse: a signed-in PRIVATE cockpit inside the existing Pulse center lane.
+   Not a separate public profile, feed, inbox, payment plan or AI engine. */
+#myPulseView[hidden]{display:none!important}
+#myPulseView{color:var(--pulse-text);max-width:100%;overflow-wrap:anywhere}
+#myPulseView .my-pulse-hero{background:linear-gradient(130deg,#26133f,#602b83 60%,#844bc1);border-radius:19px;padding:23px 24px;color:#fff}
+#myPulseView .my-pulse-kicker{margin:0 0 8px;font-size:.78rem;font-weight:750;letter-spacing:.12em;color:#ead6ff;text-transform:uppercase}
+#myPulseView h2{margin:0 0 8px;font-size:clamp(1.55rem,3vw,2.1rem);line-height:1.2}
+#myPulseView .my-pulse-hero p{margin:6px 0;line-height:1.55;color:#f1e5fc}
+#myPulseView .my-pulse-profile{display:flex;align-items:center;gap:11px;margin-top:15px;padding:12px;border:1px solid #ffffff52;border-radius:13px;background:#ffffff15}
+#myPulseView .my-pulse-profile img{width:45px;height:45px;border-radius:50%;object-fit:cover;flex:none}
+#myPulseView .my-pulse-profile strong{font-size:1rem}
+#myPulseView .my-pulse-private{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:.76rem;border:1px solid #f1dfff70;background:#200d3766;border-radius:999px;padding:5px 9px}
+#myPulseView .my-pulse-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:15px 0}
+#myPulseView .my-pulse-card{background:var(--pulse-surface);border:1px solid var(--pulse-border);border-radius:16px;padding:18px;box-shadow:var(--pulse-shadow)}
+#myPulseView .my-pulse-card.wide{grid-column:1/-1}
+#myPulseView h3{margin:0 0 8px;font-size:1.08rem;color:var(--pulse-text)}
+#myPulseView .my-pulse-card p{margin:0 0 12px;color:var(--pulse-muted);font-size:.88rem;line-height:1.55}
+#myPulseView .my-pulse-actions{display:flex;flex-wrap:wrap;gap:8px}
+#myPulseView .my-pulse-actions :is(a,button){appearance:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:41px;padding:9px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:10px;background:var(--pulse-surface-2);color:var(--pulse-text);font:650 .87rem/1.25 inherit;cursor:pointer}
+#myPulseView .my-pulse-actions :is(a,button):hover{border-color:var(--pulse-accent)}
+#myPulseView .my-pulse-actions .my-pulse-primary{background:var(--pulse-accent);color:var(--pulse-accent-text);border-color:var(--pulse-accent)}
+#myPulseView .my-pulse-privacy{font-size:.8rem;border-left:3px solid var(--pulse-accent);padding-left:11px;margin:12px 0;color:var(--pulse-muted);line-height:1.55}
+#myPulseStatus{font-size:.88rem;color:var(--pulse-muted);margin:10px 0 0;min-height:1.3em}
+.pulse-body .pulse-sidebar [data-view="mypulse"]{font-weight:750}
+.pulse-body .pulse-top-actions #pulseMyPulseTop{font:inherit;white-space:nowrap;cursor:pointer;border-radius:999px;border:1px solid var(--pulse-border);padding:8px 13px;background:var(--pulse-surface-2);color:var(--pulse-text)}
+.pulse-body [data-view="mypulse"][aria-current="page"]{box-shadow:inset 0 -2px var(--pulse-accent)}
+@media(max-width:760px){
+ #myPulseView .my-pulse-hero{padding:18px}
+ #myPulseView .my-pulse-grid{grid-template-columns:1fr}
+ #myPulseView .my-pulse-card.wide{grid-column:auto}
+ #myPulseView .my-pulse-private{margin-left:0}
+ #myPulseView .my-pulse-actions :is(a,button){flex:1 1 43%}
+ .pulse-body .pulse-top-actions #pulseMyPulseTop{padding:6px 8px;font-size:.78rem}
+}
+@media(max-width:385px){
+ .pulse-body .pulse-top-actions #pulseMyPulseTop{font-size:.72rem;padding:5px}
+ #myPulseView .my-pulse-profile{flex-wrap:wrap}
+}
