@@ -16,7 +16,7 @@
 #myPulseView h3{margin:0 0 8px;font-size:1.08rem;color:var(--pulse-text)}
 #myPulseView .my-pulse-card p{margin:0 0 12px;color:var(--pulse-muted);font-size:.88rem;line-height:1.55}
 #myPulseView .my-pulse-actions{display:flex;flex-wrap:wrap;gap:8px}
-#myPulseView .my-pulse-actions :is(a,button){appearance:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:41px;padding:9px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:10px;background:var(--pulse-surface-2);color:var(--pulse-text);font:650 .87rem/1.25 inherit;cursor:pointer}
+#myPulseView .my-pulse-actions :is(a,button){appearance:none;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:41px;padding:9px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:10px;background:var(--pulse-surface-2);color:var(--pulse-text);font-family:inherit;font-size:.87rem;font-weight:650;line-height:1.25;cursor:pointer}
 #myPulseView .my-pulse-actions :is(a,button):hover{border-color:var(--pulse-accent)}
 #myPulseView .my-pulse-actions .my-pulse-primary{background:var(--pulse-accent);color:var(--pulse-accent-text);border-color:var(--pulse-accent)}
 #myPulseView .my-pulse-privacy{font-size:.8rem;border-left:3px solid var(--pulse-accent);padding-left:11px;margin:12px 0;color:var(--pulse-muted);line-height:1.55}
