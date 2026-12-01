@@ -2,7 +2,7 @@
 // RIGHTS-CONFIRMED background music through the existing Stream Video call.
 // No new provider or livestream. Graceful fallback if the pinned SDK/browser
 // has no registerFilter support. NEVER request camera/microphone here.
-import {AUDIO_TYPES,STUDIO_LIMITS,validateLocalFile} from "./studios-core.mjs";
+import {AUDIO_TYPES} from "./studios-core.mjs";
 const $=s=>document.querySelector(s);
 const VISION_VERSION="0.10.22";
 const modelUrl="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
