@@ -24,6 +24,7 @@
 <script type="module" src="/messenger/social-v1.mjs?v=20261123-ai-draft-clear-v1"></script>
 <script type="module" src="/pulse/ai-image-intake.mjs?v=20261123-image-clipboard-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-studios.css?v=20261123-free-beats-v2">
+<link rel="stylesheet" href="/pulse/my-pulse.css?v=20261201-private-hq-v1">
 <script type="module" src="/pulse/pulse-studios.mjs?v=20261129-free-profile"></script>
 <script type="module" src="/pulse/studios-media.mjs?v=20261129-voice-track-v1"></script>
 <script type="module" src="/pulse/still-intake.mjs?v=20261129-profile"></script>
@@ -99,7 +100,8 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link rel="stylesheet" href="/pulse/pulse-meta-business.css?v=20261121-live-meta-business-v1">
 <script type="module" src="/pulse/business-assets.mjs?v=20261121-live-meta-business-v1"></script><script>try{document.documentElement.dataset.theme=localStorage.getItem("pulse-appearance")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261122-mobile-live-v1">
-<script type="module" src="/pulse/redesign.mjs?v=20261122-live-discovery-v1"></script></head><body class="pulse-body">
+<script type="module" src="/pulse/redesign.mjs?v=20261201-mypulse-view-v1"></script>
+<script type="module" src="/pulse/my-pulse.mjs?v=20261201-private-hq-v1"></script></head><body class="pulse-body">
 <header class="pulse-topbar">
   <a class="pulse-brand" href="/"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="40" height="40"> <span class="pulse-company-wordmark">NBL<small>New Beansland™</small></span><strong>Pulse</strong></a>
   <div class="pulse-search" role="search">
@@ -116,6 +118,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   </nav>
   <div class="pulse-top-actions">
     <button type="button" class="pulse-explore-top" data-feed="friends" aria-label="Explore NBL members" data-view="friends" title="Find members">⌕</button>
+    <button id="pulseMyPulseTop" data-view="mypulse" type="button" aria-current="false">My Pulse</button>
     <button id="pulseCreateTop" type="button" class="pulse-create-btn"><span aria-hidden="true">+</span> Create</button>
     <button id="pulseBellTop" data-feed="notification" aria-label="View Pulse notifications" data-view="notifications" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="pulse-badge" id="pulseNotifBadge" hidden></span></button>
     <button id="pulseMessagesTop" data-view="messages" type="button" aria-label="Messages" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="pulse-badge" id="pulseMessageBadge" hidden></span></button>
@@ -194,7 +197,8 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   <nav class="social-tabs" aria-label="Choose an activity feed">
     <button data-feed="foryou" type="button" aria-pressed="true" data-view="home" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">⌂</span><span>Home <small>(For You)</small></span></button>
     <button data-feed="timeline" type="button" aria-pressed="false" data-view="following" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">◎</span><span>Following</span></button>
-    <button data-feed="user" type="button" aria-pressed="false" data-view="myposts" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">▤</span><span>My Beats</span></button>
+    <button data-feed="user" id="pulseMyBeatsNav" type="button" aria-pressed="false" data-view="myposts" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">▤</span><span>My Beats</span></button>
+    <button data-view="mypulse" type="button" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">◈</span><span>My Pulse <small>(Private HQ)</small></span></button>
     <button data-feed="friends" type="button" aria-pressed="false" data-view="friends" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">⌕</span><span>Pulse Explore <small>(People)</small></span></button>
     <a class="pulse-nav-stories" href="#pulseStories"><span class="pulse-nav-glyph" aria-hidden="true">◯</span><span>Stories <small>Video highlights</small></span></a>
     <a class="pulse-nav-live" href="#pulseLive"><span class="pulse-nav-glyph" aria-hidden="true">◉</span><span>Live <small id="pulseLiveNavStatus">Checking…</small></span></a>
@@ -408,13 +412,78 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <p>Existing Pulse Go Live controls, backstage preview, and authorized destinations. Your camera and microphone stay under your control.</p>
       </div>
     </section>
+    <section id="myPulseView" class="my-pulse-view" aria-labelledby="myPulseTitle" hidden>
+      <header class="my-pulse-hero">
+        <p class="my-pulse-kicker">NBL Pulse · Your private room</p>
+        <h2 id="myPulseTitle">My Pulse</h2>
+        <p>One home for your profile, messages, media and posting tools. Your public Pulse profile stays separate from this private workspace.</p>
+        <div class="my-pulse-profile">
+          <img id="myPulseAvatar" src="/messenger/icon.svg" width="45" height="45" alt="Your NBL account picture">
+          <strong id="myPulseIdentity">Your signed-in NBL account</strong>
+          <span class="my-pulse-private">🔒 Only you</span>
+        </div>
+      </header>
+      <div class="my-pulse-grid">
+        <section class="my-pulse-card" aria-labelledby="myPulseInboxes">
+          <h3 id="myPulseInboxes">Messages &amp; Gmail</h3>
+          <p>Read your NBL messages here. Gmail is available only after its separate authorization and remains read-only where supported. Provider inboxes keep their own permissions.</p>
+          <div class="my-pulse-actions">
+            <button type="button" class="my-pulse-primary" data-my-pulse-action="inbox">NBL inbox</button>
+            <a href="/messenger/#gmail">Gmail inbox</a>
+            <a href="/account.html#nblConnectCard">Manage connections</a>
+          </div>
+        </section>
+        <section class="my-pulse-card" aria-labelledby="myPulseProfileTitle">
+          <h3 id="myPulseProfileTitle">My profile</h3>
+          <p>Your public profile is yours to edit. Your NBL identity and photo are already connected to Pulse.</p>
+          <div class="my-pulse-actions">
+            <a class="my-pulse-primary" href="/account.html">Edit NBL profile</a>
+            <button type="button" data-my-pulse-action="photo">Edit profile photo</button>
+            <button type="button" data-my-pulse-action="myposts">View my Beats</button>
+          </div>
+        </section>
+        <section class="my-pulse-card" aria-labelledby="myPulseCreateTitle">
+          <h3 id="myPulseCreateTitle">Create a Beat</h3>
+          <p>Use your existing Pulse composer and free local photo/video editing. Posts are published only when you choose Publish Beat.</p>
+          <div class="my-pulse-actions">
+            <button type="button" class="my-pulse-primary" data-my-pulse-action="compose">Write or post a Beat</button>
+            <button type="button" data-my-pulse-action="studio">Open Pulse Studios</button>
+            <a href="/still.html">Create an image with Still</a>
+          </div>
+        </section>
+        <section class="my-pulse-card" aria-labelledby="myPulseSocialTitle">
+          <h3 id="myPulseSocialTitle">Social accounts &amp; short videos</h3>
+          <p>Prepare a short, reel or video in Studios, then use the real connected publishing flow. Each outside network still controls its own permissions.</p>
+          <div class="my-pulse-actions">
+            <a class="my-pulse-primary" href="/pulse/publish.html">Social publishing</a>
+            <a href="/messenger/">Pulse Connect</a>
+            <button type="button" data-my-pulse-action="live">Pulse Live</button>
+          </div>
+        </section>
+        <section class="my-pulse-card wide" aria-labelledby="myPulseBeansTitle">
+          <h3 id="myPulseBeansTitle">Beans · Your optional assistant</h3>
+          <p>Choose a job for Beans. He opens an actual chat with your request ready to review, never an automatic send, account connection, or public post.</p>
+          <div class="my-pulse-actions">
+            <button type="button" data-my-pulse-beans="inbox">Help with inbox</button>
+            <button type="button" data-my-pulse-beans="reply">Draft a reply</button>
+            <button type="button" data-my-pulse-beans="profile">Help with my profile</button>
+            <button type="button" data-my-pulse-beans="beat">Plan a Beat</button>
+            <button type="button" data-my-pulse-beans="image">Plan an image</button>
+            <button type="button" data-my-pulse-beans="short">Plan a short or reel</button>
+          </div>
+          <p class="my-pulse-privacy">Permission is per account and per action. Opening Beans here does not grant inbox access, send messages, create paid media, or turn on automatic publishing. Gmail reading uses your existing separate read-only connection; approval-based automation requires a supported authorized service.</p>
+          <p id="myPulseStatus" role="status" aria-live="polite">My Pulse is private to your signed-in NBL account. No connected messages are fetched by this dashboard.</p>
+        </section>
+      </div>
+    </section>
     <section id="pulseMenuView" aria-labelledby="pulseMenuTitle" hidden>
       <h2 id="pulseMenuTitle">Pulse Menu</h2>
+      <button data-view="mypulse" type="button" class="btn primary">My Pulse · Private HQ</button>
       <section class="ps-menu-entry"><h3>Pulse Studios · BEATS</h3><p>Free photo, face, music and video editing on your own device. No AI credits required.</p><button id="psOpenMenu" type="button" class="btn primary">Open Pulse Studios</button></section>
       <section><h3>NBL destinations</h3><nav class="pulse-site-nav" aria-label="NBL destinations">
     <a href="/chat.html">Beans</a><a href="/pulse/" class="pulse-site-current" aria-current="page"><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> Pulse</a>
     <a href="/studios.html">Studios</a><a href="/studio/">Music</a><a href="/books.html">Books</a><a href="/games.html" title="NBL Games — coming soon">Games</a>
-  </nav><details class="pulse-mobile-more"><summary aria-label="More Pulse options">☰</summary><div class="pulse-mobile-more-options"><button type="button" data-feed="user">My Beats</button><button type="button" data-feed="friends">People</button><a href="/account.html">My account</a><a href="/pulse/publish.html">Post to social apps</a><a href="#pulseLive">Go Live controls</a><a href="/messenger/">Pulse Connect</a><a href="/pulse/guide.html">Help, Costs &amp; Privacy</a></div></details></section>
+  </nav><details class="pulse-mobile-more"><summary aria-label="More Pulse options">☰</summary><div class="pulse-mobile-more-options"><button type="button" data-view="mypulse">My Pulse</button><button type="button" data-feed="user">My Beats</button><button type="button" data-feed="friends">People</button><a href="/account.html">My account</a><a href="/pulse/publish.html">Post to social apps</a><a href="#pulseLive">Go Live controls</a><a href="/messenger/">Pulse Connect</a><a href="/pulse/guide.html">Help, Costs &amp; Privacy</a></div></details></section>
       <section id="pulseSavedSection"><h3>Saved</h3><p>Saving Beats is not available yet. No saved posts are being represented here.</p></section>
       <section id="pulseAppearance"><h3>Appearance</h3><div role="radiogroup" aria-label="Appearance" class="pulse-appearance-group">
         <button type="button" data-appearance="auto" role="radio" aria-checked="false">Auto</button>
