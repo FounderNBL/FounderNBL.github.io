@@ -895,6 +895,53 @@ async function onEnd() {
     : "Backstage ended. No broadcast or recording was made.");
 }
 
+// Prepare the existing saved provider recording as a NORMAL Pulse Beat draft.
+// No automatic posts, paid provider relays, or temporary recording URL embeds.
+async function prepareReplayBeat(item, button) {
+  const input = $("#postMedia");
+  if (!input) { showError("Pulse Beat composer is unavailable."); return; }
+  if (input.files?.length && !window.confirm("Replace the media already attached to your Beat draft with this Live replay?")) return;
+  button.disabled = true;
+  button.textContent = "Preparing replay…";
+  showError("");
+  try {
+    const url = String(item?.url || "");
+    if (!url.startsWith("https://")) throw Error("A saved replay link is unavailable.");
+    const response = await fetch(url, { credentials: "omit", cache: "no-store" });
+    if (!response.ok) throw Error("Your recording could not be loaded.");
+    const maxBytes = 40 * 1024 * 1024; // Existing Pulse Beat video upload limit.
+    const length = Number(response.headers.get("content-length") || 0);
+    if (length > maxBytes) throw Error("This replay exceeds Pulse's 40 MB video limit.");
+    const blob = await response.blob();
+    if (!blob.size || blob.size > maxBytes) throw Error("This replay is empty or exceeds Pulse's 40 MB video limit.");
+    const original = String(item.filename || "pulse-live.mp4");
+    const type = (blob.type || "").split(";")[0].toLowerCase();
+    const mime = ["video/mp4", "video/webm"].includes(type) ? type :
+      /\\.webm$/i.test(original) ? "video/webm" : /\\.mp4$/i.test(original) ? "video/mp4" : "";
+    if (!mime) throw Error("This recording is not an MP4 or WebM video supported by Pulse Beats.");
+    const name = original.replace(/[^a-z0-9._-]/gi, "-").slice(-110);
+    const filename = /\\.(mp4|webm)$/i.test(name) ? name : "pulse-live-replay." + (mime === "video/webm" ? "webm" : "mp4");
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([blob], filename, { type: mime }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    const extra = $("#pulseComposerExtra");
+    if (extra) extra.hidden = false;
+    const caption = $("#postText");
+    if (caption && !caption.value.trim()) {
+      caption.value = "Replay from my NBL Pulse Live";
+      caption.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    $("#pulseComposerTriggerBtn")?.click(); // Opens the original, authenticated Beat composer.
+    setStatus("Replay attached to a Beat draft. Review it and press Publish Beat when ready.");
+  } catch (error) {
+    showError(plainError(error, "Could not prepare this recording as a Beat. Use Watch or download, then attach the video to a Beat manually."));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Post replay as a Beat";
+  }
+}
+
 async function onFindRecording() {
   const result = $("#pulseLiveSavedResult");
   const button = $("#pulseLiveFindRecording");
@@ -918,6 +965,12 @@ async function onFindRecording() {
       link.rel = "noopener noreferrer";
       link.textContent = "Watch or download: " + (item.filename || "Pulse Live");
       row.append(link);
+      const postReplay = document.createElement("button");
+      postReplay.type = "button";
+      postReplay.className = "btn small";
+      postReplay.textContent = "Post replay as a Beat";
+      postReplay.addEventListener("click", () => { void prepareReplayBeat(item, postReplay); });
+      row.append(postReplay);
       if (typeof data.callId === "string" && typeof item.sessionId === "string" && item.sessionId && item.filename) {
         const remove = document.createElement("button");
         remove.type = "button";
