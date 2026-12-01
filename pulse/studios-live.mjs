@@ -92,10 +92,16 @@ export async function setupLiveBeats(call){
         player.src=url;player.preload="auto";player.loop=true;
         const source=ctx.createMediaElementSource(player);
         const gain=ctx.createGain();
+        const monitorGain=ctx.createGain();
+        const monitor=$("#pulseLiveBeatsMonitor");
+        // Local preview lets the host hear what was selected; headphones help
+        // avoid speaker feedback into the same outgoing mic mix.
+        source.connect(monitorGain);monitorGain.connect(ctx.destination);
         volume=$("#pulseLiveBeatsMusicVolume");
-        syncVolume=()=>{gain.gain.value=Math.min(.8,Math.max(0,Number(volume?.value??20)/100));};
+        syncVolume=()=>{gain.gain.value=Math.min(.8,Math.max(0,Number(volume?.value??20)/100));monitorGain.gain.value=monitor?.checked?gain.gain.value:0;};
         syncVolume();
         volume?.addEventListener("input",syncVolume);
+        monitor?.addEventListener("change",syncVolume);
         source.connect(gain);
         const activeSources=new Set();
         registration=call.microphone.registerFilter(input=>{
@@ -126,7 +132,7 @@ export async function setupLiveBeats(call){
               player.pause();
               throw Error("LiveBeats music could not play. Check the audio file and microphone.");
             }
-            status("LiveBeats music is playing for viewers. It stops with Live.");
+            status("Music ON for viewers" + (monitor?.checked?" and this device":"") + ". It stops when Live ends.");
           },
           stop(){
             player.pause();
@@ -144,8 +150,9 @@ export async function setupLiveBeats(call){
               for(const track of dest.stream.getTracks())track.stop();
             }
             activeSources.clear();
-            try{gain.disconnect();source.disconnect();}catch{}
+            try{gain.disconnect();monitorGain.disconnect();source.disconnect();}catch{}
             volume?.removeEventListener("input",syncVolume);
+            monitor?.removeEventListener("change",syncVolume);
             player.removeAttribute("src");player.load();
             URL.revokeObjectURL(url);
             try{void ctx.close().catch(()=>{});}catch{}
