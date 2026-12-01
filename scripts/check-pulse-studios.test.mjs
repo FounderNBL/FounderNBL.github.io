@@ -75,6 +75,10 @@ test("LiveBeats plays selected music at Go Live for any song duration and stops 
   assert.match(live,/createMediaElementSource\(player\)/);
   assert.match(live,/URL\.createObjectURL\(file\)/);
   assert.match(live,/player\.loop=true/);
+  assert.match(live,/monitorGain\.connect\(ctx\.destination\)/);
+  assert.match(live,/monitor\?\.addEventListener\("change",syncVolume\)/);
+  assert.match(liveHost,/Selected LiveBeats music needs the microphone/);
+  assert.match(html,/id="pulseLiveBeatsMonitor" checked/);
   assert.match(live,/player\.pause\(\)/);
   assert.doesNotMatch(live,/decodeAudioData|STUDIO_LIMITS\.audioBytes/);
   assert.match(live,/cleanup\.startMusic=/);
