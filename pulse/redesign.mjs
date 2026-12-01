@@ -29,6 +29,7 @@ function switchView(view, opts = {}) {
   show($("#pulseWatchNote"), view === "watch");
   show($("#pulseLiveView"), view === "live");
   show($("#pulseMenuView"), view === "menu");
+  show($("#myPulseView"), view === "mypulse");
   // Website-only native unified inbox: retain existing member and Instagram
   // transports; never duplicate messages or substitute the old iframe.
   if (view !== "messages") {
@@ -37,7 +38,7 @@ function switchView(view, opts = {}) {
     show($("#pulseInstagramInbox"), false);
   }
   if (app) app.classList.toggle("pulse-watch-filter", view === "watch");
-  if (view === "live" || view === "menu" || view === "messages" || view === "stories") {
+  if (view === "live" || view === "menu" || view === "messages" || view === "stories" || view === "mypulse") {
     // Keep the center column to one view: social-v1 re-shows the right
     // panel on the next feed click (selectTab owns those three).
     show($("#feedPanel"), false);
@@ -180,6 +181,14 @@ function applySearch() {
   }
 }
 searchInput?.addEventListener("input", applySearch);
+// An async account/feed initialization must not leak feed panels into a
+// private My Pulse view. Native feed buttons still restore them on click.
+for (const pane of ["#feedPanel","#friendsPanel","#messengerPanel"]) {
+  const element=$(pane);
+  if(element)new MutationObserver(()=>{
+    if(currentView==="mypulse"&&!element.hidden)element.hidden=true;
+  }).observe(element,{attributes:true,attributeFilter:["hidden"]});
+}
 const feedItems = $("#feedItems");
 if (feedItems) new MutationObserver(applySearch).observe(feedItems, { childList: true });
 $("#pulseSearchToggle")?.addEventListener("click", () => {
@@ -237,7 +246,8 @@ if (businessPanel) {
 
 // --- Initial view from the URL (social-v1 owns the feed itself). ---
 const params = new URLSearchParams(location.search);
-if (params.get("messages") === "1") switchView("messages");
+if (params.get("view") === "mypulse") switchView("mypulse");
+else if (params.get("messages") === "1") switchView("messages");
 else if (params.has("facebook_connect") || params.get("meta_business") === "connected" || params.get("meta_business") === "error") switchView("menu");
 else switchView("home");
 
