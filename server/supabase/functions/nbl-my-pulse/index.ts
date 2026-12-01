@@ -17,10 +17,15 @@
 // Statuses: draft -> pending_approval -> approved -> posted. "posted" can
 // never be set through drafts_save. drafts_mark_posted accepts only
 // posted_via "browser" (the resident confirms they posted it from their
-// own signed-in browser); posted_via "server" is refused with
-// server_publish_unavailable because NO server-side publish action exists
-// yet — see the Desk handoff gap note. Nothing in this function posts,
-// sends, publishes, spends, mints a session, or reads any message body.
+// own signed-in browser) or "workflow" (the resident confirms the approved
+// draft was posted through the existing Founder-only publish workflow,
+// Pulse PR #12, and a receipt was seen). posted_via "server" is refused
+// with server_publish_unavailable: there is NO direct server publish API,
+// and this function must never mint a session or post on its own. The PR
+// #12 path is a repository workflow gated on Founder approval + the
+// FounderNBL actor (see Pulse issue #72); nothing here weakens that gate.
+// Nothing in this function posts, sends, publishes, spends, mints a
+// session, or reads any message body.
 //
 // Mirrors server/supabase/functions/nbl-meta-business/index.ts exactly:
 // Clerk JWT via jose + JWKS, same CORS allowlist, server-side secrets
@@ -172,9 +177,10 @@ Deno.serve(async (req: Request) => {
       const id = String(body?.id || "");
       const postedVia = String(body?.posted_via || "");
       if (!id) return reply(req, bad("invalid_draft"));
-      // There is no server-side publish action. Only the resident's own
-      // browser confirmation may mark a draft posted.
-      if (postedVia !== "browser") return reply(req, bad("server_publish_unavailable"));
+      // There is no direct server publish API. Only the resident's own
+      // browser confirmation, or a receipt from the existing PR #12
+      // Founder-only publish workflow, may mark a draft posted.
+      if (postedVia !== "browser" && postedVia !== "workflow") return reply(req, bad("server_publish_unavailable"));
       const owned = await db.from("nbl_pulse_drafts").select("id,status").eq("id", id).eq("clerk_user_id", userId).maybeSingle();
       if (owned.error) throw new Error("my_pulse_storage_unavailable");
       if (!owned.data) return reply(req, { ok: false, reason: "draft_not_found" }, 404);

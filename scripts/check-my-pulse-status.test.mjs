@@ -183,6 +183,7 @@ test("my-pulse.mjs keeps the existing behaviour and mounts the integration", () 
   assert.match(myPulseSrc, /openComposer/);
   assert.match(myPulseSrc, /openStudio/);
   assert.match(myPulseSrc, /openInbox/);
-  assert.match(beansSrc, /posted_via: "browser"/);
+  assert.match(beansSrc, /postedVia = "browser"/);
+  assert.match(beansSrc, /posted_via: postedVia/);
   assert.doesNotMatch(beansSrc, /posted_via: "server"/);
 });

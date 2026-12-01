@@ -13,11 +13,16 @@
 //
 // Drafts: every draft is a row in nbl_pulse_drafts owned by the signed-in
 // resident (title, body, kind, destination, image, status). Statuses:
-// draft -> pending_approval -> approved -> posted. The final post step is
-// a known gap (see the Desk handoff): there is NO server-side publish
-// action yet, so the function rejects posted_via "server" and the UI
-// marks a draft posted only when the resident confirms they posted it
-// themselves from their signed-in browser. Nothing here posts anything.
+// draft -> pending_approval -> approved -> posted. Posting runs through
+// the EXISTING Founder-only publish workflow (Pulse PR #12): an approved
+// draft is handed off through Pulse issue #72 and the authorized operator
+// adds the one request JSON; the workflow returns a receipt. Live posting
+// through it is still UNVERIFIED (pending keys + an approved request).
+// The function rejects posted_via "server" — there is no direct server
+// publish API and nothing here mints a session — and the UI marks a draft
+// posted only when the resident confirms they posted it from their own
+// signed-in browser, or that the PR #12 workflow receipt was seen.
+// Drafts stay OUT of pulse-posts/requests/. Nothing here posts anything.
 //
 // This module is side-effect free at import time so node --test can import
 // the pure helpers without a DOM.
@@ -189,8 +194,9 @@ export function mountBeansPermissions({ root, getAccounts } = {}) {
 // Drafts panel: list the resident's own drafts from the real system,
 // save a new draft, move draft -> pending_approval -> approved, and mark
 // posted only when the resident confirms they posted it from their own
-// signed-in browser. There is no server post button: server-side posting
-// does not exist yet (see the Desk handoff gap note).
+// signed-in browser, or that the PR #12 publish-workflow receipt was seen.
+// There is no server post button: posting runs through the existing
+// Founder-only PR #12 workflow via the issue #72 handoff, never from here.
 export function mountMyPulseDrafts({ root } = {}) {
   const host = root || (typeof document !== "undefined" ? document.querySelector("#myPulseDrafts") : null);
   if (!host) return { refresh: async () => null };
@@ -232,8 +238,12 @@ export function mountMyPulseDrafts({ root } = {}) {
       if (d.status === "approved") {
         const mark = el("button", null, "I posted it in my browser");
         mark.type = "button";
-        mark.addEventListener("click", () => void markPosted(d));
+        mark.addEventListener("click", () => void markPosted(d, "browser"));
         actions.append(mark);
+        const viaWorkflow = el("button", null, "Posted via the publish workflow — receipt seen");
+        viaWorkflow.type = "button";
+        viaWorkflow.addEventListener("click", () => void markPosted(d, "workflow"));
+        actions.append(viaWorkflow);
       }
       item.append(title, meta, pill, actions);
       list.append(item);
@@ -247,10 +257,12 @@ export function mountMyPulseDrafts({ root } = {}) {
       await refresh();
     } catch { say("That draft could not be updated. Nothing was changed."); }
   }
-  async function markPosted(d) {
+  async function markPosted(d, postedVia = "browser") {
     try {
-      await api("drafts_mark_posted", { id: d.id, posted_via: "browser" });
-      say("Marked as posted from your browser. This is your own confirmation — no server post ran.");
+      await api("drafts_mark_posted", { id: d.id, posted_via: postedVia });
+      say(postedVia === "workflow"
+        ? "Marked as posted through the approved publish workflow. This is your confirmation that the workflow receipt was seen — no post ran from this page."
+        : "Marked as posted from your browser. This is your own confirmation — no server post ran.");
       await refresh();
     } catch { say("That draft could not be marked posted."); }
   }

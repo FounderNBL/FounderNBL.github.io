@@ -84,7 +84,8 @@ test("nbl-my-pulse function: Clerk JWT, service-role, all six actions", () => {
   assert.match(fnSrc, /background_not_available/);
   // Server-side posting does not exist: only the browser confirmation counts.
   assert.match(fnSrc, /server_publish_unavailable/);
-  assert.match(fnSrc, /postedVia !== "browser"/);
+  assert.match(fnSrc, /postedVia !== "browser" && postedVia !== "workflow"/);
+  assert.match(fnSrc, /PR #12/);
   assert.match(fnSrc, /draft_not_approved/);
   // Drafts are capped at the Beat length and "posted" is never settable via save.
   assert.match(fnSrc, /draftBody\.length > 1500/);
@@ -106,6 +107,7 @@ test("migration lives in Pulse (Pulse-owned tables); website holds only the func
   // byte-identical to the Pulse copy; the parity process owns the sync.
   assert.match(fnSrc, /permissions_get/);
   assert.match(fnSrc, /drafts_mark_posted/);
+  assert.match(fnSrc, /postedVia !== "browser" && postedVia !== "workflow"/);
 });
 
 test("frontend never posts from My Pulse and never claims a server publish", () => {
