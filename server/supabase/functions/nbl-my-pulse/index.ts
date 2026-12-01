@@ -14,18 +14,9 @@
 // row never touches another row.
 //
 // Drafts: drafts_list / drafts_save / drafts_delete / drafts_mark_posted.
-// Statuses: draft -> pending_approval -> approved -> posted. "posted" can
-// never be set through drafts_save. drafts_mark_posted accepts only
-// posted_via "browser" (the resident confirms they posted it from their
-// own signed-in browser) or "workflow" (the resident confirms the approved
-// draft was posted through the existing Founder-only publish workflow,
-// Pulse PR #12, and a receipt was seen). posted_via "server" is refused
-// with server_publish_unavailable: there is NO direct server publish API,
-// and this function must never mint a session or post on its own. The PR
-// #12 path is a repository workflow gated on Founder approval + the
-// FounderNBL actor (see Pulse issue #72); nothing here weakens that gate.
-// Nothing in this function posts, sends, publishes, spends, mints a
-// session, or reads any message body.
+// Existing resident draft actions remain separate from the Founder-approved
+// Muse route. Only that route may claim a revision and record a provider receipt.
+// The separate Founder-only GitHub workflow (PR #12) retains its own authority.
 //
 // Mirrors server/supabase/functions/nbl-meta-business/index.ts exactly:
 // Clerk JWT via jose + JWKS, same CORS allowlist, server-side secrets
@@ -33,6 +24,16 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
+
+import { draftFields, founderRole, handleMuse, museActions, readRequest } from "./muse.mjs";
+
+async function streamClient() {
+  const key = Deno.env.get("STREAM_API_KEY") || "";
+  const secret = Deno.env.get("STREAM_API_SECRET") || "";
+  if (!key || !secret) throw new Error("stream_configuration_unavailable");
+  const { StreamClient } = await import("npm:@stream-io/node-sdk@0.7.40");
+  return new StreamClient(key, secret);
+}
 
 const BASE = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -80,12 +81,15 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply(req, { ok: false, reason: "method_not_allowed" }, 405);
   const o = (req.headers.get("origin") || "").replace(/\/$/, "");
   if (o && !ALLOWED.has(o)) return reply(req, { ok: false, reason: "origin_not_allowed" }, 403);
-  const body = await req.json().catch(() => ({}));
+  let body;
+  try { body = await readRequest(req); }
+  catch { return reply(req, { ok: false, reason: "request_too_large" }, 413); }
   const action = String(body?.action || "");
-  if (!["permissions_get", "permissions_set", "drafts_list", "drafts_save", "drafts_delete", "drafts_mark_posted"].includes(action)) {
+  if (!museActions.has(action) && !["permissions_get", "permissions_set", "drafts_list", "drafts_save", "drafts_delete", "drafts_mark_posted"].includes(action)) {
     return reply(req, { ok: false, reason: "unknown_action" }, 400);
   }
   try {
+    if (museActions.has(action)) return await handleMuse(req, body, { db, identity, reply, streamClient });
     const userId = await identity(req);
     if (!userId) return reply(req, { ok: false, reason: "sign_in_required" }, 401);
 
@@ -121,10 +125,10 @@ Deno.serve(async (req: Request) => {
 
     if (action === "drafts_list") {
       const rows = await db.from("nbl_pulse_drafts")
-        .select("id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at")
+        .select(draftFields)
         .eq("clerk_user_id", userId).order("updated_at", { ascending: false }).limit(50);
       if (rows.error) throw new Error("my_pulse_storage_unavailable");
-      return reply(req, { ok: true, drafts: rows.data || [] });
+      return reply(req, { ok: true, drafts: rows.data || [], can_manage_muse: await founderRole(db, userId) });
     }
 
     if (action === "drafts_save") {
@@ -150,16 +154,16 @@ Deno.serve(async (req: Request) => {
         updated_at: new Date().toISOString(),
       };
       if (id) {
-        const owned = await db.from("nbl_pulse_drafts").select("id").eq("id", id).eq("clerk_user_id", userId).maybeSingle();
+        const owned = await db.from("nbl_pulse_drafts").select("id").eq("id", id).eq("clerk_user_id", userId).is("muse_revision", null).maybeSingle();
         if (owned.error) throw new Error("my_pulse_storage_unavailable");
         if (!owned.data) return reply(req, { ok: false, reason: "draft_not_found" }, 404);
-        const updated = await db.from("nbl_pulse_drafts").update(row).eq("id", id).eq("clerk_user_id", userId)
-          .select("id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at").maybeSingle();
+        const updated = await db.from("nbl_pulse_drafts").update(row).eq("id", id).eq("clerk_user_id", userId).is("muse_revision", null)
+          .select(draftFields).maybeSingle();
         if (updated.error) throw new Error("my_pulse_storage_unavailable");
         return reply(req, { ok: true, draft: updated.data });
       }
       const created = await db.from("nbl_pulse_drafts").insert(row)
-        .select("id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at").maybeSingle();
+        .select(draftFields).maybeSingle();
       if (created.error) throw new Error("my_pulse_storage_unavailable");
       return reply(req, { ok: true, draft: created.data });
     }
@@ -167,7 +171,7 @@ Deno.serve(async (req: Request) => {
     if (action === "drafts_delete") {
       const id = String(body?.id || "");
       if (!id) return reply(req, bad("invalid_draft"));
-      const deleted = await db.from("nbl_pulse_drafts").delete().eq("id", id).eq("clerk_user_id", userId).select("id").maybeSingle();
+      const deleted = await db.from("nbl_pulse_drafts").delete().eq("id", id).eq("clerk_user_id", userId).is("muse_revision", null).select("id").maybeSingle();
       if (deleted.error) throw new Error("my_pulse_storage_unavailable");
       if (!deleted.data) return reply(req, { ok: false, reason: "draft_not_found" }, 404);
       return reply(req, { ok: true });
@@ -181,20 +185,20 @@ Deno.serve(async (req: Request) => {
       // browser confirmation, or a receipt from the existing PR #12
       // Founder-only publish workflow, may mark a draft posted.
       if (postedVia !== "browser" && postedVia !== "workflow") return reply(req, bad("server_publish_unavailable"));
-      const owned = await db.from("nbl_pulse_drafts").select("id,status").eq("id", id).eq("clerk_user_id", userId).maybeSingle();
+      const owned = await db.from("nbl_pulse_drafts").select("id,status").eq("id", id).eq("clerk_user_id", userId).is("muse_revision", null).maybeSingle();
       if (owned.error) throw new Error("my_pulse_storage_unavailable");
       if (!owned.data) return reply(req, { ok: false, reason: "draft_not_found" }, 404);
       if (owned.data.status !== "approved") return reply(req, bad("draft_not_approved"));
-      const updated = await db.from("nbl_pulse_drafts").update({ status: "posted", posted_via: "browser", updated_at: new Date().toISOString() })
-        .eq("id", id).eq("clerk_user_id", userId)
-        .select("id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at").maybeSingle();
+      const updated = await db.from("nbl_pulse_drafts").update({ status: "posted", posted_via: postedVia, updated_at: new Date().toISOString() })
+        .eq("id", id).eq("clerk_user_id", userId).is("muse_revision", null)
+        .select(draftFields).maybeSingle();
       if (updated.error) throw new Error("my_pulse_storage_unavailable");
       return reply(req, { ok: true, draft: updated.data });
     }
 
     return reply(req, { ok: false, reason: "unknown_action" }, 400);
   } catch (error) {
-    console.error("nbl-my-pulse", error instanceof Error ? error.message : "unavailable");
+    console.error("nbl-my-pulse request failed");
     return reply(req, { ok: false, reason: "my_pulse_unavailable" }, 503);
   }
 });
