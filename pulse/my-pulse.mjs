@@ -2,6 +2,16 @@
 // This file never reads Gmail, social tokens or private messages. Each link
 // opens the provider's existing authenticated feature. Beans drafts on demand;
 // only the resident may submit, send or publish through the normal controls.
+//
+// Integration (2026-12-01): the five workspaces (Home / Inbox / Create &
+// Publish / Beans / Profile & Connections) are a My Pulse-internal tab bar
+// over the existing cards and surfaces — the global bottom bar
+// (Home/Watch/Create/Live/Messages) is untouched. Connection statuses are
+// read live by my-pulse-status.mjs; Beans switches and drafts are real
+// records through nbl-my-pulse (my-pulse-beans.mjs). No frozen labels,
+// no sample content, no other resident's data.
+import { mountMyPulseStatus } from "./my-pulse-status.mjs";
+import { mountBeansPermissions, mountMyPulseDrafts } from "./my-pulse-beans.mjs";
 const $=s=>document.querySelector(s);
 const dashboard=$("#myPulseView");
 const status=$("#myPulseStatus");
@@ -55,8 +65,49 @@ function openBeans(task){
   input.focus();
   say("Beans is ready with your chosen draft request. Review it and press Send only if you want.");
 }
+// --- My Pulse-internal workspaces (Home / Inbox / Create / Beans / Profile).
+// Tab bar only; the panels are the existing cards and surfaces, regrouped.
+const WORKSPACES=["home","inbox","create","beans","profile"];
+function selectWorkspace(name){
+  if(!WORKSPACES.includes(name))name="home";
+  for(const button of dashboard.querySelectorAll("[data-my-pulse-tab]")){
+    button.setAttribute("aria-selected",button.dataset.myPulseTab===name?"true":"false");
+  }
+  for(const panel of dashboard.querySelectorAll("[data-my-pulse-panel]")){
+    panel.hidden=panel.dataset.myPulsePanel!==name;
+  }
+}
+// Live status results feed the Beans permission accounts: one switch group
+// per account the live check found connected (plus Pulse itself, the
+// resident's own account). A provider the live check could not verify
+// never gets a switch group — no switch may imply access that was not read.
+let lastStatusResults=[];
+let statusMount=null,beansMount=null,draftsMount=null,mounted=false;
+function statusAccounts(){
+  const accounts=[{provider:"pulse",label:"Pulse",accountRef:"Pulse"}];
+  for(const r of lastStatusResults){
+    if(r.platform==="pulse"||r.state!=="connected")continue;
+    accounts.push({provider:r.platform,label:r.label,accountRef:r.label});
+  }
+  return accounts;
+}
+function mountIntegration(){
+  if(mounted||!dashboard)return;
+  mounted=true;
+  statusMount=mountMyPulseStatus({onChecked:results=>{
+    lastStatusResults=results;
+    if(beansMount)void beansMount.refresh();
+  }});
+  beansMount=mountBeansPermissions({getAccounts:statusAccounts});
+  draftsMount=mountMyPulseDrafts({});
+  void statusMount.refresh();
+  void beansMount.refresh();
+  void draftsMount.refresh();
+}
 if(dashboard){
   dashboard.addEventListener("click",event=>{
+    const tab=event.target.closest("[data-my-pulse-tab]");
+    if(tab&&dashboard.contains(tab)){selectWorkspace(tab.dataset.myPulseTab);return;}
     const button=event.target.closest("[data-my-pulse-action],[data-my-pulse-beans]");
     if(!button||!dashboard.contains(button))return;
     if($("#socialApp")?.hidden){say("Sign in to NBL before using your private dashboard.");return;}
@@ -71,12 +122,13 @@ if(dashboard){
     if(button.dataset.myPulseBeans)openBeans(button.dataset.myPulseBeans);
   });
   document.addEventListener("pulse:view-change",event=>{
-    if(event.detail?.view==="mypulse")syncIdentity();
+    if(event.detail?.view==="mypulse"){syncIdentity();mountIntegration();}
   });
   for(const el of [$("#identity"),$("#identityHandle"),$("#identityAvatar"),$("#socialApp")]){
     if(el)new MutationObserver(syncIdentity).observe(el,{
       attributes:true,attributeFilter:["hidden","src"],childList:true,characterData:true,subtree:el.id==="identityHandle"
     });
   }
+  selectWorkspace("home");
   syncIdentity();
 }
