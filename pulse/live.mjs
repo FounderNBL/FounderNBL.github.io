@@ -917,10 +917,10 @@ async function prepareReplayBeat(item, button) {
     const original = String(item.filename || "pulse-live.mp4");
     const type = (blob.type || "").split(";")[0].toLowerCase();
     const mime = ["video/mp4", "video/webm"].includes(type) ? type :
-      /\\.webm$/i.test(original) ? "video/webm" : /\\.mp4$/i.test(original) ? "video/mp4" : "";
+      /\.webm$/i.test(original) ? "video/webm" : /\.mp4$/i.test(original) ? "video/mp4" : "";
     if (!mime) throw Error("This recording is not an MP4 or WebM video supported by Pulse Beats.");
     const name = original.replace(/[^a-z0-9._-]/gi, "-").slice(-110);
-    const filename = /\\.(mp4|webm)$/i.test(name) ? name : "pulse-live-replay." + (mime === "video/webm" ? "webm" : "mp4");
+    const filename = /\.(mp4|webm)$/i.test(name) ? name : "pulse-live-replay." + (mime === "video/webm" ? "webm" : "mp4");
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], filename, { type: mime }));
     input.files = transfer.files;
@@ -938,7 +938,7 @@ async function prepareReplayBeat(item, button) {
     showError(plainError(error, "Could not prepare this recording as a Beat. Use Watch or download, then attach the video to a Beat manually."));
   } finally {
     button.disabled = false;
-    button.textContent = "Post replay as a Beat";
+    button.textContent = "Add replay to Beat draft";
   }
 }
 
@@ -968,7 +968,7 @@ async function onFindRecording() {
       const postReplay = document.createElement("button");
       postReplay.type = "button";
       postReplay.className = "btn small";
-      postReplay.textContent = "Post replay as a Beat";
+      postReplay.textContent = "Add replay to Beat draft";
       postReplay.addEventListener("click", () => { void prepareReplayBeat(item, postReplay); });
       row.append(postReplay);
       if (typeof data.callId === "string" && typeof item.sessionId === "string" && item.sessionId && item.filename) {
