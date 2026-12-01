@@ -30,7 +30,7 @@
  #myPulseView .my-pulse-card.wide{grid-column:auto}
  #myPulseView .my-pulse-private{margin-left:0}
  #myPulseView .my-pulse-actions :is(a,button){flex:1 1 43%}
- .pulse-body .pulse-top-actions #pulseMyPulseTop{padding:6px 8px;font-size:.78rem}
+ .pulse-body .pulse-top-actions #pulseMyPulseTop{display:none!important} /* Mobile gets My Pulse in the existing Menu; retain five tabs. */
 }
 @media(max-width:385px){
  .pulse-body .pulse-top-actions #pulseMyPulseTop{font-size:.72rem;padding:5px}
