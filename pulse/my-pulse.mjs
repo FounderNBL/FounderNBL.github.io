@@ -6,12 +6,12 @@ const $=s=>document.querySelector(s);
 const dashboard=$("#myPulseView");
 const status=$("#myPulseStatus");
 const promptByTask={
-  "inbox":"Beans, help me organize my social and Gmail inbox work. Show me where to check the accounts I have authorized in New Beansland. Do not read unconnected accounts, reply, delete, or send anything without my approval.",
+  "inbox":"Beans, check my connected Gmail for unread messages and summarize them if this signed-in NBL account has already granted read access. Help me with my Pulse Connect inbox too, but do not invent access to private messages you cannot actually read. Do not open unconnected accounts, send replies, delete or change messages.",
   "reply":"Beans, help me write a reply to a message. Ask me to share or select the message first. Draft it for my review; do not send it.",
   "profile":"Beans, help me improve my NBL Pulse profile and bio. Suggest an introduction and image ideas. Do not change the profile until I approve.",
   "beat":"Beans, help me prepare a new NBL Pulse Beat: suggest a caption and visual concept. I will approve it and press Publish Beat myself.",
-  "image":"Beans, help me plan a new image for Pulse. I want a draft or creative direction, and will choose whether to open Still to produce it.",
-  "short":"Beans, help me plan a vertical short or reel: a hook, short script, shot list, caption, and posting checklist. I will create and publish through the existing Pulse Studios and authorized connected platforms."
+  "image":"Beans, help me create an image for Pulse with available NBL image tools. Ask for the creative details you need; if generation requires credits, show the cost before taking action. Do not buy, upload or publish without my approval.",
+  "short":"Beans, help me make a vertical short or reel using available NBL creation tools. Start with a hook, script, shot list and caption, and use existing media tools only if they are actually available to me. Do not spend credits or publish without my approval."
 };
 const say=message=>{if(status)status.textContent=message;};
 function syncIdentity(){
