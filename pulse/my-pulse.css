@@ -36,3 +36,65 @@
  .pulse-body .pulse-top-actions #pulseMyPulseTop{font-size:.72rem;padding:5px}
  #myPulseView .my-pulse-profile{flex-wrap:wrap}
 }
+
+/* My Pulse integration (2026-12-01): five workspaces, live status pills,
+   real permission switches, resident drafts. Platform colors are
+   functional identity — the color IS the platform (Founder rule) — and
+   are used only where they identify a platform, never as decoration. */
+#myPulseView{
+  --platform-pulse:#f97316;
+  --platform-instagram:#e1306c;
+  --platform-facebook:#1877f2;
+  --platform-tiktok:#111111;
+  --platform-gmail:#ea4335;
+}
+#myPulseView .my-pulse-tabs{display:flex;gap:6px;overflow-x:auto;margin:15px 0 0;padding:2px;scrollbar-width:thin}
+#myPulseView .my-pulse-tabs button{appearance:none;flex:1 1 auto;min-height:48px;padding:10px 12px;box-sizing:border-box;border:1px solid var(--pulse-border);border-radius:12px;background:var(--pulse-surface-2);color:var(--pulse-text);font-family:inherit;font-size:.9rem;font-weight:700;white-space:nowrap;cursor:pointer}
+#myPulseView .my-pulse-tabs button[aria-selected="true"]{background:var(--pulse-surface);border-color:var(--pulse-accent);box-shadow:inset 0 -3px var(--pulse-accent)}
+#myPulseView .my-pulse-panel[hidden]{display:none}
+#myPulseView .my-pulse-empty{color:var(--pulse-muted);font-size:.88rem;line-height:1.55;margin:0}
+#myPulseView .my-pulse-error{color:var(--pulse-danger,#d92d20);font-size:.88rem;line-height:1.55}
+#myPulseView .my-pulse-status-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+#myPulseView .my-pulse-status-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--pulse-border);border-radius:12px;background:var(--pulse-surface-2)}
+#myPulseView .my-pulse-dot{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid var(--pulse-border)}
+#myPulseView .my-pulse-dot--pulse{background:var(--platform-pulse)}
+#myPulseView .my-pulse-dot--instagram{background:var(--platform-instagram)}
+#myPulseView .my-pulse-dot--facebook{background:var(--platform-facebook)}
+#myPulseView .my-pulse-dot--tiktok{background:var(--platform-tiktok)}
+#myPulseView .my-pulse-dot--gmail{background:var(--platform-gmail)}
+#myPulseView .my-pulse-status-name{font-weight:750}
+#myPulseView .my-pulse-pill{margin-left:auto;font-size:.78rem;font-weight:750;border-radius:999px;padding:4px 10px;border:1px solid var(--pulse-border);background:var(--pulse-surface);color:var(--pulse-text)}
+#myPulseView .my-pulse-pill--connected{border-color:#1e7e34;color:#1e7e34}
+#myPulseView .my-pulse-pill--not_connected{color:var(--pulse-muted)}
+#myPulseView .my-pulse-pill--unknown{border-color:#b54708;color:#b54708}
+#myPulseView .my-pulse-pill--checking{color:var(--pulse-muted)}
+#myPulseView .my-pulse-pill--pending_approval{border-color:#b54708;color:#b54708}
+#myPulseView .my-pulse-pill--approved{border-color:#1e7e34;color:#1e7e34}
+#myPulseView .my-pulse-pill--posted{border-color:#1e7e34;color:#1e7e34}
+#myPulseView .my-pulse-status-note{flex-basis:100%;font-size:.84rem;color:var(--pulse-muted);line-height:1.5}
+#myPulseView .my-pulse-status-meta{font-size:.84rem;color:var(--pulse-muted);margin:12px 0 0}
+#myPulseView .my-pulse-recheck{appearance:none;min-height:36px;padding:6px 12px;margin-left:6px;border:1px solid var(--pulse-border);border-radius:999px;background:var(--pulse-surface);color:var(--pulse-text);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+#myPulseView .my-pulse-perm-group{border:1px solid var(--pulse-border);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--pulse-surface-2)}
+#myPulseView .my-pulse-perm-account{display:flex;align-items:center;gap:8px;font-weight:750;padding:0 4px}
+#myPulseView .my-pulse-switch-row{display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:10px 2px;cursor:pointer;border-top:1px solid var(--pulse-border)}
+#myPulseView .my-pulse-switch-row:first-of-type{border-top:0}
+#myPulseView .my-pulse-switch-row input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--pulse-accent)}
+#myPulseView .my-pulse-switch-text{display:block;line-height:1.45;font-size:.9rem}
+#myPulseView .my-pulse-switch-text strong{display:block}
+#myPulseView .my-pulse-switch-off{color:var(--pulse-muted);font-size:.84rem}
+#myPulseView #myPulseBeansSummary{font-size:.88rem;line-height:1.6;color:var(--pulse-text);border-left:3px solid var(--pulse-accent);padding-left:11px}
+#myPulseView #myPulseDraftForm{display:grid;gap:8px;margin-top:12px}
+#myPulseView #myPulseDraftForm label{font-size:.84rem;font-weight:700}
+#myPulseView #myPulseDraftForm :is(input,textarea,select){width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid var(--pulse-border);border-radius:10px;background:var(--pulse-surface);color:var(--pulse-text);font:inherit;font-size:.92rem}
+#myPulseView #myPulseDraftForm textarea{min-height:96px;resize:vertical}
+#myPulseView #myPulseDraftForm button[type="submit"]{appearance:none;min-height:48px;padding:11px 14px;border:1px solid var(--pulse-accent);border-radius:10px;background:var(--pulse-accent);color:var(--pulse-accent-text);font:inherit;font-weight:700;cursor:pointer}
+#myPulseView .my-pulse-draft-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+#myPulseView .my-pulse-draft-row{display:grid;gap:6px;padding:12px;border:1px solid var(--pulse-border);border-radius:12px;background:var(--pulse-surface-2)}
+#myPulseView .my-pulse-draft-meta{font-size:.84rem;color:var(--pulse-muted)}
+#myPulseView .my-pulse-draft-actions{display:flex;flex-wrap:wrap;gap:8px}
+#myPulseView .my-pulse-draft-actions button{appearance:none;min-height:40px;padding:8px 12px;border:1px solid var(--pulse-border);border-radius:10px;background:var(--pulse-surface);color:var(--pulse-text);font:inherit;font-size:.86rem;font-weight:650;cursor:pointer}
+#myPulseView #myPulseDraftsStatus{font-size:.88rem;color:var(--pulse-muted);margin:12px 0 0;min-height:1.3em}
+@media(max-width:760px){
+  #myPulseView .my-pulse-tabs button{flex:1 0 auto}
+  #myPulseView .my-pulse-pill{margin-left:0}
+}
