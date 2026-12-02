@@ -99,7 +99,7 @@ jobs:
 
       - name: Check GREEN contract, official art and bot-challenge policies
         run: |
-          node --test scripts/nbl-website-green.test.mjs scripts/nbl-website-green-history.test.mjs scripts/nbl-website-fixer.test.mjs scripts/nbl-website-economy-fixer.test.mjs scripts/nbl-maintenance-heartbeat.test.mjs scripts/check-inspector-challenge-policy.test.mjs \
+          node --test scripts/nbl-inspector-incident-evidence.test.mjs scripts/nbl-website-green.test.mjs scripts/nbl-website-green-history.test.mjs scripts/nbl-website-fixer.test.mjs scripts/nbl-website-economy-fixer.test.mjs scripts/nbl-maintenance-heartbeat.test.mjs scripts/check-inspector-challenge-policy.test.mjs \
             scripts/check-official-social-world-cards.test.mjs scripts/nbl-foundation-repair-events.test.mjs scripts/nbl-repair-cross-domain.test.mjs scripts/nbl-website-repair-experiment.test.mjs scripts/nbl-website-repair-integration.test.mjs
           node --test scripts/nbl-repair-incident-bridge.test.mjs scripts/nbl-shared-repair-handoff.test.mjs
           node scripts/nbl-website-green.mjs source
@@ -287,7 +287,8 @@ jobs:
           title="[Health Inspector] Live route failure"
           existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --json number,title --jq '.[] | select(.title=="[Health Inspector] Live route failure") | .number' | head -n 1)"
 
-          body="$(printf 'The Website Health Inspector found one or more production routes unhealthy.\n\n**Fixer handoff:** assign this issue to Copilot and select the custom agent **The Fixer**. The Fixer must identify the root cause, the escape point, add regression protection, and return a PR.\n\nRun: %s/%s/actions/runs/%s\n\nResults:\n~~~text\n%s\n~~~' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$(cat health-route-results.txt 2>/dev/null)")"
+          evidence="$(node scripts/nbl-inspector-incident-evidence.mjs)"
+          body="$(printf 'The Website Health Inspector recorded a failed route inspection job. This is not necessarily a public outage.\n\n**Fixer handoff:** identify the root cause, escape point and regression protection from the evidence below.\n\nRun: %s/%s/actions/runs/%s\n\nResults:\n~~~text\n%s\n~~~' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$evidence")"
 
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
