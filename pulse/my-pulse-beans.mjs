@@ -334,7 +334,7 @@ export function mountMyPulseDrafts({ root } = {}) {
       const pill = el("span", "my-pulse-pill my-pulse-pill--" + d.status, DRAFT_STATUS_LABELS[d.status] || d.status);
       const actions = el("span", "my-pulse-draft-actions");
       if (d.muse_revision) {
-        item.append(title, el("span", "my-pulse-draft-meta", "Prepared by Beans"), pill);
+        item.append(title, el("span", "my-pulse-draft-meta", "Prepared by Beans"), el("span", "my-pulse-pill", d.muse_receipt?.status === "accepted" ? "Published" : d.muse_receipt?.status === "held" ? "Under review" : d.muse_claimed_at ? "Confirmation pending" : "Draft"));
         renderMuse(item, d, actions);
         item.append(actions);
         list.append(item);
