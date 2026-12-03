@@ -26,6 +26,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 
 import { draftFields, founderRole, handleMuse, museActions, readRequest } from "./muse.mjs";
+import { handleBeansPulse, handleNativeDraft } from "./beans-native.mjs";
 
 async function streamClient() {
   const key = Deno.env.get("STREAM_API_KEY") || "";
@@ -42,6 +43,20 @@ const JWKS = createRemoteJWKSet(new URL(ISSUER + "/.well-known/jwks.json"));
 const db = createClient(BASE, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
 const ALLOWED = new Set(["https://newbeansland.org", "https://www.newbeansland.org", "https://foundernbl.github.io"]);
 
+// The same Clerk-bound session route and user-level Feeds SDK as the existing Pulse UI.
+async function residentStream(req: Request, owner: string) {
+  const response=await fetch(BASE+"/functions/v1/nbl-stream",{
+    method:"POST",headers:{authorization:req.headers.get("authorization")||"","content-type":"application/json"},
+    body:JSON.stringify({action:"session"}),signal:AbortSignal.timeout(15000)
+  });
+  const value=await response.json().catch(()=>null);
+  if(!response.ok||value?.ok!==true||value?.user?.id!==owner||
+     typeof value.key!=="string"||typeof value.token!=="string")throw new Error("pulse_identity_unverified");
+  const {FeedsClient}=await import("npm:@stream-io/feeds-client@2.9.0");
+  const client=new FeedsClient(value.key,{timeout:6500});
+  await client.connectUser({id:owner,name:value.user.name||"NBL member"},value.token);
+  return client;
+}
 const PROVIDERS = new Set(["pulse", "instagram", "facebook", "tiktok", "gmail"]);
 const CAPABILITIES = new Set(["read_messages", "draft_replies", "prepare_posts", "publish", "spend", "background_check"]);
 const DRAFT_KINDS = new Set(["beat", "short", "reel", "image", "video"]);
@@ -85,11 +100,13 @@ Deno.serve(async (req: Request) => {
   try { body = await readRequest(req); }
   catch { return reply(req, { ok: false, reason: "request_too_large" }, 413); }
   const action = String(body?.action || "");
-  if (!museActions.has(action) && !["permissions_get", "permissions_set", "drafts_list", "drafts_save", "drafts_delete", "drafts_mark_posted"].includes(action)) {
+  if (!museActions.has(action) && !["permissions_get", "permissions_set", "drafts_list", "drafts_save", "drafts_delete", "drafts_mark_posted", "beans_publish_text", "drafts_publish"].includes(action)) {
     return reply(req, { ok: false, reason: "unknown_action" }, 400);
   }
   try {
     if (museActions.has(action)) return await handleMuse(req, body, { db, identity, reply, streamClient });
+    if (action === "drafts_publish") return await handleNativeDraft(req,body,{db,identity,reply,residentStream});
+    if (action === "beans_publish_text") return await handleBeansPulse(req,body,{db,identity,reply,residentStream});
     const userId = await identity(req);
     if (!userId) return reply(req, { ok: false, reason: "sign_in_required" }, 401);
 
@@ -126,9 +143,9 @@ Deno.serve(async (req: Request) => {
     if (action === "drafts_list") {
       const rows = await db.from("nbl_pulse_drafts")
         .select(draftFields)
-        .eq("clerk_user_id", userId).order("updated_at", { ascending: false }).limit(50);
+        .eq("clerk_user_id", userId).is("muse_request_id", null).order("updated_at", { ascending: false }).limit(50);
       if (rows.error) throw new Error("my_pulse_storage_unavailable");
-      return reply(req, { ok: true, drafts: rows.data || [], can_manage_muse: await founderRole(db, userId) });
+      return reply(req, { ok: true, drafts: rows.data || [], can_manage_muse: false });
     }
 
     if (action === "drafts_save") {
