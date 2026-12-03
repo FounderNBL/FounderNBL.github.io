@@ -174,6 +174,7 @@ jobs:
 
       - name: Inspect registered production routes
         id: routes
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set +e
@@ -219,7 +220,7 @@ jobs:
               2*|3*)
                 printf "PASS url=%s http=%s (runner reachability only; not zone or visitor proof)\n" "$url" "$code" >> health-route-results.txt
                 ;;
-              403|429|000)
+              401|403|429|000)
                 # Runner denial, rate limiting, or network failure cannot prove customer outage.
                 # Preserve all evidence without inventing either a FAIL or a PASS.
                 unverified=1
@@ -409,7 +410,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify saved GREEN contract, approved artwork and challenge handling
         run: |
-          node --test scripts/nbl-website-green.test.mjs scripts/nbl-website-green-history.test.mjs scripts/nbl-website-fixer.test.mjs scripts/nbl-website-economy-fixer.test.mjs scripts/nbl-maintenance-heartbeat.test.mjs scripts/check-inspector-challenge-policy.test.mjs \
+          node --test scripts/nbl-inspector-incident-evidence.test.mjs scripts/nbl-website-green.test.mjs scripts/nbl-website-green-history.test.mjs scripts/nbl-website-fixer.test.mjs scripts/nbl-website-economy-fixer.test.mjs scripts/nbl-maintenance-heartbeat.test.mjs scripts/check-inspector-challenge-policy.test.mjs \
             scripts/check-official-social-world-cards.test.mjs scripts/nbl-foundation-repair-events.test.mjs scripts/nbl-repair-cross-domain.test.mjs scripts/nbl-website-repair-experiment.test.mjs scripts/nbl-website-repair-integration.test.mjs
           node --test scripts/nbl-repair-incident-bridge.test.mjs scripts/nbl-shared-repair-handoff.test.mjs scripts/nbl-controlled-repair-loop.test.mjs
           node --check messenger/call.mjs

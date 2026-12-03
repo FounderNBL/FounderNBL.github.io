@@ -7,7 +7,7 @@ const workflow=readFileSync(new URL("../.github/workflows/nbl-live-production-wa
 test("Cloudflare challenge remains UNVERIFIED, never fabricated customer failure or PASS",()=>{
   assert.ok(workflow.includes("INSPECTOR_NETWORK_DENIAL url="));
   assert.ok(workflow.includes("cf_mitigated="));
-  assert.ok(workflow.includes("403|429|000)"));
+  assert.ok(workflow.includes("401|403|429|000)"));
   assert.ok(workflow.includes("UNVERIFIED url="));
   assert.ok(workflow.includes("independent browser confirmation required"));
 });
@@ -31,6 +31,12 @@ test("Confirmed route and browser failures still open actionable incidents",()=>
   assert.ok(workflow.includes('exit "$failed"'));
 });
 
+test("registered route diagnostics run even after a GREEN failure",()=>{
+  const begin=workflow.indexOf("- name: Inspect registered production routes");
+  const finish=workflow.indexOf("- name: Publish route inspection summary",begin);
+  assert.ok(begin>0 && finish>begin);
+  assert.match(workflow.slice(begin,finish),/if: \$\{\{ !cancelled\(\) \}\}/);
+});
 
 test("public workflow delegates zone checks without requesting private credentials",()=>{
   assert.doesNotMatch(workflow,/secrets\.(?:NBL_CLOUDFLARE_INSPECTOR_TOKEN|CLOUDFLARE_NBL_INSPECTOR_TOKEN)/);

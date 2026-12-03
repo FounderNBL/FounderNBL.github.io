@@ -13,22 +13,22 @@ test("runner route recovery cannot close live route incidents", () => {
   assert.match(routeInspection, /Open or update route incident/);
 });
 
-test("Cloudflare preflight must precede ALL deep external route/browser inspections",()=>{
+test("source and challenge-policy preflight precedes all deep external inspections",()=>{
   assert.match(workflow,/jobs:\s*\n  security-heartbeat:/);
   assert.match(workflow,/\n  cloudflare-preflight:/);
   // The isolated anonymous heartbeat intentionally does not require a full
-  // Cloudflare preflight. Both deep jobs still do.
+  // source and challenge-policy preflight. Both deep jobs still do.
   assert.match(workflow,/route-inspection:\s*\n[\s\S]*?needs: cloudflare-preflight/);
   assert.match(workflow,/deep-browser-inspection:\s*\n[\s\S]*?needs: cloudflare-preflight/);
   assert.equal((workflow.match(/needs: cloudflare-preflight/g)||[]).length,2);
-  assert.match(workflow,/node scripts\/nbl-cloudflare-handshake\.mjs/);
-  assert.match(workflow,/actions\/download-artifact@v[78]/);
-  assert.match(workflow,/CLOUDFLARE_HANDSHAKE/);
+  assert.match(workflow,/node --test scripts\/nbl-inspector-incident-evidence\.test\.mjs/);
+  assert.match(workflow,/CLOUDFLARE_ZONE_SCOPE delegated to private Maintenance; no zone PASS inferred/);
   assert.doesNotMatch(workflow,/cloudflare\.request\(|skip_waf|bypass_challenge|security_level:.*off/i);
 });
 
-test("reuse canonical Cloudflare Inspector credential, never require a duplicate secret",()=>{
-  assert.match(workflow,/secrets\.NBL_CLOUDFLARE_INSPECTOR_TOKEN\s*\|\|\s*secrets\.CLOUDFLARE_NBL_INSPECTOR_TOKEN/);
+test("private Maintenance owns Cloudflare credentials; the public workflow does not request them",()=>{
+  assert.doesNotMatch(workflow,/secrets\.(?:NBL_CLOUDFLARE_INSPECTOR_TOKEN|CLOUDFLARE_NBL_INSPECTOR_TOKEN)/);
+  assert.doesNotMatch(workflow,/node scripts\/nbl-cloudflare-handshake\.mjs/);
   assert.doesNotMatch(workflow,/run:\s*.*echo.*\$\{\{\s*secrets\./);
 });
 
