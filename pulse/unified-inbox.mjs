@@ -17,6 +17,8 @@ const readableDate = value => {
   const time = Date.parse(String(value || ""));
   return Number.isFinite(time) ? new Date(time).toLocaleString() : "";
 };
+// Avatar initial from the real handle only: no photos are invented.
+const initial = label => (String(label || "").replace(/^@/, "").trim().charAt(0) || "?").toUpperCase();
 
 // Pure normalizers: no private message bodies or participant IDs in previews.
 export function normalizePulseThreads(data) {
@@ -68,6 +70,9 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   function message(text) { summary.textContent = String(text); }
   function setTab(name) {
     current = name;
+    // The hub carries the active network so the thread area can tint in
+    // that network's color; "all" has no single network.
+    hub.dataset.net = name;
     hub.hidden = false;
     all.hidden = name !== "all";
     member.hidden = name !== "pulse";
@@ -102,11 +107,17 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     for (const entry of entries) {
       const button = create("button","pulse-unified-thread");
       button.type = "button";
+      button.dataset.provider = entry.provider;
+      const avatar = create("span","pulse-net-avatar",initial(entry.label));
+      avatar.dataset.provider = entry.provider;
+      avatar.setAttribute("aria-hidden","true");
+      const body = create("span","pulse-unified-thread-body");
       const top = create("span","pulse-unified-thread-head");
       top.append(create("strong",null,entry.label), create("small","pulse-unified-provider",entry.source));
-      button.append(top);
+      body.append(top);
       const date = readableDate(entry.updated);
-      if (date) button.append(create("small","social-meta",date));
+      if (date) body.append(create("small","social-meta",date));
+      button.append(avatar, body);
       button.addEventListener("click", () => {
         if (entry.provider === "pulse") {
           setTab("pulse");
