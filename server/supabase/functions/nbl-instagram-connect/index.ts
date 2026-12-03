@@ -734,8 +734,33 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="POST"&&pathname.endsWith("/publish/status"))return founderPublish(req,"status");
  if(req.method==="POST"&&pathname.endsWith("/publish/confirm"))return founderPublish(req,"confirm");
  if(req.method==="GET"&&pathname.endsWith("/token-check")){
-  const check=await probeInstagram();
-  return response(req,{ok:true,token_secret_present:!!INSTAGRAM_TOKEN,...check,publishing_status:"not_verified"});
+  // Founder-only DM readiness probe. The old handler probed only the legacy
+  // INSTAGRAM_TOKEN secret and always reported publishing_status "not_verified",
+  // while DM sends use the OAuth grant -> derived Page token; a green (or red)
+  // token-check therefore proved nothing about replies. This probe follows the
+  // same steps as POST /inbox/check (grant -> /me/permissions -> Page token ->
+  // one-item inbox read). The legacy token is reported only as a secondary
+  // field: the Founder-only publish path still uses it. Publishing readiness
+  // is reported by GET /publishing-check, not here.
+  const actor=await founderUser(req);
+  if(!actor)return response(req,{ok:false,reason:"founder_access_required"},403);
+  const legacy=await probeInstagram();
+  const grant=await founderInboxToken(actor);
+  if(!grant.token)return response(req,{ok:true,ready:false,reason:grant.reason||"instagram_dm_connection_required",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
+  const permissions=await inspectMessagingGrant(grant.token);
+  if(permissions.status==="missing")return response(req,{ok:true,ready:false,reason:"instagram_dm_permission_missing",permission:"missing",pageAccess:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
+  try{
+   const ig=await officialInstagramInboxAccount(grant.token);
+   if(!ig)return response(req,{ok:true,ready:false,reason:"instagram_dm_page_access_required",permission:permissions.status,pageAccess:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
+   const inboxId=ig.host==="graph.facebook.com"?ig.pageId:ig.id;
+   if(!inboxId)return response(req,{ok:true,ready:false,reason:"instagram_dm_page_access_required",permission:permissions.status,pageAccess:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
+   const params:Record<string,string>={fields:"id",limit:"1"};
+   if(ig.host==="graph.facebook.com")params.platform="instagram";
+   const result=await graphInboxRead(inboxId+"/conversations",params,ig);
+   if(!result.ok)return response(req,{ok:true,ready:false,reason:"instagram_dm_meta_unavailable",permission:permissions.status,pageAccess:"verified",inboxRead:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
+   if(!Array.isArray(result.data?.data))return response(req,{ok:true,ready:false,reason:"instagram_dm_provider_response_unverified",permission:permissions.status,pageAccess:"verified",inboxRead:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
+   return response(req,{ok:true,ready:true,account:"@nbl_world",permission:permissions.status,pageAccess:"verified",inboxRead:"verified",hasAccessibleConversations:result.data.data.length>0,legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy,note:"DM readiness probe. Publishing readiness is reported by /publishing-check, not here."},200);
+  }catch{return response(req,{ok:true,ready:false,reason:"instagram_dm_meta_unavailable",permission:permissions.status,pageAccess:"unverified",inboxRead:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);}
  }
  if(req.method==="GET")return response(req,{
   ok:true,service:"nbl_instagram_unified_login",callback_url:CALLBACK,

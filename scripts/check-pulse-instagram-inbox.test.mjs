@@ -137,3 +137,20 @@ test("Provider error codes remain visible",async()=>{
  assert.match(panel,/data.is_owner!==false/);
  assert.match(social,/error.metaTrace=/);
  });
+
+test("Instagram token-check is founder-only and probes the DM grant path",()=>{
+ const start=api.indexOf('pathname.endsWith("/token-check")');
+ const end=api.indexOf('if(req.method==="GET")return response(req,{',start);
+ assert.ok(start>0&&end>start);
+ const tokenCheck=api.slice(start,end);
+ assert.match(tokenCheck,/const actor=await founderUser\(req\)/);
+ assert.match(tokenCheck,/if\(!actor\)return response\(req,\{ok:false,reason:"founder_access_required"\},403\)/);
+ assert.match(tokenCheck,/const grant=await founderInboxToken\(actor\)/);
+ assert.match(tokenCheck,/const permissions=await inspectMessagingGrant\(grant\.token\)/);
+ assert.match(tokenCheck,/const ig=await officialInstagramInboxAccount\(grant\.token\)/);
+ assert.match(tokenCheck,/graphInboxRead\(inboxId\+"\/conversations",params,ig\)/);
+ assert.match(tokenCheck,/inboxRead:"verified"/);
+ assert.match(tokenCheck,/legacy_token_probe:legacy/);
+ assert.doesNotMatch(tokenCheck,/publishing_status:"not_verified"/);
+ assert.doesNotMatch(tokenCheck,/\.\.\.check,publishing_status/);
+});
