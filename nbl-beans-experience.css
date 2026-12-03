@@ -333,9 +333,8 @@
    width:40px;min-width:40px;height:44px;min-height:44px;
  }
  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-send{min-width:47px;padding:7px}
- .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-stop:not([hidden]){
-   position:absolute;right:0;bottom:calc(100% + 7px);min-width:56px;
-   height:38px;min-height:38px;z-index:10;
+ .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer [data-nbl-beans-stop]:not([hidden]){
+   min-width:56px;height:38px;min-height:38px;
  }
 }
 
@@ -358,3 +357,8 @@
  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-tools-menu{grid-template-columns:minmax(0,1fr);width:280px;max-height:min(65dvh,520px)}
  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-tools-menu button{min-height:34px;padding:8px 12px;text-align:left;align-items:flex-start}
 }
+
+/* Speech controls occupy their own row; never overlay the transcript. */
+.nbl-beans-panel #nbl-chat-panel-beans [data-nbl-speech-controls] .nbl-beans-stop:not([hidden]){position:static;flex:none;z-index:auto;min-height:38px}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-actions{flex-wrap:wrap}
+.nbl-beans-panel #nbl-chat-panel-beans [data-nbl-failed-send] button{position:static;cursor:pointer;padding:6px 10px;border-radius:8px}
