@@ -359,10 +359,10 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       </div>
       <div class="pulse-unified-tabs" role="tablist" aria-label="Message networks">
         <button role="tab" type="button" data-pulse-inbox="all" aria-selected="false">All</button>
-        <button role="tab" type="button" data-pulse-inbox="pulse" aria-selected="true">Pulse</button>
-        <button role="tab" type="button" data-pulse-inbox="instagram" aria-selected="false">Instagram</button>
-        <button role="tab" type="button" data-pulse-inbox="facebook" aria-selected="false">Facebook</button>
-        <button role="tab" type="button" data-pulse-inbox="tiktok" aria-selected="false">TikTok</button>
+        <button role="tab" type="button" data-pulse-inbox="pulse" aria-selected="true"><span class="pulse-net-dot" aria-hidden="true"></span>Pulse</button>
+        <button role="tab" type="button" data-pulse-inbox="instagram" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>Instagram</button>
+        <button role="tab" type="button" data-pulse-inbox="facebook" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>Facebook</button>
+        <button role="tab" type="button" data-pulse-inbox="tiktok" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>TikTok</button>
       </div>
       <p id="pulseInboxStatus" class="social-feedback" role="status" aria-live="polite">Open Pulse Connect to see private conversations.</p>
       <div id="pulseInboxAll" hidden>
@@ -373,7 +373,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       <p id="pulseInboxProviderNote" class="pulse-unified-note" hidden></p>
       <div id="pulseInboxThreadHost"></div>
     </section>
-    <section class="social-list pulse-ig-inbox" id="pulseMemberInbox" aria-labelledby="pulseMemberInboxHeading" hidden>
+    <section class="social-list pulse-ig-inbox" id="pulseMemberInbox" data-net="pulse" aria-labelledby="pulseMemberInboxHeading" hidden>
       <div class="social-list-head"><h2 id="pulseMemberInboxHeading">Pulse Connect · Private messages</h2><button id="pulseMemberClose" type="button" class="btn small">Close inbox</button></div>
       <p class="social-meta">Private messages between New Beansland members, powered by the existing NBL messaging service. No Meta account needed. <a href="/messenger/">Open the full Pulse Connect app for member calls and additional messaging controls.</a></p>
       <p class="social-feedback" id="pulseMemberMsgStatus" role="status" aria-live="polite">Open messages to see your conversations.</p>
@@ -384,27 +384,50 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       <div class="pulse-ig-grid">
         <section aria-label="Your private NBL conversations"><h3>Conversations</h3><button class="btn small" type="button" id="pulseMemberRefresh">Refresh</button><div id="pulseMemberThreads" class="pulse-ig-conversations"></div></section>
         <section aria-label="NBL private message thread"><h3 id="pulseMemberThreadTitle">Choose a conversation</h3>
+          <button class="btn small pulse-thread-back" type="button" id="pulseMemberBack">← Conversations</button>
           <div id="pulseMemberMessages" class="pulse-ig-thread" aria-live="polite"></div>
           <form id="pulseMemberReplyForm" hidden><label for="pulseMemberReplyText">Your private message</label>
             <textarea id="pulseMemberReplyText" maxlength="8000" rows="3" placeholder="Write an NBL message"></textarea>
             <button class="btn primary" type="submit">Send message</button>
           </form>
         </section>
+        <aside class="pulse-connect-details" aria-label="One color per network">
+          <h3>One color per network</h3>
+          <ul class="pulse-net-legend">
+            <li><span class="pulse-net-dot" data-net="pulse" aria-hidden="true"></span>Pulse</li>
+            <li><span class="pulse-net-dot" data-net="instagram" aria-hidden="true"></span>Instagram</li>
+            <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook</li>
+            <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok</li>
+          </ul>
+          <p>Each network keeps its own color everywhere in Pulse Connect — tabs, avatars, the selected conversation, your sent messages and the send button — so you can tell at a glance where a message comes from.</p>
+        </aside>
       </div>
     </section>
-    <section class="social-list pulse-ig-inbox" id="pulseInstagramInbox" aria-labelledby="pulseIgHeading" hidden>
+    <section class="social-list pulse-ig-inbox" id="pulseInstagramInbox" data-net="instagram" aria-labelledby="pulseIgHeading" hidden>
       <div class="social-list-head"><h2 id="pulseIgHeading">Instagram Direct · @nbl_world</h2><button id="pulseIgClose" type="button" class="btn small">Close inbox</button></div>
       <p class="social-meta">Founder-only business Instagram messages. Read and reply here without leaving NBL Pulse. NBL member conversations remain separate.</p>
       <p class="social-feedback" role="status" aria-live="polite" id="pulseIgStatus">Open the inbox to load conversations from Instagram.</p>
       <p class="social-feedback" role="status" aria-live="polite" id="pulseIgCheckStatus">Not checked. This checks the real Meta inbox without sending a message or changing your account.</p>
       <div class="pulse-ig-grid">
         <section aria-label="Instagram conversations"><h3>Conversations</h3><button class="btn small" type="button" id="pulseIgCheck">Check real Instagram access · no message sent</button><button class="btn small" type="button" id="pulseIgConnect">Connect Instagram DMs</button><button class="btn small" type="button" id="pulseIgRefresh">Refresh inbox</button><div id="pulseIgConversations" class="pulse-ig-conversations"></div></section>
-        <section aria-label="Instagram direct-message thread"><h3 id="pulseIgThreadTitle">Choose a conversation</h3><div id="pulseIgThread" class="pulse-ig-thread" aria-live="polite"></div>
+        <section aria-label="Instagram direct-message thread"><h3 id="pulseIgThreadTitle">Choose a conversation</h3>
+          <button class="btn small pulse-thread-back" type="button" id="pulseIgBack">← Conversations</button>
+          <div id="pulseIgThread" class="pulse-ig-thread" aria-live="polite"></div>
           <form id="pulseIgReplyForm" hidden><label for="pulseIgReplyText">Your Instagram reply</label>
             <textarea id="pulseIgReplyText" maxlength="1000" rows="3" placeholder="Write a reply"></textarea>
             <button class="btn primary" type="submit">Send Instagram reply</button><p id="pulseIgReplyStatus" class="social-feedback" role="status" aria-live="polite"></p>
           </form>
         </section>
+        <aside class="pulse-connect-details" aria-label="One color per network">
+          <h3>One color per network</h3>
+          <ul class="pulse-net-legend">
+            <li><span class="pulse-net-dot" data-net="pulse" aria-hidden="true"></span>Pulse</li>
+            <li><span class="pulse-net-dot" data-net="instagram" aria-hidden="true"></span>Instagram</li>
+            <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook</li>
+            <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok</li>
+          </ul>
+          <p>Each network keeps its own color everywhere in Pulse Connect — tabs, avatars, the selected conversation, your sent messages and the send button — so you can tell at a glance where a message comes from.</p>
+        </aside>
       </div>
     </section>
     <section id="pulseLiveView" aria-labelledby="pulseLiveViewTitle" hidden>
