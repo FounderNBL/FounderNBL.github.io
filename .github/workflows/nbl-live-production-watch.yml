@@ -89,7 +89,7 @@ jobs:
           retention-days: 14
 
   cloudflare-preflight:
-    name: Cloudflare · security handshake first
+    name: Inspector · source and challenge-policy preflight
     if: ${{ github.event_name != 'pull_request' && github.event_name != 'schedule' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -104,19 +104,11 @@ jobs:
           node --test scripts/nbl-repair-incident-bridge.test.mjs scripts/nbl-shared-repair-handoff.test.mjs
           node scripts/nbl-website-green.mjs source
 
-      - name: Ask Cloudflare for live zone status before website tests
-        env:
-          CLOUDFLARE_NBL_INSPECTOR_TOKEN: ${{ secrets.NBL_CLOUDFLARE_INSPECTOR_TOKEN || secrets.CLOUDFLARE_NBL_INSPECTOR_TOKEN }}
-        run: node scripts/nbl-cloudflare-handshake.mjs
-
-      - name: Preserve Cloudflare-first evidence for downstream checks
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: nbl-cloudflare-handshake
-          path: .inspector/cloudflare-handshake.json
-          if-no-files-found: warn
-          retention-days: 7
+      - name: Record private Inspector ownership
+        run: |
+          echo "Cloudflare zone verification belongs to private Beans / Cloudflare Maintenance."
+          echo "Public route checks measure runner reachability only; no private credentials required."
+          echo "Separate private zone evidence is not inferred from this run."
 
   route-inspection:
     name: Health Inspector · live routes
@@ -134,11 +126,6 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Receive Cloudflare handshake evidence
-        uses: actions/download-artifact@v8
-        with:
-          name: nbl-cloudflare-handshake
-          path: .inspector
       - name: Inspect public .org pages, exact CDN artwork and NBL Core health
         run: node scripts/nbl-website-green.mjs live
       # The uploaded artifact cannot rely on hidden-directory glob behavior.
@@ -194,12 +181,7 @@ jobs:
           unverified=0
           all_verified=true
           : > health-route-results.txt
-          cf_handshake="$(node -e 'try { const h=require("./.inspector/cloudflare-handshake.json"); console.log(h.overall || "UNVERIFIED") } catch { console.log("UNVERIFIED") }')"
-          echo "CLOUDFLARE_HANDSHAKE $cf_handshake (zone configuration; NOT visitor proof)" | tee -a health-route-results.txt
-          if [ "$cf_handshake" != "PASS" ]; then
-            all_verified=false
-            unverified=1
-          fi
+          echo "CLOUDFLARE_ZONE_SCOPE delegated to private Maintenance; no zone PASS inferred" | tee -a health-route-results.txt
 
           urls=(
             "https://newbeansland.org/"
@@ -235,11 +217,7 @@ jobs:
 
             case "$code" in
               2*|3*)
-                if [ "$cf_handshake" = "PASS" ]; then
-                  printf "PASS url=%s http=%s (runner reachability only; Cloudflare zone active)\n" "$url" "$code" >> health-route-results.txt
-                else
-                  printf "UNVERIFIED url=%s http=%s (runner reached route but Cloudflare API handshake not verified)\n" "$url" "$code" >> health-route-results.txt
-                fi
+                printf "PASS url=%s http=%s (runner reachability only; not zone or visitor proof)\n" "$url" "$code" >> health-route-results.txt
                 ;;
               403|429|000)
                 # Runner denial, rate limiting, or network failure cannot prove customer outage.
