@@ -907,10 +907,11 @@
   const speechMute=beansPanel.querySelector("[data-nbl-speech-mute]");
   const voiceSettings=beansPanel.querySelector("[data-nbl-voice-settings]");
   const voiceChoice=beansPanel.querySelector("[data-nbl-voice-choice]");
-  let activeSpeechText=null;
-  const speechReadLabels=()=>{for(const button of beansLog.querySelectorAll('[data-nbl-read-reply]')){const active=activeSpeechText!==null&&button.beansReplyText===activeSpeechText;button.textContent=active?'Stop talking':'Read';button.setAttribute('aria-label',active?'Stop talking':'Read Beans reply aloud');button.setAttribute('aria-pressed',String(active));}};
+  let activeSpeechText=null, speechNeedsPlay=false;
+  const speechReadLabels=()=>{for(const button of beansLog.querySelectorAll('[data-nbl-read-reply]')){const active=activeSpeechText!==null&&button.beansReplyText===activeSpeechText;button.textContent=active?(speechNeedsPlay?'Play audio':'Stop talking'):'Read';button.setAttribute('aria-label',active?(speechNeedsPlay?'Play Beans audio':'Stop talking'):'Read Beans reply aloud');button.setAttribute('aria-pressed',String(active));}};
   const stopBeansSpeech=({announce=false}={})=>{
     activeSpeechText=null;
+    speechNeedsPlay=false;
     speechReadLabels();
     beansSpeechGeneration++;
     beansSpeechController?.abort();beansSpeechController=null;
@@ -1154,7 +1155,7 @@
       read.setAttribute("aria-label","Read Beans reply aloud");
       read.dataset.nblReadReply="true";read.beansReplyText=String(content||"").trim();
       read.setAttribute("aria-pressed","false");
-      read.addEventListener("click",()=>{if(activeSpeechText===read.beansReplyText){stopBeansSpeech({announce:true});return;}void speakBeansReply(content);});
+      read.addEventListener("click",()=>{if(activeSpeechText===read.beansReplyText){if(speechNeedsPlay&&beansVoicePlayer){void playPreparedBeansAudio(beansVoicePlayer,beansSpeechGeneration);return;}stopBeansSpeech({announce:true});return;}void speakBeansReply(content);});
       actions.append(copy,read);
       wrap.append(actions);
     }
@@ -1688,6 +1689,25 @@
     }
   };
 
+  const playPreparedBeansAudio=async(player,generation)=>{
+    const current=()=>generation===beansSpeechGeneration&&player===beansVoicePlayer;
+    if(!current())return;
+    speechNeedsPlay=false;speechReadLabels();
+    let timer;
+    try{
+      await Promise.race([player.play(),new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(new Error("Audio playback timed out.")),12000);})]);
+      if(current())beansStatus.textContent="Beans is speaking.";
+    }catch(error){
+      if(!current())return;
+      if(error?.name==="NotAllowedError"){
+        speechNeedsPlay=true;speechReadLabels();
+        beansStatus.textContent="Beans audio is ready. Click Play audio on the reply to listen.";
+      }else{
+        stopBeansSpeech();beansStatus.textContent="Beans audio could not play. Reply stays in text.";
+      }
+    }finally{window.clearTimeout(timer);}
+  };
+
   const speakBeansReply=async(text,{automatic=false}={})=>{
     const value=String(text||"").trim();
     if(!value||(automatic&&(!beansVoiceMode||beansSpeechMuted||beansPanel.hidden)))return;
@@ -1698,7 +1718,7 @@
     const fail=message=>{if(!current())return;stopBeansSpeech();beansStatus.textContent=message;};
     activeSpeechText=value;
     speechReadLabels();
-    speechStop.hidden=false;
+    speechStop.hidden=Array.from(beansLog.querySelectorAll("[data-nbl-read-reply]")).some(button=>button.beansReplyText===value);
     if(beansVoiceChoice==="device"){
       try{
         if(!("speechSynthesis" in window))throw Error("Device voice unavailable.");
@@ -1710,18 +1730,18 @@
     }
     const controller=new AbortController();beansSpeechController=controller;
     beansStatus.textContent="Preparing Beans’ official voice…";
+    let timeout;
     try{
-      const payload=await callBeansUtility("/voice/speak",{text:value},controller.signal);
+      const payload=await Promise.race([callBeansUtility("/voice/speak",{text:value},controller.signal),new Promise((_,reject)=>{timeout=window.setTimeout(()=>{controller.abort();reject(new Error("Voice request timed out."));},75000);})]);
       if(!current())return;
       if(payload?.voiceProvider!=="ElevenLabs"||typeof payload.audio!=="string"||!payload.audio.startsWith("data:audio/"))throw Error("Official voice response could not be verified.");
       const player=new Audio(payload.audio);beansVoicePlayer=player;
       player.addEventListener("ended",finish,{once:true});
       player.addEventListener("error",()=>fail("Beans’ official voice could not play. Reply stays in text."),{once:true});
-      await player.play();
-      if(current())beansStatus.textContent="Beans is speaking.";
+      await playPreparedBeansAudio(player,generation);
     }catch(error){
       if(current())fail("Beans’ official voice is unavailable. Reply stays in text. "+(error?.message||""));
-    }
+    }finally{window.clearTimeout(timeout);}
   };
 
   const lastBeansReply=()=>[...beansHistory].reverse().find(item=>item.role==="assistant"&&String(item.content||"").trim())?.content||"";
@@ -2232,12 +2252,15 @@
       }catch{if(!/^find\b/i.test(text)){beansStatus.textContent="Navigation tool unavailable. Try the + menu or retry.";return;}}
       finally{setBeansBusy(false);}
     }
-    // Free chat requires a real Clerk account. Preserve unsent text on sign-in.
-    let preflightToken=await getNblBeansAuthToken();
+    // Free chat requires a real Clerk account. Lock submission before the first await.
+    setBeansBusy(true);
+    let preflightToken=null;
+    try{preflightToken=await getNblBeansAuthToken();}catch{}
     if(!preflightToken&&currentClerkUserId()){
       try{preflightToken=await nblClerk.session?.getToken({skipCache:true})}catch{}
       if(!preflightToken){
         beansStatus.textContent="Your NBL account is signed in, but its secure session is still connecting. Please retry.";
+        setBeansBusy(false);
         return;
       }
     }
@@ -2245,6 +2268,7 @@
       beansAuthNote.hidden=false;
       beansStatus.textContent="Create a free NBL account or sign in to chat with Beans. Your unsent message stays here.";
       beansSignInLink.focus();
+      setBeansBusy(false);
       return;
     }
     beansAuthNote.hidden=true;
@@ -2269,6 +2293,8 @@
     activeBeansChatController=controller;
     beansInput.value="";
     beansInput.style.height="";
+    const submittedAttachments=beansAttachments.slice();
+    const submittedTool=beansToolMode;
     const userMessageEl=appendBeansMessage("user",text);
     beansHistory.push({role:"user",content:text});
     beansStatus.textContent="Beans is thinking…";
@@ -2291,7 +2317,7 @@
       if(currentClerkUserId()!==requestedUserId) throw new Error("Your NBL account changed while Beans was preparing the reply. Please send again.");
       if(accountToken) headers.Authorization=`Bearer ${String(accountToken).trim()}`;
       const requestId=(globalThis.crypto?.randomUUID?.()||`web-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-      const requestBody={action:"chat",mode:"beans",clientChannel:"website",requestId,conversationId:beansConversationId,timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"),messages:beansHistory.slice(-12),toolMode:beansToolMode,intelligenceMode,attachments:beansAttachments.map(({name,mime,data})=>({name,mime,data}))};
+      const requestBody={action:"chat",mode:"beans",clientChannel:"website",requestId,conversationId:beansConversationId,timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"),messages:beansHistory.slice(-12),toolMode:beansToolMode,intelligenceMode,attachments:submittedAttachments.map(({name,mime,data})=>({name,mime,data}))};
       const endpoint=NBL_BEANS_WEB_API;
       const response=await fetch(endpoint,{
         method:"POST",
@@ -2337,10 +2363,27 @@
       if(accountGeneration!==beansAccountGeneration||conversationGeneration!==beansConversationGeneration||currentClerkUserId()!==requestedUserId||error?.name==="AbortError") return;
       const last=beansHistory.at(-1);
       if(last?.role==="user"&&last?.content===text) beansHistory.pop();
-      userMessageEl?.remove();
-      if(!beansInput.value.trim()) beansInput.value=text;
       const message=error?.message||"Beans could not answer just now.";
-      beansStatus.textContent=`${message} Your message is still here so you can try again.`;
+      // Rejected requests stay visible as failures, not as completed history or auto-filled drafts.
+      if(userMessageEl){
+        userMessageEl.dataset.nblFailedSend="true";
+        const note=document.createElement("p");note.textContent="Not sent successfully: "+message;
+        note.setAttribute("role","status");userMessageEl.append(note);
+        const retry=document.createElement("button");retry.type="button";retry.textContent="Edit / retry";
+        retry.addEventListener("click",()=>{
+          if(beansSubmit.disabled||beansInput.value.trim()||beansAttachments.length){
+            beansStatus.textContent="Finish or clear your current draft before retrying.";return;
+          }
+          beansInput.value=text;beansAttachments=submittedAttachments.slice();beansToolMode=submittedTool;
+          renderBeansToolState();resizeBeansComposer();userMessageEl.remove();beansInput.focus();
+          beansStatus.textContent="Draft restored. Send when ready.";
+        });
+        userMessageEl.append(retry);
+      }
+      if(beansAttachments.length===submittedAttachments.length&&beansAttachments.every((item,i)=>item===submittedAttachments[i])){
+        beansAttachments=[];renderBeansToolState();
+      }
+      beansStatus.textContent=message+" Use Edit / retry on the failed message when ready.";
     }finally{
       if(activeBeansChatController===controller) activeBeansChatController=null;
       setBeansBusy(false);
