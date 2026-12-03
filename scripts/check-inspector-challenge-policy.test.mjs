@@ -30,3 +30,11 @@ test("Confirmed route and browser failures still open actionable incidents",()=>
   assert.ok(workflow.includes("gh issue create"));
   assert.ok(workflow.includes('exit "$failed"'));
 });
+
+
+test("public workflow delegates zone checks without requesting private credentials",()=>{
+  assert.doesNotMatch(workflow,/secrets\.(?:NBL_CLOUDFLARE_INSPECTOR_TOKEN|CLOUDFLARE_NBL_INSPECTOR_TOKEN)/);
+  assert.doesNotMatch(workflow,/node scripts\/nbl-cloudflare-handshake\.mjs/);
+  assert.ok(workflow.includes("delegated to private Maintenance; no zone PASS inferred"));
+  assert.ok(workflow.includes("runner reachability only; not zone or visitor proof"));
+});
