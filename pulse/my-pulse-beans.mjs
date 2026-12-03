@@ -242,18 +242,17 @@ export function mountMyPulseDrafts({ root } = {}) {
       catch { say("The Muse key could not be revoked."); }
     });
     museControls.append(connect, revoke, button("Refresh drafts and receipts", () => void refresh()));
-    const settings = el("details", "my-pulse-private-settings");
-    settings.append(el("summary", null, "Advanced connections"), museControls);
-    host.append(settings);
+    host.append(museControls);
   }
 
   function renderMuse(item, d, actions) {
     const content = el("p", null, d.body);
     item.append(content);
-    const revision = { draft_id: d.id, revision: d.muse_revision };
     if (d.muse_receipt) {
       const receipt = d.muse_receipt;
-      actions.append(el("span", null, receipt.status === "accepted" ? "Published" : "Under review"));
+      const label = receipt.status === "accepted" ? "Stream accepted Beat" : "Held by Stream moderation";
+      const note = el("span", null, label + " · Activity ID " + receipt.activity_id);
+      actions.append(note);
       if (receipt.status === "accepted" && /^mypulse-[0-9a-f]{48}$/.test(receipt.activity_id)) {
         const link = el("a", null, "Open Beat");
         link.href = "/pulse/?post=" + encodeURIComponent(receipt.activity_id);
@@ -261,33 +260,22 @@ export function mountMyPulseDrafts({ root } = {}) {
       }
       return;
     }
-    async function publish(control) {
-      control.disabled = true;
-      try {
-        const result = await api("muse_publish_now", revision);
-        say(result.receipt?.status === "accepted" ? "Beat published." :
-          result.receipt?.status === "held" ? "Beat is under review." :
-          "Publication confirmation pending. Check status here.");
-      } catch { say("Publication could not be confirmed. Check the draft status before retrying."); }
-      finally { control.disabled = false; await refresh(); }
-    }
     if (d.muse_claimed_at) {
-      actions.append(el("span", null, "Publication confirmation pending"));
-      const check = button("Check status", () => void publish(check));
-      actions.append(check);
+      actions.append(el("span", null, "Awaiting a verified Stream receipt"));
       return;
     }
-    const approve = button("Publish", async () => {
-      if (!window.confirm("Publish this Beat to your public Pulse feed?")) return;
-      await publish(approve);
+    const revision = { draft_id: d.id, revision: d.muse_revision };
+    const approve = button("Approve this revision for Muse", async () => {
+      if (!window.confirm("Approve this exact caption and media for your public Pulse feed?")) return;
+      await changeApproval("muse_approve", "Approved. Muse can now publish this revision.");
     });
     approve.disabled = !!d.muse_media_type;
     async function changeApproval(action, success) {
       try { await api(action, revision); say(success); await refresh(); }
-      catch { say("Draft could not be updated. Refresh and try again."); }
+      catch { say("Approval could not be changed. Check Muse access and refresh the draft."); }
     }
     if (d.muse_media_type) {
-      const preview = button("Preview media", async () => {
+      const preview = button("Load exact media preview", async () => {
         preview.disabled = true;
         try {
           const previewData = await api("muse_preview", revision);
@@ -299,18 +287,18 @@ export function mountMyPulseDrafts({ root } = {}) {
           const media = el(video ? "video" : "img");
           media.style.maxWidth = "100%";
           if (video) media.controls = true;
-          else media.alt = "Draft media";
+          else media.alt = "Muse draft media";
           media.addEventListener(video ? "loadeddata" : "load", () => { approve.disabled = false; }, { once: true });
           media.addEventListener("error", () => {
             media.remove();
             URL.revokeObjectURL(url);
             previews.delete(url);
             preview.disabled = false;
-            say("Preview could not load. Try loading it again before publishing.");
+            say("Preview could not load. Try loading it again before approving.");
           }, { once: true });
           item.insertBefore(media, actions);
           media.src = url;
-        } catch { preview.disabled = false; say("Preview could not be loaded."); }
+        } catch { preview.disabled = false; say("This exact preview could not be loaded."); }
       });
       actions.append(preview);
     }
@@ -334,42 +322,40 @@ export function mountMyPulseDrafts({ root } = {}) {
       const pill = el("span", "my-pulse-pill my-pulse-pill--" + d.status, DRAFT_STATUS_LABELS[d.status] || d.status);
       const actions = el("span", "my-pulse-draft-actions");
       if (d.muse_revision) {
-        item.append(title, el("span", "my-pulse-draft-meta", "Prepared by Beans"), el("span", "my-pulse-pill", d.muse_receipt?.status === "accepted" ? "Published" : d.muse_receipt?.status === "held" ? "Under review" : d.muse_claimed_at ? "Confirmation pending" : "Draft"));
-        renderMuse(item, d, actions);
-        item.append(actions);
-        list.append(item);
-        continue;
+        item.append(title, el("p", null, d.body));
+        const receipt=d.muse_receipt;
+        actions.append(el("span",null,receipt?.status==="accepted"?"Published":receipt?.status==="held"?"Under review":"Confirmation pending"));
+        if(receipt?.status==="accepted" && /^mypulse-[0-9a-f]{48}$/.test(receipt.activity_id)){
+          const link=el("a",null,"Open Beat");link.href="/pulse/?post="+encodeURIComponent(receipt.activity_id);actions.append(link);
+        }else if(!receipt){
+          const check=button("Check status",async()=>{
+            check.disabled=true;
+            try{await api("drafts_publish",{draft_id:d.id,expected_updated_at:d.updated_at});}
+            catch{say("Confirmation unavailable.");}finally{await refresh();}
+          });actions.append(check);
+        }
+        item.append(actions);list.append(item);continue;
       }
-      const copy = el("button", null, "Copy text");
-      copy.type = "button";
-      copy.addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(d.body || ""); say("Draft text copied. Paste it into the Beat composer to post from your signed-in browser."); }
-        catch { say("Copy failed — select the draft text manually."); }
-      });
-      actions.append(copy);
-      if (d.status === "draft") {
-        const ask = el("button", null, "Send for approval");
-        ask.type = "button";
-        ask.addEventListener("click", () => void saveStatus(d, "pending_approval"));
-        actions.append(ask);
+      const preview = el("p", null, d.body);
+      item.append(title, preview);
+      if (d.image_url) {
+        const image = el("img");
+        image.src = d.image_url; image.alt = "Draft image"; image.style.maxWidth = "100%";
+        item.append(image);
       }
-      if (d.status === "pending_approval") {
-        const approve = el("button", null, "Approve");
-        approve.type = "button";
-        approve.addEventListener("click", () => void saveStatus(d, "approved"));
-        actions.append(approve);
+      if (d.destination === "pulse" && d.status !== "posted") {
+        const publish = button("Publish", async () => {
+          publish.disabled = true;
+          try {
+            const result = await api("drafts_publish", {draft_id:d.id,expected_updated_at:d.updated_at});
+            say(result.receipt?.status === "accepted" ? "Beat published." :
+              result.receipt?.status === "held" ? "Beat is under review." : "Publication confirmation pending.");
+          } catch { say("Publication could not be confirmed. Refresh the draft or check the image upload."); }
+          finally { await refresh(); }
+        });
+        actions.append(publish);
       }
-      if (d.status === "approved") {
-        const mark = el("button", null, "I posted it in my browser");
-        mark.type = "button";
-        mark.addEventListener("click", () => void markPosted(d, "browser"));
-        actions.append(mark);
-        const viaWorkflow = el("button", null, "Posted via the publish workflow — receipt seen");
-        viaWorkflow.type = "button";
-        viaWorkflow.addEventListener("click", () => void markPosted(d, "workflow"));
-        actions.append(viaWorkflow);
-      }
-      item.append(title, meta, pill, actions);
+      item.append(pill, actions);
       list.append(item);
     }
     host.append(list);
@@ -394,7 +380,7 @@ export function mountMyPulseDrafts({ root } = {}) {
     try {
       const data = await api("drafts_list", {});
       drafts = Array.isArray(data.drafts) ? data.drafts : [];
-      if (data.can_manage_muse === true) mountMuseControls();
+      // External collaborator controls are parked. Native publishing requires only the resident session.
     } catch {
       drafts = [];
       say("Drafts could not be read. Nothing was changed — the My Pulse service is not answering.");
