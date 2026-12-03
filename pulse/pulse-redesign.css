@@ -1055,3 +1055,16 @@ html[data-theme="dark"] {
   .pulse-ig-inbox.pulse-show-thread .pulse-ig-grid > section:first-child { display: none; }
   .pulse-ig-inbox:not(.pulse-show-thread) .pulse-ig-grid > section:nth-child(2) { display: none; }
 }
+
+/* Approved Pulse typography and Connect palette: no changes to feed/message data. */
+#socialApp #feedItems .social-card .social-body{color:var(--pulse-text);opacity:1;font-size:15.5px;font-weight:400;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#socialApp #feedPanel #feedTitle,#socialApp #feedItems .social-author{color:var(--pulse-text);opacity:1}
+html[data-theme="light"]{--pulse-text:#050505;--pulse-surface-2:#f0f2f5;--pulse-border:#e4e6eb}
+html[data-theme="auto"]{--pulse-text:#050505;--pulse-surface-2:#f0f2f5;--pulse-border:#e4e6eb}
+@media(prefers-color-scheme:dark){html[data-theme="auto"]{--pulse-text:#f6ecff;--pulse-surface-2:#20142f;--pulse-border:#45295d}}
+#socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#17130E;--pulse-muted:#5C554B;--pulse-surface:#FFFFFF;--pulse-surface-2:#F8F6F1;--pulse-border:#E7E0D3;background:var(--pulse-surface);color:var(--pulse-text);border-radius:20px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+#socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox) :is(h2,h3){font-family:"Sora",system-ui,sans-serif;color:var(--pulse-text)}
+html[data-theme="dark"] #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#F5EFE6;--pulse-muted:#B8AFA2;--pulse-surface:#1C1A17;--pulse-surface-2:#24211D;--pulse-border:#2E2A25}
+@media(prefers-color-scheme:dark){html[data-theme="auto"] #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#F5EFE6;--pulse-muted:#B8AFA2;--pulse-surface:#1C1A17;--pulse-surface-2:#24211D;--pulse-border:#2E2A25}}
+#socialApp .pulse-ig-inbox[data-net="pulse"]{--net-current:#C63A08}
+#socialApp .pulse-ig-inbox[data-net="instagram"]{--net-current:#BD2468}
