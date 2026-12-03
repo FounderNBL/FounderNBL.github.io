@@ -242,7 +242,7 @@ export function mountMyPulseDrafts({ root } = {}) {
       catch { say("The Muse key could not be revoked."); }
     });
     museControls.append(connect, revoke, button("Refresh drafts and receipts", () => void refresh()));
-    host.append(museControls);
+    const settings=el("details","my-pulse-private-settings");settings.append(el("summary",null,"Advanced connections"),museControls);host.append(settings);
   }
 
   function renderMuse(item, d, actions) {
@@ -250,8 +250,8 @@ export function mountMyPulseDrafts({ root } = {}) {
     item.append(content);
     if (d.muse_receipt) {
       const receipt = d.muse_receipt;
-      const label = receipt.status === "accepted" ? "Stream accepted Beat" : "Held by Stream moderation";
-      const note = el("span", null, label + " · Activity ID " + receipt.activity_id);
+      const label = receipt.status === "accepted" ? "Published" : "Under review";
+      const note = el("span", null, label);
       actions.append(note);
       if (receipt.status === "accepted" && /^mypulse-[0-9a-f]{48}$/.test(receipt.activity_id)) {
         const link = el("a", null, "Open Beat");
@@ -261,13 +261,15 @@ export function mountMyPulseDrafts({ root } = {}) {
       return;
     }
     if (d.muse_claimed_at) {
-      actions.append(el("span", null, "Awaiting a verified Stream receipt"));
-      return;
+      actions.append(el("span", null, "Confirmation pending"));
+      const check=button("Check status",async()=>{check.disabled=true;try{await api("muse_publish_now",{draft_id:d.id,revision:d.muse_revision});}catch{say("Confirmation unavailable.");}finally{await refresh();}});
+      actions.append(check);return;
     }
     const revision = { draft_id: d.id, revision: d.muse_revision };
-    const approve = button("Approve this revision for Muse", async () => {
-      if (!window.confirm("Approve this exact caption and media for your public Pulse feed?")) return;
-      await changeApproval("muse_approve", "Approved. Muse can now publish this revision.");
+    const approve = button("Publish", async () => {
+      approve.disabled=true;
+      try {const result=await api("muse_publish_now",revision);say(result.receipt?.status==="accepted"?"Beat published.":result.receipt?.status==="held"?"Beat is under review.":"Confirmation pending.");}
+      catch{say("Publication could not be confirmed.");}finally{await refresh();}
     });
     approve.disabled = !!d.muse_media_type;
     async function changeApproval(action, success) {
@@ -275,7 +277,7 @@ export function mountMyPulseDrafts({ root } = {}) {
       catch { say("Approval could not be changed. Check Muse access and refresh the draft."); }
     }
     if (d.muse_media_type) {
-      const preview = button("Load exact media preview", async () => {
+      const preview = button("Preview media", async () => {
         preview.disabled = true;
         try {
           const previewData = await api("muse_preview", revision);
@@ -287,24 +289,24 @@ export function mountMyPulseDrafts({ root } = {}) {
           const media = el(video ? "video" : "img");
           media.style.maxWidth = "100%";
           if (video) media.controls = true;
-          else media.alt = "Muse draft media";
+          else media.alt = "Draft image";
           media.addEventListener(video ? "loadeddata" : "load", () => { approve.disabled = false; }, { once: true });
           media.addEventListener("error", () => {
             media.remove();
             URL.revokeObjectURL(url);
             previews.delete(url);
             preview.disabled = false;
-            say("Preview could not load. Try loading it again before approving.");
+            say("Preview could not load. Try loading it again before publishing.");
           }, { once: true });
           item.insertBefore(media, actions);
           media.src = url;
         } catch { preview.disabled = false; say("This exact preview could not be loaded."); }
       });
       actions.append(preview);
+      queueMicrotask(()=>{if(item.isConnected)preview.click();});
     }
     actions.append(approve);
-    if (d.status === "approved") actions.append(button("Withdraw approval", () =>
-      void changeApproval("muse_withdraw", "Approval withdrawn.")));
+
   }
   function renderList() {
     const old = host.querySelector(".my-pulse-draft-list");
@@ -321,6 +323,9 @@ export function mountMyPulseDrafts({ root } = {}) {
       const meta = el("span", "my-pulse-draft-meta", (DRAFT_STATUS_LABELS[d.status] || d.status) + " · " + d.kind + (d.image_url ? " · has image" : " · no image yet"));
       const pill = el("span", "my-pulse-pill my-pulse-pill--" + d.status, DRAFT_STATUS_LABELS[d.status] || d.status);
       const actions = el("span", "my-pulse-draft-actions");
+      if (d.muse_request_id || (d.muse_revision && !d.muse_claimed_at && !d.muse_receipt)) {
+        item.append(title);renderMuse(item,d,actions);item.append(actions);list.append(item);continue;
+      }
       if (d.muse_revision) {
         item.append(title, el("p", null, d.body));
         const receipt=d.muse_receipt;
@@ -343,7 +348,7 @@ export function mountMyPulseDrafts({ root } = {}) {
         image.src = d.image_url; image.alt = "Draft image"; image.style.maxWidth = "100%";
         item.append(image);
       }
-      if (d.destination === "pulse" && d.status !== "posted") {
+      if (d.destination === "pulse" && d.status !== "posted" && ["beat","image"].includes(d.kind)) {
         const publish = button("Publish", async () => {
           publish.disabled = true;
           try {
@@ -380,7 +385,7 @@ export function mountMyPulseDrafts({ root } = {}) {
     try {
       const data = await api("drafts_list", {});
       drafts = Array.isArray(data.drafts) ? data.drafts : [];
-      // External collaborator controls are parked. Native publishing requires only the resident session.
+      if(data.can_manage_muse===true) mountMuseControls();
     } catch {
       drafts = [];
       say("Drafts could not be read. Nothing was changed — the My Pulse service is not answering.");
