@@ -80,9 +80,9 @@ requireText(accountListener,"cancelActiveBeansChat();","Account switching leaves
 requireText(beansChat,'if(!text||beansSubmit.disabled) return;',"Website Chat can double-submit while a send is already starting.");
 requireText(beansChat,"signal:controller.signal","Website Chat requests are not cancellable.");
 requireText(beansChat,"cache:\"no-store\"","Website Chat requests are missing explicit no-store behavior.");
-requireText(beansChat,"userMessageEl?.remove();","Failed sends leave a false successful user turn in the transcript.");
+requireText(beansChat,'userMessageEl.dataset.nblFailedSend="true"',"Failed sends must be visibly marked as failures.");
 requireText(beansChat,"beansHistory.pop();","Failed sends leave the unsent user turn in conversation context.");
-requireText(beansChat,"Your message is still here so you can try again.","Failed sends do not preserve the user's message for retry.");
+requireText(beansChat,'retry.textContent="Edit / retry"',"Failed sends must offer deliberate retry.");
 requireText(header,'data-nbl-beans-stop',"Website Chat is missing a visible Stop control.");
 requireText(header,'cancelActiveBeansChat({announce:true})',"Website Stop control is not wired to cancel the active request.");
 requireText(header,'renderBeansContent',"Website Chat is missing safe rich reply rendering.");
