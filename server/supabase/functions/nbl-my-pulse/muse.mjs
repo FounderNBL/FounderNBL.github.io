@@ -5,9 +5,9 @@ const bucket = "my-pulse-muse";
 const grants = "nbl_muse_publisher_grants";
 const drafts = "nbl_pulse_drafts";
 const tokenPattern = /^nbl_muse_[0-9a-f]{64}$/;
-const managedFields = "id,clerk_user_id,title,body,status,muse_revision,muse_media_path,muse_media_type,muse_media_sha,muse_approved_grant,muse_claimed_at,muse_receipt";
+const managedFields = "id,clerk_user_id,title,body,status,muse_request_id,muse_revision,muse_media_path,muse_media_type,muse_media_sha,muse_approved_grant,muse_claimed_at,muse_receipt";
 const agentActions = new Set(["muse_submit", "muse_status", "muse_publish"]);
-const ownerActions = new Set(["muse_grant_create", "muse_grant_revoke", "muse_preview", "muse_approve", "muse_withdraw", "muse_publish_now"]);
+const ownerActions = new Set(["muse_grant_create", "muse_grant_revoke", "muse_preview", "muse_approve", "muse_withdraw"]);
 export const museActions = new Set([...agentActions, ...ownerActions]);
 export const draftFields = "id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at,muse_revision,muse_media_type,muse_claimed_at,muse_receipt";
 
@@ -134,8 +134,8 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
   if (!uuid.test(id) || !revisionPattern.test(revision)) return fail("invalid_revision");
   const ownDraft = () => db.from(drafts).select(managedFields).eq("id", id)
     .eq("clerk_user_id", owner).eq("destination", "pulse").eq("muse_revision", revision);
-  let row = one(await ownDraft().maybeSingle());
-  if (!row) return fail("draft_revision_not_found", 404);
+  const row = one(await ownDraft().maybeSingle());
+  if (!row || !row.muse_request_id) return fail("draft_revision_not_found", 404);
 
   if (action === "muse_preview") {
     if (!row.muse_media_path) return answer({ media_base64: null });
@@ -150,27 +150,6 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
       encoded += btoa(String.fromCharCode(...bytes.subarray(i, i + 12288)));
     }
     return answer({ media_base64: encoded, media_type: row.muse_media_type });
-  }
-  if (action === "muse_publish_now") {
-    // Signed-in owner command, not an agent claim of owner consent.
-    // Reuse the existing revision, moderation and atomic provider claim.
-    grant = one(await db.from(grants).select("grant_id").eq("clerk_user_id", owner)
-      .gt("expires_at", new Date().toISOString()).maybeSingle());
-    if (row.muse_receipt) return answer(statusOf(row, grant?.grant_id));
-    if (row.muse_claimed_at) {
-      // Receipt reconciliation is read-only, including after key rotation.
-      grant ??= { grant_id: null };
-    } else {
-      if (!grant) return fail("muse_grant_required", 409);
-      const changed = one(await db.from(drafts).update({
-        status: "approved", muse_approved_grant: grant.grant_id,
-        updated_at: new Date().toISOString(),
-      }).eq("id", id).eq("clerk_user_id", owner).eq("destination", "pulse")
-        .eq("muse_revision", revision).is("muse_claimed_at", null).is("muse_receipt", null)
-        .select(managedFields).maybeSingle());
-      row = changed ?? one(await ownDraft().maybeSingle());
-      if (!row) return fail("draft_revision_not_found", 404);
-    }
   }
   if (action === "muse_approve" || action === "muse_withdraw") {
     let grantId = null;
