@@ -11,7 +11,7 @@
 // records through nbl-my-pulse (my-pulse-beans.mjs). No frozen labels,
 // no sample content, no other resident's data.
 import { mountMyPulseStatus } from "./my-pulse-status.mjs";
-import { mountBeansPermissions, mountMyPulseDrafts } from "./my-pulse-beans.mjs?v=20261201-muse-v1";
+import { mountBeansPermissions, mountMyPulseDrafts } from "./my-pulse-beans.mjs?v=20261203-publish-v2";
 const $=s=>document.querySelector(s);
 const dashboard=$("#myPulseView");
 const status=$("#myPulseStatus");
