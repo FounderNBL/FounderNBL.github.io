@@ -98,3 +98,51 @@
   #myPulseView .my-pulse-tabs button{flex:1 0 auto}
   #myPulseView .my-pulse-pill{margin-left:0}
 }
+
+/* Approved My Pulse Mobile visual direction: scoped to the live private workspace. */
+#myPulseView {
+ --pulse-bg:#F4F1EB;--pulse-surface:#FFFFFF;--pulse-surface-2:#FBF8F2;--pulse-text:#17130E;--pulse-muted:#5C554A;--pulse-border:#E7E0D3;--pulse-accent:#C63A08;--pulse-accent-text:#fff;--pulse-shadow:0 2px 10px rgba(23,19,14,.07);
+ --platform-pulse:#E8480C;--platform-instagram:#D62976;--platform-facebook:#1877F2;--platform-tiktok:#16161A;--platform-gmail:#EA4335;
+ background:linear-gradient(180deg,#F4F1EB,#EFE9DD);border-radius:20px;padding:20px;min-width:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+}
+html[data-theme="dark"] #myPulseView{--pulse-bg:#0F0E0C;--pulse-surface:#1C1A17;--pulse-surface-2:#23201B;--pulse-text:#F5EFE6;--pulse-muted:#B9B0A1;--pulse-border:#2E2A25;--pulse-accent:#C63A08;--pulse-shadow:0 2px 10px rgba(0,0,0,.35);background:linear-gradient(180deg,#0F0E0C,#14110D)}
+@media(prefers-color-scheme:dark){html[data-theme="auto"] #myPulseView{--pulse-bg:#0F0E0C;--pulse-surface:#1C1A17;--pulse-surface-2:#23201B;--pulse-text:#F5EFE6;--pulse-muted:#B9B0A1;--pulse-border:#2E2A25;--pulse-accent:#C63A08;--pulse-shadow:0 2px 10px rgba(0,0,0,.35);background:linear-gradient(180deg,#0F0E0C,#14110D)}}
+#myPulseView :is(h2,h3){font-family:"Sora",system-ui,sans-serif;letter-spacing:-.02em;color:var(--pulse-text)}
+#myPulseView .my-pulse-hero{background:none;color:var(--pulse-text);padding:0 0 10px;box-shadow:none;border:0}
+#myPulseView .my-pulse-hero p,#myPulseView .my-pulse-kicker{color:var(--pulse-muted)}
+#myPulseView .my-pulse-kicker{text-transform:none;letter-spacing:0;font-weight:650}
+#myPulseView .my-pulse-profile{background:var(--pulse-surface);border:1px solid var(--pulse-border);box-shadow:var(--pulse-shadow);border-radius:20px}
+#myPulseView .my-pulse-private{background:#D9F5EF;color:#096451;border:0}
+#myPulseView .my-pulse-card{border-radius:20px;padding:16px;min-width:0}
+#myPulseView .my-pulse-grid{gap:12px}
+#myPulseView .my-pulse-tabs{gap:6px;overflow:visible}
+#myPulseView .my-pulse-tabs button{white-space:normal;background:var(--pulse-surface);border:1px solid var(--pulse-border);box-shadow:none;font-size:13px;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-direction:column;border-radius:14px}
+#myPulseView .my-pulse-tabs button svg{width:22px;height:22px;flex:none}
+#myPulseView .my-pulse-tabs button[aria-selected="true"]{color:var(--pulse-accent);border-color:var(--pulse-accent);box-shadow:none}
+#myPulseView .my-pulse-actions :is(a,button),#myPulseView .my-pulse-draft-actions button{min-height:44px;border-radius:14px}
+#myPulseView .my-pulse-status-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+#myPulseView .my-pulse-status-row{background:var(--pulse-surface-2);border-radius:16px;align-content:start}
+#myPulseView .my-pulse-pill--connected,#myPulseView .my-pulse-pill--posted{background:#D9F5EF;color:#096451;border-color:transparent}
+#myPulseView .my-pulse-pill--unknown,#myPulseView .my-pulse-pill--pending_approval{background:#FFF3D6;color:#80510A;border-color:transparent}
+#myPulseView .my-pulse-switch-row input{appearance:none;width:52px;height:32px;border:1px solid var(--pulse-border);border-radius:16px;background:var(--pulse-border);position:relative;cursor:pointer}
+#myPulseView .my-pulse-switch-row input::after{content:"";position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003}
+#myPulseView .my-pulse-switch-row input:checked{background:#087E6B;border-color:#087E6B}
+#myPulseView .my-pulse-switch-row input:checked::after{left:22px}
+#myPulseView .my-pulse-switch-row input:disabled{opacity:.5;cursor:not-allowed}
+#myPulseView :focus-visible{outline:3px solid var(--pulse-accent);outline-offset:2px}
+@media(min-width:960px){
+ body.pulse-body #socialApp .pulse-grid:has(#myPulseView:not([hidden])){display:block}
+ body.pulse-body #socialApp .pulse-grid:has(#myPulseView:not([hidden])) > :is(.pulse-sidebar,.pulse-rail){display:none}
+ #myPulseView:not([hidden]){display:grid;grid-template-columns:210px minmax(0,1fr);gap:18px;max-width:1180px;margin:auto}
+ #myPulseView .my-pulse-hero{grid-column:1/-1}
+ #myPulseView .my-pulse-tabs{grid-column:1;flex-direction:column;align-self:start;margin:0;position:sticky;top:85px}
+ #myPulseView .my-pulse-tabs button{flex-direction:row;justify-content:flex-start;min-height:52px;padding:12px}
+ #myPulseView .my-pulse-panel{grid-column:2;min-width:0}
+}
+@media(max-width:959px){
+ #myPulseView{padding:16px 12px 92px;border-radius:18px}
+ #myPulseView .my-pulse-grid{grid-template-columns:minmax(0,1fr)}
+ #myPulseView .my-pulse-tabs{position:fixed;z-index:61;bottom:0;left:0;right:0;display:flex;gap:0;margin:0;padding:0 4px env(safe-area-inset-bottom);background:var(--pulse-surface);border-top:1px solid var(--pulse-border);box-shadow:0 -6px 24px #17130e14}
+ #myPulseView .my-pulse-tabs button{flex:1 1 0;min-height:72px;border:0;border-radius:0;background:transparent;padding:6px 2px;font-size:11px;line-height:1.15}
+ body:has(#myPulseView:not([hidden])) #pulseBottomBar{display:none!important}
+}
