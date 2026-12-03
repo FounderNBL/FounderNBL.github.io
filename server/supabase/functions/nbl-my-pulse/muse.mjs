@@ -7,9 +7,9 @@ const drafts = "nbl_pulse_drafts";
 const tokenPattern = /^nbl_muse_[0-9a-f]{64}$/;
 const managedFields = "id,clerk_user_id,title,body,status,muse_request_id,muse_revision,muse_media_path,muse_media_type,muse_media_sha,muse_approved_grant,muse_claimed_at,muse_receipt";
 const agentActions = new Set(["muse_submit", "muse_status", "muse_publish"]);
-const ownerActions = new Set(["muse_grant_create", "muse_grant_revoke", "muse_preview", "muse_approve", "muse_withdraw"]);
+const ownerActions = new Set(["muse_grant_create", "muse_grant_revoke", "muse_preview", "muse_approve", "muse_withdraw", "muse_publish_now"]);
 export const museActions = new Set([...agentActions, ...ownerActions]);
-export const draftFields = "id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at,muse_revision,muse_media_type,muse_claimed_at,muse_receipt";
+export const draftFields = "id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at,muse_request_id,muse_revision,muse_media_type,muse_claimed_at,muse_receipt";
 
 export async function readRequest(req) {
   const limit = Math.ceil(mediaLimit / 3) * 4 + 12000;
@@ -168,7 +168,8 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
     if (!changed) return fail("publish_already_claimed", 409);
     return answer(statusOf(changed, grantId));
   }
-  if (row.muse_receipt) return answer(statusOf(row, grant.grant_id));
+  const direct = action === "muse_publish_now";
+  if (row.muse_receipt) return answer(statusOf(row, grant?.grant_id));
   if (action === "muse_status" && !row.muse_claimed_at) return answer(statusOf(row, grant.grant_id));
   const expectedId = await plannedActivityId(owner, id, revision);
 
@@ -182,18 +183,18 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
       .is("muse_receipt", null).select(managedFields).maybeSingle());
     const current = saved ?? one(await ownDraft().maybeSingle());
     if (!current?.muse_receipt) return fail("provider_receipt_unverified", 503);
-    return answer(statusOf(current, grant.grant_id));
+    return answer(statusOf(current, grant?.grant_id));
   }
 
   if (row.muse_claimed_at) {
     const client = await streamClient();
     let activity;
     try { activity = (await client.feeds.getActivity({ id: expectedId })).activity; }
-    catch { return answer(statusOf(row, grant.grant_id), 202); }
-    if (!activity) return answer(statusOf(row, grant.grant_id), 202);
+    catch { return answer(statusOf(row, grant?.grant_id), 202); }
+    if (!activity) return answer(statusOf(row, grant?.grant_id), 202);
     return persistReceipt(activity);
   }
-  if (row.status !== "approved" || row.muse_approved_grant !== grant.grant_id) return fail("draft_not_approved", 409);
+  if (!direct && (row.status !== "approved" || row.muse_approved_grant !== grant.grant_id)) return fail("draft_not_approved", 409);
   const client = await streamClient();
   let file;
   if (row.muse_media_path) {
@@ -206,12 +207,18 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
   }
   if (await boundRevision(row.title, row.body, row.muse_media_type, row.muse_media_sha) !== revision)
     return fail("approved_revision_changed", 409);
-  const claimed = one(await db.rpc("nbl_claim_muse_beat", {
-    p_owner: owner, p_grant: grant.grant_id, p_draft: id, p_revision: revision,
-  }));
+  // The authenticated owner click is itself the explicit publish order.
+  // No collaborator grant is necessary; both routes compete for the same atomic claim.
+  const claimed = direct
+    ? one(await db.from(drafts).update({status:"approved",muse_claimed_at:new Date().toISOString()})
+      .eq("id",id).eq("clerk_user_id",owner).eq("destination","pulse").eq("muse_revision",revision)
+      .is("muse_claimed_at",null).is("muse_receipt",null).select(managedFields).maybeSingle())
+    : one(await db.rpc("nbl_claim_muse_beat", {
+      p_owner: owner, p_grant: grant.grant_id, p_draft: id, p_revision: revision,
+    }));
   if (!claimed) {
     const current = one(await ownDraft().maybeSingle());
-    return current?.muse_claimed_at ? answer(statusOf(current, grant.grant_id), current.muse_receipt ? 200 : 202)
+    return current?.muse_claimed_at ? answer(statusOf(current, grant?.grant_id), current.muse_receipt ? 200 : 202)
       : fail("approval_or_grant_changed", 409);
   }
   async function releaseBeforeSend() {
@@ -235,7 +242,7 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
       return fail("media_upload_retryable", 503);
     }
   }
-  const stillGranted = one(await db.from(grants).select("grant_id").eq("clerk_user_id", owner)
+  const stillGranted = direct ? true : one(await db.from(grants).select("grant_id").eq("clerk_user_id", owner)
     .eq("grant_id", grant.grant_id).gt("expires_at", new Date().toISOString()).maybeSingle());
   if (!stillGranted || !await founderRole(db, owner)) {
     await releaseBeforeSend();
