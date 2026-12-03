@@ -143,9 +143,9 @@ Deno.serve(async (req: Request) => {
     if (action === "drafts_list") {
       const rows = await db.from("nbl_pulse_drafts")
         .select(draftFields)
-        .eq("clerk_user_id", userId).is("muse_request_id", null).order("updated_at", { ascending: false }).limit(50);
+        .eq("clerk_user_id", userId).order("updated_at", { ascending: false }).limit(50);
       if (rows.error) throw new Error("my_pulse_storage_unavailable");
-      return reply(req, { ok: true, drafts: rows.data || [], can_manage_muse: false });
+      return reply(req, { ok: true, drafts: rows.data || [], can_manage_muse: await founderRole(db, userId) });
     }
 
     if (action === "drafts_save") {
