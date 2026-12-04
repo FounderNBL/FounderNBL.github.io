@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 const source=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const approved=[
- ["nbl-community-affairs.png","","https://nblworld.com/#community-affairs"],
+ ["nbl-community-affairs.webp","","https://nblworld.com/#community-affairs"],
  ["NBL_Books.png","e7397f38","books.html"],
  ["NBL_Clothing_Co.png","f06b568f","clothing.html"],
  ["NBL_Music_Productions%20(1).png","32e2b3ba","studio/"],
@@ -96,4 +97,4 @@ test("Pulse fits the screen without cropping artwork or touching the six origina
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.card-body\{[\s\S]*?min-height:0;height:auto/);
 });
 
-test("Report actual PNG dimensions and Music aspect ratio",()=>{const sizes=[...approved,...["NBL_Books_New.png","NBL-Books-Patch.png","NBL-Clothing-Patch.png","NBL_Studios (1).png"].filter(name=>existsSync(new URL("../"+name,import.meta.url))).map(name=>[name])].map(([name])=>{const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));assert.equal(b.subarray(12,16).toString(),"IHDR");return {name,width:b.readUInt32BE(16),height:b.readUInt32BE(20)};});console.log("World card actual source dimensions:",JSON.stringify(sizes));const music=sizes.find(x=>x.name.includes("Music_Productions"));assert.ok(Math.abs(music.width/music.height-4/3)<0.02);});
+test("Report actual image dimensions and Music aspect ratio",()=>{const sizes=[...approved,...["NBL_Books_New.png","NBL-Books-Patch.png","NBL-Clothing-Patch.png","NBL_Studios (1).png"].filter(name=>existsSync(new URL("../"+name,import.meta.url))).map(name=>[name])].map(([name])=>{const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));if(name==="nbl-community-affairs.webp"){assert.equal(b.subarray(0,4).toString(),"RIFF");assert.equal(b.subarray(8,16).toString(),"WEBPVP8X");assert.equal(b.readUInt32LE(4)+8,b.length);assert.equal(b.readUInt32LE(16),10);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),"f3aaffdba65b14ca4f50b5e295b3f52c791d2532","Preserve exact Founder-approved image bytes");const width=1+b.readUIntLE(24,3),height=1+b.readUIntLE(27,3);assert.equal(width,1536);assert.equal(height,1536);assert.match(source,/src="\/nbl-community-affairs\.webp"[^>]*width="1536" height="1536"/);return {name,width,height};}assert.equal(b.subarray(0,8).toString("hex"),"89504e470d0a1a0a");assert.equal(b.subarray(12,16).toString(),"IHDR");return {name,width:b.readUInt32BE(16),height:b.readUInt32BE(20)};});console.log("World card actual source dimensions:",JSON.stringify(sizes));const music=sizes.find(x=>x.name.includes("Music_Productions"));assert.ok(Math.abs(music.width/music.height-4/3)<0.02);});
