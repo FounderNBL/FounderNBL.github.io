@@ -8,6 +8,7 @@ const approved=[
  ["NBL_Music_Productions%20(1).png","32e2b3ba","studio/"],
  ["NBL_Studios.png","c342a8ee","studios.html"],
  ["About_NBLWorld_Card.png","fcfba2cd","about.html"],
+ ["assets/site/homepage/nbl-bank-world-card.png","21514905","customer-bank.html"],
  ["NBL_University.png","5fa210ae","https://nblschool.com/"]
 ];
 test("exact uploaded assets survive and browser references are cache refreshed",()=>{
@@ -25,7 +26,7 @@ test("all seven World Cards have equal 4:3 frames and uncropped artwork",()=>{
   assert.equal(background,foreground,"soft backdrop must use the SAME Founder-approved image as the visible cover for "+href);
   assert.ok(href,"Each card must remain clickable");
  }
- assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All six cards must be equal 4:3 frames");
+ assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All seven cards must be equal 4:3 frames");
  assert.match(source,/grid-auto-rows:1fr;align-items:stretch/,"Grid must keep equal row heights");
  assert.match(source,/\.world-card\.official-art \.media::before\{/,"Letterbox fill must use a background layer");
  assert.match(source,/background-image:var\(--nbl-world-card-art\)/,"Letterbox fill must reuse original art, never a replacement image");
@@ -48,7 +49,7 @@ test("Founder's seven homepage destinations preserve the approved order with Uni
  assert.ok(source.includes("@media(max-width:520px){.world-card.official-art{width:100%;max-width:520px"),"Mobile cards need full-width frames");
  assert.ok(grid.includes('href="studios.html"'),"Studios goes to its video-production page, not the music studio");
  assert.ok(grid.includes('href="studio/"'),"Music remains a separate free showcase");
- assert.ok(source.includes('.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'),"desktop grid must be three columns for the World Cards");
+ assert.ok(source.includes('.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'),"desktop grid must be three columns for the 3-by-2 cards");
  assert.ok(!grid.includes('href="games.html"'),"held Games destination must be absent from homepage");
  assert.doesNotMatch(grid,/Founder’s Office is open/,"homepage must not claim any NBL game is open");
 });
@@ -81,12 +82,12 @@ test("Founder-approved Pulse replaces homepage company spotlight while standalon
  assert.ok(!viewer.includes("NBL_Company_Profile_Page2_World_Team_Updated.pdf"));
 });
 
-test("Pulse and Messenger fit the screen without cropping artwork or touching the six original world cards",()=>{
+test("Pulse fits the screen without cropping artwork or touching the six original world cards",()=>{
  const door=source.slice(source.indexOf('<section class="pulse-world-door"'),source.indexOf('</section>',source.indexOf('<section class="pulse-world-door"'))+10);
  assert.match(door,/class="social-door-grid"/);
  assert.match(door,/href="\/pulse\/"/);
- assert.match(door,/href="\/messenger\/"/);
- assert.match(source,/\.pulse-world-door \.social-door-grid\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.doesNotMatch(door,/href="\/messenger\/"/);
+ assert.match(source,/\.pulse-world-door \.social-door-grid\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card\{[\s\S]*?min-width:0;width:100%;max-width:none/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.media\{[\s\S]*?aspect-ratio:4\/3/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.media img,[\s\S]*?object-fit:contain;object-position:center/);

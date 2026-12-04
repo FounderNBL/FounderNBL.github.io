@@ -13,16 +13,16 @@ const cases=[
   gitBlobSha1:"89a9e27d8a0004462349af7614178710c50e3b90",sizeBytes:2074930,
   width:1672,height:941}
 ];
-test("Social World cards retain separate original art and destinations",()=>{
+test("Pulse is the sole public social door; Connect remains inside Pulse",()=>{
  assert.ok(door,"social World-card section is present");
- for(const c of cases){
-  assert.ok(door.includes('href="'+c.href+'"'),c.label+" must retain its own route");
-  assert.ok(door.includes('src="'+c.img+'"'),c.label+" must show the exact approved PNG");
- }
+ const c=cases[0];
+ assert.ok(door.includes('href="'+c.href+'"'));
+ assert.ok(door.includes('src="'+c.img+'"'));
+ assert.doesNotMatch(door,/href="\/messenger\/"|messenger-world-card/);
  assert.ok(!door.includes("pulse-world.svg"),"Pulse placeholder must not remain");
  assert.ok(!door.includes("messenger/icon.svg"),"Messenger placeholder must not remain on World card");
  assert.ok(!door.includes("NBL_Messenger_Beans_Worldcard.png"),"Messenger card must not use the retired Beans artwork");
- assert.match(door,/Brought to you by NBL Pulse/,"Messenger must credit NBL Pulse");
+ assert.doesNotMatch(html,/class="nav-messenger-launch"|href="\/messenger\/">Pulse Connect<\/a>/);
  assert.match(html,/\.pulse-world-door \.social-door-grid \.world-card \.media img,[\s\S]*?object-fit:contain;object-position:center/,"keep entire card art uncropped");
 });
 for(const c of cases){
@@ -45,12 +45,12 @@ test("Pulse icon is used without replacing the New Beansland company identity",(
  assert.match(pulse,/class="pulse-brand"[^>]*>[\s\S]*?\/assets\/brand\/nbl-official-mark\.png/);
 });
 
-test("Homepage consistently names the existing private messaging door Pulse Connect",()=>{
- assert.match(door,/<h3>Pulse Connect™<\/h3>/);
- assert.match(door,/Open Pulse Connect →/);
- assert.match(html,/aria-label="Open Pulse Connect"/);
- assert.match(html,/href="\/messenger\/">Pulse Connect<\/a>/);
- assert.doesNotMatch(door,/<h3>NBL Messenger/);
+test("Existing Pulse Connect remains reachable inside Pulse without replacing the design",()=>{
+ const pulse=readFileSync(new URL("../pulse/index.html",import.meta.url),"utf8");
+ const connect=readFileSync(new URL("../messenger/index.html",import.meta.url),"utf8");
+ assert.match(pulse,/<a class="pulse-highlight" href="\/messenger\/">[\s\S]*?Pulse Connect/);
+ assert.match(connect,/<h1>[\s\S]*?Pulse Connect<\/h1>/);
+ assert.doesNotMatch(html,/class="world-card messenger-world-card/);
 });
 
 test("Homepage book cover media is not downloaded by autoplay or preload",()=>{

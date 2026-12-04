@@ -19,7 +19,7 @@ test.describe("New Beansland web app browser smoke", () => {
     await expect(page.locator('.world-card[href="studios.html"]')).toBeVisible();
     await expect(page.locator('.world-card[href="games.html"]')).toHaveCount(0);
     await expect(page.locator('.world-card[href="clothing.html"]')).toBeVisible();
-    await expect(page.locator('.world-grid .world-card')).toHaveCount(6);
+    await expect(page.locator('.world-grid .world-card')).toHaveCount(7);
     await expect(page.locator('.world-grid .world-card').last()).toHaveAttribute('href','https://nblschool.com/');
   });
 
@@ -32,9 +32,10 @@ test.describe("New Beansland web app browser smoke", () => {
       ["studio/","NBL_Music_Productions%20(1).png"],
       ["studios.html","NBL_Studios.png"],
       ["about.html","About_NBLWorld_Card.png"],
+      ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
       ["https://nblschool.com/","NBL_University.png"]
     ];
-    await expect(page.locator(".world-card.official-art")).toHaveCount(6);
+    await expect(page.locator(".world-card.official-art")).toHaveCount(7);
     for(const [href,name] of cards) {
       const img=page.locator('.world-card.official-art[href="'+href+'"] .media img');
       await expect.poll(async()=>img.getAttribute("src")).toContain(name);
@@ -47,7 +48,7 @@ test.describe("New Beansland web app browser smoke", () => {
     const order=await page.locator(".world-grid .world-card").evaluateAll(nodes=>nodes.map(node=>node.getAttribute("href")));
     expect(order).toEqual(cards.map(([href])=>href));
 
-    // All six cards must be visually even on both desktop and phone viewports,
+    // All seven cards must be visually even on both desktop and phone viewports,
     // using the approved artwork and identical 4:3 frames.
     const layout=await page.locator(".world-grid .world-card").evaluateAll(nodes=>nodes.map(card=>{
       // Layout size, excluding transient .reveal scale animations.
@@ -355,7 +356,7 @@ test.describe("New Beansland web app browser smoke", () => {
 
   test("legacy same-origin NBL Messenger route offers real member-search and DM affordances", async ({page}) => {
     await open("/chat.html",page);
-    await expect(page).toHaveTitle(/NBL Messenger/);
+    await expect(page).toHaveTitle(/Pulse Connect/);
     await expect(page.locator("[data-chat-guest]")).toBeVisible();
     await expect(page.locator("[data-chat-app]")).toBeHidden();
     await expect(page.locator("[data-chat-find-form]")).toHaveCount(1);
