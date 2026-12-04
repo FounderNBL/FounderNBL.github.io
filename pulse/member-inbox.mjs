@@ -16,6 +16,8 @@ export function showPulseMemberInbox(handle=""){
 export function showPulseMemberThread(id){
  if(openMemberThread&&/^[0-9a-f-]{36}$/i.test(String(id)))void openMemberThread(String(id));
 }
+// Avatar initial from the real handle only: no photos are invented.
+const initial=label=>(String(label||"").replace(/^@/,"").trim().charAt(0)||"?").toUpperCase();
 export function mountMemberInbox(invoke,getActor=()=>null){
  const panel=document.querySelector("#pulseMemberInbox");
  const nav=document.querySelector("#pulseMemberInboxNav");
@@ -30,6 +32,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
  const input=panel.querySelector("#pulseMemberReplyText");
  const send=compose.querySelector("button[type=submit]");
  const reload=panel.querySelector("#pulseMemberRefresh");
+ const back=panel.querySelector("#pulseMemberBack");
  let current=null,threads=[],loading=false,sending=false,readVersion=0;
  const deleting=new Set(),removed=new Set();
  const say=text=>{status.textContent=String(text);};
@@ -43,7 +46,9 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   if(!Array.isArray(data.messages)||!data.messages.length)transcript.append(node("p","social-meta","No messages yet."));
   for(const m of data.messages||[]){
    const label=m.sender?.handle?"@"+m.sender.handle:"NBL member";
-   const box=node("article","pulse-ig-message");
+   // The signed-in resident's own messages are the outgoing bubbles, so
+   // they take the panel's network color (Pulse orange here).
+   const box=node("article","pulse-ig-message"+(actor&&m.sender?.userId===actor?" pulse-ig-outgoing":""));
    const time=m.createdAt&&Number.isFinite(Date.parse(m.createdAt))?new Date(m.createdAt).toLocaleString():"";
    const deleted=m.deleted||removed.has(actor+":"+m.id);
    box.append(node("strong",null,label),node("small","social-meta",time),node("p",null,deleted?"[Message removed]":String(m.body||"")));
@@ -75,6 +80,10 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    transcript.append(box);
   }
   compose.hidden=false;heading.textContent="Pulse Connect · Private conversation";
+  // Mark the open conversation in the list so it tints in the network
+  // color. The thread pane itself is shown by the click/open path, never
+  // by a background poll re-read, so Back on a phone stays Back.
+  for(const item of list.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===active));
   transcript.scrollTop=transcript.scrollHeight;
   say("Pulse Connect conversation open. Messages stay within NBL.");
  }
@@ -88,9 +97,18 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    if(!threads.length)list.append(node("p","social-meta","No conversations yet. Enter an NBL username to start one."));
    for(const t of threads){
     const label=t.contactNickname||t.peer?.handle||"NBL member";
-    const button=node("button","btn small pulse-ig-conversation","@"+label);
+    const button=node("button","btn small pulse-ig-conversation");
     button.type="button";
-    button.addEventListener("click",()=>{void readThread(String(t.id)).catch(e=>say(e.message||"Unable to read NBL messages."));});
+    button.dataset.threadId=String(t.id);
+    const avatar=node("span","pulse-net-avatar",initial(label));
+    avatar.dataset.provider="pulse";
+    avatar.setAttribute("aria-hidden","true");
+    const text=node("span","pulse-ig-conversation-text","@"+label);
+    button.append(avatar,text);
+    button.addEventListener("click",()=>{
+     panel.classList.add("pulse-show-thread");
+     void readThread(String(t.id)).catch(e=>say(e.message||"Unable to read NBL messages."));
+    });
     list.append(button);
    }
    if(current&&threads.some(t=>t.id===current))await readThread(current);
@@ -100,6 +118,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
  }
  async function open(handle=""){
   panel.hidden=false;
+  panel.classList.remove("pulse-show-thread");
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   if(handle){
    if(!/^@?[A-Za-z0-9_-]{2,64}$/.test(handle)){say("Enter a valid NBL username.");return;}
@@ -107,13 +126,15 @@ export function mountMemberInbox(invoke,getActor=()=>null){
     const result=await service({action:"direct",handle:handle.replace(/^@/,"")});
     await loadThreads();
     await readThread(String(result.threadId));
+    panel.classList.add("pulse-show-thread");
    }catch(e){say("Cannot open this member: "+String(e.message||"Unavailable").slice(0,120));}
   }else await loadThreads();
  }
  openInbox=open;
- openMemberThread=async id=>{await open();await readThread(id);};
+ openMemberThread=async id=>{await open();await readThread(id);panel.classList.add("pulse-show-thread");};
  nav.addEventListener("click",()=>void open());
- panel.querySelector("#pulseMemberClose").addEventListener("click",()=>{panel.hidden=true;nav.focus();});
+ panel.querySelector("#pulseMemberClose").addEventListener("click",()=>{panel.hidden=true;panel.classList.remove("pulse-show-thread");nav.focus();});
+ back?.addEventListener("click",()=>{panel.classList.remove("pulse-show-thread");list.scrollIntoView({behavior:"smooth",block:"start"});});
  reload.addEventListener("click",()=>void loadThreads());
  panel.querySelector("#pulseMemberNewForm").addEventListener("submit",e=>{
   e.preventDefault();void open(newHandle.value.trim());

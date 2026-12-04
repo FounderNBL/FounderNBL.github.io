@@ -832,3 +832,239 @@ html[data-theme="auto"] body.pulse-body {
 #pulseAiImagePreview canvas{display:block;max-width:100%;width:100%;aspect-ratio:1;object-fit:contain;border-radius:7px;background:var(--pulse-input-bg)}
 #pulseAiImagePreview figcaption{font-size:.75rem;margin-top:7px;overflow-wrap:anywhere;color:var(--pulse-text)}
 #pulseAiRemoveMedia{background:transparent;border:1px solid var(--pulse-border);border-radius:9px;padding:9px 13px;font:inherit;color:var(--pulse-text);cursor:pointer}
+
+/* --- Pulse Connect redesign (2026-12-03): one color per network ---
+   Approved 2026-12-01: each network owns one color, used consistently as
+   its identity across Pulse Connect — tabs, avatars, the selected
+   conversation, outgoing bubbles, send button, thread glow and the
+   details-rail legend. Pulse orange, Instagram pink, Facebook blue,
+   TikTok black. The colors are platform identity, never decoration:
+   no network changes color, and no color is reused for another network.
+   Light + dark themes both define the tokens; Auto follows the device. */
+:root,
+html[data-theme="light"] {
+  --net-pulse: #ff7a1a;
+  --net-pulse-soft: rgba(255, 122, 26, .14);
+  --net-pulse-ink: #b45309;
+  --net-instagram: #e1306c;
+  --net-instagram-soft: rgba(225, 48, 108, .12);
+  --net-instagram-ink: #be185d;
+  --net-facebook: #1877f2;
+  --net-facebook-soft: rgba(24, 119, 242, .12);
+  --net-facebook-ink: #1565d8;
+  --net-tiktok: #111111;
+  --net-tiktok-soft: rgba(17, 17, 17, .08);
+  --net-tiktok-ink: #000000;
+  --net-tiktok-edge: #6b6b6b;
+}
+html[data-theme="dark"] {
+  --net-pulse: #ff8c2e;
+  --net-pulse-soft: rgba(255, 140, 46, .18);
+  --net-pulse-ink: #ffb26b;
+  --net-instagram: #f0568f;
+  --net-instagram-soft: rgba(240, 86, 143, .16);
+  --net-instagram-ink: #ff8fb8;
+  --net-facebook: #4a90f5;
+  --net-facebook-soft: rgba(74, 144, 245, .18);
+  --net-facebook-ink: #7db3f8;
+  --net-tiktok: #000000;
+  --net-tiktok-soft: rgba(255, 255, 255, .07);
+  --net-tiktok-ink: #ffffff;
+  --net-tiktok-edge: #8a8a8a;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] {
+    --net-pulse: #ff8c2e;
+    --net-pulse-soft: rgba(255, 140, 46, .18);
+    --net-pulse-ink: #ffb26b;
+    --net-instagram: #f0568f;
+    --net-instagram-soft: rgba(240, 86, 143, .16);
+    --net-instagram-ink: #ff8fb8;
+    --net-facebook: #4a90f5;
+    --net-facebook-soft: rgba(74, 144, 245, .18);
+    --net-facebook-ink: #7db3f8;
+    --net-tiktok: #000000;
+    --net-tiktok-soft: rgba(255, 255, 255, .07);
+    --net-tiktok-ink: #ffffff;
+    --net-tiktok-edge: #8a8a8a;
+  }
+}
+/* The panel's own network drives its components: the member panel is
+   Pulse, the Instagram panel is Instagram. The unified hub carries the
+   active tab's network the same way. */
+[data-net="pulse"] { --net-current: var(--net-pulse); --net-current-soft: var(--net-pulse-soft); --net-current-ink: var(--net-pulse-ink); }
+[data-net="instagram"] { --net-current: var(--net-instagram); --net-current-soft: var(--net-instagram-soft); --net-current-ink: var(--net-instagram-ink); }
+[data-net="facebook"] { --net-current: var(--net-facebook); --net-current-soft: var(--net-facebook-soft); --net-current-ink: var(--net-facebook-ink); }
+[data-net="tiktok"] { --net-current: var(--net-tiktok); --net-current-soft: var(--net-tiktok-soft); --net-current-ink: var(--net-tiktok-ink); }
+
+/* Network color dots: one per network tab, and one per legend row. */
+.pulse-net-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+.pulse-net-dot[data-net="pulse"],
+.pulse-unified-tabs [data-pulse-inbox="pulse"] .pulse-net-dot { background: var(--net-pulse); }
+.pulse-net-dot[data-net="instagram"],
+.pulse-unified-tabs [data-pulse-inbox="instagram"] .pulse-net-dot { background: var(--net-instagram); }
+.pulse-net-dot[data-net="facebook"],
+.pulse-unified-tabs [data-pulse-inbox="facebook"] .pulse-net-dot { background: var(--net-facebook); }
+.pulse-net-dot[data-net="tiktok"],
+.pulse-unified-tabs [data-pulse-inbox="tiktok"] .pulse-net-dot { background: var(--net-tiktok); border: 1px solid var(--net-tiktok-edge); }
+
+/* Tabs: theme-aware base, each network's color when selected. */
+.pulse-unified-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--pulse-surface-2);
+  color: var(--pulse-text);
+  border-color: var(--pulse-border);
+}
+.pulse-unified-tabs [data-pulse-inbox="pulse"][aria-selected="true"] { background: var(--net-pulse-soft); border-color: var(--net-pulse); color: var(--net-pulse-ink); }
+.pulse-unified-tabs [data-pulse-inbox="instagram"][aria-selected="true"] { background: var(--net-instagram-soft); border-color: var(--net-instagram); color: var(--net-instagram-ink); }
+.pulse-unified-tabs [data-pulse-inbox="facebook"][aria-selected="true"] { background: var(--net-facebook-soft); border-color: var(--net-facebook); color: var(--net-facebook-ink); }
+.pulse-unified-tabs [data-pulse-inbox="tiktok"][aria-selected="true"] { background: var(--net-tiktok-soft); border-color: var(--net-tiktok); color: var(--net-tiktok-ink); }
+
+/* Avatars: the first letter of the real handle, filled with that
+   conversation's own network color. No photos are invented. */
+.pulse-net-avatar {
+  flex: none;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--net-current, var(--net-pulse));
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+}
+.pulse-net-avatar[data-provider="pulse"] { background: var(--net-pulse); }
+.pulse-net-avatar[data-provider="instagram"] { background: var(--net-instagram); }
+.pulse-net-avatar[data-provider="facebook"] { background: var(--net-facebook); }
+.pulse-net-avatar[data-provider="tiktok"] { background: var(--net-tiktok); border: 1px solid var(--net-tiktok-edge); }
+
+/* Thread surfaces follow the theme instead of the old fixed dark purple,
+   so the inbox reads correctly in light mode too. */
+.pulse-ig-inbox .pulse-ig-thread {
+  background: var(--pulse-surface-2);
+  border: 1px solid var(--pulse-border);
+  box-shadow: 0 0 0 1px var(--net-current-soft, transparent), 0 10px 28px -18px var(--net-current, transparent);
+}
+.pulse-ig-inbox .pulse-ig-message {
+  background: var(--pulse-surface);
+  border-color: var(--pulse-border);
+  color: var(--pulse-text);
+}
+
+/* Conversation rows: avatar on the left, text on the right. The open
+   conversation tints in its network's soft color. */
+.pulse-ig-inbox .pulse-ig-conversation {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+}
+.pulse-ig-conversation-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pulse-ig-conversation[aria-current="true"] {
+  background: var(--net-current-soft);
+  border-color: var(--net-current);
+  box-shadow: inset 3px 0 0 var(--net-current);
+}
+
+/* Outgoing bubbles and the reply send button take the panel's network
+   color, with white text that stays readable on it. */
+.pulse-ig-inbox[data-net] .pulse-ig-outgoing {
+  background: var(--net-current);
+  border-color: var(--net-current);
+  color: #fff;
+}
+.pulse-ig-inbox[data-net] .pulse-ig-outgoing strong { color: #fff; }
+.pulse-ig-inbox[data-net] .pulse-ig-outgoing small { color: rgba(255, 255, 255, .85); }
+.pulse-ig-inbox[data-net] form .btn.primary {
+  background: var(--net-current);
+  border-color: var(--net-current);
+  color: #fff;
+}
+
+/* Unified "All" overview: avatar on the left, a provider-colored edge
+   on each row so the source is visible at a glance. */
+.pulse-unified-thread {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--pulse-surface);
+  border-color: var(--pulse-border);
+  color: var(--pulse-text);
+}
+.pulse-unified-thread .pulse-net-avatar { width: 36px; height: 36px; font-size: .95rem; }
+.pulse-unified-thread-body { flex: 1; min-width: 0; }
+.pulse-unified-thread[data-provider="pulse"] { border-left: 3px solid var(--net-pulse); }
+.pulse-unified-thread[data-provider="instagram"] { border-left: 3px solid var(--net-instagram); }
+.pulse-unified-thread .pulse-unified-provider { color: var(--pulse-muted); }
+
+/* Details rail: the "One color per network" legend. Third column on
+   wide screens, a full-width strip below the thread on smaller ones. */
+.pulse-connect-details {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 4px 2px;
+}
+.pulse-connect-details h3 { font-size: .95rem; margin: 0 0 10px; color: var(--pulse-text); }
+.pulse-net-legend {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.pulse-net-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--pulse-text);
+}
+.pulse-connect-details p { color: var(--pulse-muted); font-size: .85rem; margin: 0; }
+@media (min-width: 1051px) {
+  .pulse-ig-grid { grid-template-columns: minmax(200px, .9fr) minmax(0, 2fr) minmax(180px, .8fr); }
+  .pulse-connect-details { grid-column: auto; }
+  .pulse-net-legend { display: grid; gap: 8px; }
+}
+
+/* Back button: desktop never shows it; on phones it appears only while
+   a thread is open, and the inbox swaps to showing one pane at a time. */
+.pulse-thread-back { display: none; }
+@media (max-width: 730px) {
+  .pulse-ig-inbox .pulse-ig-conversation,
+  .pulse-unified-thread { min-height: 52px; }
+  .pulse-ig-inbox.pulse-show-thread .pulse-thread-back {
+    display: inline-block;
+    min-height: 44px;
+    margin-bottom: 8px;
+  }
+  .pulse-ig-inbox.pulse-show-thread .pulse-ig-grid > section:first-child { display: none; }
+  .pulse-ig-inbox:not(.pulse-show-thread) .pulse-ig-grid > section:nth-child(2) { display: none; }
+}
+
+/* Approved Pulse typography and Connect palette: no changes to feed/message data. */
+#socialApp #feedItems .social-card .social-body{color:var(--pulse-text);opacity:1;font-size:15.5px;font-weight:400;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#socialApp #feedPanel #feedTitle,#socialApp #feedItems .social-author{color:var(--pulse-text);opacity:1}
+html[data-theme="light"]{--pulse-text:#050505;--pulse-surface-2:#f0f2f5;--pulse-border:#e4e6eb}
+html[data-theme="auto"]{--pulse-text:#050505;--pulse-surface-2:#f0f2f5;--pulse-border:#e4e6eb}
+@media(prefers-color-scheme:dark){html[data-theme="auto"]{--pulse-text:#f6ecff;--pulse-surface-2:#20142f;--pulse-border:#45295d}}
+#socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#17130E;--pulse-muted:#5C554B;--pulse-surface:#FFFFFF;--pulse-surface-2:#F8F6F1;--pulse-border:#E7E0D3;background:var(--pulse-surface);color:var(--pulse-text);border-radius:20px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+#socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox) :is(h2,h3){font-family:"Sora",system-ui,sans-serif;color:var(--pulse-text)}
+html[data-theme="dark"] #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#F5EFE6;--pulse-muted:#B8AFA2;--pulse-surface:#1C1A17;--pulse-surface-2:#24211D;--pulse-border:#2E2A25}
+@media(prefers-color-scheme:dark){html[data-theme="auto"] #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#F5EFE6;--pulse-muted:#B8AFA2;--pulse-surface:#1C1A17;--pulse-surface-2:#24211D;--pulse-border:#2E2A25}}
+#socialApp .pulse-ig-inbox[data-net="pulse"]{--net-current:#C63A08}
+#socialApp .pulse-ig-inbox[data-net="instagram"]{--net-current:#BD2468}

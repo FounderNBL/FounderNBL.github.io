@@ -289,7 +289,7 @@ for(const [label,source] of [
 ])forbidText(source,"NBL Chat",label+" still markets the retired NBL Chat service.");
 for(const path of ["chat.html","member-chat.html"]){
   const page=read(path);
-  requireText(page,"<h1>NBL Messenger</h1>",path+" must show current human-messaging brand.");
+  requireText(page,"<h1>Pulse Connect</h1>",path+" must show current human-messaging brand.");
   requireText(page,'rel="canonical" href="https://newbeansland.org/messenger/"',
     path+" must point at the sole official Messenger canonical.");
   forbidText(page,"NBL Chat",path+" must not display retired NBL Chat branding.");

@@ -11,6 +11,8 @@ function readableTime(value){
  const when=new Date(String(value||""));
  return Number.isNaN(when.getTime())?"":when.toLocaleString();
 }
+// Avatar initial from the real handle only: no photos are invented.
+function initial(label){return (String(label||"").replace(/^@/,"").trim().charAt(0)||"?").toUpperCase();}
 export function errorText(error){
  const name=String(error?.message||"").slice(0,120);
  const messages={
@@ -57,6 +59,7 @@ export function mountInstagramInbox(invoke){
  const close=panel.querySelector("#pulseIgClose");
  const check=panel.querySelector("#pulseIgCheck");
  const checkStatus=panel.querySelector("#pulseIgCheckStatus");
+ const back=panel.querySelector("#pulseIgBack");
  let selected=null,loading=false,pending=false,lastReadAt=0,readGeneration=0,canReply=false;
  const connected=new URL(location.href).searchParams.get("instagram_connect");
  const say=s=>{status.textContent=s;};
@@ -96,6 +99,7 @@ export function mountInstagramInbox(invoke){
  });
  function show(){
   panel.hidden=false;
+  panel.classList.remove("pulse-show-thread");
   // Keep focus inside Pulse instead of navigating to another application.
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   void loadList(false);
@@ -105,9 +109,11 @@ export function mountInstagramInbox(invoke){
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   await loadList(false);
   await openThread(id);
+  panel.classList.add("pulse-show-thread");
  };
  nav.addEventListener("click",show);
- close.addEventListener("click",()=>{panel.hidden=true;nav.focus();});
+ close.addEventListener("click",()=>{panel.hidden=true;panel.classList.remove("pulse-show-thread");nav.focus();});
+ back?.addEventListener("click",()=>{panel.classList.remove("pulse-show-thread");conversations.scrollIntoView({behavior:"smooth",block:"start"});});
  refresh.addEventListener("click",()=>{void loadList(false);});
  function updateReply(allowed){
   canReply=allowed;
@@ -133,9 +139,19 @@ export function mountInstagramInbox(invoke){
   const flag=v=>v===true?"yes":v===false?"no":"unknown";
   const kind=["text","sticker","share","attachment","unknown","none"].includes(data.last_inbound_kind)?data.last_inbound_kind:"unknown";
   thread.append(el("p","social-meta","Diagnostics · App owns thread: "+flag(data.is_owner)+" · Last inbound: "+kind+" · Recipient identity matches: "+flag(data.recipient_identity_matches)+" · Token identity matches: "+flag(data.token_identity_matches)));
+  // Mark the open conversation in the list so it tints in the network color.
+  for(const item of conversations.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===selected));
   updateReply(data.reply_window_open===true&&data.is_owner!==false);
+  // Attachment-only inbounds do not reliably open Meta's 24-hour window
+  // (decisive test 2026-11-29: two attachment inbounds, reply refused
+  // 10/2534022). Say so plainly when the window is closed on a non-text
+  // last inbound; the gate itself stays timestamp-only in the backend.
+  const rawKind=String(data.last_inbound_kind||"unknown");
+  const kindLabel=rawKind==="sticker"?"a sticker":rawKind==="share"?"a shared post":rawKind.indexOf("attachment:")===0?"an attachment":"a message with no readable text";
   say(data.is_owner===false?"Meta reports another app owns this thread.":data.reply_window_open===true?
    "Conversation loaded from Instagram. Replies go directly to that person.":
+   rawKind!=="text"?
+   "The latest message from this person is "+kindLabel+", so Meta may not count it toward the 24-hour reply window. A new plain-text message from them is needed before Pulse can reply.":
    "Messages loaded. A new message from the person is required before Pulse can reply.");
   lastReadAt=Date.now();
  }
@@ -162,11 +178,17 @@ export function mountInstagramInbox(invoke){
    for(const item of entries){
     if(!/^[A-Za-z0-9_=-]{6,512}$/.test(String(item.id||"")))continue;
     const name=item.people?.[0]?.username||"Instagram conversation";
-    const button=el("button","btn small pulse-ig-conversation","@"+name);
+    const button=el("button","btn small pulse-ig-conversation");
     button.type="button";button.setAttribute("aria-label","Read Instagram messages from @"+name);
+    button.dataset.threadId=String(item.id);
+    const avatar=el("span","pulse-net-avatar",initial(name));
+    avatar.dataset.provider="instagram";
+    avatar.setAttribute("aria-hidden","true");
+    const text=el("span","pulse-ig-conversation-text","@"+name);
     const time=el("small","social-meta",readableTime(item.updated_at));
-    button.append(time);
-    button.addEventListener("click",()=>void openThread(String(item.id)));
+    text.append(time);
+    button.append(avatar,text);
+    button.addEventListener("click",()=>{panel.classList.add("pulse-show-thread");void openThread(String(item.id));});
     conversations.append(button);
    }
    if(result.has_more)conversations.append(el("p","social-meta","Showing the 25 most recent conversations."));
