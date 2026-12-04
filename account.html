@@ -94,13 +94,13 @@
           <div class="card metric"><strong id="replyRemaining">—</strong><span>successful replies remaining</span></div>
           <div class="card metric"><strong id="topUpRemaining">—</strong><span>Get More replies remaining</span></div>
         </div>
-        <p class="status"><strong>Free Beans:</strong> 20 successful replies over 48 hours from free account start; basic intelligence only. No card required, no daily reset. After the first limit is reached, select a paid membership to continue. Existing paid choices: $4.99 Starter checkout or $20/month Basic.</p>
+        <p class="status"><strong>Free Beans:</strong> 20 successful replies over 48 hours from free account start; basic intelligence only. No card required, no daily reset. After the first limit is reached, select a paid membership to continue. Existing paid choices: $4.99 Starter checkout or $24.99/month Basic.</p>
         <section id="beansAutoStarter" class="card" aria-labelledby="beansAutoStarterTitle" hidden>
           <h3 id="beansAutoStarterTitle">Continue after your 48-hour free Beans access</h3>
-          <p class="status">Free Beans includes 20 successful replies over 48 hours. No card is required to start. You may stop there, buy NBL Basic for $20/month now, or choose an optional automatic Starter transition.</p>
-          <p class="status"><strong>If you authorize card billing:</strong> No charge today. At the end of your 48 free hours, Stripe charges $4.99 for seven days of Beans Starter. Unless you cancel or upgrade, NBL Basic starts at $20/month after those seven days. Cancel before the first charge to pay nothing.</p>
+          <p class="status">Free Beans includes 20 successful replies over 48 hours. No card is required to start. You may stop there, buy NBL Basic for $24.99/month now, or choose an optional automatic Starter transition.</p>
+          <p class="status"><strong>If you authorize card billing:</strong> No charge today. At the end of your 48 free hours, Stripe charges $4.99 for seven days of Beans Starter. Unless you cancel or upgrade, NBL Basic starts at $24.99/month after those seven days. Cancel before the first charge to pay nothing.</p>
           <div id="beansAutoStarterOptin">
-            <label for="beansAutoStarterConsent"><input type="checkbox" id="beansAutoStarterConsent" autocomplete="off"> I authorize NBL to save my card and automatically charge $4.99 after my free 48 hours, followed by $20/month after seven Starter days unless I cancel or upgrade.</label>
+            <label for="beansAutoStarterConsent"><input type="checkbox" id="beansAutoStarterConsent" autocomplete="off"> I authorize NBL to save my card and automatically charge $4.99 after my free 48 hours, followed by $24.99/month after seven Starter days unless I cancel or upgrade.</label>
             <div class="row"><button type="button" id="beansAutoStarterSave">Save card &amp; schedule Starter · $0 today</button></div>
           </div>
           <div class="row"><button type="button" id="beansAutoStarterCancel" hidden>Cancel scheduled Starter charge</button></div>
@@ -109,14 +109,14 @@
         <div class="account-categories" aria-label="Membership categories">
 <details class="account-category"><summary><strong>Beans & add-ons</strong><small>Chat plans and additional replies</small></summary><div class="row"><button type="button" data-account-billing-plan="beans">Beans Starter · $4.99 / 7 days</button>
 <button type="button" data-account-billing-plan="nbl_plus">NBL Plus · $40/month (not University)</button>
-<button type="button" data-account-billing-plan="nbl_basic">NBL Basic · $20/month</button>
+<button type="button" data-account-billing-plan="nbl_basic">NBL Basic · $24.99/month</button>
 <button type="button" data-account-billing-plan="founders_deluxe">Founder’s Deluxe · $100/month</button>
 <button type="button" data-account-billing-plan="topup_500">Get More · $9.99</button></div></details>
 <details class="account-category"><summary><strong>University &amp; Teachers</strong><small>School under construction · Coming Soon</small></summary>
 <div class="row"><p class="status">New Beansland University is under construction and will be opening soon. No University tuition or Foundation program payments are being accepted. <a href="https://nblschool.com/">See the University's Coming Soon page</a>.</p></div></details>
 </div>
-<p class="status">Beans Starter is $4.99 for 7 days; NBL Basic $20/month, NBL Plus $40/month, Founder’s Deluxe $100/month. Starter converts to Basic on Day 7 unless cancelled or upgraded during days 1–6; eligible upgrades credit the $4.99 Starter payment. University pricing is under review; school payments are closed. <a href="https://nblschool.com/">Explore the free University campus</a>.</p>
-        <details class="account-fine-print"><summary>Plan terms and school closure</summary><p class="status">Beans Starter is $4.99 for seven days, then $20/month for NBL Basic if not cancelled or upgraded during the first six days. Basic is $20/month, Plus $40/month, and Founder’s Deluxe $100/month. Monthly memberships renew until cancelled. The University is under construction and will be opening soon. No University or Foundation program checkout, pre-enrollment payment or tuition is being accepted. Free public school tours do not grant coursework, Grey/Virgo access, or any paid entitlement. University prices will be announced when approved.</p></details>
+<p class="status">Beans Starter is $4.99 for 7 days; NBL Basic $24.99/month, NBL Plus $40/month, Founder’s Deluxe $100/month. Starter converts to Basic on Day 7 unless cancelled or upgraded during days 1–6; eligible upgrades credit the $4.99 Starter payment. University pricing is under review; school payments are closed. <a href="https://nblschool.com/">Explore the free University campus</a>.</p>
+        <details class="account-fine-print"><summary>Plan terms and school closure</summary><p class="status">Beans Starter is $4.99 for seven days, then $24.99/month for NBL Basic if not cancelled or upgraded during the first six days. Basic is $24.99/month, Plus $40/month, and Founder’s Deluxe $100/month. Monthly memberships renew until cancelled. The University is under construction and will be opening soon. No University or Foundation program checkout, pre-enrollment payment or tuition is being accepted. Free public school tours do not grant coursework, Grey/Virgo access, or any paid entitlement. University prices will be announced when approved.</p></details>
       </section>
 
       <section class="card" id="nblBagCard" aria-labelledby="nblBagTitle">
@@ -623,7 +623,7 @@
       // failed checkout's cleanup handler or manual DOM changes.
       if(button.disabled||!["beans","nbl_basic","nbl_plus","founders_deluxe","topup_500"].includes(plan)) return;
       if(["nbl_basic","nbl_plus","founders_deluxe"].includes(plan)){
-        const label={nbl_basic:"NBL Basic at $20/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month"}[plan];
+        const label={nbl_basic:"NBL Basic at $24.99/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month"}[plan];
         if(!window.confirm(`Continue with ${label}? If upgrading Beans Starter during Days 1–6, your $4.99 Starter payment is credited against the first month.`))return;
       }
       button.disabled=true;
@@ -692,7 +692,7 @@
       starterStatus.textContent="Opening Stripe to save your card. Nothing is charged today…";
       try{
         const response=await starterRequest("starter_auto_enroll",{
-          consent:true,consentVersion:"beans-intro-2026-11-10"
+          consent:true,consentVersion:"beans-intro-2026-12-04"
         });
         const url=new URL(response.checkoutUrl||"");
         if(url.protocol!=="https:"||url.hostname!=="checkout.stripe.com")

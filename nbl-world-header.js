@@ -581,7 +581,7 @@
           </button>
           <div class="nbl-chat-drawer-plans" data-nbl-drawer-plan-card hidden>
 <details class="nbl-drawer-category"><summary><strong>Beans &amp; add-ons</strong><small>Starter · Basic · Plus · Deluxe · replies</small></summary><div class="nbl-drawer-category-content">
-<article><strong>${NBL_PRODUCT_PLANS.beans.name} · ${NBL_PRODUCT_PLANS.beans.price}</strong><span>Beans only for seven days, followed by NBL Basic at $20/month unless cancelled or upgraded during days 1–6. Eligible upgrades credit $4.99.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans">Beans Starter</button></article>
+<article><strong>${NBL_PRODUCT_PLANS.beans.name} · ${NBL_PRODUCT_PLANS.beans.price}</strong><span>Beans only for seven days, followed by NBL Basic at $24.99/month unless cancelled or upgraded during days 1–6. Eligible upgrades credit $4.99.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans">Beans Starter</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.allInOne.name} · ${NBL_PRODUCT_PLANS.allInOne.price}</strong><span>Beans and eligible NBL services.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nbl_basic">NBL Basic</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.nblPlus.name} · ${NBL_PRODUCT_PLANS.nblPlus.price}</strong><span>Higher included NBL service allowances; University separate.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nbl_plus">NBL Plus</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.foundersDeluxe.name} · ${NBL_PRODUCT_PLANS.foundersDeluxe.price}</strong><span>Highest NBL membership tier.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="founders_deluxe">Founder's Deluxe</button></article>
@@ -2654,7 +2654,7 @@
 
   const runBillingAction=async({plan=null,portal=false}={})=>{
     if(!portal&&["nbl_basic","nbl_plus","founders_deluxe"].includes(plan)){
-      const label={nbl_basic:"NBL Basic $20/month",nbl_plus:"NBL Plus $40/month",founders_deluxe:"Founder’s Deluxe $100/month"}[plan];
+      const label={nbl_basic:"NBL Basic $24.99/month",nbl_plus:"NBL Plus $40/month",founders_deluxe:"Founder’s Deluxe $100/month"}[plan];
       if(!window.confirm(`Continue with ${label}? Your $4.99 Starter payment counts toward your upgrade during Days 1–6.`))return;
     }
     // Restore each control to its original status; held University/Foundation
@@ -2925,7 +2925,7 @@
       }
       if(/\b(price|pricing|prices|cost|costs|plan|plans|membership|how much)\b/i.test(query)&&["results","not_found"].includes(payload?.status)){
         const catalogText=[
-          `${NBL_PRODUCT_PLANS.beans.name}: ${NBL_PRODUCT_PLANS.beans.price}, Beans only for seven days; then Basic at $20/month unless cancelled or upgraded during days 1–6; eligible upgrade credit $4.99.`,
+          `${NBL_PRODUCT_PLANS.beans.name}: ${NBL_PRODUCT_PLANS.beans.price}, Beans only for seven days; then Basic at $24.99/month unless cancelled or upgraded during days 1–6; eligible upgrade credit $4.99.`,
           `${NBL_PRODUCT_PLANS.allInOne.name}: ${NBL_PRODUCT_PLANS.allInOne.price}, eligible NBL services included.`,
           `${NBL_PRODUCT_PLANS.nblPlus.name}: ${NBL_PRODUCT_PLANS.nblPlus.price}.`,
           `${NBL_PRODUCT_PLANS.foundersDeluxe.name}: ${NBL_PRODUCT_PLANS.foundersDeluxe.price}.`,
