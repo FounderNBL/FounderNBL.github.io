@@ -114,8 +114,11 @@ requireText(host,'if(beansVoiceChoice==="device")');
 requireText(host,'if(beansVoiceMode&&!beansSpeechMuted)');
 assert.equal((host.match(/speechSynthesis\.speak\(/g)||[]).length,1,"Only explicitly selected device voice may speak");
 
-requireText(host,'if(activeSpeechText===read.beansReplyText){stopBeansSpeech({announce:true});return;}');
-requireText(host,"button.textContent=active?'Stop talking':'Read'");
+requireText(host,'if(activeSpeechText===read.beansReplyText){if(speechNeedsPlay&&beansVoicePlayer){void playPreparedBeansAudio(beansVoicePlayer,beansSpeechGeneration);return;}stopBeansSpeech({announce:true});return;}');
+requireText(host,"button.textContent=active?(speechNeedsPlay?'Play audio':'Stop talking'):'Read'");
+requireText(host,'speechNeedsPlay=false');
+requireText(host,'speechNeedsPlay=true');
+requireText(host,'speechStop.hidden=Array.from(beansLog.querySelectorAll("[data-nbl-read-reply]")).some(button=>button.beansReplyText===value)');
 
 requireText(host,'event.stopPropagation(); // This is an opener, not an outside click.');
 requireText(host,'const stillResumeKey="nbl.still.oauth-return.v1"');
