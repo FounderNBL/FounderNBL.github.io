@@ -82,7 +82,7 @@ const REASON_TEXT = {
   live_expired: "This broadcast ended automatically after the time limit.",
   session_expired: "This broadcast ended automatically after the time limit.",
   live_rate_limited: "Daily start limit reached. Try again tomorrow.",
-  live_monthly_allowance_used: "Your 20 free Pulse Live minutes have been used for this UTC month. They reset next month.",
+  live_monthly_allowance_used: "Your 50 free Pulse Live minutes have been used for this UTC month. They reset next month.",
   live_budget_reached: "NBL Pulse Live has reached its monthly pilot limit. New broadcasts are paused to protect costs.",
   live_unavailable: "Pulse Live is unavailable right now. Try again in a moment.",
   live_stop_unconfirmed: "Broadcast shutdown was not confirmed. Press End Live again.",
@@ -715,7 +715,7 @@ async function onLiveReadiness() {
   }
   const seconds=Number(member.allowance?.remainingSeconds);
   if(member.isAdmin!==true&&Number.isFinite(seconds)&&seconds<=0){
-   note.textContent="Stream provider PASSED, but your 20 free monthly Live minutes are used. No broadcast started.";
+   note.textContent="Stream provider PASSED, but your 50 free monthly Live minutes are used. No broadcast started.";
    return;
   }
   note.textContent="Real Stream provider and this signed-in Pulse member PASSED: permissions safe, Live ON, hosting access verified. This does not test a camera or actual broadcast. Press Start Live when you choose.";
