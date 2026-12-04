@@ -102,7 +102,7 @@
         "all": [
           "data-chat-guest",
           "data-chat-app hidden",
-          "NBL Messenger"
+          "Pulse Connect"
         ]
       },
       {
@@ -124,6 +124,7 @@
       {
         "id": "messenger",
         "route": "/messenger/",
+        "retainedAssetOnly": true,
         "sourceImage": "NBL_Messenger_Worldcard.png",
         "gitBlobSha1": "89a9e27d8a0004462349af7614178710c50e3b90",
         "sizeBytes": 2074930

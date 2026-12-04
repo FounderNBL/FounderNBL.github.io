@@ -60,9 +60,11 @@ export function checkSource(c=contract,{text=getText,bytes=getBytes}={}){
      const b=bytes(a.sourceImage);
      const verified=approvedArtMatches(a,b);
      const anchor=new RegExp('<a\\b[^>]*href="'+a.route.replaceAll("/","\\/")+'"[^>]*>[\\s\\S]*?<img\\s+src="/'+a.sourceImage.replaceAll(".","\\.")+'"');
-     const rightCard=anchor.test(door);
+     const rightCard=a.id==="messenger"&&a.retainedAssetOnly===true
+       ? !/href="\/messenger\/"|messenger-world-card/.test(door) && /href="\/messenger\/"/.test(text("pulse/index.html"))
+       : anchor.test(door);
      findings.push(item("art:"+a.id,verified&&rightCard?"PASS":"FAIL",
-       verified&&rightCard?"exact_approved_art_bytes_and_door":"wrong_art_hash_dimensions_or_route","source-visual"));
+       verified&&rightCard?(a.retainedAssetOnly?"exact_retained_art_bytes_and_pulse_connect_route":"exact_approved_art_bytes_and_door"):"wrong_art_hash_dimensions_or_route","source-visual"));
    }catch{findings.push(item("art:"+a.id,"FAIL","approved_art_unreadable","source-visual"));}
  }
  try{

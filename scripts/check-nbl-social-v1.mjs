@@ -63,7 +63,7 @@ assert.doesNotMatch(js,/target.searchParams.set\("embed","pulse"\)/);
 assert.match(js,/const friends=state.selected==="friends"/);
 assert.match(js,/location.assign\(url.pathname\+url.search\)/);
 assert.doesNotMatch(js,/StreamChat|connectStreamChat|channel\.sendMessage/);
-assert.match(ui,/Message an author through the existing NBL Messenger/);
+assert.match(ui,/Message an author through the existing Pulse Connect/);
 
 assert.match(js,/secured\(STREAM_BRIDGE,\{action:"session"\}\)/);
 assert.match(js,/secured\(SOCIAL_API,\{action:"me"\}\)/);

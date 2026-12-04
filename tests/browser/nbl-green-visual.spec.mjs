@@ -16,12 +16,12 @@ async function visit(page,path="/"){
  expect(response.status(),"public route must respond successfully").toBeLessThan(400);
  return true;
 }
-test("Pulse and Messenger have exact approved artwork, separate links, and uncropped images",async({page},info)=>{
+test("Pulse is the only homepage social entrance with exact uncropped artwork",async({page},info)=>{
  if(!await visit(page))return;
- const cases=[["/pulse/","/NBL_Pulse_Worldcard.png",0,0],
-              ["/messenger/","/NBL_Messenger_Worldcard.png",1672,941]];
+ const cases=[["/pulse/","/NBL_Pulse_Worldcard.png",0,0]];
  const cards=page.locator(".pulse-world-door .social-door-grid .world-card");
- await expect(cards).toHaveCount(2);
+ await expect(cards).toHaveCount(1);
+ await expect(page.locator('.nav-messenger-launch,.messenger-world-card')).toHaveCount(0);
  for(const [href,src,width,height] of cases){
    const card=cards.filter({has:page.locator('a[href="'+href+'"]')});
    // Use direct descendant query because filter(has) on same element does not match itself.
