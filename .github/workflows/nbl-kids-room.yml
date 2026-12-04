@@ -1,0 +1,18 @@
+name: NBL Kids free room
+on:
+  pull_request:
+    paths: ['kids-learn.*','nbl-kids.html','customer-bank.html','scripts/check-nbl-kids-room.test.mjs','.github/workflows/nbl-kids-room.yml']
+  push:
+    branches: [main]
+    paths: ['kids-learn.*','nbl-kids.html','customer-bank.html','scripts/check-nbl-kids-room.test.mjs','.github/workflows/nbl-kids-room.yml']
+permissions:
+  contents: read
+jobs:
+  kids-room:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check kids-learn.js && node --test scripts/check-nbl-kids-room.test.mjs scripts/check-customer-bank-world-card.test.mjs
