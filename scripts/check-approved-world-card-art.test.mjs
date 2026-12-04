@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 const source=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const approved=[
+ ["nbl-community-affairs.png","","https://nblworld.com/#community-affairs"],
  ["NBL_Books.png","e7397f38","books.html"],
  ["NBL_Clothing_Co.png","f06b568f","clothing.html"],
  ["NBL_Music_Productions%20(1).png","32e2b3ba","studio/"],
@@ -14,19 +15,19 @@ const approved=[
 test("exact uploaded assets survive and browser references are cache refreshed",()=>{
  for(const [name,tag,href] of approved){
   assert.ok(existsSync(new URL("../"+decodeURIComponent(name),import.meta.url)),name+" source asset missing");
-  assert.ok(source.includes('src="'+name+'?v='+tag+'"'),name+" production reference incorrect");
+  assert.ok(source.includes('src="'+(tag?name+'?v='+tag:'/'+name)+'"'),name+" production reference incorrect");
   assert.ok(source.includes('href="'+href+'"'),href+" was changed");
  }
 });
-test("all seven World Cards have equal 4:3 frames and uncropped artwork",()=>{
+test("all eight World Cards have equal 4:3 frames and uncropped artwork",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
  const cards=[...grid.matchAll(/<a class="world-card official-art reveal" href="([^"]+)" style="--nbl-world-card-art:url\('([^']+)'\)"><div class="media"><img src="([^"]+)"/g)];
- assert.equal(cards.length,7,"all seven active cards must use the same background-fill/foreground-art system");
+ assert.equal(cards.length,8,"all eight active cards must use the same background-fill/foreground-art system");
  for(const [,href,background,foreground] of cards){
   assert.equal(background,foreground,"soft backdrop must use the SAME Founder-approved image as the visible cover for "+href);
   assert.ok(href,"Each card must remain clickable");
  }
- assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All seven cards must be equal 4:3 frames");
+ assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All eight cards must be equal 4:3 frames");
  assert.match(source,/grid-auto-rows:1fr;align-items:stretch/,"Grid must keep equal row heights");
  assert.match(source,/\.world-card\.official-art \.media::before\{/,"Letterbox fill must use a background layer");
  assert.match(source,/background-image:var\(--nbl-world-card-art\)/,"Letterbox fill must reuse original art, never a replacement image");
@@ -37,9 +38,9 @@ test("all seven World Cards have equal 4:3 frames and uncropped artwork",()=>{
  assert.match(source,/\.world-card\.official-art:focus-visible\{/);
  assert.match(source,/@media\(max-width:520px\)\{\.world-card\.official-art\{width:100%;max-width:520px/,"Mobile cards should use the available width");
 });
-test("Founder's seven homepage destinations preserve the approved order with University last",()=>{
+test("Founder's eight homepage destinations preserve the approved order with University last",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
- const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","Bank of New Beansland","New Beansland University"];
+ const names=["NBL Community Affairs","NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","Bank of New Beansland","New Beansland University"];
  const actual=grid.split('<h3>').slice(1).map(part=>part.split('</h3>')[0]);
  assert.deepEqual(actual,names,"no extra homepage destinations or reordered cards");
  assert.ok(!grid.includes("The City"),"The City belongs inside Stories, not as a homepage card");
