@@ -317,6 +317,8 @@ export async function run({base=join(root,"repair-target"),read=readFileSync,wri
   // Search only when every actual local candidate is inapplicable.
   // Missing search wiring does NOT prevent the already-authorized bounded
   // model fallback; no new provider account or payment is created.
+  // Missing model authority must stop before optional external research too.
+  if(ask===askLuna&&!process.env.NBL_WEBSITE_FIXER_OPENAI_KEY)throw Error("local_repair_unavailable_optional_ai_key_absent");
   study=await research(incident,{
    enabled:process.env.NBL_REPAIR_RESEARCH_ENABLED==="true",
    key:process.env.NBL_TAVILY_REPAIR_KEY||""
