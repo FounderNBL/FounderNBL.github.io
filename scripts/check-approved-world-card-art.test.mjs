@@ -17,10 +17,10 @@ test("exact uploaded assets survive and browser references are cache refreshed",
   assert.ok(source.includes('href="'+href+'"'),href+" was changed");
  }
 });
-test("all six World Cards have equal 4:3 frames and uncropped artwork",()=>{
+test("all seven World Cards have equal 4:3 frames and uncropped artwork",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
  const cards=[...grid.matchAll(/<a class="world-card official-art reveal" href="([^"]+)" style="--nbl-world-card-art:url\('([^']+)'\)"><div class="media"><img src="([^"]+)"/g)];
- assert.equal(cards.length,6,"all six active cards must use the same background-fill/foreground-art system");
+ assert.equal(cards.length,7,"all seven active cards must use the same background-fill/foreground-art system");
  for(const [,href,background,foreground] of cards){
   assert.equal(background,foreground,"soft backdrop must use the SAME Founder-approved image as the visible cover for "+href);
   assert.ok(href,"Each card must remain clickable");
@@ -36,9 +36,9 @@ test("all six World Cards have equal 4:3 frames and uncropped artwork",()=>{
  assert.match(source,/\.world-card\.official-art:focus-visible\{/);
  assert.match(source,/@media\(max-width:520px\)\{\.world-card\.official-art\{width:100%;max-width:520px/,"Mobile cards should use the available width");
 });
-test("Founder's six homepage destinations preserve the approved order with University last",()=>{
+test("Founder's seven homepage destinations preserve the approved order with University last",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
- const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","New Beansland University"];
+ const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","Bank of New Beansland","New Beansland University"];
  const actual=grid.split('<h3>').slice(1).map(part=>part.split('</h3>')[0]);
  assert.deepEqual(actual,names,"no extra homepage destinations or reordered cards");
  assert.ok(!grid.includes("The City"),"The City belongs inside Stories, not as a homepage card");
@@ -48,7 +48,7 @@ test("Founder's six homepage destinations preserve the approved order with Unive
  assert.ok(source.includes("@media(max-width:520px){.world-card.official-art{width:100%;max-width:520px"),"Mobile cards need full-width frames");
  assert.ok(grid.includes('href="studios.html"'),"Studios goes to its video-production page, not the music studio");
  assert.ok(grid.includes('href="studio/"'),"Music remains a separate free showcase");
- assert.ok(source.includes('.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'),"desktop grid must be three columns for the 3-by-2 cards");
+ assert.ok(source.includes('.world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))'),"desktop grid must be three columns for the World Cards");
  assert.ok(!grid.includes('href="games.html"'),"held Games destination must be absent from homepage");
  assert.doesNotMatch(grid,/Founder’s Office is open/,"homepage must not claim any NBL game is open");
 });
