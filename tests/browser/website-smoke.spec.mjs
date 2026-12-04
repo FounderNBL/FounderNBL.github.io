@@ -27,7 +27,7 @@ test.describe("New Beansland web app browser smoke", () => {
   test("official Founder World Card artwork survives all deferred scripts", async ({ page }) => {
     await page.goto("/", {waitUntil:"load"});
     const cards=[
-      ["https://nblworld.com/#community-affairs","nbl-community-affairs.png"],
+      ["https://nblworld.com/#community-affairs","nbl-community-affairs.webp"],
       ["clothing.html","NBL_Clothing_Co.png"],
       ["books.html","NBL_Books.png"],
       ["studio/","NBL_Music_Productions%20(1).png"],
