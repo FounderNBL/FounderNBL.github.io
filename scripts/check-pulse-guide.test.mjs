@@ -15,7 +15,7 @@ test("Pulse information and legal guide is public and discoverable",()=>{
 });
 test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  for(const phrase of [
- "20 minutes of Pulse Live per UTC calendar month",
+ "50 minutes of Pulse Live per UTC calendar month",
  "5 minutes","25 viewers","120 starts per month",
  "Prepaid Beanies/Racks purchases and spending are",
  "not active",
