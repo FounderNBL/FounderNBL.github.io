@@ -534,7 +534,7 @@ jobs:
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::error::Fixer key missing; actual AI repair cannot run."
+            echo "::notice::Optional AI key missing; existing deterministic recipes and verified lessons remain available. Paid fallback must HOLD."
           fi
 
       - name: Get only approved website source for NBL's own tiny-model repair engine
