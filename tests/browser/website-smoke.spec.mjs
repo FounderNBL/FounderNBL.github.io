@@ -19,7 +19,7 @@ test.describe("New Beansland web app browser smoke", () => {
     await expect(page.locator('.world-card[href="studios.html"]')).toBeVisible();
     await expect(page.locator('.world-card[href="games.html"]')).toHaveCount(0);
     await expect(page.locator('.world-card[href="clothing.html"]')).toBeVisible();
-    await expect(page.locator('.world-grid .world-card')).toHaveCount(7);
+    await expect(page.locator('.world-grid .world-card')).toHaveCount(8);
     await expect(page.locator('.world-grid .world-card').last()).toHaveAttribute('href','https://nblschool.com/');
   });
 
@@ -27,6 +27,7 @@ test.describe("New Beansland web app browser smoke", () => {
   test("official Founder World Card artwork survives all deferred scripts", async ({ page }) => {
     await page.goto("/", {waitUntil:"load"});
     const cards=[
+      ["https://nblworld.com/#community-affairs","nbl-community-affairs.png"],
       ["clothing.html","NBL_Clothing_Co.png"],
       ["books.html","NBL_Books.png"],
       ["studio/","NBL_Music_Productions%20(1).png"],
@@ -35,7 +36,7 @@ test.describe("New Beansland web app browser smoke", () => {
       ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
       ["https://nblschool.com/","NBL_University.png"]
     ];
-    await expect(page.locator(".world-card.official-art")).toHaveCount(7);
+    await expect(page.locator(".world-card.official-art")).toHaveCount(8);
     for(const [href,name] of cards) {
       const img=page.locator('.world-card.official-art[href="'+href+'"] .media img');
       await expect.poll(async()=>img.getAttribute("src")).toContain(name);
@@ -48,7 +49,7 @@ test.describe("New Beansland web app browser smoke", () => {
     const order=await page.locator(".world-grid .world-card").evaluateAll(nodes=>nodes.map(node=>node.getAttribute("href")));
     expect(order).toEqual(cards.map(([href])=>href));
 
-    // All seven cards must be visually even on both desktop and phone viewports,
+    // All eight cards must be visually even on both desktop and phone viewports,
     // using the approved artwork and identical 4:3 frames.
     const layout=await page.locator(".world-grid .world-card").evaluateAll(nodes=>nodes.map(card=>{
       // Layout size, excluding transient .reveal scale animations.
