@@ -64,6 +64,15 @@ function hydrateAuthorName(userId,label,avatar){
    if(!name)return;
    label.textContent=name;
    if(avatar)avatar.alt=name+" profile picture";
+   // Verified badge: only where the server-confirmed profile says verified.
+   if(profile?.verified&&!label.querySelector(".pulse-verified-badge")){
+     const badge=document.createElement("span");
+     badge.className="pulse-verified-badge";
+     badge.title="Verified NBL account";
+     badge.setAttribute("aria-label","Verified NBL account");
+     badge.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 1.8 14.6 4l3.2-.3 1 3.1 2.9 1.5-1.2 3 1.2 3-2.9 1.5-1 3.1-3.2-.3L12 22.2 9.4 20l-3.2.3-1-3.1-2.9-1.5 1.2-3-1.2-3 2.9-1.5 1-3.1 3.2.3z" fill="#0866ff"/><path d="m10.6 15.6-3-3 1.2-1.2 1.8 1.8 3.6-3.6 1.2 1.2z" fill="white"/></svg>';
+     label.append(badge);
+   }
  });
 }
 function hydrateAvatar(userId,img){
@@ -343,7 +352,9 @@ function renderActivity(activity){
   const like=element("button",null,"");like.type="button";
   const paintLike=()=>{like.textContent=(liked?"♥ Liked":"♡ Like")+" ("+Math.max(0,likeCount)+")";};
   paintLike();
-  like.addEventListener("click",async()=>{
+  // One toggle shared by the Like button and double-tap on the media.
+  const toggleLike=async()=>{
+    if(like.disabled)return;
     like.disabled=true;
     try{
       if(liked)await state.client.deleteActivityReaction({activity_id:activity.id,type:"like"});
@@ -353,7 +364,8 @@ function renderActivity(activity){
       feedback.textContent=liked?"You liked this post.":"Like removed.";
     }catch(e){feedback.textContent=safeError(e);}
     finally{like.disabled=false;}
-  });
+  };
+  like.addEventListener("click",()=>{void toggleLike();});
   const showComments=element("button",null,"Comments");showComments.type="button";
   const commentsArea=element("div","social-comments");commentsArea.hidden=true;
   const form=commentForm(activity,feedback);form.hidden=true;
@@ -612,6 +624,20 @@ function renderActivity(activity){
     }
   }
   mountPublicVideo(activity.custom,media);
+  // Double-tap-to-like: only on cards that actually show media. The heart
+  // pops over the media; unliking stays on the Like button.
+  if(media.querySelector("video,img,iframe,.social-video-embed")){
+    media.style.position="relative";
+    const heart=element("span","pulse-big-heart","♥");
+    heart.setAttribute("aria-hidden","true");
+    media.append(heart);
+    media.addEventListener("dblclick",()=>{
+      if(liked)return;
+      heart.classList.remove("pulse-pop");void heart.offsetWidth;heart.classList.add("pulse-pop");
+      like.classList.remove("pulse-like-pop");void like.offsetWidth;like.classList.add("pulse-like-pop");
+      void toggleLike();
+    });
+  }
   hydrateAvatar(authorId,avatar);
   hydrateAuthorName(authorId,authorName,avatar);
   card.append(head,time,text,media,meta,actions);

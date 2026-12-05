@@ -28,7 +28,13 @@ function initializePulseStories(){
     const play=document.createElement("span");
     play.className="pulse-story-video-play";
     play.textContent="▶";
-    if(youtube){
+    if(video){
+      // The real native video is the card visual: cloned, muted, no controls.
+      const preview=video.cloneNode(false);
+      preview.muted=true;preview.preload="metadata";preview.controls=false;
+      preview.removeAttribute("autoplay");
+      circle.append(preview);
+    } else if(youtube){
       const match=youtube.getAttribute("src")?.match(/^https:\/\/www\.youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})(?:[?#]|$)/);
       if(match){
         const cover=document.createElement("img");
@@ -42,12 +48,31 @@ function initializePulseStories(){
     name.className="pulse-story-video-title";
     name.textContent=provider;
     button.append(circle,name);
+    button._pulseStory={card,video,youtube,embedded,author,provider};
     button.addEventListener("click",()=>{
       if(!card.isConnected)return;
-      card.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-      if(video){video.focus({preventScroll:true});void video.play().catch(()=>{});}
-      else if(embedded){embedded.click();}
-      else if(youtube){youtube.focus({preventScroll:true});}
+      const fallback=()=>{
+        card.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+        if(video){video.focus({preventScroll:true});void video.play().catch(()=>{});}
+        else if(embedded){embedded.click();}
+        else if(youtube){youtube.focus({preventScroll:true});}
+      };
+      // Non-video embeds have no playable video: keep the current behaviour.
+      if(!video&&!youtube){fallback();return;}
+      // The viewer loads dynamically, after core binding; failure falls
+      // back to scrolling to the original card, with a real toast.
+      void (async()=>{
+        try{
+          const viewer=await import("./pulse-story-viewer.mjs");
+          const items=[...strip.children].map((child)=>child._pulseStory).filter(Boolean);
+          const index=Math.max(0,items.indexOf(button._pulseStory));
+          const played=await viewer.openPulseStoryViewer(items,index);
+          if(!played)fallback();
+        }catch{
+          document.dispatchEvent(new CustomEvent("pulse:toast",{detail:{message:"Could not open the story viewer. Showing the post instead."}}));
+          fallback();
+        }
+      })();
     });
     return button;
   }
