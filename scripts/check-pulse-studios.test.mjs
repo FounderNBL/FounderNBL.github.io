@@ -77,7 +77,7 @@ test("FaceBeats is opt-in and free Google MediaPipe tracking works locally",()=>
   assert.match(live,/FaceLandmarker\.createFromOptions/);
   assert.match(live,/typeof call\?\.camera\?\.registerFilter/);
   assert.match(live,/typeof call\?\.microphone\?\.registerFilter/);
-  assert.match(liveHost,/await setupLiveBeats\(state\.call\)/);
+  assert.match(liveHost,/await \(await import\("\.\/studios-live\.mjs"\)\)\.setupLiveBeats\(state\.call\)/);
   assert.match(liveHost,/state\.liveBeatsCleanup\?\.\(\)/);
   assert.match(liveHost,/await joinWithoutCapture\(state\.call\)/);
   assert.match(liveHost,/await state\.call\.camera\.enable\(\)/);
@@ -99,7 +99,7 @@ test("LiveBeats plays selected music at Go Live for any song duration and stops 
   assert.match(liveHost,/state\.liveBeatsCleanup\?\.startMusic\?\.\(\)/);
   assert.match(liveHost,/state\.liveBeatsCleanup\?\.stopMusic\?\.\(\)/);
   assert.match(liveHost,/state\.liveBeatsCleanup\?\.\(\)/);
-  assert.match(html,/20261130-replay-music-fix-v1/);
+  assert.match(html,/20261205-exact-blue-v1/);
 });
 
 test("Profile editing remains free and optional Still creation uses its existing route",()=>{
