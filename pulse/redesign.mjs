@@ -1,3 +1,4 @@
+import {readSharedBeat} from "./share-intake.mjs";
 // NBL Pulse — redesign wiring only (2026-11-22).
 // View switching, composer sheet, appearance, feed search, Live-now
 // mirror and the Rehearsal switch. No backend calls, no broadcast or
@@ -267,4 +268,27 @@ if(new URL(location.href).searchParams.get("view")==="live"){
  const openLiveFromAlert=()=>switchView("live");
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openLiveFromAlert,{once:true});
  else setTimeout(openLiveFromAlert,0);
+}
+
+ // Incoming Android web share: wait for existing signed-in composer, never publish.
+const sharedBeat=readSharedBeat(location.search);
+if(sharedBeat){
+ const applySharedBeat=()=>{
+  const app=$("#socialApp"), text=$("#postText"), link=$("#videoLink");
+  if(!app||app.hidden||!text||!link)return false;
+  if(text.value||link.value||$("#postMedia")?.files?.length)return false;
+  openComposer();
+  text.value=sharedBeat.text; text.dispatchEvent(new Event("input",{bubbles:true}));
+  link.value=sharedBeat.video;
+  if(sharedBeat.video){$("#pulseComposerExtra").hidden=false;$("#videoLinkArea").hidden=false;}
+  $("#videoShareRights").checked=false;
+  const clean=new URL(location.href);
+  for(const key of ["share_title","share_text","share_url"])clean.searchParams.delete(key);
+  history.replaceState(history.state,"",clean);
+  return true;
+ };
+ if(!applySharedBeat()){
+  const app=$("#socialApp");
+  if(app){const watch=new MutationObserver(()=>{if(applySharedBeat())watch.disconnect();});watch.observe(app,{attributes:true,attributeFilter:["hidden"]});}
+ }
 }
