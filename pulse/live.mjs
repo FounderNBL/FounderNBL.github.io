@@ -24,7 +24,7 @@ async function videoClientConstructor() {
 }
 
 const ENDPOINT = "https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-live";
-import {setupLiveBeats} from "./studios-live.mjs";
+// Optional effects are loaded only for the host; never block Live controls.
 const CALL_TYPE = "livestream";
 const CLERK_KEY = "pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
 const ACCOUNT = "https://accounts.newbeansland.org";
@@ -786,7 +786,7 @@ async function onStart() {
     // Browser-side LiveBeats attaches only to this existing Stream call.
     // Failure must never block ordinary camera/microphone broadcasting.
     if (!screenOnly) {
-      try { state.liveBeatsCleanup = await setupLiveBeats(state.call); }
+      try { state.liveBeatsCleanup = await (await import("./studios-live.mjs")).setupLiveBeats(state.call); }
       catch { state.liveBeatsCleanup = null; }
     }
     state.screenOnly = screenOnly; state.screenReady = !screenOnly;
