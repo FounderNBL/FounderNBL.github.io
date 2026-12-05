@@ -1,4 +1,3 @@
-import {readSharedBeat} from "./share-intake.mjs";
 // NBL Pulse — redesign wiring only (2026-11-22).
 // View switching, composer sheet, appearance, feed search, Live-now
 // mirror and the Rehearsal switch. No backend calls, no broadcast or
@@ -271,7 +270,10 @@ if(new URL(location.href).searchParams.get("view")==="live"){
 }
 
  // Incoming Android web share: wait for existing signed-in composer, never publish.
-const sharedBeat=readSharedBeat(location.search);
+async function initializeIncomingShare(){
+ if(!["share_title","share_text","share_url"].some(key=>new URLSearchParams(location.search).has(key)))return;
+ const {readSharedBeat}=await import("./share-intake.mjs");
+ const sharedBeat=readSharedBeat(location.search);
 if(sharedBeat){
  const applySharedBeat=()=>{
   const app=$("#socialApp"), text=$("#postText"), link=$("#videoLink");
@@ -292,3 +294,6 @@ if(sharedBeat){
   if(app){const watch=new MutationObserver(()=>{if(applySharedBeat())watch.disconnect();});watch.observe(app,{attributes:true,attributeFilter:["hidden"]});}
  }
 }
+
+}
+void initializeIncomingShare().catch(error=>console.warn("Pulse incoming share unavailable",error));
