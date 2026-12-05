@@ -1,4 +1,4 @@
-import {readSharedBeat} from "./share-intake.mjs";
+// Optional incoming sharing must not prevent core navigation from starting.
 // NBL Pulse — redesign wiring only (2026-11-22).
 // View switching, composer sheet, appearance, feed search, Live-now
 // mirror and the Rehearsal switch. No backend calls, no broadcast or
@@ -29,6 +29,8 @@ function switchView(view, opts = {}) {
   show($("#pulseComposerTrigger"), view === "home" || view === "following" || view === "myposts" || view === "watch");
   show($("#pulseWatchNote"), view === "watch");
   show($("#pulseLiveView"), view === "live");
+  const livePanel=$("#pulseLive"), liveSlot=$("#pulseLiveView");
+  if(view==="live"&&livePanel&&liveSlot&&livePanel.parentElement!==liveSlot)liveSlot.append(livePanel);
   show($("#pulseMenuView"), view === "menu");
   show($("#myPulseView"), view === "mypulse");
   // Website-only native unified inbox: retain existing member and Instagram
@@ -122,10 +124,12 @@ function openComposer() {
   }
   const composer = sheet.querySelector(".social-compose");
   if (composer) composer.hidden = false;
-  if (!sheet.open) sheet.showModal();
+  if (!sheet.open) {
+    try { sheet.showModal(); } catch { sheet.setAttribute("open",""); }
+  }
   $("#postText")?.focus();
 }
-function closeComposer() { if (sheet?.open) sheet.close(); }
+function closeComposer() { if (sheet?.open) { if(typeof sheet.close==="function")sheet.close(); else sheet.removeAttribute("open"); } }
 $("#pulseComposerTriggerBtn")?.addEventListener("click", openComposer);
 $("#pulseCreateTop")?.addEventListener("click", openComposer);
 $("#pulseCreateBottom")?.addEventListener("click", openComposer);
@@ -248,6 +252,7 @@ if (businessPanel) {
 // --- Initial view from the URL (social-v1 owns the feed itself). ---
 const params = new URLSearchParams(location.search);
 if (params.get("view") === "mypulse") switchView("mypulse");
+else if (params.get("view") === "live") switchView("live");
 else if (params.get("messages") === "1") switchView("messages");
 else if (params.has("facebook_connect") || params.get("meta_business") === "connected" || params.get("meta_business") === "error") switchView("menu");
 else switchView("home");
@@ -271,8 +276,11 @@ if(new URL(location.href).searchParams.get("view")==="live"){
 }
 
  // Incoming Android web share: wait for existing signed-in composer, never publish.
-const sharedBeat=readSharedBeat(location.search);
-if(sharedBeat){
+async function initializeIncomingShare(){
+ if(!["share_title","share_text","share_url"].some(k=>params.has(k)))return;
+ const {readSharedBeat}=await import("./share-intake.mjs");
+ const sharedBeat=readSharedBeat(location.search);
+ if(!sharedBeat)return;
  const applySharedBeat=()=>{
   const app=$("#socialApp"), text=$("#postText"), link=$("#videoLink");
   if(!app||app.hidden||!text||!link)return false;
@@ -292,3 +300,5 @@ if(sharedBeat){
   if(app){const watch=new MutationObserver(()=>{if(applySharedBeat())watch.disconnect();});watch.observe(app,{attributes:true,attributeFilter:["hidden"]});}
  }
 }
+
+void initializeIncomingShare().catch(error=>console.warn("Pulse incoming share unavailable",error));
