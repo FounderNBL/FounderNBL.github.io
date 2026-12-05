@@ -17,7 +17,7 @@ assert.match(html,/id="pulseStories" class="pulse-stories" aria-label="Pulse vid
 assert.match(html,/class="pulse-create-shortcut" href="#composeTitle"/);
 assert.match(html,/<section id="socialApp" hidden/);
 assert.match(html,/social-v1\.mjs/);
-assert.match(html,/pulse-story-highlights\.mjs\?v=20261121-existing-video/);
+assert.match(html,/pulse-story-highlights\.mjs\?v=20261205-exact-blue-v1/);
 assert.match(html,/pulse-story-highlights\.css\?v=20261121-existing-video/);
 assert.match(html,/id="pulseStoryFeedVideos"/);
 for (const id of ["manageBusinessAssets","metaBusinessPanel","metaBusinessConnect","metaBusinessBusinesses","metaBusinessPages","metaBusinessInstagramAccounts"])
@@ -118,10 +118,10 @@ const redesignUi=read("pulse/redesign.mjs");
 const metaCommunity=read("pulse/meta-community.mjs");
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,"Pulse DOM IDs are unique");
-assert.match(redesignCss,/\.pulse-topbar \.pulse-tabs \{display:none!important/);
+assert.match(redesignCss,/grid-template-columns:300px minmax\(0,1fr\) 340px/);
 assert.match(redesignCss,/\.pulse-rail \.pulse-rail-activity/);
 assert.match(html,/id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden/);
-assert.match(redesignUi,/show\(\$\("#pulseStories"\), view === "stories"\)/);
+assert.match(redesignUi,/show\(\$\("#pulseStories"\), view === "stories" \|\| view === "home"/);
 assert.match(metaCommunity,/querySelector\("#pulseMenuView"\)/);
 assert.match(metaCommunity,/root\.append\(panel\)/);
 assert.match(html,/id="pulseLiveRecord" type="checkbox"/);
@@ -132,7 +132,7 @@ assert.match(liveClient,/else if \(screenMic\)/);
 assert.match(liveClient,/No video was saved because Save this Live video was OFF/);
 assert.match(redesignCss,/#pulseLiveMediaControls button/);
 assert.match(redesignCss,/html\[data-theme="light"\] body\.pulse-body/);
-assert.match(redesignCss,/--pulse-bg:#f7f4ff!important/);
+assert.match(redesignCss,/--pulse-bg:#f0f2f5!important/);
 console.log("PASS Pulse single-navigation layout, Founder recording choice, explicit screen microphone, replay feedback.");
 
 assert.match(html,/id="pulseLiveSavedResult" role="status"/);
@@ -151,7 +151,7 @@ assert.match(liveClient,/input\.dispatchEvent\(new Event\("change"/,
   "Saved replay must use the existing validated Beat media input");
 assert.match(liveClient,/pulseComposerTriggerBtn/,
   "Saved replay must open the existing composer for review");
-assert.match(html,/pulse\/live\.mjs\?v=20261130-replay-music-fix-v1/,
+assert.match(html,/pulse\/live\.mjs\?v=20261205-exact-blue-v1/,
   "Replay draft script cache version must be current");
 console.log("PASS Saved Live replay prepares the existing Pulse Beat draft without auto-publishing.");
 
@@ -193,7 +193,7 @@ assert.ok(viewerJoin.indexOf('show("#pulseLiveViewer", true)') >
   "Only reveal the player after Stream confirms the viewer joined");
 assert.match(viewerJoin,/if \(\$\("#pulseLiveView"\)\?\.hidden !== false\) return/);
 assert.match(liveClient,/show\("#pulseLiveViewer", false\); \/\/ An ended viewer call/);
-assert.match(html,/live\.mjs\?v=20261130-replay-music-fix-v1/);
+assert.match(html,/live\.mjs\?v=20261205-exact-blue-v1/);
 // Subscriber regression: Stream must never bind remote tracks while detached.
 const remoteEntry=liveClient.split("function buildRemoteEntry(p, area, sig) {")[1]
   ?.split("function renderViewerParticipants(")[0] || "";
