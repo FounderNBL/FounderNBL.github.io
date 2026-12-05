@@ -14,9 +14,9 @@ test("Automatic Starter is a separate opt-in with informed billing consent",()=>
   assert.match(account,/id="beansAutoStarterConsent"/);
   assert.match(account,/I authorize NBL to save my card and automatically charge \$4\.99/);
   assert.match(account,/No charge today/);
-  assert.match(account,/20\/month/);
+  assert.match(account,/\$24\.99\/month/);
   assert.match(account,/starter_auto_enroll/);
-  assert.match(account,/consent:true,consentVersion:"beans-intro-2026-11-10"/);
+  assert.match(account,/consent:true,consentVersion:"beans-intro-2026-12-04"/);
   assert.match(account,/starter_auto_status/);
   assert.match(account,/starter_auto_cancel/);
   assert.match(account,/new URL\(response.checkoutUrl\|\|""\)/);
