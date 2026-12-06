@@ -224,3 +224,5 @@ assert.match(liveClient,/if \(destination\?\.value === "google"\) destination\.v
 assert.match(liveClient,/Google relay is not ready\. Switched to Pulse only; press Start Live again/,
   "Never silently start an alternative destination on a failed Google start");
 console.log("PASS Stream-only is not gated by optional Google; safe fallback requires a fresh Start click.");
+
+await import("./check-pulse-visual-shell.mjs");
