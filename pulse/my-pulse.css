@@ -146,3 +146,341 @@ html[data-theme="dark"] #myPulseView{--pulse-bg:#0F0E0C;--pulse-surface:#1C1A17;
  #myPulseView .my-pulse-tabs button{flex:1 1 0;min-height:72px;border:0;border-radius:0;background:transparent;padding:6px 2px;font-size:11px;line-height:1.15}
  body:has(#myPulseView:not([hidden])) #pulseBottomBar{display:none!important}
 }
+
+/* Exact uploaded My Pulse Mobile prototype, scoped; live modules supply all private state. */
+#myPulseView{
+        color-scheme: light dark;
+        --bg:#F4F1EB;
+        --bg-grad:#EFE9DD;
+        --surface:#FFFFFF;
+        --surface-2:#FBF8F2;
+        --ink:#17130E;
+        --ink-2:#5C554A;
+        --ink-3:#8A8172;
+        --line:#E7E0D3;
+        --pulse:#E8480C;
+        --pulse-soft:#FFE9DE;
+        --gold:#FFB81C;
+        --gold-soft:#FFF3D6;
+        --teal:#0E9F8A;
+        --teal-soft:#D9F5EF;
+        --ig:#D62976;
+        --ig-soft:#FDE4EF;
+        --fb:#1877F2;
+        --fb-soft:#E3EEFE;
+        --tt:#16161A;
+        --tt-soft:#E8E8EC;
+        --gm:#EA4335;
+        --gm-soft:#FDE9E7;
+        --warn:#B45309;
+        --warn-soft:#FEF3C7;
+        --shadow:0 12px 32px rgba(23,19,14,.10);
+        --shadow-sm:0 2px 10px rgba(23,19,14,.07);
+        --radius:20px;
+        --nav-h:72px;
+      }
+html[data-theme="dark"] #myPulseView{
+          --bg:#0F0E0C;
+          --bg-grad:#14110D;
+          --surface:#1C1A17;
+          --surface-2:#23201B;
+          --ink:#F5EFE6;
+          --ink-2:#B9B0A1;
+          --ink-3:#8A8172;
+          --line:#2E2A25;
+          --pulse-soft:#3A1E12;
+          --gold-soft:#332A12;
+          --teal-soft:#12302B;
+          --ig-soft:#331522;
+          --fb-soft:#16283F;
+          --tt:#EDEDF2;
+          --tt-soft:#26262C;
+          --gm-soft:#331815;
+          --warn:#F5B04C;
+          --warn-soft:#33270F;
+          --shadow:0 12px 32px rgba(0,0,0,.45);
+          --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+        }
+
+@media (prefers-color-scheme: dark){html[data-theme="auto"] #myPulseView{
+          --bg:#0F0E0C;
+          --bg-grad:#14110D;
+          --surface:#1C1A17;
+          --surface-2:#23201B;
+          --ink:#F5EFE6;
+          --ink-2:#B9B0A1;
+          --ink-3:#8A8172;
+          --line:#2E2A25;
+          --pulse-soft:#3A1E12;
+          --gold-soft:#332A12;
+          --teal-soft:#12302B;
+          --ig-soft:#331522;
+          --fb-soft:#16283F;
+          --tt:#EDEDF2;
+          --tt-soft:#26262C;
+          --gm-soft:#331815;
+          --warn:#F5B04C;
+          --warn-soft:#33270F;
+          --shadow:0 12px 32px rgba(0,0,0,.45);
+          --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+        }
+}
+#myPulseView *{ box-sizing:border-box; }
+#myPulseView{
+        margin:0;
+        font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+        background:linear-gradient(180deg,var(--bg) 0%,var(--bg-grad) 100%);
+        background-attachment:fixed;
+        color:var(--ink);
+        min-height:100dvh;
+      }
+#myPulseView h1,#myPulseView h2,#myPulseView h3{ font-family:"Sora",sans-serif; margin:0; }
+#myPulseView p{ margin:0; }
+#myPulseView button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer; }
+#myPulseView button,#myPulseView [role="button"],#myPulseView a.chip,#myPulseView .tab-btn{ min-height:44px; }
+#myPulseView :focus-visible{ outline:3px solid var(--pulse); outline-offset:2px; border-radius:8px; }
+#myPulseView .app{ max-width:1180px; margin:0 auto; display:flex; min-height:100dvh; }
+#myPulseView .rail{
+        display:none;
+        width:248px; flex:0 0 248px;
+        padding:28px 18px;
+        position:sticky; top:0; height:100dvh;
+        flex-direction:column; gap:6px;
+      }
+#myPulseView .rail .brand{ display:flex; align-items:center; gap:12px; padding:4px 8px 20px; }
+#myPulseView .brand-mark{
+        width:44px; height:44px; border-radius:14px; flex:0 0 44px;
+        background:var(--pulse); color:#fff;
+        display:grid; place-items:center;
+        box-shadow:var(--shadow-sm);
+      }
+#myPulseView .brand-name{ font-family:"Sora",sans-serif; font-weight:800; font-size:20px; letter-spacing:-.02em; }
+#myPulseView .brand-sub{ font-size:12px; color:var(--ink-2); font-weight:600; }
+#myPulseView .rail-btn{
+        display:flex; align-items:center; gap:12px;
+        width:100%; padding:12px 14px; border-radius:14px;
+        font-weight:700; font-size:15px; color:var(--ink-2);
+        text-align:left; min-height:52px;
+      }
+#myPulseView .rail-btn svg{ flex:0 0 22px; }
+#myPulseView .rail-btn[aria-selected="true"]{ background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); }
+#myPulseView .rail-btn[aria-selected="true"] svg{ color:var(--pulse); }
+#myPulseView .rail-foot{ margin-top:auto; font-size:12.5px; color:var(--ink-3); line-height:1.55; padding:0 8px; }
+#myPulseView .main{ flex:1 1 auto; min-width:0; padding:20px 16px calc(var(--nav-h) + 28px); }
+#myPulseView .view{ display:none; max-width:760px; margin:0 auto; }
+#myPulseView .view.active{ display:block; }
+@media (min-width:960px){#myPulseView .rail{ display:flex; }
+#myPulseView .main{ padding:36px 40px 48px; }
+#myPulseView .tabbar{ display:none !important; }
+}
+#myPulseView .topbar{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+@media (min-width:960px){#myPulseView .topbar{ display:none; }
+}
+#myPulseView .topbar .brand-mark{ width:40px; height:40px; flex-basis:40px; border-radius:12px; }
+#myPulseView .topbar .brand-name{ font-size:19px; }
+#myPulseView .avatar-btn{
+        margin-left:auto; width:44px; height:44px; border-radius:50%;
+        background:var(--gold); color:#3A2A00; font-weight:800; font-size:16px;
+        display:grid; place-items:center; box-shadow:var(--shadow-sm);
+      }
+#myPulseView .tabbar{
+        position:fixed; left:0; right:0; bottom:0; z-index:40;
+        height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+        padding-bottom:env(safe-area-inset-bottom);
+        background:var(--surface);
+        border-top:1px solid var(--line);
+        display:flex;
+        box-shadow:0 -6px 24px rgba(23,19,14,.08);
+      }
+#myPulseView .tab-btn{
+        flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+        font-size:11px; font-weight:700; color:var(--ink-3); min-height:var(--nav-h);
+        position:relative;
+      }
+#myPulseView .tab-btn svg{ width:24px; height:24px; }
+#myPulseView .tab-btn[aria-selected="true"]{ color:var(--pulse); }
+#myPulseView .tab-btn .dot{
+        position:absolute; top:10px; right:calc(50% - 20px);
+        min-width:18px; height:18px; padding:0 5px; border-radius:9px;
+        background:var(--pulse); color:#fff; font-size:10.5px; font-weight:800;
+        display:grid; place-items:center;
+      }
+#myPulseView .greet{ margin-bottom:20px; }
+#myPulseView .greet h1{ font-size:27px; letter-spacing:-.02em; line-height:1.15; }
+#myPulseView .greet p{ color:var(--ink-2); font-size:15px; margin-top:6px; line-height:1.5; }
+#myPulseView .view-head{ margin-bottom:18px; }
+#myPulseView .view-head h1{ font-size:25px; letter-spacing:-.02em; }
+#myPulseView .view-head p{ color:var(--ink-2); font-size:14.5px; margin-top:5px; line-height:1.5; }
+#myPulseView .section{ margin-top:26px; }
+#myPulseView .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
+#myPulseView .section-head h2{ font-size:17px; letter-spacing:-.01em; }
+#myPulseView .section-head button,#myPulseView .section-head a{ font-size:13.5px; font-weight:700; color:var(--pulse); text-decoration:none; min-height:36px; display:inline-flex; align-items:center; }
+#myPulseView .card{
+        background:var(--surface); border:1px solid var(--line);
+        border-radius:var(--radius); box-shadow:var(--shadow-sm);
+      }
+#myPulseView .pad{ padding:16px; }
+#myPulseView .status{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+#myPulseView .status::before{ content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+#myPulseView .st-ok{ background:var(--teal-soft); color:var(--teal); }
+#myPulseView .st-warn{ background:var(--warn-soft); color:var(--warn); }
+#myPulseView .st-off{ background:var(--tt-soft); color:var(--ink-2); }
+#myPulseView .plat{ --pc:var(--pulse); --ps:var(--pulse-soft); }
+#myPulseView .plat-ig{ --pc:var(--ig); --ps:var(--ig-soft); }
+#myPulseView .plat-fb{ --pc:var(--fb); --ps:var(--fb-soft); }
+#myPulseView .plat-tt{ --pc:var(--tt); --ps:var(--tt-soft); }
+#myPulseView .plat-gm{ --pc:var(--gm); --ps:var(--gm-soft); }
+#myPulseView .plat-ic{
+        width:46px; height:46px; border-radius:14px; flex:0 0 46px;
+        background:var(--ps); color:var(--pc);
+        display:grid; place-items:center;
+      }
+#myPulseView .plat-ic svg{ width:24px; height:24px; }
+#myPulseView .row{ display:flex; align-items:center; gap:13px; width:100%; text-align:left; padding:13px 16px; }
+#myPulseView .row + .row{ border-top:1px solid var(--line); }
+#myPulseView .row .grow{ flex:1 1 auto; min-width:0; }
+#myPulseView .row .t{ font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#myPulseView .row .s{ font-size:13px; color:var(--ink-2); margin-top:2px; line-height:1.45; }
+#myPulseView .row .chev{ color:var(--ink-3); flex:0 0 20px; }
+#myPulseView .unread{
+        min-width:24px; height:24px; padding:0 7px; border-radius:12px;
+        background:var(--pc); color:#fff; font-size:12.5px; font-weight:800;
+        display:grid; place-items:center; flex:0 0 auto;
+      }
+#myPulseView .plat-tt .unread{ background:var(--tt); }
+html[data-theme="dark"] #myPulseView .plat-tt .unread{ color:#16161A; }
+
+@media (prefers-color-scheme: dark){html[data-theme="auto"] #myPulseView .plat-tt .unread{ color:#16161A; }
+}
+#myPulseView .attn{ display:flex; gap:12px; padding:14px 16px; align-items:flex-start; width:100%; text-align:left; }
+#myPulseView .attn + .attn{ border-top:1px solid var(--line); }
+#myPulseView .attn .ic{ width:38px; height:38px; flex:0 0 38px; border-radius:12px; display:grid; place-items:center; }
+#myPulseView .attn .t{ font-weight:700; font-size:14.5px; }
+#myPulseView .attn .s{ font-size:13px; color:var(--ink-2); margin-top:2px; line-height:1.5; }
+#myPulseView .attn .go{ margin-left:auto; font-weight:800; font-size:13px; color:var(--pulse); white-space:nowrap; padding-top:2px; }
+#myPulseView .accounts{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+#myPulseView .acct{ padding:14px; display:flex; flex-direction:column; gap:10px; text-align:left; min-height:118px; }
+#myPulseView .acct .plat-ic{ width:40px; height:40px; flex-basis:40px; border-radius:12px; }
+#myPulseView .acct .plat-ic svg{ width:21px; height:21px; }
+#myPulseView .acct .t{ font-weight:800; font-size:14.5px; }
+#myPulseView .acct .h{ font-size:12.5px; color:var(--ink-2); }
+#myPulseView .tools{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; }
+#myPulseView .tool{
+        display:flex; flex-direction:column; align-items:center; gap:9px;
+        padding:16px 8px 13px; border-radius:18px; text-align:center;
+        background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-sm);
+        font-weight:700; font-size:13.5px; min-height:104px; justify-content:center;
+      }
+#myPulseView .tool .tic{ width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:var(--pulse-soft); color:var(--pulse); }
+#myPulseView .tool small{ display:block; font-weight:600; color:var(--ink-3); font-size:11.5px; margin-top:2px; }
+#myPulseView .act{ display:flex; gap:12px; padding:12px 16px; align-items:flex-start; }
+#myPulseView .act + .act{ border-top:1px solid var(--line); }
+#myPulseView .act .dotp{ width:10px; height:10px; border-radius:50%; margin-top:6px; flex:0 0 10px; background:var(--pc,var(--pulse)); }
+#myPulseView .act .t{ font-size:14px; font-weight:600; line-height:1.45; }
+#myPulseView .act .when{ font-size:12px; color:var(--ink-3); margin-top:2px; }
+#myPulseView .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+#myPulseView .chip{
+        display:inline-flex; align-items:center; gap:7px;
+        padding:9px 15px; border-radius:999px; min-height:40px;
+        background:var(--surface); border:1.5px solid var(--line);
+        font-weight:700; font-size:13.5px; color:var(--ink-2);
+      }
+#myPulseView .chip .cdot{ width:9px; height:9px; border-radius:50%; background:var(--pc,var(--ink-3)); }
+#myPulseView .chip[aria-pressed="true"]{ border-color:var(--pc,var(--pulse)); color:var(--ink); background:var(--ps,var(--pulse-soft)); }
+#myPulseView .beans-hero{ padding:20px; display:flex; gap:16px; align-items:flex-start; }
+#myPulseView .beans-face{
+        width:58px; height:58px; flex:0 0 58px; border-radius:18px;
+        background:var(--gold); color:#3A2A00; display:grid; place-items:center;
+        box-shadow:var(--shadow-sm);
+      }
+#myPulseView .beans-hero h2{ font-size:19px; }
+#myPulseView .beans-hero p{ color:var(--ink-2); font-size:14px; line-height:1.55; margin-top:5px; }
+#myPulseView .perm-group{ margin-top:22px; }
+#myPulseView .perm-group > h3{ font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin-bottom:10px; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; }
+#myPulseView .perm{ display:flex; align-items:center; gap:13px; padding:14px 16px; width:100%; }
+#myPulseView .perm + .perm{ border-top:1px solid var(--line); }
+#myPulseView .perm .grow{ flex:1 1 auto; min-width:0; }
+#myPulseView .perm .t{ font-weight:700; font-size:14.5px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+#myPulseView .perm .s{ font-size:12.5px; color:var(--ink-2); margin-top:2px; line-height:1.45; }
+#myPulseView .switch{
+        width:52px; height:32px; border-radius:16px; flex:0 0 52px; min-height:32px;
+        background:var(--line); position:relative; transition:background .18s ease;
+      }
+#myPulseView .switch::after{
+        content:""; position:absolute; top:3px; left:3px; width:26px; height:26px;
+        border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25);
+        transition:left .18s ease;
+      }
+#myPulseView .switch[aria-checked="true"]{ background:var(--teal); }
+#myPulseView .switch[aria-checked="true"]::after{ left:23px; }
+#myPulseView .switch:disabled{ opacity:.45; cursor:not-allowed; }
+#myPulseView .lock-note{ font-size:12px; font-weight:700; color:var(--ink-3); white-space:nowrap; }
+#myPulseView .beans-note{ margin-top:16px; font-size:13px; color:var(--ink-2); line-height:1.6; padding:14px 16px; }
+#myPulseView .checked-note{ font-size:12.5px; color:var(--ink-3); font-weight:600; white-space:nowrap; }
+#myPulseView .mini-btn{ font-size:13px; font-weight:800; color:var(--pulse); min-height:36px; padding:0 4px; }
+#myPulseView .saved-note{ font-size:12.5px; color:var(--teal); font-weight:700; min-height:18px; margin-top:10px; }
+#myPulseView .acct-head{ display:flex; align-items:center; gap:12px; padding:14px 16px 12px; border-bottom:1px solid var(--line); }
+#myPulseView .acct-head .t{ font-weight:800; font-size:15px; }
+#myPulseView .acct-head .status{ margin-left:auto; }
+#myPulseView .acct-head .plat-ic{ width:38px; height:38px; flex-basis:38px; border-radius:11px; }
+#myPulseView .acct-head .plat-ic svg{ width:20px; height:20px; }
+#myPulseView .draft{ display:flex; align-items:center; gap:13px; padding:13px 16px; width:100%; text-align:left; }
+#myPulseView .draft + .draft{ border-top:1px solid var(--line); }
+#myPulseView .thumb{ width:52px; height:52px; border-radius:12px; flex:0 0 52px; display:grid; place-items:center; color:#fff; }
+#myPulseView .publish-row .s{ max-width:52ch; }
+#myPulseView .new-draft{ display:flex; gap:10px; margin-top:12px; }
+#myPulseView .new-draft input{
+        flex:1 1 auto; min-width:0; min-height:48px; padding:0 16px;
+        border-radius:14px; border:1.5px solid var(--line);
+        background:var(--surface); color:var(--ink); font:inherit; font-size:15px;
+      }
+#myPulseView .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        background:var(--pulse); color:#fff; font-weight:800; font-size:14.5px;
+        padding:0 20px; border-radius:14px; min-height:48px; box-shadow:var(--shadow-sm);
+      }
+#myPulseView .btn.ghost{ background:var(--surface); color:var(--ink); border:1.5px solid var(--line); box-shadow:none; }
+#myPulseView .btn:disabled{ opacity:.5; cursor:not-allowed; }
+#myPulseView .profile-hero{ padding:20px; display:flex; gap:16px; align-items:center; }
+#myPulseView .big-avatar{
+        width:68px; height:68px; border-radius:50%; flex:0 0 68px;
+        background:var(--gold); color:#3A2A00; font-weight:800; font-size:26px;
+        display:grid; place-items:center;
+      }
+#myPulseView .profile-hero h2{ font-size:20px; }
+#myPulseView .profile-hero p{ color:var(--ink-2); font-size:13.5px; margin-top:3px; line-height:1.5; }
+#myPulseView .privacy-banner{
+        display:flex; gap:12px; padding:14px 16px; align-items:flex-start;
+        background:var(--teal-soft); border-radius:var(--radius); margin-bottom:4px;
+      }
+#myPulseView .privacy-banner .t{ font-weight:800; font-size:14px; }
+#myPulseView .privacy-banner .s{ font-size:13px; color:var(--ink-2); line-height:1.5; margin-top:2px; }
+#myPulseView .privacy-banner svg{ color:var(--teal); flex:0 0 22px; margin-top:1px; }
+#myPulseView .foot-note{ margin-top:30px; font-size:12.5px; color:var(--ink-3); line-height:1.6; text-align:center; }
+#myPulseView .hidden{ display:none !important; }
+@media (prefers-reduced-motion: reduce){#myPulseView *{ transition:none !important; }
+}
+
+#myPulseView:not([hidden]){display:block;max-width:1180px;margin:0 auto;padding:0;min-width:0;--pulse-accent:#E8480C;--pulse-surface:var(--surface);--pulse-surface-2:var(--surface-2);--pulse-text:var(--ink);--pulse-muted:var(--ink-2);--pulse-border:var(--line);--pulse-shadow:var(--shadow-sm)}
+#myPulseView [hidden]{display:none!important}
+#myPulseView .app{min-height:0}
+#myPulseView .rail{top:56px;height:calc(100dvh - 56px)}
+#myPulseView .main{min-width:0}
+#myPulseView .brand-mark{background:transparent;box-shadow:none}
+#myPulseView .brand-mark img{width:100%;height:100%;object-fit:contain}
+#myPulseView .mp-return{color:var(--ink-2);font-size:13px;font-weight:700;white-space:nowrap}
+#myPulseView .mp-help,#myPulseView .mp-status-details{margin:14px 0;color:var(--ink-2);font-size:13px;line-height:1.55}
+#myPulseView .mp-help a,#myPulseView .view-head a{color:var(--pulse)}
+#myPulseView .mp-status-details summary{cursor:pointer;font-weight:700}
+#myPulseView .big-avatar{object-fit:cover}
+#myPulseView .row:not(button){cursor:default}
+#myPulseView .my-pulse-grid{grid-template-columns:minmax(0,1fr)}
+#myPulseView .my-pulse-actions :is(a,button){font-size:13px}
+#myPulseView .my-pulse-switch-row{align-items:center;flex-direction:row-reverse;justify-content:space-between;padding:14px 4px}
+#myPulseView .my-pulse-switch-row input{flex:none}
+#myPulseView .my-pulse-switch-text{flex:1;min-width:0}
+#myPulseView .tabbar{z-index:61}
+#myPulseView .status{white-space:normal}
+#myPulseView .checked-note{white-space:normal}
+#myPulseView .section-head{flex-wrap:wrap}
+@media(max-width:959px){#myPulseView .main{padding:20px 16px calc(100px + env(safe-area-inset-bottom))}body.pulse-body #socialApp .pulse-grid:has(#myPulseView:not([hidden])){display:block}body.pulse-body #socialApp .pulse-grid:has(#myPulseView:not([hidden])) > :is(.pulse-sidebar,.pulse-rail){display:none}}

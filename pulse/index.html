@@ -24,7 +24,7 @@
 <script type="module" src="/messenger/social-v1.mjs?v=20261205-exact-blue-v1"></script>
 <script type="module" src="/pulse/ai-image-intake.mjs?v=20261123-image-clipboard-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-studios.css?v=20261123-free-beats-v2">
-<link rel="stylesheet" href="/pulse/my-pulse.css?v=20261203-muse-visual-v1">
+<link rel="stylesheet" href="/pulse/my-pulse.css?v=20261205-mobile-exact-v1">
 <script type="module" src="/pulse/pulse-studios.mjs?v=20261129-free-profile"></script>
 <script type="module" src="/pulse/studios-media.mjs?v=20261129-voice-track-v1"></script>
 <script type="module" src="/pulse/still-intake.mjs?v=20261129-profile"></script>
@@ -104,7 +104,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261205-exact-blue-v1">
 <script type="module" src="/pulse/redesign.mjs?v=20261205-exact-blue-v1"></script>
-<script type="module" src="/pulse/my-pulse.mjs?v=20261201-muse-v1"></script><link rel="manifest" href="/pulse/manifest.webmanifest"></head><body class="pulse-body">
+<script type="module" src="/pulse/my-pulse.mjs?v=20261205-mobile-exact-v1"></script><link rel="manifest" href="/pulse/manifest.webmanifest"></head><body class="pulse-body">
 <header class="pulse-topbar">
   <a class="pulse-brand" href="/"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="40" height="40"> <span class="pulse-company-wordmark">NBL<small>New Beansland™</small></span><strong>Pulse</strong></a>
   <div class="pulse-search" role="search">
@@ -531,76 +531,224 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <div class="pulse-live-recent-actions"><button type="button" id="pulseLiveRecentFind">My saved Live videos</button></div>
       </section>
     </section>
-    <section id="myPulseView" class="my-pulse-view" aria-labelledby="myPulseTitle" hidden>
-      <header class="my-pulse-hero">
-        <p class="my-pulse-kicker">Private headquarters</p>
-        <h2 id="myPulseTitle">My Pulse</h2>
-        <p>One home for your profile, messages, media and posting tools. Your public Pulse profile stays separate from this private workspace.</p>
-        <div class="my-pulse-profile">
-          <img id="myPulseAvatar" src="/messenger/icon.svg" width="45" height="45" alt="Your NBL account picture">
-          <strong id="myPulseIdentity">Your signed-in NBL account</strong>
-          <span class="my-pulse-private">Only you</span>
+    <section id="myPulseView" class="my-pulse-view" aria-label="My Pulse private headquarters" hidden><div class="app"><nav class="rail" aria-label="My Pulse">
+        <div class="brand">
+          <span class="brand-mark"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" width="40" height="40" alt="New Beansland"></span>
+          <span>
+            <span class="brand-name">My Pulse</span><br />
+            <span class="brand-sub">Private headquarters</span>
+          </span>
         </div>
-      </header>
-      <nav class="my-pulse-tabs" role="tablist" aria-label="My Pulse workspaces">
-        <button type="button" role="tab" data-my-pulse-tab="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5"/></svg><span>Home</span></button>
-        <button type="button" role="tab" data-my-pulse-tab="inbox" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Inbox</span></button>
-        <button type="button" role="tab" data-my-pulse-tab="create" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Create</span></button>
-        <button type="button" role="tab" data-my-pulse-tab="beans" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7zM9 21h6"/></svg><span>Beans</span></button>
-        <button type="button" role="tab" data-my-pulse-tab="profile" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Profile</span></button>
-      </nav>
-      <div class="my-pulse-panel" data-my-pulse-panel="home">
-        <div class="my-pulse-grid">
-          <section class="my-pulse-card" aria-labelledby="myPulseStatusTitle">
-            <h3 id="myPulseStatusTitle">Your accounts</h3>
-            <p>Each status below is read from the live connection system when this view opens. A check that does not answer shows as unknown — never as a stored verdict.</p>
-            <div id="myPulseStatusList"><p class="my-pulse-empty">Open My Pulse to check your connections.</p></div>
-          </section>
-          <section class="my-pulse-card" aria-labelledby="myPulseHomeTitle">
-            <h3 id="myPulseHomeTitle">What needs attention</h3>
-            <p>Start from your inbox or a new Beat. Nothing here sends, publishes, or spends without you choosing it.</p>
-            <div class="my-pulse-actions">
-              <button type="button" class="my-pulse-primary" data-my-pulse-action="inbox">NBL inbox</button>
-              <button type="button" class="my-pulse-primary" data-my-pulse-action="compose">Write or post a Beat</button>
-              <button type="button" data-my-pulse-action="live">Pulse Live</button>
+        <button class="rail-btn" data-my-pulse-tab="home" aria-selected="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          Home
+        </button>
+        <button class="rail-btn" data-my-pulse-tab="inbox" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Inbox
+        </button>
+        <button class="rail-btn" data-my-pulse-tab="create" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          Create
+        </button>
+        <button class="rail-btn" data-my-pulse-tab="beans" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+          Beans
+        </button>
+        <button class="rail-btn" data-my-pulse-tab="profile" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          Profile
+        </button>
+        <p class="rail-foot">My Pulse is private to you. It is separate from your public Pulse profile — nothing here is visible to other residents.</p>
+      <a class="mp-return" href="/pulse/">← Back to Pulse</a></nav><div class="main"><div class="topbar">
+          <span class="brand-mark"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" width="40" height="40" alt="New Beansland"></span>
+          <span class="brand-name">My Pulse</span>
+          <button class="avatar-btn" data-my-pulse-tab="profile" aria-label="Your profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></button><a class="mp-return" href="/pulse/" aria-label="Back to Pulse">Pulse ↗</a>
+        </div><section class="view" id="mpx-view-home" data-my-pulse-panel="home" aria-label="Home dashboard">
+          <div class="greet">
+            <h1 id="myPulseGreeting">Welcome back</h1>
+            <p>Here's your whole social world at a glance — what needs you, what's connected, and what you're working on.</p>
+          </div>
+
+          <div class="section" style="margin-top:0">
+            <div class="section-head"><h2>Needs your attention</h2></div>
+            <div class="card">
+              <button class="attn" data-my-pulse-tab="inbox" data-my-pulse-filter="instagram">
+                <span class="ic" style="background:var(--ig-soft); color:var(--ig)">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                </span>
+                <span>
+                  <span class="t">Check Instagram reply windows</span>
+                  <span class="s" style="display:block">Instagram only allows replies within 24 hours of a person's last message. Check the inbox before windows close.</span>
+                </span>
+                <span class="go">Review</span>
+              </button>
+              <button class="attn" data-my-pulse-tab="beans">
+                <span class="ic" style="background:var(--gold-soft); color:#9A6E00">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+                </span>
+                <span>
+                  <span class="t">Review Beans permissions</span>
+                  <span class="s" style="display:block">Nothing is monitored in the background. Review exactly which accounts Beans can read and what he can do on each one.</span>
+                </span>
+                <span class="go">Review</span>
+              </button>
             </div>
-          </section>
-        </div>
-      </div>
-      <div class="my-pulse-panel" data-my-pulse-panel="inbox" hidden>
-        <div class="my-pulse-grid">
-          <section class="my-pulse-card" aria-labelledby="myPulseInboxes">
-            <h3 id="myPulseInboxes">Messages &amp; Gmail</h3>
-            <p>Read your NBL messages here. Gmail is available only after its separate authorization and remains read-only where supported. Provider inboxes keep their own permissions.</p>
-            <div class="my-pulse-actions">
-              <button type="button" class="my-pulse-primary" data-my-pulse-action="inbox">NBL inbox</button>
-              <a href="/messenger/#gmail">Gmail inbox</a>
-              <a href="/account.html#nblConnectCard">Manage connections</a>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>Your accounts</h2>
+              <span style="display:inline-flex; align-items:center; gap:10px">
+                <span class="checked-note">Checked <span data-my-pulse-checked>Not checked</span></span>
+                <button class="mini-btn" data-my-pulse-recheck type="button">Re-check</button>
+                <button data-my-pulse-tab="profile">Manage</button>
+              </span>
             </div>
-          </section>
-        </div>
-      </div>
-      <div class="my-pulse-panel" data-my-pulse-panel="create" hidden>
-        <div class="my-pulse-grid">
-          <section class="my-pulse-card" aria-labelledby="myPulseCreateTitle">
-            <h3 id="myPulseCreateTitle">Create a Beat</h3>
-            <p>Use your existing Pulse composer and free local photo/video editing. Posts are published only when you choose Publish Beat.</p>
-            <div class="my-pulse-actions">
-              <button type="button" class="my-pulse-primary" data-my-pulse-action="compose">Write or post a Beat</button>
-              <button type="button" data-my-pulse-action="studio">Open Pulse Studios</button>
-              <a href="/still.html">Create an image with Still</a>
+            <div class="accounts">
+              <button class="card acct plat" data-my-pulse-tab="inbox" data-my-pulse-filter="pulse">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>
+                <span><span class="t">Pulse</span><br /><span class="h">Your NBL account</span></span>
+                <span class="status st-off" data-my-pulse-connection="pulse">Not checked</span>
+              </button>
+              <button class="card acct plat plat-ig" data-my-pulse-tab="inbox" data-my-pulse-filter="instagram">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                <span><span class="t">Instagram</span><br /><span class="h">Your Instagram account</span></span>
+                <span class="status st-off" data-my-pulse-connection="instagram">Not checked</span>
+              </button>
+              <button class="card acct plat plat-fb" data-my-pulse-tab="profile">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                <span><span class="t">Facebook</span><br /><span class="h">Your Facebook Page</span></span>
+                <span class="status st-off" data-my-pulse-connection="facebook">Not checked</span>
+              </button>
+              <button class="card acct plat plat-tt" data-my-pulse-tab="profile">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5"/></svg></span>
+                <span><span class="t">TikTok</span><br /><span class="h">Your TikTok account</span></span>
+                <span class="status st-off" data-my-pulse-connection="tiktok">Not checked</span>
+              </button>
+              <button class="card acct plat plat-gm" data-my-pulse-tab="profile">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+                <span><span class="t">Gmail</span><br /><span class="h">Add your mail to My Pulse</span></span>
+                <span class="status st-off" data-my-pulse-connection="gmail">Not checked</span>
+              </button>
             </div>
-          </section>
-          <section class="my-pulse-card" aria-labelledby="myPulseSocialTitle">
-            <h3 id="myPulseSocialTitle">Social accounts &amp; short videos</h3>
-            <p>Prepare a short, reel or video in Studios, then use the real connected publishing flow. Each outside network still controls its own permissions.</p>
-            <div class="my-pulse-actions">
-              <a class="my-pulse-primary" href="/pulse/publish.html">Social publishing</a>
-              <a href="/messenger/">Pulse Connect</a>
-              <button type="button" data-my-pulse-action="live">Pulse Live</button>
+          </div>
+
+          <details class="card pad mp-status-details"><summary>Connection check details</summary><div id="myPulseStatusList"><p>Open My Pulse to check your connections.</p></div></details><div class="section">
+            <div class="section-head">
+              <h2>Inbox</h2>
+              <button data-my-pulse-tab="inbox">Open inbox</button>
             </div>
-          </section>
-          <section class="my-pulse-card wide" aria-labelledby="myPulseDraftsTitle">
+            <div class="card">
+              <button class="row plat" data-my-pulse-tab="inbox" data-my-pulse-filter="pulse">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                <span class="grow"><span class="t">Pulse Connect</span><span class="s" style="display:block">Member messages inside Pulse</span></span>
+                <span class="status st-off" data-my-pulse-connection="pulse">Not checked</span>
+              </button>
+              <button class="row plat plat-ig" data-my-pulse-tab="inbox" data-my-pulse-filter="instagram">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                <span class="grow"><span class="t">Instagram</span><span class="s" style="display:block">Direct messages for your Instagram account</span></span>
+                <span class="status st-off" data-my-pulse-connection="instagram">Not checked</span>
+              </button>
+              <button class="row plat plat-fb" data-my-pulse-tab="inbox" data-my-pulse-filter="facebook">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                <span class="grow"><span class="t">Facebook</span><span class="s" style="display:block">Messages from your Facebook Page</span></span>
+                <span class="status st-off" data-my-pulse-connection="facebook">Not checked</span>
+              </button>
+              <button class="row plat plat-gm" data-my-pulse-tab="inbox" data-my-pulse-filter="gmail">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+                <span class="grow"><span class="t">Gmail</span><span class="s" style="display:block">Connect Gmail to see mail here</span></span>
+                <span class="status st-off" data-my-pulse-connection="gmail">Not checked</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>Create with Studios</h2>
+              <button data-my-pulse-tab="create">All tools</button>
+            </div>
+            <div class="tools">
+              <button type="button" class="tool" data-my-pulse-action="compose"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Beat<small>Post to Pulse</small></button>
+              <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="m10.5 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/></svg></span>Short<small>Vertical video</small></button>
+              <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>Reel<small>For Instagram</small></button>
+              <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>Image<small>Photo &amp; art</small></button>
+              <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>Video<small>Full video</small></button>
+              <button type="button" class="tool" data-my-pulse-action="live"><span class="tic" style="background:var(--gold-soft); color:#9A6E00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/></svg></span>Go Live<small>Pulse Live</small></button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head"><h2>Where things stand</h2></div>
+            <div class="card">
+              <div class="act plat-ig"><span class="dotp"></span><span><span class="t">Instagram messages are gathered when you open the inbox — there is no background alert yet, so check in regularly to stay inside the 24-hour reply window</span><span class="when" style="display:block">Instagram</span></span></div>
+              <div class="act"><span class="dotp" style="background:var(--teal)"></span><span><span class="t">Connection statuses are read from the live service when My Pulse opens or you re-check.</span><span class="when" style="display:block">Your accounts</span></span></div>
+              <div class="act"><span class="dotp" style="background:var(--gold)"></span><span><span class="t">Beans never monitors in the background — he checks an account only when you open My Pulse, and only where your switches allow it</span><span class="when" style="display:block">Beans</span></span></div>
+              <div class="act"><span class="dotp" style="background:var(--gold)"></span><span><span class="t">Open Pulse Live to check current hosting readiness and start a private preview.</span><span class="when" style="display:block">Pulse Live</span></span></div>
+            </div>
+          </div>
+
+          <p class="foot-note">Pulse is where you socialize. Pulse Connect is where you communicate.<br />My Pulse is where you manage it all.</p>
+        </section><section class="view" id="mpx-view-inbox" data-my-pulse-panel="inbox" hidden aria-label="Unified inbox">
+          <div class="view-head">
+            <h1>Unified inbox</h1>
+            <p>Open the real connected inboxes. The color tells you where it came from — orange is Pulse, pink is Instagram, blue is Facebook, black is TikTok, red is Gmail.</p>
+          </div>
+
+          <p class="mp-help">Gmail is available only after its separate authorization. <a href="/messenger/#gmail">Open Gmail</a> · <a href="/account.html#nblConnectCard">Manage connections</a></p><div class="chips" role="group" aria-label="Filter inbox by platform">
+            <button class="chip" data-my-pulse-filter="all" aria-pressed="true"><span class="cdot" style="--pc:var(--pulse); background:var(--pulse)"></span>All</button>
+            <button class="chip plat" data-my-pulse-filter="pulse" aria-pressed="false"><span class="cdot" style="background:var(--pulse)"></span>Pulse</button>
+            <button class="chip plat-ig" data-my-pulse-filter="instagram" aria-pressed="false"><span class="cdot" style="background:var(--ig)"></span>Instagram</button>
+            <button class="chip plat-fb" data-my-pulse-filter="facebook" aria-pressed="false"><span class="cdot" style="background:var(--fb)"></span>Facebook</button>
+            <button class="chip plat-tt" data-my-pulse-filter="tiktok" aria-pressed="false"><span class="cdot" style="background:var(--tt)"></span>TikTok</button>
+            <button class="chip plat-gm" data-my-pulse-filter="gmail" aria-pressed="false"><span class="cdot" style="background:var(--gm)"></span>Gmail</button>
+          </div>
+
+          <div class="card" id="myPulseInboxList">
+            <button class="row plat" data-my-pulse-platform="pulse" data-my-pulse-inbox="pulse">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+              <span class="grow"><span class="t">Pulse Connect <span class="status st-off" data-my-pulse-connection="pulse">Not checked</span></span><span class="s" style="display:block">Member conversations inside Pulse</span></span>
+            </button>
+            <button class="row plat plat-ig" data-my-pulse-platform="instagram" data-my-pulse-inbox="instagram">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+              <span class="grow"><span class="t">Instagram DMs <span class="status st-off" data-my-pulse-connection="instagram">Not checked</span></span><span class="s" style="display:block">Replies must go out within 24 hours of a person's last message</span></span>
+            </button>
+            <button class="row plat plat-fb" data-my-pulse-platform="facebook" data-my-pulse-inbox="facebook">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+              <span class="grow"><span class="t">Facebook Page <span class="status st-off" data-my-pulse-connection="facebook">Not checked</span></span><span class="s" style="display:block">Facebook Page tools; inbox support is not available here</span></span>
+            </button>
+            <button class="row plat plat-tt" data-my-pulse-platform="tiktok" data-my-pulse-inbox="tiktok">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5"/></svg></span>
+              <span class="grow"><span class="t">TikTok <span class="status st-off" data-my-pulse-connection="tiktok">Not checked</span></span><span class="s" style="display:block">TikTok DMs are not supported in Pulse Connect</span></span>
+            </button>
+            <button class="row plat plat-gm" data-my-pulse-platform="gmail" data-my-pulse-inbox="gmail">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+              <span class="grow"><span class="t">Gmail <span class="status st-off" data-my-pulse-connection="gmail">Not checked</span></span><span class="s" style="display:block">Open the separately authorized Gmail inbox</span></span>
+            </button>
+          </div>
+
+          <div class="card beans-note" style="margin-top:16px">
+            <strong>How Instagram checking works today:</strong> Instagram messages are gathered when you open the inbox — there is no background alert yet, so a new DM can sit unseen while its 24-hour reply window runs down. Check Connect when you need to review messages.
+          </div>
+          <div class="card beans-note">
+            <strong>Instagram reply eligibility:</strong> a conversation that only contains an attachment may not open Instagram's reply window. A new text message may make a reply eligible; the real provider decides.
+          </div>
+        </section><section class="view" id="mpx-view-create" data-my-pulse-panel="create" hidden aria-label="Create and publish">
+          <div class="view-head">
+            <h1>Create &amp; publish</h1><p><a href="/still.html">Create an image with Still</a></p>
+            <p>Use the existing Pulse Studios tools. Publishing only goes where the connection really supports it — anything else says so, plainly.</p>
+          </div>
+
+          <div class="tools">
+            <button type="button" class="tool" data-my-pulse-action="compose"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>New Beat<small>Studios</small></button>
+            <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="m10.5 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/></svg></span>New Short<small>Studios</small></button>
+            <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>New Reel<small>Studios</small></button>
+            <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>New Image<small>Studios</small></button>
+            <button type="button" class="tool" data-my-pulse-action="studio"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>New Video<small>Studios</small></button>
+            <button type="button" class="tool" data-my-pulse-action="live"><span class="tic" style="background:var(--gold-soft); color:#9A6E00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/></svg></span>Go Live<small>Pulse Live</small></button>
+          </div>
+
+          <div class="section"><section class="my-pulse-card wide" aria-labelledby="myPulseDraftsTitle">
             <h3 id="myPulseDraftsTitle">Saved drafts</h3>
             <p>Create a draft or choose an existing one. Publish your selected draft directly to Pulse and check its result here.</p>
             <div id="myPulseDrafts">
@@ -619,10 +767,34 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
               </form>
             </div>
             <p id="myPulseDraftsStatus" role="status" aria-live="polite"></p>
-          </section>
-        </div>
-      </div>
-      <div class="my-pulse-panel" data-my-pulse-panel="beans" hidden>
+</section></div>
+
+          <div class="section">
+            <div class="section-head"><h2>Where publishing can go</h2><a href="/pulse/publish.html">Social publishing</a></div>
+            <div class="card">
+              <div class="row plat publish-row">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>
+                <span class="grow"><span class="t">Pulse</span><span class="s" style="display:block">Use the existing Beat composer, Studios and Pulse Live controls.</span></span>
+                <span class="status st-off">Check access</span>
+              </div>
+              <div class="row plat plat-ig publish-row">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                <span class="grow"><span class="t">Instagram</span><span class="s" style="display:block">Instagram publishing depends on the signed-in account's real provider permissions. Check availability in Social publishing.</span></span>
+                <span class="status st-warn">Not yet</span>
+              </div>
+              <div class="row plat plat-fb publish-row">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                <span class="grow"><span class="t">Facebook</span><span class="s" style="display:block">Use your authorized Facebook Page publishing connection.</span></span>
+                <span class="status st-off">Check access</span>
+              </div>
+              <div class="row plat plat-tt publish-row">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5"/></svg></span>
+                <span class="grow"><span class="t">TikTok</span><span class="s" style="display:block">Use your authorized TikTok publishing connection.</span></span>
+                <span class="status st-off">Check access</span>
+              </div>
+            </div>
+          </div>
+        </section><section class="view" id="mpx-view-beans" data-my-pulse-panel="beans" hidden><div class="view-head"><h1>Beans, your assistant</h1><p>Review what Beans can do for each connected account.</p></div>
         <div class="my-pulse-grid">
           <section class="my-pulse-card wide" aria-labelledby="myPulseBeansTitle">
             <h3 id="myPulseBeansTitle">Beans · Your optional assistant</h3>
@@ -645,30 +817,98 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
             <p id="myPulseBeansSummary" role="status" aria-live="polite">No Beans permissions are on. Beans does nothing with your accounts until you switch one on.</p>
           </section>
         </div>
-      </div>
-      <div class="my-pulse-panel" data-my-pulse-panel="profile" hidden>
-        <div class="my-pulse-grid">
-          <section class="my-pulse-card" aria-labelledby="myPulseProfileTitle">
-            <h3 id="myPulseProfileTitle">My profile</h3>
-            <p>Your public profile is yours to edit. Your NBL identity and photo are already connected to Pulse.</p>
-            <div class="my-pulse-actions">
-              <a class="my-pulse-primary" href="/account.html">Edit NBL profile</a>
-              <button type="button" data-my-pulse-action="photo">Edit profile photo</button>
-              <button type="button" data-my-pulse-action="myposts">View my Beats</button>
+      </section><section class="view" id="mpx-view-profile" data-my-pulse-panel="profile" hidden aria-label="Profiles and connections">
+          <div class="view-head">
+            <h1>Profile &amp; connections</h1>
+            <p>Your NBL profile and every connected social profile, managed from one screen.</p>
+          </div>
+
+          <div class="privacy-banner">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>
+              <span class="t">This space is private to you</span>
+              <span class="s" style="display:block">My Pulse is your headquarters, separate from your public Pulse profile. Other residents never see your inboxes, drafts, or Beans settings.</span>
+            </span>
+          </div>
+
+          <div class="card profile-hero" style="margin-top:14px">
+            <img class="big-avatar" id="myPulseAvatar" src="/messenger/icon.svg" alt="Your NBL account picture" width="68" height="68">
+            <span>
+              <h2 id="myPulseIdentity">Your NBL profile</h2>
+              <p>Your public resident profile. Your private account permissions and drafts stay separate.</p>
+            </span>
+          </div><div class="my-pulse-actions"><a href="/account.html">Edit NBL profile</a><button type="button" data-my-pulse-action="photo">Edit profile photo</button><button type="button" data-my-pulse-action="myposts">View my Beats</button></div>
+
+          <div class="section">
+            <div class="section-head"><h2>Connected profiles</h2><a href="/account.html#nblConnectCard">Manage</a><span style="display:inline-flex; align-items:center; gap:10px"><span class="checked-note">Checked <span data-my-pulse-checked>Not checked</span></span><button class="mini-btn" data-my-pulse-recheck type="button">Re-check</button></span></div>
+            <div class="card">
+              <div class="row plat">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>
+                <span class="grow"><span class="t">Pulse</span><span class="s" style="display:block">Your NBL account</span></span>
+                <span class="status st-off" data-my-pulse-connection="pulse">Not checked</span>
+              </div>
+              <div class="row plat plat-ig">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                <span class="grow"><span class="t">Instagram</span><span class="s" style="display:block">Your Instagram connection and inbox eligibility</span></span>
+                <span class="status st-off" data-my-pulse-connection="instagram">Not checked</span>
+              </div>
+              <div class="row plat plat-fb">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                <span class="grow"><span class="t">Facebook</span><span class="s" style="display:block">Your Facebook Page tools; messaging availability is separate</span></span>
+                <span class="status st-off" data-my-pulse-connection="facebook">Not checked</span>
+              </div>
+              <div class="row plat plat-tt">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5"/></svg></span>
+                <span class="grow"><span class="t">TikTok</span><span class="s" style="display:block">Your TikTok account · uploads and publishing</span></span>
+                <span class="status st-off" data-my-pulse-connection="tiktok">Not checked</span>
+              </div>
+              <div class="row plat plat-gm">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+                <span class="grow"><span class="t">Gmail</span><span class="s" style="display:block">Your separate Gmail connection</span></span>
+                <span class="status st-off" data-my-pulse-connection="gmail">Not checked</span>
+              </div>
             </div>
-          </section>
-          <section class="my-pulse-card" aria-labelledby="myPulseConnectionsTitle">
-            <h3 id="myPulseConnectionsTitle">Connections</h3>
-            <p>Connection statuses are read live on the Home workspace. Manage the connections themselves in your NBL Account — My Pulse never stores your social tokens.</p>
-            <div class="my-pulse-actions">
-              <a class="my-pulse-primary" href="/account.html#nblConnectCard">Manage connections</a>
-              <a href="/pulse/publish.html">Social publishing</a>
+          </div>
+
+          <div class="section">
+            <div class="section-head"><h2>Your controls</h2></div>
+            <div class="card">
+              <button class="row" data-my-pulse-tab="beans">
+                <span class="plat-ic" style="background:var(--gold-soft); color:#9A6E00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg></span>
+                <span class="grow"><span class="t">Beans permissions</span><span class="s" style="display:block">Choose which accounts Beans can check and what he can do</span></span>
+                <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <button class="row" data-my-pulse-tab="inbox">
+                <span class="plat-ic" style="background:var(--pulse-soft); color:var(--pulse)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                <span class="grow"><span class="t">Notifications</span><span class="s" style="display:block">Review notifications and connected inboxes</span></span>
+                <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
             </div>
-          </section>
-        </div>
-        <p class="my-pulse-privacy">My Pulse is private to your signed-in NBL account. It is separate from your public Pulse profile: nothing you do here becomes a public post unless you choose to publish it.</p>
-      </div>
-    </section>
+          </div>
+
+          <p class="foot-note">Signed in · My Pulse stays private to the signed-in resident — your accounts, drafts, and Beans permissions are yours alone.</p>
+        </section></div></div><nav class="tabbar" aria-label="My Pulse">
+      <button class="tab-btn" data-my-pulse-tab="home" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        Home
+      </button>
+      <button class="tab-btn" data-my-pulse-tab="inbox" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Inbox
+      </button>
+      <button class="tab-btn" data-my-pulse-tab="create" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Create
+      </button>
+      <button class="tab-btn" data-my-pulse-tab="beans" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+        Beans
+      </button>
+      <button class="tab-btn" data-my-pulse-tab="profile" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        Profile
+      </button>
+    </nav></section>
     <section id="pulseMenuView" aria-labelledby="pulseMenuTitle" hidden>
       <h2 id="pulseMenuTitle">Pulse Menu</h2>
       <div class="pulse-menu-profile">
