@@ -83,6 +83,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     all.hidden = name !== "all";
     member.hidden = name !== "pulse";
     ig.hidden = name !== "instagram";
+    // Facebook requires pages_messaging; TikTok requires TikTok Business Messaging API approval.
     note.hidden = !["facebook","tiktok"].includes(name) && !(name === "instagram" && !founder);
     for (const tab of tabs) {
       const active = tab.dataset.pulseInbox === name;
@@ -90,17 +91,16 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
       tab.tabIndex = active ? 0 : -1;
     }
     if (name === "facebook") {
-      note.textContent = "Facebook Page messages are not connected to Pulse yet. The existing Facebook Page connection can manage posts, but Messenger requires the approved pages_messaging permission and Page messaging setup. No Facebook messages are being shown or sent here.";
+      note.textContent = "Facebook messages unavailable.";
     } else if (name === "tiktok") {
-      note.textContent = "TikTok DMs are not connected to Pulse. An eligible TikTok Business account and TikTok Business Messaging API authorization are required before Pulse can read or reply to those messages. No TikTok messages are imported.";
+      note.textContent = "TikTok messages unavailable.";
     } else if (name === "instagram" && !founder) {
-      note.textContent = "Instagram Direct is available only to the authorized NBL business account administrator. Your private NBL member messages remain available under Pulse.";
+      note.textContent = "Instagram inbox unavailable for this account.";
       ig.hidden = true;
     }
     if (name === "pulse" || name === "instagram" && founder) note.hidden = true;
-    if (name !== "all") message(name === "pulse" ? "Pulse Connect · private NBL messages." :
-      name === "instagram" ? "Official Instagram business messages." :
-      "This provider needs its own authorized messaging connection.");
+    if (name !== "all") message("");
+    member.classList.remove("pulse-new-message");
     // The chat columns stay empty while no panel is visible (All,
     // Facebook, TikTok, or Instagram for non-founders): show the
     // placeholder instead of a blank shell.
@@ -178,8 +178,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     if (errors.length) {
       for (const reason of errors) list.append(create("p","social-feedback",reason));
     }
-    message(entries.length + " conversation" + (entries.length === 1 ? "" : "s") +
-      " across connected sources. Facebook and TikTok require separate messaging access.");
+    message("");
   }
 
   async function loadOverview() {
@@ -251,6 +250,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   // New message opens the existing member username flow.
   hub.querySelector("#pulseConnectNew")?.addEventListener("click", () => {
     open("pulse");
+    member.classList.add("pulse-new-message");
     member.querySelector("#pulseMemberHandle")?.focus();
   });
   // Details button: scroll to the rail on wide screens; reopen it as an

@@ -81,7 +81,7 @@ export function mountInstagramInbox(invoke){
  const detailProfileLink=panel.querySelector("#pulseIgDetailProfileLink");
  let selected=null,loading=false,pending=false,lastReadAt=0,readGeneration=0,canReply=false;
  const connected=new URL(location.href).searchParams.get("instagram_connect");
- const say=s=>{status.textContent=s;if(hint&&!form.hidden)hint.textContent=s;};
+ const say=s=>{status.textContent=s;if(hint)hint.textContent="";};
  const call=(path,payload)=>invoke("/inbox/"+path,payload);
  if(connected){
    say(connected==="instagram_authorization_received"?
@@ -93,7 +93,7 @@ export function mountInstagramInbox(invoke){
  check?.addEventListener("click",async()=>{
   if(loading||pending||check.disabled)return;
   check.disabled=true;
-  checkStatus.textContent="Checking actual Meta permission, Page and inbox access. No messages sent.";
+  checkStatus.textContent="Checking access…";
   try{
    const result=await call("check",{action:"check"});
    if(result.ready===true&&result.pageAccess==="verified"&&result.inboxRead==="verified"){
@@ -196,11 +196,11 @@ export function mountInstagramInbox(invoke){
   const rawKind=String(data.last_inbound_kind||"unknown");
   const kindLabel=rawKind==="sticker"?"a sticker":rawKind==="share"?"a shared post":rawKind.indexOf("attachment:")===0?"an attachment":"a message with no readable text";
   const windowNote=data.is_owner===false?"Meta reports another app owns this thread.":data.reply_window_open===true?
-   "Conversation loaded from Instagram. Replies go directly to that person.":
+   "Reply available":
    rawKind!=="text"?
-   "The latest message from this person is "+kindLabel+", so Meta may not count it toward the 24-hour reply window. A new plain-text message from them is needed before Pulse can reply.":
-   "Messages loaded. A new message from the person is required before Pulse can reply.";
-  say(windowNote);
+   "Reply unavailable: "+kindLabel+". Ask for a text message.":
+   "Reply window closed.";
+  say("");
   // The same window state drives the bar above the thread.
   if(windowBar){
    windowBar.hidden=false;
@@ -247,7 +247,7 @@ export function mountInstagramInbox(invoke){
    }
    if(result.has_more)conversations.append(el("p","social-meta","Showing the 25 most recent conversations."));
    if(selected)await openThread(selected,true);
-   if(!selected)say(entries.length?"Instagram inbox connected. Choose a conversation to read and reply.":"Meta returned no accessible conversations.");
+   if(!selected)say(entries.length?"":"No conversations yet.");
   }catch(error){say(errorText(error));}
   finally{loading=false;}
  }

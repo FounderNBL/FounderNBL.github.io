@@ -53,7 +53,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
  const detailHandle=panel.querySelector("#pulseMemberDetailHandle");
  let current=null,threads=[],loading=false,sending=false,readVersion=0;
  const deleting=new Set(),removed=new Set();
- const say=text=>{status.textContent=String(text);if(hint&&!compose.hidden)hint.textContent=String(text);};
+ const say=text=>{status.textContent=String(text);if(hint)hint.textContent="";};
  const service=body=>invoke(body);
  async function readThread(id){
   if(!/^[0-9a-f-]{36}$/i.test(id))return;
@@ -121,13 +121,13 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    if(detailHandle)detailHandle.textContent="NBL member";
   }
   // Pulse threads have no reply window: say so in the bar above the thread.
-  if(windowBar){windowBar.hidden=false;windowBar.className="pulse-connect-window-bar";windowBar.textContent="Pulse thread — no reply window here. Message any time.";}
+  if(windowBar){windowBar.hidden=true;windowBar.textContent="";}
   // Mark the open conversation in the list so it tints in the network
   // color. The thread pane itself is shown by the click/open path, never
   // by a background poll re-read, so Back on a phone stays Back.
   for(const item of list.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===active));
   transcript.scrollTop=transcript.scrollHeight;
-  say("Pulse Connect conversation open. Messages stay within NBL.");
+  say("");
  }
  async function loadThreads(){
   if(loading||panel.hidden)return;
@@ -136,7 +136,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    const result=await service({action:"list_threads"});
    threads=(Array.isArray(result.threads)?result.threads:[]).filter(t=>t.thread_type==="direct");
    list.replaceChildren();
-   if(!threads.length)list.append(node("p","social-meta","No conversations yet. Enter an NBL username to start one."));
+   if(!threads.length)list.append(node("p","social-meta","No conversations yet."));
    for(const t of threads){
     const label=t.contactNickname||t.peer?.handle||"NBL member";
     const button=node("button","btn small pulse-ig-conversation");
@@ -154,7 +154,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
     list.append(button);
    }
    if(current&&threads.some(t=>t.id===current))await readThread(current);
-   else if(!current)say("Choose a conversation or enter a member's NBL username.");
+   else if(!current)say("");
   }catch(e){say("NBL messages: "+String(e.message||"Unavailable").slice(0,120));}
   finally{loading=false;}
  }
@@ -168,6 +168,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
     const result=await service({action:"direct",handle:handle.replace(/^@/,"")});
     await loadThreads();
     await readThread(String(result.threadId));
+    panel.classList.remove("pulse-new-message");
     panel.classList.add("pulse-show-thread");
    }catch(e){say("Cannot open this member: "+String(e.message||"Unavailable").slice(0,120));}
   }else await loadThreads();
@@ -189,7 +190,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   try{
    await service({action:"send",threadId:current,message:message.slice(0,8000)});
    input.value="";await readThread(current);await loadThreads();
-   say("Pulse Connect message sent.");
+   say("");
   }catch(error){say("Message not sent: "+String(error.message||"Unavailable").slice(0,120));}
   finally{sending=false;send.disabled=false;}
  });

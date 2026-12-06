@@ -2021,3 +2021,28 @@ html[data-theme="dark"] #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pul
 #socialApp #pulseUnifiedInbox{background:#f4f1eb}
 html[data-theme="dark"] #socialApp #pulseUnifiedInbox{background:#0f0e0c}
 @media(prefers-color-scheme:dark){html[data-theme="auto"] #socialApp #pulseUnifiedInbox{background:#0f0e0c}}
+
+/* Short interface copy and compact Connect controls; no transport changes. */
+#socialApp #pulseUnifiedInbox :is(.social-feedback,.pulse-connect-composer-hint):empty{display:none!important}
+#socialApp #pulseUnifiedInbox .pulse-connect-panel-head .social-list-head{display:none}
+#socialApp #pulseUnifiedInbox .pulse-connect-calls-link{font-size:13px;color:var(--net-pulse-ink);font-weight:700}
+#socialApp #pulseUnifiedInbox #pulseMemberNewForm{display:none}
+#socialApp #pulseUnifiedInbox #pulseMemberInbox.pulse-new-message #pulseMemberNewForm{display:flex}
+#socialApp #pulseUnifiedInbox :is(input,textarea){background:var(--pulse-surface)!important;color:var(--pulse-text)!important;border-color:var(--pulse-border)!important}
+#socialApp #pulseUnifiedInbox a{color:var(--pulse-text)}
+#socialApp #pulseUnifiedInbox .pulse-connect-topbar{gap:8px;flex-wrap:wrap}
+#socialApp #pulseUnifiedInbox .pulse-connect-brand{min-width:0;flex:1 1 auto}
+#socialApp #pulseUnifiedInbox .pulse-connect-top-actions{gap:6px;flex-wrap:wrap}
+#socialApp #pulseUnifiedInbox #pulseInboxClose{min-height:40px;padding:6px 10px;font-size:13px}
+@media(max-width:760px){
+ #socialApp #pulseUnifiedInbox .pulse-connect-brand h1{font-size:20px;white-space:nowrap}
+ #socialApp #pulseUnifiedInbox .pulse-connect-mark{width:34px;height:34px}
+ #socialApp #pulseUnifiedInbox #pulseConnectPill{display:none}
+ #socialApp #pulseUnifiedInbox #pulseMemberInbox.pulse-new-message .pulse-connect-panel-head,
+ #socialApp #pulseUnifiedInbox #pulseInstagramInbox:not([hidden]) .pulse-connect-panel-head,
+ #socialApp #pulseUnifiedInbox .pulse-connect-panel-head:has(.social-feedback:not(:empty)){display:block}
+ #socialApp #pulseUnifiedInbox #pulseMemberInbox.pulse-show-thread:not(.pulse-new-message) .pulse-connect-panel-head:not(:has(.social-feedback:not(:empty))){display:none}
+ #socialApp #pulseUnifiedInbox #pulseMemberInbox:not(.pulse-show-thread) .pulse-ig-grid > section:nth-child(2){display:none}
+ #socialApp #pulseUnifiedInbox .pulse-connect-panel-head{padding:8px 10px}
+ #socialApp #pulseUnifiedInbox .pulse-connect-thread-col{padding-bottom:88px}
+}
