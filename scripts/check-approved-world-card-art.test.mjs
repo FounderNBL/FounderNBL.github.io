@@ -11,7 +11,7 @@ const approved=[
  ["NBL_Studios.png","c342a8ee","studios.html"],
  ["About_NBLWorld_Card.png","fcfba2cd","about.html"],
  ["assets/site/homepage/nbl-bank-world-card.png","21514905","customer-bank.html"],
- ["NBL_Kidz_World_Card.png","1060b60e","kids-learn.html"],
+ ["NBL_Kidz_Worldcard.png","c0964f97","kids-learn.html"],
  ["NBL_University.png","5fa210ae","https://nblschool.com/"]
 ];
 test("exact uploaded assets survive and browser references are cache refreshed",()=>{
@@ -99,3 +99,12 @@ test("Pulse fits the screen without cropping artwork or touching the six origina
 });
 
 test("Report actual image dimensions and Music aspect ratio",()=>{const sizes=[...approved,...["NBL_Books_New.png","NBL-Books-Patch.png","NBL-Clothing-Patch.png","NBL_Studios (1).png"].filter(name=>existsSync(new URL("../"+name,import.meta.url))).map(name=>[name])].map(([name])=>{const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));if(name==="nbl-community-affairs.webp"){assert.equal(b.subarray(0,4).toString(),"RIFF");assert.equal(b.subarray(8,16).toString(),"WEBPVP8X");assert.equal(b.readUInt32LE(4)+8,b.length);assert.equal(b.readUInt32LE(16),10);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),"f3aaffdba65b14ca4f50b5e295b3f52c791d2532","Preserve exact Founder-approved image bytes");const width=1+b.readUIntLE(24,3),height=1+b.readUIntLE(27,3);assert.equal(width,1536);assert.equal(height,1536);assert.match(source,/src="\/nbl-community-affairs\.webp"[^>]*width="1536" height="1536"/);return {name,width,height};}assert.equal(b.subarray(0,8).toString("hex"),"89504e470d0a1a0a");assert.equal(b.subarray(12,16).toString(),"IHDR");return {name,width:b.readUInt32BE(16),height:b.readUInt32BE(20)};});console.log("World card actual source dimensions:",JSON.stringify(sizes));const music=sizes.find(x=>x.name.includes("Music_Productions"));assert.ok(Math.abs(music.width/music.height-4/3)<0.02);});
+
+test("Kidz uses Founder uploaded learning artwork, preserving original in repository",()=>{
+ assert.ok(existsSync(new URL("../NBL_Kidz_World_Card.png",import.meta.url)));
+ assert.ok(!source.includes("NBL_Kidz_World_Card.png"));
+ assert.match(source,/href="kids-learn\.html" style="--nbl-world-card-art:url\('NBL_Kidz_Worldcard\.png\?v=c0964f97'\)"><div class="media"><img src="NBL_Kidz_Worldcard\.png\?v=c0964f97"/);
+ const image=readFileSync(new URL("../NBL_Kidz_Worldcard.png",import.meta.url));
+ assert.equal(createHash("sha1").update("blob "+image.length+"\0").update(image).digest("hex"),"c0964f97acfc7eb2dc47db58f182ffadc08f6a83");
+ assert.equal(image.readUInt32BE(16)*3,image.readUInt32BE(20)*4);
+});
