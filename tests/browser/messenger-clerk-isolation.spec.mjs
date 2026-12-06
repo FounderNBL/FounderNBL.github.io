@@ -155,3 +155,12 @@ test("Playwright repair equipment rejects missing, altered and duplicated knowle
   const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair.mjs","self-test"],{encoding:"utf8",timeout:10000});
   expect(output).toContain("15 offline assertions passed");
 });
+
+
+test("Repair equipment reproduces real baseline failure and repairs only an isolated checkout",({},testInfo)=>{
+  test.skip(testInfo.project.name!=="chromium","The independent proof already exercises both browser projects");
+  testInfo.setTimeout(180000);
+  const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair-proof.mjs"],{encoding:"utf8",timeout:165000});
+  console.log("NBL_REPAIR_PROOF "+output.trim());
+  expect(JSON.parse(output.trim()).originalUnchanged).toBe(true);
+});
