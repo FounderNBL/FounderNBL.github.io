@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = process.env.NBL_BASE_URL || "http://127.0.0.1:4173";
+const repairPort = process.env.NBL_PLAYWRIGHT_REPAIR_PORT === "4174" ? 4174 : 4173;
+const localURL = `http://127.0.0.1:${repairPort}`;
+const baseURL = process.env.NBL_BASE_URL || localURL;
 // Opt in to additional browsers only for targeted compatibility work.
 // Install the corresponding binaries before running this matrix.
 const extended = process.env.NBL_BROWSER_MATRIX === "extended";
@@ -24,8 +26,8 @@ export default defineConfig({
   webServer: process.env.NBL_BASE_URL
     ? undefined
     : {
-        command: "python3 -m http.server 4173 --bind 127.0.0.1",
-        url: "http://127.0.0.1:4173",
+        command: `python3 -m http.server ${repairPort} --bind 127.0.0.1`,
+        url: localURL,
         reuseExistingServer: !process.env.CI,
         timeout: 15_000
       },
