@@ -15,7 +15,8 @@ const end="<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_END -->";
 const fixture={schema:"nbl.master-code-book.equipment.v1",id:"playwright-001",
  recipeId:"pulse-messenger-menu-link-v1",repository:"FounderNBL/FounderNBL.github.io",
  target:file,test:"tests/browser/messenger-clerk-isolation.spec.mjs",
- projects:["chromium","mobile-chromium"],status:"source-regression-verified",executionAuthorized:false};
+ projects:["chromium","mobile-chromium"],status:"source-regression-verified",executionAuthorized:false,
+ category:"navigation",subcategory:"missing-route",procedure:{op:"insert-after-unique-anchor",require:'id="view-menu"',absent:'href="/messenger/"',anchor:'<a class="btn btn-gray" href="/pulse/connect/">Pulse Connect</a>',insert:'<a class="btn btn-gray" href="/messenger/">Messenger</a>'}};
 function mirror(src,dst,excluded){
  mkdirSync(dst,{recursive:true});
  for(const entry of readdirSync(src)){
