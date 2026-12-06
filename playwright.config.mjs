@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.NBL_BASE_URL || "http://127.0.0.1:4173";
+// Opt in to additional browsers only for targeted compatibility work.
+// Install the corresponding binaries before running this matrix.
+const extended = process.env.NBL_BROWSER_MATRIX === "extended";
 
 export default defineConfig({
   testDir: "./tests/browser",
@@ -34,6 +37,11 @@ export default defineConfig({
     {
       name: "mobile-chromium",
       use: { ...devices["Pixel 7"] }
-    }
+    },
+    ...(extended ? [
+      { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+      { name: "webkit", use: { ...devices["Desktop Safari"] } },
+      { name: "mobile-webkit", use: { ...devices["iPhone 13"] } }
+    ] : [])
   ]
 });
