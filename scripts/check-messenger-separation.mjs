@@ -174,7 +174,7 @@ assert.match(callPage,/call\.mjs\?v=20261117-call-sound/);
 assert.doesNotMatch(js,/STREAM_API_SECRET|VIDEO_SECRET/);
 console.log("PASS: Pulse Connect draft video invitation uses direct chats and secured call service.");
 
-// 10-5-5 Messenger safety extensions: iPhone install instructions and user-gesture sound recovery.
+// Messenger safety extensions: iPhone install instructions and user-gesture sound recovery.
 assert.match(js,/function needsIphoneHomeScreen\(\)/);
 assert.match(js,/navigator\.standalone===true/);
 assert.match(js,/Add to Home Screen/);
