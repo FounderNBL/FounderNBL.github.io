@@ -74,3 +74,31 @@ test("Meta opaque conversation IDs survive the unified inbox without path inject
 });
 
  test("Pulse Connect opens native inbox first and preserves separate full communication service",()=>{assert.match(hub,/let current = "pulse"/);assert.match(hub,/function open\(name = "pulse"/);assert.match(page,/id="pulseUnifiedInboxHeading">Pulse <span>Connect<\/span>/);assert.match(page,/href="\/messenger\/">Calls<\/a>/);assert.match(client,/user:"My Beats"/);assert.match(hub,/instagram-inbox\.mjs\?v=20261205-exact-blue-v1/);assert.match(client,/instagram-inbox\.mjs\?v=20261205-exact-blue-v1/);});
+
+test("Connect surfaces keep live-state copy short — no tutorial sentences", () => {
+  // Founder directive 2026-12-06 16:49: unnecessary instructional text is
+  // gone from the Connect surfaces. What stays is truthful live state:
+  // the reply-window gate, the Facebook/TikTok dead-end notes, honest
+  // empty states, and per-thread status.
+  // Overview empty/error states are short; the Refresh button and the
+  // error lines below carry the detail, so no how-to tail is needed.
+  assert.match(hub, /No conversations yet\./);
+  assert.doesNotMatch(hub, /Open Pulse Connect to start one/);
+  assert.doesNotMatch(hub, /Check the connection messages below/);
+  assert.doesNotMatch(hub, /Open Pulse and try Refresh/);
+  assert.doesNotMatch(hub, /Check your Meta messaging connection under Instagram/);
+  // Kept: the dead-end notes and the live progress state.
+  assert.match(hub, /Facebook messages unavailable/);
+  assert.match(hub, /TikTok messages unavailable/);
+  assert.match(hub, /Checking your connected messages/);
+  // Instagram error copy names the live button ("Connect Instagram") and
+  // states the failure without tutorial tails.
+  assert.doesNotMatch(instagram, /Press Connect Instagram DMs/);
+  assert.doesNotMatch(instagram, /Do not repeat the send without checking the diagnostics/);
+  assert.doesNotMatch(instagram, /You can test with Meta app roles before App Review/);
+  assert.doesNotMatch(instagram, /Try Refresh/);
+  assert.match(instagram, /Press Connect Instagram to authorize it again/);
+  // Kept: the read-only check assurance and the reply-window gate.
+  assert.match(instagram, /No message sent/);
+  assert.match(instagram, /24-hour reply window/);
+});
