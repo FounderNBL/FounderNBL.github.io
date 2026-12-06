@@ -1,0 +1,28 @@
+{
+  "id": "/pulse/",
+  "name": "NBL Pulse",
+  "short_name": "Pulse",
+  "start_url": "/pulse/",
+  "scope": "/pulse/",
+  "display": "standalone",
+  "background_color": "#0a0716",
+  "theme_color": "#0a0716",
+  "icons": [
+    {
+      "src": "/NBL%20Pulse_Icon.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "share_target": {
+    "action": "/pulse/",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  }
+}

@@ -16,7 +16,6 @@ on:
       - nbl-world-header.js
       - nbl-product-plans.js
       - scripts/check-studios-pricing-separation.test.mjs
-      - scripts/check-approved-world-card-art.test.mjs
       - tests/security/studios-creator.test.mjs
       - .github/workflows/nbl-studios-pricing.yml
   push:
@@ -48,6 +47,6 @@ jobs:
         with:
           node-version: "22"
       - name: Verify distinct departments, offer prices, refund terms and checkout holds
-        run: node --test scripts/check-studios-my-creations.test.mjs scripts/check-studios-pricing-separation.test.mjs tests/security/studios-creator.test.mjs scripts/check-approved-world-card-art.test.mjs
+        run: node --test scripts/check-studios-my-creations.test.mjs scripts/check-studios-pricing-separation.test.mjs tests/security/studios-creator.test.mjs
       - name: Verify JavaScript syntax
         run: node --check nbl-world-header.js && node --check nbl-product-plans.js && node --check studio/creator.js

@@ -34,7 +34,7 @@
 <textarea id="shareCaption" rows="4" maxlength="1500" placeholder="Write your post…"></textarea>
 <label for="shareFile">Picture or video (optional)</label>
 <input id="shareFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
-<p id="shareFileStatus" class="note" role="status">Text-only posts work on Facebook and X. Instagram needs a photo or video; TikTok supports video. X media uploads are not available from this composer yet.</p>
+<p id="shareFileStatus" class="note" role="status">Facebook/X: text · Instagram: photo/video · TikTok: video. X media unavailable.</p>
 <img id="photoPreview" alt="Selected photo preview" hidden>
 <video id="sharePreview" controls playsinline hidden></video>
 <label><input id="shareConsent" type="checkbox"> I own or have permission to post this content.</label>
@@ -42,7 +42,7 @@
 <h3>Facebook</h3><p id="fbStatus" class="account-status" role="status">Checking connection…</p>
 <button id="shareFacebook" type="button" disabled>Post to Facebook</button>
 <button id="connectMeta" type="button" disabled>Connect your Meta account</button>
-<p class="note">Connect a Page you manage. For Instagram, link your professional Instagram account to that Page. If you manage multiple Pages, select one when granting access.</p>
+<p class="note">Connect your Facebook Page and linked professional Instagram account.</p>
 </div>
 <div class="social-network">
 <h3>Instagram</h3><p id="igStatus" class="account-status" role="status">Checking connection…</p>
@@ -59,7 +59,7 @@
 <button id="shareX" type="button" disabled>Post text to X</button>
 <button id="connectX" type="button" disabled>Connect X account</button>
 <button id="disconnectX" type="button" hidden>Disconnect X</button>
-<p class="note">Text-only for now. Sign in with your own X account. X charges API credits for requests; Pulse never auto-posts.</p>
+<p class="note">Text only. X API charges apply. No automatic posting.</p>
 </div>
 </section>
 <footer><a href="/pulse/">Pulse</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>

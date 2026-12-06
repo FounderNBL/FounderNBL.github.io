@@ -24,7 +24,7 @@ async function videoClientConstructor() {
 }
 
 const ENDPOINT = "https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-live";
-import {setupLiveBeats} from "./studios-live.mjs";
+// Optional effects load only for a host; core Live controls must remain independent.
 const CALL_TYPE = "livestream";
 const CLERK_KEY = "pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
 const ACCOUNT = "https://accounts.newbeansland.org";
@@ -746,7 +746,9 @@ async function onToggleLive() {
 async function onStart() {
   if (state.busy) return;
   const title = ($("#pulseLiveTitleInput")?.value || "").trim().slice(0, 140) || DEFAULT_TITLE;
-  const recordRequested = $("#pulseLiveRecord")?.checked === true;
+  const rehearsal = $("#pulseLiveRehearsal")?.checked === true;
+  // Rehearsal is backstage-only preview: nothing is broadcast, posted, or saved.
+  const recordRequested = !rehearsal && $("#pulseLiveRecord")?.checked === true;
   // Use existing Stream Video only. No optional Meta/Google relays in this pilot.
   const destination = "pulse";
   // Never silently start another destination when Google was chosen; move
@@ -786,7 +788,7 @@ async function onStart() {
     // Browser-side LiveBeats attaches only to this existing Stream call.
     // Failure must never block ordinary camera/microphone broadcasting.
     if (!screenOnly) {
-      try { state.liveBeatsCleanup = await setupLiveBeats(state.call); }
+      try { state.liveBeatsCleanup = await (await import("./studios-live.mjs")).setupLiveBeats(state.call); }
       catch { state.liveBeatsCleanup = null; }
     }
     state.screenOnly = screenOnly; state.screenReady = !screenOnly;
@@ -839,6 +841,12 @@ async function onStart() {
 // picker is still mandatory. No camera/mic is enabled in Screen Only mode.
 async function onGoLive() {
   if (state.busy || !state.callId || state.mode !== "backstage") return;
+  // Rehearsal stays backstage-only: never call go-live while it is on.
+  if ($("#pulseLiveRehearsal")?.checked === true) {
+    setStatus("Rehearsal — backstage preview only. Nothing is broadcast, posted, or saved.");
+    document.dispatchEvent(new CustomEvent("pulse:toast", { detail: { message: "Rehearsal on — backstage preview only" } }));
+    return;
+  }
   if (!state.screenOnly && state.call?.camera.state.status !== "enabled" && state.call?.microphone.state.status !== "enabled") { showError("Turn on at least one device before broadcasting, or end and choose screen sharing."); return; }
   if (state.liveBeatsCleanup?.hasMusic && state.call?.microphone.state.status !== "enabled") { showError("Turn on your microphone to send selected LiveBeats music to viewers."); return; }
   // Begin audio in the Go Live gesture (mobile browsers block late autoplay).

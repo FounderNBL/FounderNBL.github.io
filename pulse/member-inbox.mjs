@@ -18,6 +18,17 @@ export function showPulseMemberThread(id){
 }
 // Avatar initial from the real handle only: no photos are invented.
 const initial=label=>(String(label||"").replace(/^@/,"").trim().charAt(0)||"?").toUpperCase();
+// Day divider label for a message timestamp: Today, Yesterday, or the date.
+const dayLabel=value=>{
+ const time=Date.parse(String(value||""));
+ if(!Number.isFinite(time))return "";
+ const day=new Date(time),now=new Date();
+ const start=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+ const diff=Math.round((start(now)-start(day))/86400000);
+ if(diff===0)return "Today";
+ if(diff===1)return "Yesterday";
+ return day.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+};
 export function mountMemberInbox(invoke,getActor=()=>null){
  const panel=document.querySelector("#pulseMemberInbox");
  const nav=document.querySelector("#pulseMemberInboxNav");
@@ -33,9 +44,16 @@ export function mountMemberInbox(invoke,getActor=()=>null){
  const send=compose.querySelector("button[type=submit]");
  const reload=panel.querySelector("#pulseMemberRefresh");
  const back=panel.querySelector("#pulseMemberBack");
+ const chatAvatar=panel.querySelector("#pulseMemberChatAvatar");
+ const windowBar=panel.querySelector("#pulseMemberWindowBar");
+ const hint=panel.querySelector("#pulseMemberComposerHint");
+ const detailProfile=panel.querySelector("#pulseMemberDetailProfile");
+ const detailAvatar=panel.querySelector("#pulseMemberDetailAvatar");
+ const detailName=panel.querySelector("#pulseMemberDetailName");
+ const detailHandle=panel.querySelector("#pulseMemberDetailHandle");
  let current=null,threads=[],loading=false,sending=false,readVersion=0;
  const deleting=new Set(),removed=new Set();
- const say=text=>{status.textContent=String(text);};
+ const say=text=>{status.textContent=String(text);if(hint)hint.textContent="";};
  const service=body=>invoke(body);
  async function readThread(id){
   if(!/^[0-9a-f-]{36}$/i.test(id))return;
@@ -44,14 +62,23 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   if(current!==active||panel.hidden||getActor()!==actor||version!==readVersion)return;
   transcript.replaceChildren();
   if(!Array.isArray(data.messages)||!data.messages.length)transcript.append(node("p","social-meta","No messages yet."));
+  // The open thread's peer, from the loaded thread list, drives the chat
+  // header name/avatar and the details-rail profile. No handle is invented.
+  const peer=threads.find(t=>t.id===active);
+  const peerLabel=peer?(peer.contactNickname||peer.peer?.handle||"NBL member"):"NBL member";
+  let lastDay="";
   for(const m of data.messages||[]){
    const label=m.sender?.handle?"@"+m.sender.handle:"NBL member";
+   const outgoing=Boolean(actor&&m.sender?.userId===actor);
+   const day=dayLabel(m.createdAt);
+   if(day&&day!==lastDay){transcript.append(node("div","pulse-day-divider",day));lastDay=day;}
    // The signed-in resident's own messages are the outgoing bubbles, so
    // they take the panel's network color (Pulse orange here).
-   const box=node("article","pulse-ig-message"+(actor&&m.sender?.userId===actor?" pulse-ig-outgoing":""));
+   const box=node("article","pulse-ig-message"+(outgoing?" pulse-ig-outgoing":""));
    const time=m.createdAt&&Number.isFinite(Date.parse(m.createdAt))?new Date(m.createdAt).toLocaleString():"";
    const deleted=m.deleted||removed.has(actor+":"+m.id);
-   box.append(node("strong",null,label),node("small","social-meta",time),node("p",null,deleted?"[Message removed]":String(m.body||"")));
+   const body=node("div","pulse-ig-message-body");
+   body.append(node("strong",null,label),node("small","social-meta",time),node("p",null,deleted?"[Message removed]":String(m.body||"")));
    // Only expose a delete action for the signed-in message sender; server
    // independently verifies the caller and never trusts this browser check.
    if(actor&&m.sender?.userId===actor&&!deleted&&/^[0-9a-f-]{36}$/i.test(String(m.id||""))){
@@ -75,17 +102,32 @@ export function mountMemberInbox(invoke,getActor=()=>null){
       if(getActor()===actor&&current===active)say("Message not removed: "+String(e.message||"Unavailable").slice(0,120));
      }finally{deleting.delete(m.id);button.disabled=false;}
     });
-    box.append(button);
+    body.append(button);
    }
+   // Incoming bubbles carry the sender's real-handle initial.
+   if(!outgoing){
+    const avatar=node("span","pulse-net-avatar pulse-ig-message-avatar",initial(m.sender?.handle||"NBL member"));
+    avatar.dataset.provider="pulse";avatar.setAttribute("aria-hidden","true");
+    box.append(avatar,body);
+   }else box.append(body);
    transcript.append(box);
   }
-  compose.hidden=false;heading.textContent="Pulse Connect · Private conversation";
+  compose.hidden=false;heading.textContent="@"+peerLabel;
+  if(chatAvatar)chatAvatar.textContent=initial(peerLabel);
+  if(detailProfile){
+   detailProfile.hidden=false;
+   if(detailAvatar)detailAvatar.textContent=initial(peerLabel);
+   if(detailName)detailName.textContent="@"+peerLabel;
+   if(detailHandle)detailHandle.textContent="NBL member";
+  }
+  // Pulse threads have no reply window: say so in the bar above the thread.
+  if(windowBar){windowBar.hidden=true;windowBar.textContent="";}
   // Mark the open conversation in the list so it tints in the network
   // color. The thread pane itself is shown by the click/open path, never
   // by a background poll re-read, so Back on a phone stays Back.
   for(const item of list.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===active));
   transcript.scrollTop=transcript.scrollHeight;
-  say("Pulse Connect conversation open. Messages stay within NBL.");
+  say("");
  }
  async function loadThreads(){
   if(loading||panel.hidden)return;
@@ -94,7 +136,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    const result=await service({action:"list_threads"});
    threads=(Array.isArray(result.threads)?result.threads:[]).filter(t=>t.thread_type==="direct");
    list.replaceChildren();
-   if(!threads.length)list.append(node("p","social-meta","No conversations yet. Enter an NBL username to start one."));
+   if(!threads.length)list.append(node("p","social-meta","No conversations yet."));
    for(const t of threads){
     const label=t.contactNickname||t.peer?.handle||"NBL member";
     const button=node("button","btn small pulse-ig-conversation");
@@ -112,7 +154,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
     list.append(button);
    }
    if(current&&threads.some(t=>t.id===current))await readThread(current);
-   else if(!current)say("Choose a conversation or enter a member's NBL username.");
+   else if(!current)say("");
   }catch(e){say("NBL messages: "+String(e.message||"Unavailable").slice(0,120));}
   finally{loading=false;}
  }
@@ -126,6 +168,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
     const result=await service({action:"direct",handle:handle.replace(/^@/,"")});
     await loadThreads();
     await readThread(String(result.threadId));
+    panel.classList.remove("pulse-new-message");
     panel.classList.add("pulse-show-thread");
    }catch(e){say("Cannot open this member: "+String(e.message||"Unavailable").slice(0,120));}
   }else await loadThreads();
@@ -147,10 +190,12 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   try{
    await service({action:"send",threadId:current,message:message.slice(0,8000)});
    input.value="";await readThread(current);await loadThreads();
-   say("Pulse Connect message sent.");
+   say("");
   }catch(error){say("Message not sent: "+String(error.message||"Unavailable").slice(0,120));}
   finally{sending=false;send.disabled=false;}
  });
+ // Enter sends; Shift+Enter keeps a newline in the multi-line composer.
+ input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();compose.requestSubmit();}});
  const timer=window.setInterval(()=>{
   if(!panel.isConnected){clearInterval(timer);return;}
   if(!panel.hidden&&document.visibilityState==="visible"&&!sending&&!loading)void loadThreads();

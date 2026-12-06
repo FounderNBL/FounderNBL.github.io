@@ -190,7 +190,7 @@ forbidText(books,"amazon.com/People-Zoo-Jamel-Hawkins-ebook","People Zoo digital
 forbidText(books,'<div class="store-cover">', "Oversized duplicate decorative book-cover panels returned to Books.");
 
 
-for(const value of ['$4.99 / 7 days','$20/month','$40/month','$100/month','$9.99/month','$9.99 one-time','+500 successful replies','$29.99 one-time','$34.99 one-time','$54.99 one-time','$184.99 one-time','$449.99 one-time','$14.99/month']){
+for(const value of ['$4.99 / 7 days','$24.99/month','$40/month','$100/month','$9.99/month','$9.99 one-time','+500 successful replies','$29.99 one-time','$34.99 one-time','$54.99 one-time','$184.99 one-time','$449.99 one-time','$14.99/month']){
   requireText(plans,value,`Canonical locked plan value is missing: ${value}`);
 }
 const planFields=["beans.price","nblPlus.price","nblUsage.price","fullNbluDiy.price","beans.replies","beans.renewal","beansUniversity.price","foundationStudentContinuation.price","foundationUniversity.price","getMore.price","getMore.replies","foundationProgram.price","foundationProgram.renewal","guidedFoundation.price","fullNblu.price","nbluContinuation.price"].map(dataNblPlanValue=>({dataset:{nblPlanValue:dataNblPlanValue},textContent:""}));
@@ -206,7 +206,7 @@ for(const field of planFields){
 requireText(header,"NBL_PRODUCT_PLANS.getMore.expiry","Drawer does not use the canonical non-expiring reply-balance wording.");
 requireText(header,"NBL_PRODUCT_PLANS.foundationProgram.price","Public search does not use the canonical Foundation Program price.");
 requireText(terms,"Beans Starter costs $4.99 for seven days","Terms must describe the Starter price.");
-requireText(terms,"NBL Basic costs $20/month","Terms must describe NBL Basic.");
+requireText(terms,"NBL Basic costs $24.99/month","Terms must describe NBL Basic.");
 requireText(terms,"NBL Plus costs $40/month","Terms must describe NBL Plus.");
 requireText(terms,"Deluxe costs $100/month","Terms must describe Founder’s Deluxe.");
 requireText(terms,"University is under construction","Terms must preserve the University closed state.");
