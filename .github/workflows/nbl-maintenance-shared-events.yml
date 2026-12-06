@@ -1,6 +1,6 @@
 name: NBL Maintenance Department — shared event source inspection
 
-# One central, versioned tool for active Beans/Pulse and legacy Messenger compatibility.
+# One central, versioned tool for active website/Beans/Pulse and legacy Messenger compatibility.
 # The caller repository supplies only an enum; NO secrets, paid model, data
 # access, deployment or write permission is available to this workflow.
 on:
@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$NBL_COMPONENT:$NBL_REPO" in
-            beans:FounderNBL/Beans|pulse:FounderNBL/Pulse|messenger:FounderNBL/NBL-Messenger)
+            website:FounderNBL/FounderNBL.github.io|beans:FounderNBL/Beans|pulse:FounderNBL/Pulse|messenger:FounderNBL/NBL-Messenger)
               echo "Authorized NBL event: $NBL_COMPONENT in $NBL_REPO";;
             *)
               echo "::error::NBL Maintenance Department rejected an unapproved component/repository pair"
@@ -55,6 +55,13 @@ jobs:
         run: |
           set -euo pipefail
           case "$NBL_COMPONENT" in
+            website)
+              node --check messenger/social-v1.mjs
+              node --check pulse/unified-inbox.mjs
+              node --check pulse/instagram-inbox.mjs
+              node scripts/check-nbl-social-v1.mjs
+              node --test scripts/check-pulse-unified-inbox.test.mjs
+              ;;
             beans)
               # Five-cue Walking With the Person source, existing personality
               # assertions, 2500 canonical/vendor parity, Other You separation.
