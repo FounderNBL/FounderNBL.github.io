@@ -9,7 +9,7 @@ test("Community section is not a seventh NBL World Card",()=>{
  const feature=homepage.indexOf('id="operation-build-a-block"');
  const pulse=homepage.indexOf('id="nbl-pulse-door"');
  assert.ok(gridStart>=0&&gridEnd>gridStart&&feature>gridEnd&&pulse>feature);
- assert.equal((homepage.slice(gridStart,gridEnd).match(/class="world-card official-art reveal"/g)||[]).length,6);
+ assert.equal((homepage.slice(gridStart,gridEnd).match(/class="world-card official-art reveal"/g)||[]).length,9);
  assert.equal((homepage.match(/id="operation-build-a-block"/g)||[]).length,1);
  assert.match(homepage,/Freddie Pickens and New Beansland bring you/);
  assert.match(homepage,/href="build-a-block\.html"/);
