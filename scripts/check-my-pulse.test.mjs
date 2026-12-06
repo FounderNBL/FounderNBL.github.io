@@ -56,6 +56,8 @@ test("No duplicate IDs and existing Pulse transport controls untouched",()=>{
   for(const id of ["postForm","postText","postMedia","pulseLiveGoLive","pulseLiveEnd","feedItems","pulseStudiosDialog","pulseComposerSheet"]){
     assert.ok(ids.includes(id),"Original Pulse feature missing: "+id);
   }
-  assert.match(html,/my-pulse\.mjs\?v=20261201-private-hq-v1/);
-  assert.match(html,/my-pulse\.css\?v=20261201-private-hq-v1/);
+  assert.match(html,/my-pulse\.mjs\?v=20261205-mobile-exact-v1/);
+  assert.match(html,/my-pulse\.css\?v=20261205-mobile-exact-v1/);
 });
+
+test("Approved My Pulse layout uses live state rather than prototype simulations",()=>{assert.match(html,/id="mpx-view-home"/);assert.match(html,/class="tabbar"/);assert.match(html,/data-my-pulse-connection="instagram"/);assert.match(hq,/mirrorStatuses\(results,Date\.now\(\)\)/);assert.match(hq,/statusMount\.refresh\(\)/);assert.match(hq,/filterInbox\(/);assert.doesNotMatch(html,/data-acct="(?:ig|fb|tt|gm|studios)"/);assert.doesNotMatch(hq,/var CONN\s*=|beansState\s*=/);assert.match(css,/#myPulseView \.tabbar/);});
