@@ -437,3 +437,6 @@ if(sharedBeat){
 
 }
 void initializeIncomingShare().catch(error=>console.warn("Pulse incoming share unavailable",error));
+
+// Open the existing authenticated composer from the standalone visual shell.
+if(new URLSearchParams(location.search).get("compose")==="1"){const app=document.querySelector("#socialApp");const openWhenReady=()=>{if(!app||app.hidden)return false;openComposer();return true;};if(!openWhenReady()&&app){const observer=new MutationObserver(()=>{if(openWhenReady())observer.disconnect();});observer.observe(app,{attributes:true,attributeFilter:["hidden"]});}}
