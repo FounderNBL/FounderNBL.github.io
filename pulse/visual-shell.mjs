@@ -12,9 +12,9 @@ if(page==="pulse"){
  for(const id of ["createBtnTop","createBtnMobile"])bind(id,create);
  for(const id of ["composerOpen","quickPhoto","coPost"])bind(id,()=>go(runtime+"&compose=1"));
  for(const id of ["quickLive","goLiveBtn","coLive"])bind(id,()=>go(runtime+"&view=live"));
- for(const id of ["quickReel","coReel","coStory"])bind(id,()=>go("/studio/"));
+ for(const id of ["quickReel","coReel"])bind(id,()=>go("/studio/"));
  qa("[data-close]").forEach(e=>e.addEventListener("click",()=>q("#createSheet")?.classList.remove("open")));
- qa("[data-toast]").forEach(e=>e.addEventListener("click",()=>go(e.textContent.includes("profile")?"/account.html":my)));
+ qa("[data-toast]").forEach(e=>e.addEventListener("click",()=>go(e.textContent.toLowerCase().includes("profile")?"/account.html":my)));
  q("#searchInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")go(runtime);});
  const theme=localStorage.getItem("pulse-appearance")||"auto";
  document.documentElement.dataset.theme=theme;
@@ -27,3 +27,7 @@ if(page==="my"){
  qa(".chip[data-filter]").forEach(e=>e.addEventListener("click",()=>filter(e.dataset.filter)));
  qa("[data-tool]").forEach(e=>e.addEventListener("click",()=>go(e.textContent.includes("Live")?runtime+"&view=live":e.textContent.includes("Image")?"/still.html":e.textContent.includes("Beat")?runtime+"&compose=1":"/studio/")));
 }
+
+// Unwired actions must not masquerade as working controls.
+for(const id of ["attachBtn","emojiBtn","micBtn","sendBtn","coStory"]){const control=q("#"+id);if(control)control.disabled=true;}
+const story=q("#coStory .co-sub");if(story)story.textContent="Unavailable here";
