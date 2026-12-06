@@ -19,7 +19,8 @@ test.describe("New Beansland web app browser smoke", () => {
     await expect(page.locator('.world-card[href="studios.html"]')).toBeVisible();
     await expect(page.locator('.world-card[href="games.html"]')).toHaveCount(0);
     await expect(page.locator('.world-card[href="clothing.html"]')).toBeVisible();
-    await expect(page.locator('.world-grid .world-card')).toHaveCount(8);
+    await expect(page.locator('.world-card[href="kids-learn.html"]')).toBeVisible();
+    await expect(page.locator('.world-grid .world-card')).toHaveCount(9);
     await expect(page.locator('.world-grid .world-card').last()).toHaveAttribute('href','https://nblschool.com/');
   });
 
@@ -34,9 +35,10 @@ test.describe("New Beansland web app browser smoke", () => {
       ["studios.html","NBL_Studios.png"],
       ["about.html","About_NBLWorld_Card.png"],
       ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
+      ["kids-learn.html","NBL_Kidz_Worldcard.png"],
       ["https://nblschool.com/","NBL_University.png"]
     ];
-    await expect(page.locator(".world-card.official-art")).toHaveCount(8);
+    await expect(page.locator(".world-card.official-art")).toHaveCount(9);
     for(const [href,name] of cards) {
       const img=page.locator('.world-card.official-art[href="'+href+'"] .media img');
       await expect.poll(async()=>img.getAttribute("src")).toContain(name);
@@ -49,7 +51,7 @@ test.describe("New Beansland web app browser smoke", () => {
     const order=await page.locator(".world-grid .world-card").evaluateAll(nodes=>nodes.map(node=>node.getAttribute("href")));
     expect(order).toEqual(cards.map(([href])=>href));
 
-    // All eight cards must be visually even on both desktop and phone viewports,
+    // All nine cards must be visually even on both desktop and phone viewports,
     // using the approved artwork and identical 4:3 frames.
     const layout=await page.locator(".world-grid .world-card").evaluateAll(nodes=>nodes.map(card=>{
       // Layout size, excluding transient .reveal scale animations.
