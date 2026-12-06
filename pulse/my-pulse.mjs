@@ -43,9 +43,9 @@ function openStudio(mode){
   if(trigger){trigger.click();say(mode==="profile"?"Profile picture editor opened.":"Pulse Studios opened. Your edits stay under your control.");}
   else say("Pulse Studios is unavailable right now.");
 }
-function openInbox(){
+function openInbox(provider="pulse"){
   const native=$("#pulseUnifiedInboxNav");
-  if(native&&!native.hidden){native.click();say("Opening your existing private Pulse Connect inbox.");}
+  if(native&&!native.hidden){native.click();if(provider!=="pulse")document.querySelector(`#pulseUnifiedInbox [data-pulse-inbox="${provider}"]`)?.click();say("Opening your existing private Pulse Connect inbox.");}
   else location.assign("/messenger/");
 }
 function openBeans(task){
@@ -70,17 +70,34 @@ function openBeans(task){
 const WORKSPACES=["home","inbox","create","beans","profile"];
 function selectWorkspace(name){
   if(!WORKSPACES.includes(name))name="home";
-  for(const button of dashboard.querySelectorAll("[data-my-pulse-tab]")){
+  for(const button of dashboard.querySelectorAll(".rail-btn[data-my-pulse-tab],.tab-btn[data-my-pulse-tab]")){
     button.setAttribute("aria-selected",button.dataset.myPulseTab===name?"true":"false");
   }
   for(const panel of dashboard.querySelectorAll("[data-my-pulse-panel]")){
     panel.hidden=panel.dataset.myPulsePanel!==name;
+    panel.classList.toggle("active",!panel.hidden);
   }
 }
 // Live status results feed the Beans permission accounts: one switch group
 // per account the live check found connected (plus Pulse itself, the
 // resident's own account). A provider the live check could not verify
 // never gets a switch group — no switch may imply access that was not read.
+const CONNECTION_LABELS={checking:"Checking…",connected:"Connected",not_connected:"Not connected",unknown:"Unknown"};
+function mirrorStatuses(results=[],checkedAt=null){
+  for(const node of dashboard.querySelectorAll("[data-my-pulse-connection]")){
+    const entry=results.find(r=>r.platform===node.dataset.myPulseConnection);
+    const state=entry?.state||"checking";
+    node.textContent=CONNECTION_LABELS[state]||"Unknown";
+    node.className="status "+(state==="connected"?"st-ok":state==="unknown"?"st-warn":"st-off");
+    node.title=entry?.note||"Checking current connection";
+  }
+  for(const node of dashboard.querySelectorAll("[data-my-pulse-checked]"))node.textContent=checkedAt?new Date(checkedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"Checking…";
+}
+function filterInbox(provider="all"){
+  const list=$("#myPulseInboxList");if(!list)return;
+  for(const row of list.querySelectorAll("[data-my-pulse-platform]"))row.hidden=provider!=="all"&&row.dataset.myPulsePlatform!==provider;
+  for(const chip of dashboard.querySelectorAll(".chip[data-my-pulse-filter]"))chip.setAttribute("aria-pressed",String(chip.dataset.myPulseFilter===provider));
+}
 let lastStatusResults=[];
 let statusMount=null,beansMount=null,draftsMount=null,mounted=false;
 function statusAccounts(){
@@ -92,10 +109,12 @@ function statusAccounts(){
   return accounts;
 }
 function mountIntegration(){
-  if(mounted||!dashboard)return;
+  if(!dashboard||$("#socialApp")?.hidden)return;
+  if(mounted){mirrorStatuses();void statusMount.refresh();void draftsMount.refresh();return;}
   mounted=true;
   statusMount=mountMyPulseStatus({onChecked:results=>{
     lastStatusResults=results;
+    mirrorStatuses(results,Date.now());
     if(beansMount)void beansMount.refresh();
   }});
   beansMount=mountBeansPermissions({getAccounts:statusAccounts});
@@ -106,8 +125,13 @@ function mountIntegration(){
 }
 if(dashboard){
   dashboard.addEventListener("click",event=>{
+    const recheck=event.target.closest("[data-my-pulse-recheck]");
+    if(recheck){if(!$("#socialApp")?.hidden){mirrorStatuses();void statusMount?.refresh();}return;}
+    const provider=event.target.closest("[data-my-pulse-inbox]");
+    if(provider){if($("#socialApp")?.hidden)return;const p=provider.dataset.myPulseInbox;if(p==="gmail")location.assign("/messenger/#gmail");else openInbox(p);return;}
+    const chip=event.target.closest(".chip[data-my-pulse-filter]");if(chip){filterInbox(chip.dataset.myPulseFilter);return;}
     const tab=event.target.closest("[data-my-pulse-tab]");
-    if(tab&&dashboard.contains(tab)){selectWorkspace(tab.dataset.myPulseTab);return;}
+    if(tab&&dashboard.contains(tab)){selectWorkspace(tab.dataset.myPulseTab);if(tab.dataset.myPulseTab==="inbox")filterInbox(tab.dataset.myPulseFilter||"all");return;}
     const button=event.target.closest("[data-my-pulse-action],[data-my-pulse-beans]");
     if(!button||!dashboard.contains(button))return;
     if($("#socialApp")?.hidden){say("Sign in to NBL before using your private dashboard.");return;}
@@ -125,10 +149,12 @@ if(dashboard){
     if(event.detail?.view==="mypulse"){syncIdentity();mountIntegration();}
   });
   for(const el of [$("#identity"),$("#identityHandle"),$("#identityAvatar"),$("#socialApp")]){
-    if(el)new MutationObserver(syncIdentity).observe(el,{
+    if(el)new MutationObserver(()=>{syncIdentity();if(el.id==="socialApp"&&!el.hidden&&!dashboard.hidden)mountIntegration();}).observe(el,{
       attributes:true,attributeFilter:["hidden","src"],childList:true,characterData:true,subtree:el.id==="identityHandle"
     });
   }
   selectWorkspace("home");
+  const greet=$("#myPulseGreeting");if(greet){const hour=new Date().getHours();greet.textContent=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";}
   syncIdentity();
+  if(!dashboard.hidden&&!$("#socialApp")?.hidden)mountIntegration();
 }

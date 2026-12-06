@@ -1,5 +1,6 @@
-/* NBL Pulse — Meta-style redesign (2026-11-22).
-   Light-first theme. Dark keeps the existing dark-purple palette.
+/* NBL Pulse — Meta-style redesign (2026-11-22), exact prototype tokens
+   (2026-12-05, approved prototype ~/workspace/ts-spaces/pulse-redesign):
+   blue accent #0866ff in both themes, neutral dark grey palette.
    Appearance is chosen in Menu (Auto / Light / Dark) and stored as
    `pulse-appearance` in localStorage; the <html data-theme> attribute
    is set by a tiny inline script in <head> before first paint.
@@ -10,66 +11,80 @@
 html[data-theme="light"] {
   --pulse-bg: #f0f2f5;
   --pulse-surface: #ffffff;
-  --pulse-surface-2: #f5f3f7;
-  --pulse-text: #1c1e21;
+  --pulse-surface-2: #f0f2f5;
+  --pulse-text: #050505;
   --pulse-muted: #65676b;
-  --pulse-border: #ddd6e4;
-  --pulse-accent: #7b24d9;
-  --pulse-accent-2: #982fe7;
+  --pulse-border: #e4e6eb;
+  --pulse-accent: #0866ff;
+  --pulse-accent-2: #0757d6;
+  --pulse-accent-soft: rgba(8, 102, 255, .10);
   --pulse-accent-text: #ffffff;
-  --pulse-topbar-bg: #ffffff;
+  --pulse-topbar-bg: rgba(255, 255, 255, .92);
   --pulse-input-bg: #f0f2f5;
-  --pulse-input-text: #1c1e21;
-  --pulse-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  --pulse-input-text: #050505;
+  --pulse-shadow: 0 1px 2px rgba(0, 0, 0, .10);
   --pulse-shadow-2: 0 12px 32px rgba(0, 0, 0, .22);
-  --pulse-danger: #d92d20;
-  --pulse-focus: #7b24d9;
+  --pulse-danger: #f02849;
+  --pulse-green: #31a24c;
+  --pulse-focus: #0866ff;
+  --pulse-radius: 12px;
   color-scheme: light;
 }
 
 html[data-theme="dark"] {
-  --pulse-bg: #090713;
-  --pulse-surface: #140e21;
-  --pulse-surface-2: #20142f;
-  --pulse-text: #f6ecff;
-  --pulse-muted: #baa9cc;
-  --pulse-border: #45295d;
-  --pulse-accent: #ae63fa;
-  --pulse-accent-2: #982fe7;
+  --pulse-bg: #18191a;
+  --pulse-surface: #242526;
+  --pulse-surface-2: #3a3b3c;
+  --pulse-text: #e4e6eb;
+  --pulse-muted: #b0b3b8;
+  --pulse-border: #3e4042;
+  --pulse-accent: #0866ff;
+  --pulse-accent-2: #0757d6;
+  --pulse-accent-soft: rgba(8, 102, 255, .18);
   --pulse-accent-text: #ffffff;
-  --pulse-topbar-bg: #0d0919;
-  --pulse-input-bg: #20142f;
-  --pulse-input-text: #ffffff;
-  --pulse-shadow: 0 1px 2px rgba(0, 0, 0, .5);
-  --pulse-shadow-2: 0 12px 44px rgba(0, 0, 0, .6);
-  --pulse-danger: #ff617c;
-  --pulse-focus: #deb4ff;
+  --pulse-topbar-bg: rgba(36, 37, 38, .92);
+  --pulse-input-bg: #3a3b3c;
+  --pulse-input-text: #e4e6eb;
+  --pulse-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --pulse-shadow-2: 0 12px 32px rgba(0, 0, 0, .55);
+  --pulse-danger: #f02849;
+  --pulse-green: #31a24c;
+  --pulse-focus: #0866ff;
+  --pulse-radius: 12px;
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-theme="auto"] {
-    --pulse-bg: #090713;
-    --pulse-surface: #140e21;
-    --pulse-surface-2: #20142f;
-    --pulse-text: #f6ecff;
-    --pulse-muted: #baa9cc;
-    --pulse-border: #45295d;
-    --pulse-accent: #ae63fa;
-    --pulse-accent-2: #982fe7;
+    --pulse-bg: #18191a;
+    --pulse-surface: #242526;
+    --pulse-surface-2: #3a3b3c;
+    --pulse-text: #e4e6eb;
+    --pulse-muted: #b0b3b8;
+    --pulse-border: #3e4042;
+    --pulse-accent: #0866ff;
+    --pulse-accent-2: #0757d6;
+    --pulse-accent-soft: rgba(8, 102, 255, .18);
     --pulse-accent-text: #ffffff;
-    --pulse-topbar-bg: #0d0919;
-    --pulse-input-bg: #20142f;
-    --pulse-input-text: #ffffff;
-    --pulse-shadow: 0 1px 2px rgba(0, 0, 0, .5);
-    --pulse-shadow-2: 0 12px 44px rgba(0, 0, 0, .6);
-    --pulse-danger: #ff617c;
-    --pulse-focus: #deb4ff;
+    --pulse-topbar-bg: rgba(36, 37, 38, .92);
+    --pulse-input-bg: #3a3b3c;
+    --pulse-input-text: #e4e6eb;
+    --pulse-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    --pulse-shadow-2: 0 12px 32px rgba(0, 0, 0, .55);
+    --pulse-danger: #f02849;
+    --pulse-green: #31a24c;
+    --pulse-focus: #0866ff;
+    --pulse-radius: 12px;
     color-scheme: dark;
   }
 }
 
 /* --- Base: light-first surfaces over the existing dark inline rules --- */
+body.pulse-body {
+  padding-top: 56px; /* fixed 56px topbar, prototype */
+  font-size: 15px;
+  line-height: 1.4;
+}
 html[data-theme="light"] .pulse-body,
 html[data-theme="auto"] .pulse-body {
   background: var(--pulse-bg);
@@ -91,25 +106,52 @@ html[data-theme="dark"] .pulse-body {
   overflow: hidden; white-space: nowrap;
 }
 
-/* --- Top bar --- */
+/* --- Top bar: fixed 56px, translucent + blur, centred icon nav (prototype) --- */
 .pulse-topbar {
-  display: grid;
-  grid-template-columns: auto minmax(140px, 320px) auto auto;
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 56px;
+  z-index: 60;
+  display: flex;
   align-items: center;
-  gap: 8px 16px;
-  padding: 8px max(16px, calc((100vw - 1280px) / 2));
+  gap: 8px;
+  padding: 0 16px;
   background: var(--pulse-topbar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--pulse-border);
-  box-shadow: var(--pulse-shadow);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
 }
 .pulse-topbar > a.pulse-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -.5px;
   color: var(--pulse-text);
+  text-decoration: none;
 }
-.pulse-topbar > a.pulse-brand img { border-radius: 50%; }
+.pulse-topbar > a.pulse-brand img { border-radius: 50%; width: 38px; height: 38px; }
 .pulse-topbar > a.pulse-brand strong { color: var(--pulse-accent); }
+.pulse-topbar > a.pulse-brand .pulse-company-wordmark { font-size: 1.05rem; }
+.pulse-topbar > a.pulse-brand .pulse-company-wordmark small {
+  display: block;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: var(--pulse-muted);
+}
+.pulse-search {
+  display: flex;
+  align-items: center;
+  width: 240px;
+  flex: none;
+}
 .pulse-search input {
   width: 100%;
+  height: 40px;
   border: 0;
   border-radius: 999px;
   background: var(--pulse-input-bg);
@@ -120,50 +162,85 @@ html[data-theme="dark"] .pulse-body {
 }
 .pulse-search input::placeholder { color: var(--pulse-muted); }
 #pulseSearchToggle { display: none; }
+/* Centred icon nav: absolute centre, icon-only 104px buttons, blue underline. */
 .pulse-tabs {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   gap: 4px;
   justify-content: center;
 }
 .pulse-tabs button {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 76px;
-  padding: 8px 10px 6px;
+  justify-content: center;
+  width: 104px;
+  height: 52px;
   border: 0;
   border-bottom: 3px solid transparent;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px;
   background: transparent;
   color: var(--pulse-muted);
   font: inherit;
-  font-size: .78rem;
-  font-weight: 700;
   cursor: pointer;
+  position: relative;
+}
+.pulse-tabs button svg { width: 26px; height: 26px; }
+/* Labels stay in the accessibility tree; the centred nav is icon-only. */
+.pulse-tabs button span {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip: rect(0 0 0 0); clip-path: inset(50%);
+  overflow: hidden; white-space: nowrap;
 }
 .pulse-tabs button:hover { background: var(--pulse-surface-2); }
 .pulse-tabs button[aria-current="page"] {
   color: var(--pulse-accent);
   border-bottom-color: var(--pulse-accent);
 }
+.pulse-tabs button[aria-current="page"]:hover { background: transparent; }
 .pulse-top-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+  margin-left: auto;
 }
+/* Round 40px action buttons (Create, Explore, bell, messages); My Pulse stays a pill. */
 .pulse-create-btn {
   border: 0;
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--pulse-accent);
   color: var(--pulse-accent-text);
   font: inherit;
+  font-size: 0;
   font-weight: 800;
-  padding: 9px 16px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
   cursor: pointer;
+  flex: none;
 }
+.pulse-create-btn span[aria-hidden="true"] { font-size: 1.3rem; line-height: 1; }
 .pulse-create-btn:hover { background: var(--pulse-accent-2); }
-.pulse-top-actions > button:not(.pulse-create-btn) {
+#pulseMyPulseTop {
+  border: 0;
+  border-radius: 999px;
+  background: var(--pulse-input-bg);
+  color: var(--pulse-text);
+  font: inherit;
+  font-weight: 700;
+  font-size: .85rem;
+  padding: 9px 14px;
+  cursor: pointer;
+  flex: none;
+  white-space: nowrap;
+}
+#pulseMyPulseTop:hover { background: var(--pulse-surface-2); }
+.pulse-top-actions > button:not(.pulse-create-btn):not(#pulseMyPulseTop) {
   position: relative;
   display: grid;
   place-items: center;
@@ -173,26 +250,47 @@ html[data-theme="dark"] .pulse-body {
   background: var(--pulse-input-bg);
   color: var(--pulse-text);
   cursor: pointer;
+  flex: none;
 }
-.pulse-top-actions > button:not(.pulse-create-btn):hover { background: var(--pulse-surface-2); }
+.pulse-top-actions > button:not(.pulse-create-btn):not(#pulseMyPulseTop):hover { background: var(--pulse-surface-2); }
 #pulseMenuTop { padding: 0; overflow: hidden; }
 #pulseMenuTop img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.pulse-badge {
+/* Me-chip chevron, prototype style. */
+#pulseMenuTop::after {
+  content: "⌄";
   position: absolute;
-  top: -2px; right: -2px;
-  min-width: 18px; height: 18px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: #e5484d;
-  color: #fff;
-  font-size: .68rem;
-  font-weight: 900;
-  line-height: 18px;
+  right: -2px;
+  bottom: -2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--pulse-input-bg);
+  border: 1.5px solid var(--pulse-surface);
+  color: var(--pulse-text);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
   text-align: center;
 }
+.pulse-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  min-width: 19px; height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--pulse-danger);
+  color: #fff;
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 19px;
+  text-align: center;
+  border: 2px solid var(--pulse-surface);
+}
+/* Badges ship hidden: no real unread source exists in the fetched modules,
+   so no count is ever invented (contract test asserts both stay hidden). */
 
-/* --- Shell + grid --- */
-.pulse-shell { max-width: 1280px; }
+/* --- Shell + grid: 300px rail / 680px centre / 340px rail, max 1460, gap 28 (prototype) --- */
+.pulse-shell { max-width: 1460px; }
 .pulse-shell .preview-bar {
   border-color: var(--pulse-border);
   background: var(--pulse-surface);
@@ -204,37 +302,115 @@ html[data-theme="dark"] .pulse-body {
   margin: 12px 2px 0;
 }
 .pulse-grid {
-  grid-template-columns: 240px minmax(0, 1fr) 320px;
-  gap: 20px;
+  grid-template-columns: 300px minmax(0, 1fr) 340px;
+  gap: 28px;
 }
-.pulse-sidebar,
+/* Right-rail cards and the stories strip keep the card surface. The left
+   rail is a plain prototype rail: no card, items sit on the page. */
 .pulse-rail section,
 .pulse-stories {
   border: 1px solid var(--pulse-border);
   background: var(--pulse-surface);
   box-shadow: var(--pulse-shadow);
 }
-.pulse-sidebar { top: 76px; padding: 12px; }
-.pulse-sidebar h2 { color: var(--pulse-text); }
-.pulse-sidebar .social-tabs button {
+.pulse-rail section { border-radius: var(--pulse-radius); padding: 14px; }
+.pulse-sidebar {
+  position: sticky;
+  top: 74px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 4px 0 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.pulse-sidebar h2 { display: none; } /* the rail starts with the profile row, prototype */
+.pulse-sidebar .social-tabs { gap: 2px; }
+.pulse-sidebar .social-tabs button,
+.pulse-sidebar .social-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
   color: var(--pulse-text);
-  font-weight: 700;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
 }
-.pulse-sidebar .social-tabs button span[aria-hidden="true"] {
-  display: inline-block;
-  width: 24px;
-  text-align: center;
-  margin-right: 6px;
-}
-.pulse-sidebar .social-tabs button:hover { background: var(--pulse-surface-2); }
-.pulse-sidebar .social-tabs button[aria-current="page"] {
+/* 36px round icon chip, prototype .ric. */
+.pulse-sidebar .social-tabs button span[aria-hidden="true"],
+.pulse-sidebar .social-tabs a span[aria-hidden="true"] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   background: var(--pulse-surface-2);
+  color: var(--pulse-text);
+  margin-right: 0;
+  font-size: 1.05rem;
+}
+.pulse-sidebar .social-tabs button small,
+.pulse-sidebar .social-tabs a small {
+  color: var(--pulse-muted);
+  font-weight: 400;
+  font-size: .8rem;
+}
+.pulse-sidebar .social-tabs button:hover,
+.pulse-sidebar .social-tabs a:hover { background: var(--pulse-surface-2); }
+.pulse-sidebar .social-tabs button[aria-current="page"],
+.pulse-sidebar .social-tabs a[aria-current="page"] {
+  background: var(--pulse-accent-soft);
   color: var(--pulse-accent);
+}
+.pulse-sidebar .social-tabs button[aria-current="page"] span[aria-hidden="true"],
+.pulse-sidebar .social-tabs a[aria-current="page"] span[aria-hidden="true"] {
+  background: var(--pulse-accent);
+  color: #fff;
 }
 .pulse-sidebar .social-tabs button[aria-pressed="true"] { color: var(--pulse-text); }
 html[data-theme="dark"] .pulse-sidebar .social-tabs button[aria-pressed="true"],
 html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] { color: var(--pulse-text); }
-.pulse-main { display: grid; gap: 16px; align-content: start; }
+/* Prototype profile row at the top of the rail (real signed-in identity). */
+.pulse-rail-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--pulse-text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.pulse-rail-profile:hover { background: var(--pulse-surface-2); }
+.pulse-rail-profile img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.pulse-rail-profile .pulse-rail-profile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pulse-main { display: grid; gap: 16px; align-content: start; max-width: 680px; width: 100%; margin: 0 auto; min-width: 0; }
 .pulse-main .social-compose,
 .pulse-main .social-list {
   background: var(--pulse-surface);
@@ -302,13 +478,12 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
 .pulse-rail .pulse-connect-menu p { color: var(--pulse-muted); }
 .pulse-rail .pulse-connect-menu b { background: var(--pulse-accent); color: #fff; }
 
-/* --- Stories rail: horizontal strip; content is the honest placeholder --- */
-.pulse-stories {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  overflow-x: auto;
-  padding: 14px 16px;
+/* --- Stories: prototype 106x178 cards, fed by the real feed videos + destination links --- */
+body.pulse-body #socialApp .pulse-stories {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 2px 2px 10px;
 }
 .pulse-stories h2 {
   flex: none;
@@ -316,15 +491,114 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
   font-size: 1rem;
 }
 .pulse-stories p { margin: 0; }
+.pulse-highlights {
+  gap: 8px !important;
+  padding: 2px 2px 10px !important;
+  scrollbar-width: none;
+}
+.pulse-highlights::-webkit-scrollbar { display: none; }
+body.pulse-body .pulse-highlight {
+  position: relative;
+  flex: 0 0 106px;
+  width: 106px;
+  height: 178px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  background: var(--pulse-surface);
+  box-shadow: var(--pulse-shadow);
+  color: var(--pulse-text);
+  font-size: 12.5px;
+  text-align: left;
+  white-space: normal;
+}
+/* Destination links: glyph area on top (prototype create-story shape), label below. */
+body.pulse-body .pulse-highlight .pulse-highlight-circle {
+  flex: none;
+  width: 100%;
+  height: 128px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--pulse-surface-2);
+  color: var(--pulse-text);
+  font-size: 1.4rem;
+  animation: none;
+}
+body.pulse-body .pulse-highlight .pulse-highlight-circle img,
+body.pulse-body .pulse-highlight .pulse-highlight-circle video {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+body.pulse-body .pulse-highlight > span:last-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 0 6px 10px;
+  color: var(--pulse-text);
+  overflow: hidden;
+}
+/* Feed-video cards: the real thumbnail fills the card, name over a gradient. */
+body.pulse-body .pulse-story-video-highlight .pulse-highlight-circle {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+body.pulse-body .pulse-story-video-highlight .pulse-highlight-circle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 45%);
+}
+body.pulse-body .pulse-story-video-highlight .pulse-story-video-title {
+  position: absolute;
+  left: 10px;
+  right: 8px;
+  bottom: 9px;
+  z-index: 2;
+  max-width: none;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+body.pulse-body .pulse-story-video-highlight .pulse-story-video-play {
+  z-index: 2;
+}
+/* The live-design purple glow does not exist in the prototype: no glow. */
+body.pulse-body .pulse-highlight-circle { animation: none !important; }
+.pulse-story-caption { color: var(--pulse-muted); }
 
-/* --- Composer trigger + sheet --- */
+.pulse-rail { display: grid; gap: 16px; align-content: start; }
+body.pulse-body #socialApp .pulse-rail { position: sticky; top: 74px; }
+
+/* --- Composer trigger + sheet: native <dialog>, prototype bottom-sheet visual --- */
 .pulse-composer-trigger {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--pulse-border);
-  border-radius: 16px;
+  border-radius: var(--pulse-radius);
   background: var(--pulse-surface);
   box-shadow: var(--pulse-shadow);
 }
@@ -342,17 +616,35 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
 }
 #pulseComposerTriggerBtn:hover { background: var(--pulse-surface-2); }
 #pulseComposerSheet {
-  width: min(560px, calc(100vw - 32px));
-  border: 1px solid var(--pulse-border);
-  border-radius: 16px;
+  width: min(680px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 18px;
   background: var(--pulse-surface);
   color: var(--pulse-text);
-  padding: 16px;
-  box-shadow: var(--pulse-shadow-2);
+  padding: 0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .28);
+  animation: rise .25s ease-out;
 }
-#pulseComposerSheet::backdrop { background: rgba(0, 0, 0, .55); }
+#pulseComposerSheet::backdrop {
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(4px);
+}
+#pulseComposerSheet .pulse-composer-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 16px 20px 4px;
+}
+#pulseComposerSheet .pulse-composer-sheet-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
 #pulseComposerClose {
-  float: right;
+  position: absolute;
+  right: 14px;
+  top: 12px;
   width: 36px; height: 36px;
   border: 0;
   border-radius: 50%;
@@ -361,6 +653,7 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
   font: inherit;
   cursor: pointer;
 }
+#pulseComposerClose:hover { background: var(--pulse-surface-2); }
 #pulseComposerSheet .social-compose {
   border: 0;
   background: transparent;
@@ -454,6 +747,57 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
   color: var(--pulse-accent-text);
 }
 
+/* Menu: prototype profile card (real identity only — no stats: none sourced)
+   then a tile grid to the real views. */
+.pulse-menu-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 2px 14px;
+}
+.pulse-menu-profile img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.pulse-menu-profile .pulse-menu-profile-text { min-width: 0; }
+.pulse-menu-profile .pulse-menu-profile-text strong {
+  display: block;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.pulse-menu-profile .pulse-menu-profile-text span { color: var(--pulse-muted); font-size: .9rem; }
+.pulse-menu-profile .pulse-menu-profile-text a {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: .9rem;
+  font-weight: 700;
+}
+.pulse-menu-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pulse-menu-tiles button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--pulse-border);
+  border-radius: var(--pulse-radius);
+  background: var(--pulse-surface-2);
+  color: var(--pulse-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.pulse-menu-tiles button:hover { background: var(--pulse-input-bg); }
+.pulse-menu-tiles button span[aria-hidden="true"] { font-size: 1.15rem; }
+
 /* Live view: the existing #pulseLive block, restyled to the card. */
 #pulseLiveView .pulse-live {
   border-top: 0;
@@ -487,7 +831,126 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
 }
 #pulseLiveView .pulse-live-error { color: var(--pulse-danger); }
 
-/* Watch view: show only Beats that carry a video. */
+/* Live view: one-tap banner, Live now (mirrored from the real status),
+   Recent broadcasts (own-recordings lookup). No Upcoming list: no source. */
+.pulse-live-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border: 1px solid var(--pulse-border);
+  border-radius: var(--pulse-radius);
+  background: var(--pulse-surface-2);
+}
+.pulse-live-banner .pulse-live-banner-copy { flex: 1 1 200px; min-width: 0; }
+.pulse-live-banner .pulse-live-banner-copy strong { display: block; font-size: 1.05rem; }
+.pulse-live-banner .pulse-live-banner-copy span { color: var(--pulse-muted); font-size: .9rem; }
+.pulse-live-banner .pulse-live-go {
+  border: 0;
+  border-radius: 999px;
+  background: var(--pulse-danger);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  padding: 11px 20px;
+  cursor: pointer;
+}
+.pulse-live-banner .pulse-live-go:hover { filter: brightness(.92); }
+.pulse-live-section { border-top: 1px solid var(--pulse-border); padding-top: 14px; }
+.pulse-live-section h3 { margin: 0 0 10px; }
+.pulse-live-now-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--pulse-border);
+  border-radius: 10px;
+  background: var(--pulse-surface-2);
+}
+.pulse-live-now-dot {
+  flex: none;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--pulse-danger);
+}
+.pulse-live-now-row .pulse-live-now-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pulse-live-now-row .pulse-live-now-text small { display: block; color: var(--pulse-muted); }
+.pulse-live-empty { color: var(--pulse-muted); margin: 0; }
+.pulse-live-recent-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pulse-live-recent-actions button {
+  border: 1px solid var(--pulse-border);
+  border-radius: 999px;
+  background: var(--pulse-surface-2);
+  color: var(--pulse-text);
+  font: inherit;
+  font-weight: 700;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+.pulse-live-rehearsal-note {
+  padding: 10px 12px;
+  border: 1px solid var(--pulse-border);
+  border-radius: 10px;
+  background: var(--pulse-accent-soft);
+  color: var(--pulse-text);
+  font-size: .9rem;
+}
+.pulse-live-delay-note { color: var(--pulse-muted); font-size: .9rem; margin: 0; }
+
+/* Watch view: feature card + reels grid, built from the real video Beats. */
+#pulseWatchView {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+#pulseWatchView[hidden] { display: none; }
+.pulse-watch-feature {
+  border: 1px solid var(--pulse-border);
+  border-radius: var(--pulse-radius);
+  background: var(--pulse-surface);
+  box-shadow: var(--pulse-shadow);
+  overflow: hidden;
+  cursor: pointer;
+}
+.pulse-watch-feature .pulse-watch-feature-media { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.pulse-watch-feature .pulse-watch-feature-media > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pulse-watch-feature .pulse-watch-feature-media iframe { border: 0; }
+.pulse-watch-feature .pulse-watch-feature-body { padding: 14px 16px; }
+.pulse-watch-feature .pulse-watch-feature-body strong { display: block; font-size: 1.05rem; }
+.pulse-watch-feature .pulse-watch-feature-body span { color: var(--pulse-muted); font-size: .9rem; }
+.pulse-watch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pulse-watch-card {
+  border: 1px solid var(--pulse-border);
+  border-radius: var(--pulse-radius);
+  background: var(--pulse-surface);
+  box-shadow: var(--pulse-shadow);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--pulse-text);
+}
+.pulse-watch-card .pulse-watch-card-media { position: relative; aspect-ratio: 9 / 16; background: #000; overflow: hidden; }
+.pulse-watch-card .pulse-watch-card-media > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pulse-watch-card .pulse-watch-card-media iframe { border: 0; pointer-events: none; }
+.pulse-watch-card .pulse-watch-card-body { padding: 10px 12px; }
+.pulse-watch-card .pulse-watch-card-body strong {
+  display: block;
+  font-size: .9rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.pulse-watch-card .pulse-watch-card-body span { color: var(--pulse-muted); font-size: .82rem; }
+.pulse-watch-empty { color: var(--pulse-muted); margin: 0; }
+/* Fallback: the video filter on the feed itself. */
 .pulse-watch-filter #feedItems .social-card:not(:has(video, iframe, .social-video-embed)) {
   display: none;
 }
@@ -514,29 +977,182 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
 }
 #metaBusinessPanel label { color: var(--pulse-text); }
 
+/* --- Toasts: real feedback only (rehearsal, story-viewer failure) --- */
+#pulseToasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+#pulseToasts .pulse-toast {
+  background: var(--pulse-surface);
+  color: var(--pulse-text);
+  border: 1px solid var(--pulse-border);
+  border-radius: 999px;
+  box-shadow: var(--pulse-shadow-2);
+  padding: 10px 18px;
+  font-size: .92rem;
+  font-weight: 600;
+  animation: rise .25s ease-out;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+html[data-theme="dark"] #pulseToasts .pulse-toast {
+  background: var(--pulse-surface-2);
+}
+
+/* --- Post cards: verified badge + double-tap heart --- */
+#socialApp #feedItems .social-card .pulse-verified-badge {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-left: 4px;
+  line-height: 0;
+}
+#socialApp #feedItems .social-card .pulse-big-heart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 72px;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .45);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#socialApp #feedItems .social-card .pulse-big-heart.pulse-pop { animation: pulse-heartpop .6s ease-out; }
+#socialApp #feedItems .social-actions button.pulse-like-pop { animation: pulse-likepop .3s ease-out; }
+
+/* --- Story viewer overlay (dynamically imported; plays the real video) --- */
+.pulse-story-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, .92);
+  color: #fff;
+}
+.pulse-story-viewer[hidden] { display: none; }
+.pulse-story-viewer .pulse-story-viewer-media {
+  position: relative;
+  width: min(420px, 92vw);
+  aspect-ratio: 9 / 16;
+  max-height: 86vh;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+.pulse-story-viewer .pulse-story-viewer-media > * { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pulse-story-viewer .pulse-story-viewer-media iframe { border: 0; }
+.pulse-story-viewer .pulse-story-viewer-progress {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: rgba(255, 255, 255, .35);
+}
+.pulse-story-viewer .pulse-story-viewer-progress > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+}
+.pulse-story-viewer .pulse-story-viewer-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px; height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .5);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.pulse-story-viewer .pulse-story-viewer-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px; height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .5);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.pulse-story-viewer .pulse-story-viewer-nav[data-nav="prev"] { left: 10px; }
+.pulse-story-viewer .pulse-story-viewer-nav[data-nav="next"] { right: 10px; }
+.pulse-story-viewer .pulse-story-viewer-author {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .6);
+}
+
+/* --- Keyframes: rise, heart pops, story progress --- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-heartpop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  45% { transform: translate(-50%, -50%) scale(.95); }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1) translateY(-12px); }
+}
+@keyframes pulse-likepop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes pulse-story-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
 /* --- Bottom bar (mobile only) --- */
 .pulse-bottombar { display: none; }
 
-/* --- Responsive --- */
-@media (max-width: 1050px) {
-  .pulse-grid { grid-template-columns: 200px minmax(0, 1fr); }
-  .pulse-rail { grid-column: 2; grid-template-columns: repeat(2, 1fr); }
-  .pulse-topbar { grid-template-columns: auto minmax(120px, 220px) auto auto; }
-  .pulse-tabs button { min-width: 60px; }
-  .pulse-tabs button span { display: none; }
-  .pulse-create-btn { font-size: 0; padding: 9px 12px; }
-  .pulse-create-btn span[aria-hidden="true"] { font-size: 1.2rem; }
+/* --- Responsive: 1240 nav shrink, 1100 icon rail, 760 single column (prototype) --- */
+@media (max-width: 1240px) {
+  .pulse-tabs button { width: 76px; }
+  .pulse-search { width: 200px; }
+}
+@media (max-width: 1100px) {
+  .pulse-grid { grid-template-columns: 84px minmax(0, 1fr); }
+  .pulse-rail { display: none; }
+  .pulse-tabs { display: none; }
+  /* Left rail becomes an 84px icon-only rail. */
+  .pulse-sidebar .social-tabs button,
+  .pulse-sidebar .social-tabs a,
+  .pulse-rail-profile { justify-content: center; padding: 8px 0; }
+  .pulse-sidebar .social-tabs button span:not([aria-hidden="true"]),
+  .pulse-sidebar .social-tabs a span:not([aria-hidden="true"]),
+  .pulse-rail-profile .pulse-rail-profile-name { display: none; }
 }
 @media (max-width: 760px) {
   .pulse-topbar {
-    grid-template-columns: auto 1fr auto;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 56px;
     padding: 8px 10px;
   }
   .pulse-search { display: none; }
   .pulse-topbar.pulse-search-open .pulse-search {
-    display: block;
-    grid-column: 1 / -1;
-    grid-row: 2;
+    display: flex;
+    flex: 1 1 100%;
+    order: 3;
+    width: auto;
   }
   #pulseSearchToggle {
     display: grid;
@@ -550,10 +1166,27 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
   }
   .pulse-tabs { display: none; }
   .pulse-create-btn { display: none; }
+  #pulseMyPulseTop { display: none; }
   .pulse-grid { display: block; }
   .pulse-sidebar { display: none; }
   .pulse-rail { display: none; }
-  .pulse-main { padding-bottom: 76px; }
+  .pulse-main { padding-bottom: 76px; max-width: 100%; }
+  /* Mobile story cards, prototype size. */
+  body.pulse-body .pulse-highlight { flex-basis: 96px; width: 96px; height: 164px; }
+  body.pulse-body .pulse-highlight .pulse-highlight-circle { height: 112px; }
+  .pulse-watch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* pulse-mobile-app.css still paints two phone surfaces dark purple;
+     neutralize them here (the file itself is out of scope). */
+  body.pulse-body #socialApp #feedPanel.social-list-head { background: var(--pulse-surface) !important; }
+  body.pulse-body .pulse-mobile-more-options { background: var(--pulse-surface) !important; }
+  /* Composer sheet becomes bottom-anchored on phones. */
+  #pulseComposerSheet {
+    width: 100%;
+    max-width: 100%;
+    margin: auto auto 0;
+    border-radius: 18px 18px 0 0;
+    max-height: 92vh;
+  }
   .pulse-bottombar {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -580,6 +1213,12 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
     cursor: pointer;
   }
   .pulse-bottombar button[aria-current="page"] { color: var(--pulse-accent); }
+  .pulse-bottombar .pulse-bottombar-menu img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
   #pulseCreateBottom {
     align-self: center;
     justify-self: center;
@@ -601,15 +1240,17 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
 
 /* Website integration: legacy cards and authentic live/DM sections remain. */
 body.pulse-body { background:var(--pulse-bg)!important;color:var(--pulse-text)!important; }
-body.pulse-body .pulse-topbar { display:grid;position:sticky;grid-template-columns:auto minmax(120px,250px) auto auto;background:var(--pulse-topbar-bg)!important;color:var(--pulse-text); }
-body.pulse-body #socialApp .pulse-grid { display:grid;grid-template-columns:220px minmax(0,1fr) 280px;gap:20px;align-items:start; }
-body.pulse-body #socialApp .pulse-sidebar { display:block;position:sticky;top:80px;background:var(--pulse-surface);border-color:var(--pulse-border); }
+/* The topbar layout lives in the base rule above (fixed, flex, 56px);
+   this block only keeps the integration colors. */
+body.pulse-body .pulse-topbar { background:var(--pulse-topbar-bg)!important;color:var(--pulse-text); }
+body.pulse-body #socialApp .pulse-grid { display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:28px;align-items:start; }
+body.pulse-body #socialApp .pulse-sidebar { display:block;position:sticky;top:74px;background:transparent;border:0;box-shadow:none; }
 body.pulse-body #socialApp .pulse-main { display:grid;gap:16px;min-width:0; }
 body.pulse-body #socialApp .pulse-main .social-list,
 body.pulse-body #socialApp .pulse-main .social-compose,
 body.pulse-body #socialApp .pulse-rail section {background:var(--pulse-surface);border-color:var(--pulse-border);color:var(--pulse-text);}
 body.pulse-body #socialApp .social-card { background:var(--pulse-surface);color:var(--pulse-text);border-color:var(--pulse-border); }
-body.pulse-body .social-intro {margin:12px auto;padding:12px 18px;max-width:1280px;background:var(--pulse-surface);color:var(--pulse-text);border:1px solid var(--pulse-border);border-radius:14px;}
+body.pulse-body .social-intro {margin:12px auto;padding:12px 18px;max-width:1460px;background:var(--pulse-surface);color:var(--pulse-text);border:1px solid var(--pulse-border);border-radius:14px;}
 body.pulse-body .pulse-intro-title h1 {font-size:clamp(1.2rem,2vw,1.7rem);color:var(--pulse-text);}
 body.pulse-body .pulse-create-shortcut {display:none!important;}
 body.pulse-body #pulseUnifiedInbox:not([hidden]),body.pulse-body #pulseMemberInbox:not([hidden]),body.pulse-body #pulseInstagramInbox:not([hidden]){display:block;}
@@ -619,12 +1260,12 @@ body.pulse-body #pulseMenuView .pulse-mobile-more{display:block}
 body.pulse-body .pulse-body .social-feedback{color:var(--pulse-text)}
 body.pulse-body #pulseLiveView .pulse-live{display:block!important;position:static;border:0;background:var(--pulse-surface);max-width:100%;}
 body.pulse-body #pulseLiveView .pulse-live button{cursor:pointer}
-@media(max-width:1050px){body.pulse-body #socialApp .pulse-grid{grid-template-columns:190px minmax(0,1fr)}body.pulse-body #socialApp .pulse-rail{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){body.pulse-body #socialApp .pulse-grid{grid-template-columns:84px minmax(0,1fr)}body.pulse-body #socialApp .pulse-rail{display:none}body.pulse-body #socialApp .pulse-sidebar .social-tabs button span:not([aria-hidden="true"]),body.pulse-body #socialApp .pulse-sidebar .social-tabs a span:not([aria-hidden="true"]),body.pulse-body #socialApp .pulse-rail-profile .pulse-rail-profile-name{display:none}}
 @media(max-width:760px){
  body.pulse-body #socialApp .pulse-grid {display:block!important;}
  body.pulse-body #socialApp .pulse-sidebar,body.pulse-body #socialApp .pulse-rail {display:none!important;}
  body.pulse-body #socialApp .pulse-main {padding-bottom:82px;}
- body.pulse-body .pulse-topbar {grid-template-columns:auto 1fr auto!important;}
+ body.pulse-body .pulse-topbar {padding:8px 12px!important;}
  body.pulse-body .pulse-bottombar {display:flex!important;}
  body.pulse-body #pulseLiveView .pulse-live {display:block!important;}
 }
@@ -632,34 +1273,13 @@ body.pulse-body #pulseLiveView .pulse-live button{cursor:pointer}
 /* Show Muse's one-tap Create entry; keep the SAME real composer form hidden in the feed until it moves into the dialog. */
 body.pulse-body #socialApp .pulse-main > .social-compose {display:none!important;}
 
-/* Founder November 22 cleanup: one navigation, one feed, light-purple surfaces. */
-:root,html[data-theme="light"] { --pulse-bg:#f7f4ff; --pulse-surface:#ffffff;
- --pulse-surface-2:#f0e9ff; --pulse-text:#24163d; --pulse-muted:#645575;
- --pulse-border:#ded3f1; --pulse-topbar-bg:#ffffff; --pulse-input-bg:#f2edff; }
-html[data-theme="dark"] { --pulse-bg:#241338; --pulse-surface:#302048;
- --pulse-surface-2:#412956; --pulse-border:#705488; --pulse-topbar-bg:#2b1a40;
- --pulse-input-bg:#412956; }
-body.pulse-body .pulse-topbar .pulse-tabs {display:none!important;}
-body.pulse-body .pulse-topbar .pulse-explore-top,
-body.pulse-body .pulse-topbar #pulseBellTop,
-body.pulse-body .pulse-topbar #pulseMessagesTop,
-body.pulse-body .pulse-topbar #pulseMenuTop {display:none!important;}
-body.pulse-body .pulse-topbar {grid-template-columns:auto minmax(180px,460px) auto!important;
- justify-content:space-between;gap:18px;}
-body.pulse-body #socialApp .pulse-sidebar button[data-view="live"] {display:none!important;}
-body.pulse-body #socialApp .pulse-sidebar {box-shadow:none!important;}
-body.pulse-body #socialApp .pulse-rail .pulse-rail-activity,
-body.pulse-body #socialApp .pulse-rail .pulse-rail-discover,
-body.pulse-body #socialApp .pulse-rail .pulse-rail-messenger {display:none!important;}
-body.pulse-body #socialApp .pulse-grid {gap:14px!important;}
-body.pulse-body #socialApp .pulse-main {gap:14px!important;}
-body.pulse-body #socialApp .pulse-main .pulse-stories,
-body.pulse-body #socialApp .pulse-main .social-list,
-body.pulse-body #socialApp .pulse-main .pulse-composer-trigger,
-body.pulse-body #socialApp .pulse-rail section {box-shadow:none!important;border-radius:16px;}
-body.pulse-body .social-intro {background:var(--pulse-surface)!important;
- border-color:var(--pulse-border)!important;color:var(--pulse-text)!important;}
-body.pulse-body #socialApp .pulse-main .pulse-stories {background:var(--pulse-surface)!important;}
+/* Founder November 22 cleanup, superseded 2026-12-05 by the approved exact
+   redesign (blue accent, restored centred topbar nav, restored right rail).
+   The lavender token overrides and the hides below were neutralized: the
+   base token blocks at the top of this file now govern, the centred nav and
+   the rail cards are restored, and the stories strip is transparent. Kept:
+   .pulse-features stays hidden, the functional account toolbar stays, and
+   the Live media-control button rules stay. */
 body.pulse-body .pulse-features {display:none!important;}
 body.pulse-body #pulseLiveView #pulseLiveMediaControls button {
  background:var(--pulse-surface-2)!important;color:var(--pulse-text)!important;
@@ -673,7 +1293,6 @@ body.pulse-body #pulseLiveView #pulseLiveScreenMicOption {color:var(--pulse-text
 body.pulse-body #pulseLiveView #pulseLiveRecordOption input,
 body.pulse-body #pulseLiveView #pulseLiveScreenMicOption input {width:20px;height:20px;accent-color:var(--pulse-accent);}
 @media(max-width:760px) {
- body.pulse-body .pulse-topbar {grid-template-columns:auto 1fr auto!important;}
  body.pulse-body .pulse-bottombar {display:grid!important;}
 }
 
@@ -683,7 +1302,6 @@ body.pulse-body .social-intro .pulse-intro-title {display:none!important;}
 body.pulse-body .social-intro {margin:8px auto 12px!important;min-height:0!important;
  display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:8px!important;
  background:var(--pulse-surface)!important;padding:9px 14px!important;}
-body.pulse-body #socialApp .pulse-rail .pulse-rail-insights {display:none!important;}
 body.pulse-body #socialApp .pulse-sidebar .pulse-nav-stories,
 body.pulse-body #socialApp .pulse-sidebar .pulse-nav-live {color:var(--pulse-text)!important;}
 body.pulse-body #socialApp .pulse-sidebar .social-tabs .pulse-nav-stories:hover,
@@ -715,39 +1333,39 @@ body.pulse-body #socialApp .pulse-sidebar .social-tabs button:not([aria-pressed=
    Set them on the SAME element for both appearances. */
 html[data-theme="light"] body.pulse-body,
 html:not([data-theme]) body.pulse-body {
- --pulse-bg:#f7f4ff!important;
+ --pulse-bg:#f0f2f5!important;
  --pulse-surface:#ffffff!important;
- --pulse-surface-2:#f0e9ff!important;
- --pulse-text:#24163d!important;
- --pulse-muted:#645575!important;
- --pulse-border:#ded3f1!important;
- --pulse-topbar-bg:#ffffff!important;
- --pulse-input-bg:#f2edff!important;
+ --pulse-surface-2:#f0f2f5!important;
+ --pulse-text:#050505!important;
+ --pulse-muted:#65676b!important;
+ --pulse-border:#e4e6eb!important;
+ --pulse-topbar-bg:rgba(255,255,255,.9)!important;
+ --pulse-input-bg:#f0f2f5!important;
 }
 html[data-theme="dark"] body.pulse-body {
- --pulse-bg:#241338!important;
- --pulse-surface:#302048!important;
- --pulse-surface-2:#412956!important;
- --pulse-text:#f6ecff!important;
- --pulse-muted:#cdbddd!important;
- --pulse-border:#705488!important;
- --pulse-topbar-bg:#2b1a40!important;
- --pulse-input-bg:#412956!important;
+ --pulse-bg:#18191a!important;
+ --pulse-surface:#242526!important;
+ --pulse-surface-2:#3a3b3c!important;
+ --pulse-text:#e4e6eb!important;
+ --pulse-muted:#b0b3b8!important;
+ --pulse-border:#3e4042!important;
+ --pulse-topbar-bg:rgba(36,37,38,.92)!important;
+ --pulse-input-bg:#3a3b3c!important;
 }
 html[data-theme="auto"] body.pulse-body {
- --pulse-bg:#f7f4ff!important;
+ --pulse-bg:#f0f2f5!important;
  --pulse-surface:#ffffff!important;
- --pulse-text:#24163d!important;
- --pulse-border:#ded3f1!important;
- --pulse-muted:#645575!important;
+ --pulse-text:#050505!important;
+ --pulse-border:#e4e6eb!important;
+ --pulse-muted:#65676b!important;
 }
 @media (prefers-color-scheme: dark) {
  html[data-theme="auto"] body.pulse-body {
-  --pulse-bg:#241338!important;
-  --pulse-surface:#302048!important;
-  --pulse-text:#f6ecff!important;
-  --pulse-border:#705488!important;
-  --pulse-muted:#cdbddd!important;
+  --pulse-bg:#18191a!important;
+  --pulse-surface:#242526!important;
+  --pulse-text:#e4e6eb!important;
+  --pulse-border:#3e4042!important;
+  --pulse-muted:#b0b3b8!important;
  }
 }
 
@@ -843,50 +1461,67 @@ html[data-theme="auto"] body.pulse-body {
    Light + dark themes both define the tokens; Auto follows the device. */
 :root,
 html[data-theme="light"] {
-  --net-pulse: #ff7a1a;
-  --net-pulse-soft: rgba(255, 122, 26, .14);
-  --net-pulse-ink: #b45309;
-  --net-instagram: #e1306c;
-  --net-instagram-soft: rgba(225, 48, 108, .12);
-  --net-instagram-ink: #be185d;
+  /* Prototype hexes (~/workspace/ts-spaces/pulse-connect-redesign/index.html
+     L14-18): Pulse #E8480C, Instagram #D62976, Facebook #1877F2,
+     TikTok #16161A, gold #FFB81C. The dark theme keeps the same base
+     hexes and only changes the soft tints, exactly as the prototype
+     does (its dark block redefines softs, not bases). */
+  --net-pulse: #e8480c;
+  --net-pulse-soft: #ffe9de;
+  --net-pulse-ink: #b23a06;
+  --net-instagram: #d62976;
+  --net-instagram-soft: #fde4ef;
+  --net-instagram-ink: #9e1b53;
   --net-facebook: #1877f2;
-  --net-facebook-soft: rgba(24, 119, 242, .12);
+  --net-facebook-soft: #e3eefe;
   --net-facebook-ink: #1565d8;
-  --net-tiktok: #111111;
-  --net-tiktok-soft: rgba(17, 17, 17, .08);
+  --net-tiktok: #16161a;
+  --net-tiktok-soft: #e8e8ec;
   --net-tiktok-ink: #000000;
   --net-tiktok-edge: #6b6b6b;
+  --gold: #ffb81c;
+  --gold-soft: #fff3d6;
+  --teal: #0e9f8a;
+  --teal-soft: #d9f5ef;
 }
 html[data-theme="dark"] {
-  --net-pulse: #ff8c2e;
-  --net-pulse-soft: rgba(255, 140, 46, .18);
+  --net-pulse: #e8480c;
+  --net-pulse-soft: #3a1e12;
   --net-pulse-ink: #ffb26b;
-  --net-instagram: #f0568f;
-  --net-instagram-soft: rgba(240, 86, 143, .16);
+  --net-instagram: #d62976;
+  --net-instagram-soft: #331522;
   --net-instagram-ink: #ff8fb8;
-  --net-facebook: #4a90f5;
-  --net-facebook-soft: rgba(74, 144, 245, .18);
+  --net-facebook: #1877f2;
+  --net-facebook-soft: #16283f;
   --net-facebook-ink: #7db3f8;
-  --net-tiktok: #000000;
-  --net-tiktok-soft: rgba(255, 255, 255, .07);
+  --net-tiktok: #16161a;
+  --net-tiktok-soft: #26262c;
   --net-tiktok-ink: #ffffff;
   --net-tiktok-edge: #8a8a8a;
+  --gold: #ffb81c;
+  --gold-soft: #332a12;
+  --teal: #0e9f8a;
+  --teal-soft: #12302b;
 }
 @media (prefers-color-scheme: dark) {
   html[data-theme="auto"] {
-    --net-pulse: #ff8c2e;
-    --net-pulse-soft: rgba(255, 140, 46, .18);
+    --net-pulse: #e8480c;
+    --net-pulse-soft: #3a1e12;
     --net-pulse-ink: #ffb26b;
-    --net-instagram: #f0568f;
-    --net-instagram-soft: rgba(240, 86, 143, .16);
+    --net-instagram: #d62976;
+    --net-instagram-soft: #331522;
     --net-instagram-ink: #ff8fb8;
-    --net-facebook: #4a90f5;
-    --net-facebook-soft: rgba(74, 144, 245, .18);
+    --net-facebook: #1877f2;
+    --net-facebook-soft: #16283f;
     --net-facebook-ink: #7db3f8;
-    --net-tiktok: #000000;
-    --net-tiktok-soft: rgba(255, 255, 255, .07);
+    --net-tiktok: #16161a;
+    --net-tiktok-soft: #26262c;
     --net-tiktok-ink: #ffffff;
     --net-tiktok-edge: #8a8a8a;
+    --gold: #ffb81c;
+    --gold-soft: #332a12;
+    --teal: #0e9f8a;
+    --teal-soft: #12302b;
   }
 }
 /* The panel's own network drives its components: the member panel is
@@ -1010,21 +1645,24 @@ html[data-theme="dark"] {
 .pulse-unified-thread[data-provider="instagram"] { border-left: 3px solid var(--net-instagram); }
 .pulse-unified-thread .pulse-unified-provider { color: var(--pulse-muted); }
 
-/* Details rail: the "One color per network" legend. Third column on
-   wide screens, a full-width strip below the thread on smaller ones. */
+/* Details rail: the "One color per network" legend, now the third
+   panel of the Connect shell (see the shell rules below). */
 .pulse-connect-details {
-  grid-column: 1 / -1;
   min-width: 0;
-  padding: 4px 2px;
+  padding: 18px 16px;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-border);
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(23, 19, 14, .07);
+  overflow-y: auto;
 }
 .pulse-connect-details h3 { font-size: .95rem; margin: 0 0 10px; color: var(--pulse-text); }
 .pulse-net-legend {
   list-style: none;
   margin: 0 0 10px;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
+  display: grid;
+  gap: 8px;
 }
 .pulse-net-legend li {
   display: flex;
@@ -1035,25 +1673,334 @@ html[data-theme="dark"] {
   color: var(--pulse-text);
 }
 .pulse-connect-details p { color: var(--pulse-muted); font-size: .85rem; margin: 0; }
-@media (min-width: 1051px) {
-  .pulse-ig-grid { grid-template-columns: minmax(200px, .9fr) minmax(0, 2fr) minmax(180px, .8fr); }
-  .pulse-connect-details { grid-column: auto; }
-  .pulse-net-legend { display: grid; gap: 8px; }
+
+/* Per-conversation profile at the top of the details rail: avatar +
+   name + handle from the open thread, filled in by the inbox module
+   that owns the thread. Hidden until a conversation is open. */
+.pulse-connect-profile {
+  text-align: center;
+  padding-bottom: 16px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--pulse-border);
+}
+.pulse-connect-profile-avatar { width: 52px; height: 52px; font-size: 1rem; margin: 0 auto; }
+.pulse-connect-profile h3 { font-family: "Sora", system-ui, sans-serif; margin: 11px 0 2px; font-size: 1.05rem; }
+.pulse-connect-profile p { margin: 0; font-size: .8rem; color: var(--pulse-muted); font-weight: 600; }
+.pulse-connect-quick { margin-top: 12px; }
+.pulse-connect-quick a {
+  display: inline-block;
+  background: var(--pulse-surface-2);
+  border: 1px solid var(--pulse-border);
+  border-radius: 13px;
+  padding: 10px 18px;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--pulse-text);
+  text-decoration: none;
+}
+
+/* Connection health: live status per network, rendered from existing
+   copy. Pulse is live in Pulse; Instagram mirrors the real Check flow;
+   Facebook is not connected and TikTok is not linked (the full
+   dead-end notes stay in the unified provider note). */
+.pulse-connect-health { padding: 14px 0 0; margin-top: 14px; border-top: 1px solid var(--pulse-border); }
+.pulse-connect-sec-label {
+  font-size: 11px; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--pulse-muted); font-weight: 800; margin: 0 0 10px;
+}
+.pulse-connect-health-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 9px; }
+.pulse-connect-health-list li { display: flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 600; color: var(--pulse-text); }
+.pulse-connect-health-state { margin-left: auto; font-size: .7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--teal-soft); color: var(--teal); }
+.pulse-connect-health-state[data-health="facebook"],
+.pulse-connect-health-state[data-health="tiktok"] { background: var(--gold-soft); color: #92600a; }
+html[data-theme="dark"] .pulse-connect-health-state[data-health="facebook"],
+html[data-theme="dark"] .pulse-connect-health-state[data-health="tiktok"] { color: var(--gold); }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .pulse-connect-health-state[data-health="facebook"],
+  html[data-theme="auto"] .pulse-connect-health-state[data-health="tiktok"] { color: var(--gold); }
+}
+
+/* --- Pulse Connect exact shell (2026-12-05): one 3-panel grid ---
+   Prototype: 372px inbox / minmax(0,1fr) chat / 304px details, 20px
+   radius, cream shell under the global Pulse topbar. The hub is the
+   grid; the two inbox panels dissolve into it (display:contents on the
+   thread host, the panel and its inner grid), so their list, thread
+   and details sections become the shell's three columns. Panel chrome
+   (title, status, new-member form, IG check state) spans the chat +
+   details columns as a header strip. The "All" overview and the
+   provider note live in the inbox column; when neither panel is
+   visible a placeholder fills the chat columns. The inbox column is
+   one visual panel built from stacked grid items (search, tabs,
+   status, list), so row gaps are 0 and only the outer edges carry
+   radius and border. */
+#socialApp #pulseUnifiedInbox {
+  display: grid;
+  grid-template-columns: 372px minmax(0, 1fr) 304px;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 0;
+  padding: 6px 14px 14px;
+  /* .social-meta/.social-feedback read --soft; point it at the cream
+     muted tone inside this shell so meta text stays readable. */
+  --soft: #5c554b;
+}
+html[data-theme="dark"] #socialApp #pulseUnifiedInbox { --soft: #b8afa2; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] #socialApp #pulseUnifiedInbox { --soft: #b8afa2; }
+}
+#socialApp #pulseInboxThreadHost { display: contents; }
+#socialApp .pulse-ig-inbox { display: contents; }
+#socialApp .pulse-ig-inbox .pulse-ig-grid { display: contents; }
+
+/* Connect-local topbar: brand, live connection pill, bell, New message. */
+.pulse-connect-topbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 6px 10px;
+}
+.pulse-connect-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pulse-connect-mark { width: 44px; height: 44px; border-radius: 13px; flex: none; box-shadow: 0 2px 10px rgba(23, 19, 14, .07); }
+.pulse-connect-brand h1 { font-family: "Sora", system-ui, sans-serif; font-size: 22px; line-height: 1; margin: 0; letter-spacing: -.02em; font-weight: 800; color: var(--pulse-text); }
+.pulse-connect-brand h1 span { color: var(--net-pulse); }
+.pulse-connect-brand p { margin: 3px 0 0; font-size: 12.5px; color: var(--pulse-muted); font-weight: 600; }
+.pulse-connect-top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pulse-connect-pill {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--pulse-surface); border: 1px solid var(--pulse-border);
+  border-radius: 999px; padding: 7px 12px 7px 9px;
+  font-size: 12.5px; font-weight: 700; color: var(--pulse-text);
+  box-shadow: 0 2px 10px rgba(23, 19, 14, .07);
+}
+.pulse-connect-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px var(--teal-soft); }
+.pulse-connect-pill[data-state="warn"] .pulse-connect-pill-dot { background: var(--gold); box-shadow: 0 0 0 4px var(--gold-soft); }
+.pulse-connect-icon-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--pulse-surface); border: 1px solid var(--pulse-border);
+  display: grid; place-items: center; color: var(--pulse-text);
+  box-shadow: 0 2px 10px rgba(23, 19, 14, .07); cursor: pointer;
+}
+.pulse-connect-icon-btn svg { width: 19px; height: 19px; }
+.pulse-connect-new-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--net-pulse); color: #fff; font-weight: 800; font-size: 13.5px;
+  padding: 0 16px; height: 42px; border-radius: 999px; border: 0; cursor: pointer;
+  box-shadow: 0 8px 20px rgba(232, 72, 12, .32);
+}
+.pulse-connect-new-btn svg { width: 17px; height: 17px; }
+
+/* Inbox column: search, tabs, status, then the active list. */
+.pulse-connect-inbox-search {
+  grid-column: 1;
+  grid-row: 2;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-border);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  padding: 16px 16px 10px;
+}
+.pulse-connect-inbox-search > .pulse-connect-search-box > svg { width: 17px; height: 17px; color: var(--pulse-muted); flex: none; }
+.pulse-connect-inbox-search .pulse-connect-search-box {
+  display: flex; align-items: center; gap: 9px;
+  background: var(--pulse-surface-2); border: 1px solid var(--pulse-border);
+  border-radius: 13px; padding: 0 12px; height: 44px;
+}
+.pulse-connect-inbox-search input {
+  border: 0; background: none; outline: none; width: 100%;
+  font-size: 14px; color: var(--pulse-text); font-family: inherit;
+}
+.pulse-connect-inbox-search input::placeholder { color: var(--pulse-muted); }
+#socialApp #pulseUnifiedInbox .pulse-connect-inbox-search .social-meta { margin: 8px 2px 0; }
+#socialApp #pulseUnifiedInbox .pulse-unified-tabs {
+  grid-column: 1;
+  grid-row: 3;
+  background: var(--pulse-surface);
+  border-left: 1px solid var(--pulse-border);
+  border-right: 1px solid var(--pulse-border);
+  margin: 0;
+  padding: 2px 16px 10px;
+}
+#socialApp #pulseUnifiedInbox #pulseInboxStatus {
+  grid-column: 1;
+  grid-row: 4;
+  background: var(--pulse-surface);
+  border-left: 1px solid var(--pulse-border);
+  border-right: 1px solid var(--pulse-border);
+  margin: 0;
+  padding: 0 16px 10px;
+}
+#socialApp #pulseUnifiedInbox :is(#pulseInboxAll, #pulseInboxProviderNote),
+#socialApp #pulseUnifiedInbox .pulse-ig-grid > section:first-child {
+  grid-column: 1;
+  grid-row: 5;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-border);
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+  padding: 0 16px 16px;
+  min-height: 0;
+  overflow-y: auto;
+  color: var(--pulse-text);
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-grid > section:first-child h3 { margin: 0 0 8px; }
+#socialApp #pulseUnifiedInbox .pulse-ig-grid > section:first-child .btn.small { margin-bottom: 8px; }
+
+/* Panel header strip: the active panel's title, status lines and
+   new-member form, spanning the chat + details columns. */
+.pulse-connect-panel-head {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-border);
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(23, 19, 14, .07);
+  padding: 12px 16px;
+  min-width: 0;
+}
+.pulse-connect-panel-head .social-list-head { margin-bottom: 4px; }
+.pulse-connect-panel-head p { margin: 6px 0; }
+.pulse-connect-panel-head #pulseMemberNewForm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.pulse-connect-panel-head #pulseMemberNewForm label { font-size: .8rem; font-weight: 700; color: var(--pulse-text); }
+
+/* Chat column: header, reply-window bar, thread, composer, hint. */
+#socialApp #pulseUnifiedInbox .pulse-ig-grid > section:nth-child(2) {
+  grid-column: 2;
+  grid-row: 3 / 6;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-border);
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(23, 19, 14, .07);
+  overflow: hidden;
+}
+.pulse-connect-chat-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-bottom: 1px solid var(--pulse-border);
+}
+.pulse-connect-chat-avatar { width: 48px; height: 48px; font-size: .95rem; }
+.pulse-connect-chat-who { flex: 1; min-width: 0; }
+.pulse-connect-chat-who h3 { margin: 0; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--pulse-text); }
+.pulse-connect-chat-status { font-size: 12.5px; color: var(--pulse-muted); font-weight: 700; }
+.pulse-connect-head-actions { display: flex; gap: 6px; }
+.pulse-connect-call-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--pulse-surface); border: 1px solid var(--pulse-border);
+  display: grid; place-items: center; color: var(--pulse-text); cursor: pointer;
+}
+.pulse-connect-call-btn svg { width: 19px; height: 19px; }
+
+/* Reply-window bar above the thread: gold by default (Pulse has no
+   window), teal when the IG window is open, pink when it is closed. */
+.pulse-connect-window-bar {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin: 12px 16px 0;
+  background: var(--gold-soft); border: 1px solid var(--pulse-border);
+  border-radius: 14px; padding: 11px 13px;
+  font-size: 12.8px; line-height: 1.45; color: var(--pulse-text);
+}
+.pulse-connect-window-bar.ok { background: var(--teal-soft); }
+.pulse-connect-window-bar.closed { background: var(--net-instagram-soft); }
+.pulse-connect-window-bar[hidden] { display: none; }
+
+/* Thread: day dividers, in-message avatars, attachment cards. */
+#socialApp .pulse-ig-inbox .pulse-ig-thread { flex: 1; min-height: 200px; }
+.pulse-day-divider {
+  justify-self: center;
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--pulse-muted); background: var(--pulse-surface-2);
+  border: 1px solid var(--pulse-border); padding: 5px 11px; border-radius: 999px;
+  margin: 6px 0 4px;
+}
+#socialApp .pulse-ig-inbox .pulse-ig-message { display: flex; gap: 9px; align-items: flex-start; }
+.pulse-ig-message-avatar { width: 32px; height: 32px; font-size: .8rem; margin-top: 2px; }
+.pulse-ig-message-body { flex: 1; min-width: 0; }
+.pulse-ig-message-body p { overflow-wrap: anywhere; }
+.pulse-connect-attachment {
+  margin-top: 8px; border: 1px dashed var(--pulse-border);
+  background: var(--pulse-surface-2); border-radius: 13px;
+  padding: 11px 12px; font-size: 12.8px; color: var(--pulse-text);
+}
+.pulse-connect-attachment b { display: block; font-size: 13px; }
+.pulse-connect-composer-hint { font-size: 11.5px; color: var(--pulse-muted); margin: 9px 16px 14px; font-weight: 600; }
+#socialApp .pulse-ig-inbox form#pulseMemberReplyForm,
+#socialApp .pulse-ig-inbox form#pulseIgReplyForm { padding: 12px 14px 0; }
+#socialApp .pulse-ig-inbox form#pulseMemberReplyForm textarea,
+#socialApp .pulse-ig-inbox form#pulseIgReplyForm textarea { margin: 0 0 8px; }
+
+/* Details column. */
+#socialApp #pulseUnifiedInbox .pulse-ig-grid > aside.pulse-connect-details {
+  grid-column: 3;
+  grid-row: 3 / 6;
+}
+
+/* Placeholder while no panel is visible (All, Facebook, TikTok tabs,
+   or Instagram for non-founders): the chat columns are empty otherwise. */
+.pulse-connect-thread-placeholder {
+  grid-column: 2 / -1;
+  grid-row: 2 / 6;
+  display: grid;
+  place-items: center;
+  background: var(--pulse-surface);
+  border: 1px solid var(--pulse-border);
+  border-radius: 20px;
+  box-shadow: 0 2px 10px rgba(23, 19, 14, .07);
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--pulse-muted);
+  font-size: 13.5px;
+}
+.pulse-connect-thread-placeholder[hidden] { display: none; }
+
+/* Details hidden at or below the prototype's 1180px breakpoint; the
+   details button in the chat header reopens the rail as an overlay. */
+@media (max-width: 1180px) {
+  #socialApp #pulseUnifiedInbox { grid-template-columns: 340px minmax(0, 1fr); }
+  #socialApp #pulseUnifiedInbox .pulse-connect-details { display: none; }
+  #socialApp #pulseUnifiedInbox.pulse-connect-details-open .pulse-connect-details {
+    display: block;
+    position: fixed;
+    top: 80px; right: 12px; bottom: 12px;
+    width: min(320px, calc(100vw - 24px));
+    z-index: 40;
+    overflow-y: auto;
+    box-shadow: 0 12px 32px rgba(23, 19, 14, .25);
+  }
 }
 
 /* Back button: desktop never shows it; on phones it appears only while
-   a thread is open, and the inbox swaps to showing one pane at a time. */
+   a thread is open, and the inbox swaps to showing one pane at a time
+   (prototype breakpoint 760px; the class mechanism is unchanged). */
 .pulse-thread-back { display: none; }
-@media (max-width: 730px) {
-  .pulse-ig-inbox .pulse-ig-conversation,
-  .pulse-unified-thread { min-height: 52px; }
+@media (max-width: 760px) {
+  #socialApp #pulseUnifiedInbox { display: block; padding: 4px 10px 10px; }
+  #socialApp #pulseUnifiedInbox .pulse-connect-topbar { padding: 12px 4px 8px; }
+  #socialApp #pulseUnifiedInbox .pulse-connect-brand p { display: none; }
+  #socialApp #pulseUnifiedInbox #pulseConnectPillText { display: none; }
+  #socialApp #pulseUnifiedInbox .pulse-connect-new-btn span:last-child { display: none; }
+  #socialApp #pulseUnifiedInbox .pulse-connect-new-btn { padding: 0; width: 42px; justify-content: center; border-radius: 50%; }
+  .pulse-connect-panel-head,
+  #socialApp #pulseUnifiedInbox .pulse-ig-grid > section:nth-child(2),
+  #socialApp #pulseUnifiedInbox .pulse-connect-details { display: none; }
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) .pulse-connect-inbox-search,
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) .pulse-unified-tabs,
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) #pulseInboxStatus,
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) #pulseInboxAll,
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) #pulseInboxProviderNote,
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) .pulse-ig-grid > section:first-child,
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) .pulse-connect-thread-placeholder { display: none; }
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) .pulse-connect-panel-head { display: block; }
+  #socialApp #pulseUnifiedInbox:has(.pulse-ig-inbox.pulse-show-thread:not([hidden])) .pulse-ig-grid > section:nth-child(2) { display: flex; }
   .pulse-ig-inbox.pulse-show-thread .pulse-thread-back {
     display: inline-block;
     min-height: 44px;
     margin-bottom: 8px;
   }
-  .pulse-ig-inbox.pulse-show-thread .pulse-ig-grid > section:first-child { display: none; }
-  .pulse-ig-inbox:not(.pulse-show-thread) .pulse-ig-grid > section:nth-child(2) { display: none; }
+  #socialApp #pulseUnifiedInbox .pulse-connect-chat-head { padding: 11px 12px; gap: 9px; }
+  #socialApp #pulseUnifiedInbox .pulse-connect-chat-avatar { width: 40px; height: 40px; }
 }
 
 /* Approved Pulse typography and Connect palette: no changes to feed/message data. */
@@ -1061,10 +2008,41 @@ html[data-theme="dark"] {
 #socialApp #feedPanel #feedTitle,#socialApp #feedItems .social-author{color:var(--pulse-text);opacity:1}
 html[data-theme="light"]{--pulse-text:#050505;--pulse-surface-2:#f0f2f5;--pulse-border:#e4e6eb}
 html[data-theme="auto"]{--pulse-text:#050505;--pulse-surface-2:#f0f2f5;--pulse-border:#e4e6eb}
-@media(prefers-color-scheme:dark){html[data-theme="auto"]{--pulse-text:#f6ecff;--pulse-surface-2:#20142f;--pulse-border:#45295d}}
+@media(prefers-color-scheme:dark){html[data-theme="auto"]{--pulse-text:#e4e6eb;--pulse-surface-2:#3a3b3c;--pulse-border:#3e4042}}
 #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#17130E;--pulse-muted:#5C554B;--pulse-surface:#FFFFFF;--pulse-surface-2:#F8F6F1;--pulse-border:#E7E0D3;background:var(--pulse-surface);color:var(--pulse-text);border-radius:20px;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox) :is(h2,h3){font-family:"Sora",system-ui,sans-serif;color:var(--pulse-text)}
 html[data-theme="dark"] #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#F5EFE6;--pulse-muted:#B8AFA2;--pulse-surface:#1C1A17;--pulse-surface-2:#24211D;--pulse-border:#2E2A25}
 @media(prefers-color-scheme:dark){html[data-theme="auto"] #socialApp :is(#pulseUnifiedInbox,#pulseMemberInbox,#pulseInstagramInbox){--pulse-text:#F5EFE6;--pulse-muted:#B8AFA2;--pulse-surface:#1C1A17;--pulse-surface-2:#24211D;--pulse-border:#2E2A25}}
-#socialApp .pulse-ig-inbox[data-net="pulse"]{--net-current:#C63A08}
-#socialApp .pulse-ig-inbox[data-net="instagram"]{--net-current:#BD2468}
+/* The Connect shell itself is cream (prototype --bg #F4F1EB light /
+   #0F0E0C dark); the panels inside it stay white. The global Pulse
+   topbar is untouched — the Pulse PR owns it. The old per-panel
+   overrides are removed: the prototype hexes above are the panel
+   colors now. */
+#socialApp #pulseUnifiedInbox{background:#f4f1eb}
+html[data-theme="dark"] #socialApp #pulseUnifiedInbox{background:#0f0e0c}
+@media(prefers-color-scheme:dark){html[data-theme="auto"] #socialApp #pulseUnifiedInbox{background:#0f0e0c}}
+
+/* Short interface copy and compact Connect controls; no transport changes. */
+#socialApp #pulseUnifiedInbox :is(.social-feedback,.pulse-connect-composer-hint):empty{display:none!important}
+#socialApp #pulseUnifiedInbox .pulse-connect-panel-head .social-list-head{display:none}
+#socialApp #pulseUnifiedInbox .pulse-connect-calls-link{font-size:13px;color:var(--net-pulse-ink);font-weight:700}
+#socialApp #pulseUnifiedInbox #pulseMemberNewForm{display:none}
+#socialApp #pulseUnifiedInbox #pulseMemberInbox.pulse-new-message #pulseMemberNewForm{display:flex}
+#socialApp #pulseUnifiedInbox :is(input,textarea){background:var(--pulse-surface)!important;color:var(--pulse-text)!important;border-color:var(--pulse-border)!important}
+#socialApp #pulseUnifiedInbox a{color:var(--pulse-text)}
+#socialApp #pulseUnifiedInbox .pulse-connect-topbar{gap:8px;flex-wrap:wrap}
+#socialApp #pulseUnifiedInbox .pulse-connect-brand{min-width:0;flex:1 1 auto}
+#socialApp #pulseUnifiedInbox .pulse-connect-top-actions{gap:6px;flex-wrap:wrap}
+#socialApp #pulseUnifiedInbox #pulseInboxClose{min-height:40px;padding:6px 10px;font-size:13px}
+@media(max-width:760px){
+ #socialApp #pulseUnifiedInbox .pulse-connect-brand h1{font-size:20px;white-space:nowrap}
+ #socialApp #pulseUnifiedInbox .pulse-connect-mark{width:34px;height:34px}
+ #socialApp #pulseUnifiedInbox #pulseConnectPill{display:none}
+ #socialApp #pulseUnifiedInbox #pulseMemberInbox.pulse-new-message .pulse-connect-panel-head,
+ #socialApp #pulseUnifiedInbox #pulseInstagramInbox:not([hidden]) .pulse-connect-panel-head,
+ #socialApp #pulseUnifiedInbox .pulse-connect-panel-head:has(.social-feedback:not(:empty)){display:block}
+ #socialApp #pulseUnifiedInbox #pulseMemberInbox.pulse-show-thread:not(.pulse-new-message) .pulse-connect-panel-head:not(:has(.social-feedback:not(:empty))){display:none}
+ #socialApp #pulseUnifiedInbox #pulseMemberInbox:not(.pulse-show-thread) .pulse-ig-grid > section:nth-child(2){display:none}
+ #socialApp #pulseUnifiedInbox .pulse-connect-panel-head{padding:8px 10px}
+ #socialApp #pulseUnifiedInbox .pulse-connect-thread-col{padding-bottom:88px}
+}

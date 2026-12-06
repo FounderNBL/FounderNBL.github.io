@@ -1,4 +1,3 @@
-// Optional incoming sharing must not prevent core navigation from starting.
 // NBL Pulse — redesign wiring only (2026-11-22).
 // View switching, composer sheet, appearance, feed search, Live-now
 // mirror and the Rehearsal switch. No backend calls, no broadcast or
@@ -10,12 +9,13 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 
 // --- Views ---
-// Feed views show stories + composer trigger + feed. Watch is the For You
-// feed filtered to video posts (see .pulse-watch-filter). Live and Menu
-// are their own center-column sections; their panels are hidden by
-// social-v1's selectTab when a feed tab is chosen, and hidden here when
-// the user leaves a feed view.
-const FEED_VIEWS = new Set(["home", "following", "myposts", "watch", "stories", "notifications", "friends", "messages"]);
+// Feed views show stories + composer trigger + feed. Watch is its own
+// center-column section built from the video Beats (see renderWatch);
+// it is deliberately NOT a feed view, so the feed-title observer never
+// bounces Watch back to Home. Live and Menu are their own center-column
+// sections; their panels are hidden by social-v1's selectTab when a feed
+// tab is chosen, and hidden here when the user leaves a feed view.
+const FEED_VIEWS = new Set(["home", "following", "myposts", "stories", "notifications", "friends", "messages"]);
 let currentView = "home";
 let feedClickFromWatch = false;
 
@@ -25,12 +25,14 @@ function switchView(view, opts = {}) {
   currentView = view;
   const app = $("#socialApp");
   $$("[data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view ? "page" : "false"));
-  show($("#pulseStories"), view === "stories");
+  // The stories strip sits above the composer on every feed view, prototype
+  // order; the Stories view shows the strip on its own.
+  show($("#pulseStories"), view === "stories" || view === "home" || view === "following" || view === "myposts" || view === "watch");
   show($("#pulseComposerTrigger"), view === "home" || view === "following" || view === "myposts" || view === "watch");
   show($("#pulseWatchNote"), view === "watch");
+  show($("#pulseWatchView"), view === "watch");
+  if (view === "watch") renderWatch();
   show($("#pulseLiveView"), view === "live");
-  const livePanel=$("#pulseLive"), liveSlot=$("#pulseLiveView");
-  if(view==="live"&&livePanel&&liveSlot&&livePanel.parentElement!==liveSlot)liveSlot.append(livePanel);
   show($("#pulseMenuView"), view === "menu");
   show($("#myPulseView"), view === "mypulse");
   // Website-only native unified inbox: retain existing member and Instagram
@@ -41,7 +43,7 @@ function switchView(view, opts = {}) {
     show($("#pulseInstagramInbox"), false);
   }
   if (app) app.classList.toggle("pulse-watch-filter", view === "watch");
-  if (view === "live" || view === "menu" || view === "messages" || view === "stories" || view === "mypulse") {
+  if (view === "live" || view === "menu" || view === "messages" || view === "stories" || view === "mypulse" || view === "watch") {
     // Keep the center column to one view: social-v1 re-shows the right
     // panel on the next feed click (selectTab owns those three).
     show($("#feedPanel"), false);
@@ -55,6 +57,135 @@ function switchView(view, opts = {}) {
   // The Live client joins an audience call only after this explicit view switch.
   document.dispatchEvent(new CustomEvent("pulse:view-change", { detail: { view } }));
 }
+
+// --- Toasts: real feedback only (rehearsal, story-viewer failure). ---
+// Other modules signal through a CustomEvent; this module owns the UI.
+const toastsRoot = $("#pulseToasts");
+function showPulseToast(message) {
+  if (!toastsRoot || !message) return;
+  const toast = document.createElement("div");
+  toast.className = "pulse-toast";
+  toast.textContent = message;
+  toastsRoot.append(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+document.addEventListener("pulse:toast", (event) => showPulseToast(event.detail?.message));
+
+// --- Identity mirror: me-chip, tabbar Menu avatar, Menu profile card. ---
+// The signed-in identity lives in #identityAvatar / #identityHandle; copy
+// it to every [data-avatar-mirror] img and [data-identity-name] label.
+// Defaults in the HTML match the existing neutral copy, so nothing shows
+// a hardcoded personal name before sign-in.
+function mirrorIdentity() {
+  const avatar = $("#identityAvatar");
+  const handle = $("#identityHandle");
+  if (avatar?.src) $$("[data-avatar-mirror]").forEach((img) => { if (img.src !== avatar.src) img.src = avatar.src; });
+  if (handle?.textContent) $$("[data-identity-name]").forEach((el) => { if (el.textContent !== handle.textContent) el.textContent = handle.textContent; });
+}
+const identityBox = $("#identity");
+if (identityBox) new MutationObserver(mirrorIdentity).observe(identityBox, { attributes: true, childList: true, characterData: true, subtree: true });
+mirrorIdentity();
+
+// --- Watch: feature card + reels grid from the real video Beats. ---
+const watchView = $("#pulseWatchView");
+const watchFeature = $("#pulseWatchFeature");
+const watchGrid = $("#pulseWatchGrid");
+function videoCards() {
+  return Array.from(document.querySelectorAll("#feedItems .social-card")).filter((card) =>
+    card.querySelector("video, iframe, .social-video-embed"));
+}
+function watchCardTitle(card) {
+  const text = (card.querySelector(".social-body")?.textContent || "").trim();
+  return text ? text.split("\n")[0].slice(0, 90) : "Video Beat";
+}
+function watchCardAuthor(card) {
+  return (card.querySelector(".social-author")?.textContent || "").trim() || "NBL member";
+}
+function watchCardMedia(card) {
+  const media = card.querySelector(".social-media video, .social-media iframe, .social-media .social-video-embed");
+  if (!media) return null;
+  const clone = media.cloneNode(true);
+  if (clone.tagName === "VIDEO") {
+    clone.muted = true;
+    clone.preload = "metadata";
+    clone.controls = false;
+    clone.removeAttribute("autoplay");
+  }
+  return clone;
+}
+function watchOpen(card) {
+  switchView("home");
+  requestAnimationFrame(() => {
+    card.scrollIntoView({ block: "center" });
+    const media = card.querySelector("video");
+    if (media) { const played = media.play(); if (played) played.catch(() => {}); }
+  });
+}
+function buildWatchFeature(card) {
+  const wrap = document.createElement("div");
+  wrap.className = "pulse-watch-feature";
+  wrap.setAttribute("role", "button");
+  wrap.tabIndex = 0;
+  const mediaBox = document.createElement("div");
+  mediaBox.className = "pulse-watch-feature-media";
+  const media = watchCardMedia(card);
+  if (media) mediaBox.append(media);
+  const body = document.createElement("div");
+  body.className = "pulse-watch-feature-body";
+  const title = document.createElement("strong");
+  title.textContent = watchCardTitle(card);
+  const author = document.createElement("span");
+  author.textContent = watchCardAuthor(card);
+  body.append(title, author);
+  wrap.append(mediaBox, body);
+  const open = () => watchOpen(card);
+  wrap.addEventListener("click", open);
+  wrap.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } });
+  return wrap;
+}
+function buildWatchCard(card) {
+  const wrap = document.createElement("button");
+  wrap.type = "button";
+  wrap.className = "pulse-watch-card";
+  const mediaBox = document.createElement("div");
+  mediaBox.className = "pulse-watch-card-media";
+  const media = watchCardMedia(card);
+  if (media) mediaBox.append(media);
+  const body = document.createElement("div");
+  body.className = "pulse-watch-card-body";
+  const title = document.createElement("strong");
+  title.textContent = watchCardTitle(card);
+  const author = document.createElement("span");
+  author.textContent = watchCardAuthor(card);
+  body.append(title, author);
+  wrap.append(mediaBox, body);
+  wrap.addEventListener("click", () => watchOpen(card));
+  return wrap;
+}
+function renderWatch() {
+  if (!watchView || !watchFeature || !watchGrid) return;
+  const videos = videoCards();
+  const empty = $("#pulseWatchEmpty");
+  if (empty) empty.hidden = videos.length !== 0;
+  if (!videos.length) { watchFeature.replaceChildren(); watchGrid.replaceChildren(); return; }
+  const [first, ...rest] = videos;
+  watchFeature.replaceChildren(buildWatchFeature(first));
+  watchGrid.replaceChildren(...rest.slice(0, 6).map((card) => buildWatchCard(card)));
+}
+// The feed loads after the view switch; re-render Watch as cards arrive.
+const watchFeed = $("#feedItems");
+if (watchFeed) new MutationObserver(() => { if (currentView === "watch") renderWatch(); }).observe(watchFeed, { childList: true });
+
+// --- Live view: one-tap banner + recent broadcasts (real panel only). ---
+$("#pulseLiveBannerGo")?.addEventListener("click", () => {
+  const setup = $("#pulseLiveSetup");
+  if (setup && !setup.hidden) { $("#pulseLiveStart")?.click(); return; }
+  showPulseToast($("#pulseLiveStatus")?.textContent?.trim() || "Pulse Live is not ready yet.");
+});
+$("#pulseLiveRecentFind")?.addEventListener("click", () => {
+  $("#pulseLiveFindRecording")?.click();
+  $("#pulseLive")?.scrollIntoView({ block: "start" });
+});
 
 document.addEventListener("click", (event) => {
   const postLink = event.target.closest('a[href="#postForm"],a[href="#composeTitle"]');
@@ -129,7 +260,7 @@ function openComposer() {
   }
   $("#postText")?.focus();
 }
-function closeComposer() { if (sheet?.open) { if(typeof sheet.close==="function")sheet.close(); else sheet.removeAttribute("open"); } }
+function closeComposer() { if (sheet?.open) { if(typeof sheet.close==="function"){try{sheet.close();}catch{sheet.removeAttribute("open");}}else sheet.removeAttribute("open"); } }
 $("#pulseComposerTriggerBtn")?.addEventListener("click", openComposer);
 $("#pulseCreateTop")?.addEventListener("click", openComposer);
 $("#pulseCreateBottom")?.addEventListener("click", openComposer);
@@ -143,7 +274,7 @@ sheet?.addEventListener("click", (event) => { if (event.target === sheet) closeC
 $("#postForm")?.addEventListener("submit", () => closeComposer());
 
 // --- Appearance: Auto / Light / Dark (Menu). Light is the default. ---
-const THEME_COLORS = { light: "#ffffff", dark: "#0a0716" };
+const THEME_COLORS = { light: "#ffffff", dark: "#242526" };
 function applyTheme(value) {
   const theme = ["auto", "light", "dark"].includes(value) ? value : "light";
   document.documentElement.dataset.theme = theme;
@@ -203,43 +334,47 @@ $("#pulseSearchToggle")?.addEventListener("click", () => {
   if (open) searchInput?.focus();
 });
 
-// --- Live now (right rail): mirror the real #pulseLiveStatus text. ---
+// --- Live now (right rail + Live view): mirror the real #pulseLiveStatus text. ---
 const liveNowStatus = $("#pulseLiveNowStatus");
 const liveStatus = $("#pulseLiveStatus");
 const liveBadge = $("#pulseLiveBadge");
+const liveViewNowText = $("#pulseLiveViewNowText");
+const liveViewNowSub = $("#pulseLiveViewNowSub");
+const liveViewNowDot = $("#pulseLiveViewNowDot");
+const liveTitle = $("#pulseLiveTitle");
 function mirrorLive() {
   if (liveNowStatus && liveStatus) liveNowStatus.textContent = liveStatus.textContent || "";
   const card = $("#pulseLiveNow");
   if (card && liveBadge) card.toggleAttribute("data-live", !liveBadge.hidden);
+  // Live view row: honest empty state when nobody is live.
+  if (liveViewNowText && liveBadge) {
+    const isLive = !liveBadge.hidden;
+    liveViewNowText.textContent = isLive ? (liveTitle?.textContent?.trim() || "Live now") : "Nobody is live right now";
+    if (liveViewNowSub && liveStatus) liveViewNowSub.textContent = liveStatus.textContent || "";
+    if (liveViewNowDot) liveViewNowDot.hidden = !isLive;
+  }
 }
 if (liveStatus) new MutationObserver(mirrorLive).observe(liveStatus, { childList: true, characterData: true, subtree: true });
 if (liveBadge) new MutationObserver(mirrorLive).observe(liveBadge, { attributes: true, attributeFilter: ["hidden"] });
 mirrorLive();
 
-// --- Legacy Muse prototype rehearsal switch (not offered on the live website).
-// No new backend flag: onStart already sends facebook_enabled from the
-// Facebook checkbox, so an unchecked + disabled checkbox is the whole
-// behaviour. live.mjs re-asserts the checkbox from its own poll, so
-// re-apply while Rehearsal is on.
+// --- Rehearsal: backstage preview only. The checkbox and note live in
+// the Live setup panel. Checking it shows the note and toasts; Go Live
+// never calls go-live while it is on (live.mjs gates on the same
+// checkbox, and suppresses recording). There is no Facebook checkbox:
+// live.mjs hardcodes destination "pulse", so there is no Facebook path
+// to wire one to. The Meta status=UNPUBLISHED Page path is a separate
+// backend decision, not part of this change.
 const rehearsal = $("#pulseLiveRehearsal");
-const facebookBox = $("#pulseLiveFacebook");
 const rehearsalNote = $("#pulseLiveRehearsalNote");
 function applyRehearsal() {
-  if (!rehearsal || !facebookBox) return;
+  if (!rehearsal) return;
+  if (rehearsalNote) rehearsalNote.hidden = !rehearsal.checked;
   if (rehearsal.checked) {
-    facebookBox.checked = false;
-    facebookBox.disabled = true;
-    if (rehearsalNote) rehearsalNote.hidden = false;
-  } else {
-    if (rehearsalNote) rehearsalNote.hidden = true;
-    // Re-enable only if the Page is configured (live.mjs shows the
-    // "requires your connected official Page" note when it is not).
-    facebookBox.disabled = $("#pulseLiveFacebookNote") ? !$("#pulseLiveFacebookNote").hidden : false;
+    document.dispatchEvent(new CustomEvent("pulse:toast", { detail: { message: "Rehearsal on — backstage preview only" } }));
   }
 }
 rehearsal?.addEventListener("change", applyRehearsal);
-if (facebookBox) new MutationObserver(() => { if (rehearsal?.checked) applyRehearsal(); })
-  .observe(facebookBox, { attributes: true, attributeFilter: ["disabled", "checked"] });
 
 // --- Business assets panel: when it opens (button, OAuth return, or
 // ?meta_business=), show the Menu view that contains it. ---
@@ -252,7 +387,6 @@ if (businessPanel) {
 // --- Initial view from the URL (social-v1 owns the feed itself). ---
 const params = new URLSearchParams(location.search);
 if (params.get("view") === "mypulse") switchView("mypulse");
-else if (params.get("view") === "live") switchView("live");
 else if (params.get("messages") === "1") switchView("messages");
 else if (params.has("facebook_connect") || params.get("meta_business") === "connected" || params.get("meta_business") === "error") switchView("menu");
 else switchView("home");
@@ -277,10 +411,10 @@ if(new URL(location.href).searchParams.get("view")==="live"){
 
  // Incoming Android web share: wait for existing signed-in composer, never publish.
 async function initializeIncomingShare(){
- if(!["share_title","share_text","share_url"].some(k=>params.has(k)))return;
+ if(!["share_title","share_text","share_url"].some(key=>new URLSearchParams(location.search).has(key)))return;
  const {readSharedBeat}=await import("./share-intake.mjs");
  const sharedBeat=readSharedBeat(location.search);
- if(!sharedBeat)return;
+if(sharedBeat){
  const applySharedBeat=()=>{
   const app=$("#socialApp"), text=$("#postText"), link=$("#videoLink");
   if(!app||app.hidden||!text||!link)return false;
@@ -301,4 +435,5 @@ async function initializeIncomingShare(){
  }
 }
 
+}
 void initializeIncomingShare().catch(error=>console.warn("Pulse incoming share unavailable",error));

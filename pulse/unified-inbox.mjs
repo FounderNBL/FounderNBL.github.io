@@ -1,8 +1,8 @@
 // NBL Pulse unified message center: one private view for supported inboxes.
 // Direct messages stay at their existing NBL/Meta providers. No DM content,
 // access tokens, or message identifiers are copied to analytics or storage.
-import {showPulseMemberThread} from "./member-inbox.mjs?v=20261122-sender-delete-v1";
-import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261121-pulse-connect-v1";
+import {showPulseMemberThread} from "./member-inbox.mjs?v=20261205-exact-blue-v1";
+import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261205-exact-blue-v1";
 
 const $ = selector => document.querySelector(selector);
 const create = (tag, cls, value) => {
@@ -57,6 +57,12 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   const all = $("#pulseInboxAll");
   const note = $("#pulseInboxProviderNote");
   const refresh = $("#pulseInboxRefresh");
+  const placeholder = hub.querySelector("#pulseConnectAllEmpty");
+  const search = hub.querySelector("#pulseConnectSearch");
+  const searchEmpty = hub.querySelector("#pulseConnectSearchEmpty");
+  const pill = hub.querySelector("#pulseConnectPill");
+  const pillText = hub.querySelector("#pulseConnectPillText");
+  const checkStatus = ig.querySelector("#pulseIgCheckStatus");
   if (!hub || !nav || !member || !ig || !host || hub.dataset.mounted === "true") return;
   hub.dataset.mounted = "true";
   // Move the two existing, authenticated inboxes into ONE Pulse section.
@@ -77,6 +83,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     all.hidden = name !== "all";
     member.hidden = name !== "pulse";
     ig.hidden = name !== "instagram";
+    // Facebook requires pages_messaging; TikTok requires TikTok Business Messaging API approval.
     note.hidden = !["facebook","tiktok"].includes(name) && !(name === "instagram" && !founder);
     for (const tab of tabs) {
       const active = tab.dataset.pulseInbox === name;
@@ -84,17 +91,56 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
       tab.tabIndex = active ? 0 : -1;
     }
     if (name === "facebook") {
-      note.textContent = "Facebook Page messages are not connected to Pulse yet. The existing Facebook Page connection can manage posts, but Messenger requires the approved pages_messaging permission and Page messaging setup. No Facebook messages are being shown or sent here.";
+      note.textContent = "Facebook messages unavailable.";
     } else if (name === "tiktok") {
-      note.textContent = "TikTok DMs are not connected to Pulse. An eligible TikTok Business account and TikTok Business Messaging API authorization are required before Pulse can read or reply to those messages. No TikTok messages are imported.";
+      note.textContent = "TikTok messages unavailable.";
     } else if (name === "instagram" && !founder) {
-      note.textContent = "Instagram Direct is available only to the authorized NBL business account administrator. Your private NBL member messages remain available under Pulse.";
+      note.textContent = "Instagram inbox unavailable for this account.";
       ig.hidden = true;
     }
     if (name === "pulse" || name === "instagram" && founder) note.hidden = true;
-    if (name !== "all") message(name === "pulse" ? "Pulse Connect · private NBL messages." :
-      name === "instagram" ? "Official Instagram business messages." :
-      "This provider needs its own authorized messaging connection.");
+    if (name !== "all") message("");
+    member.classList.remove("pulse-new-message");
+    // The chat columns stay empty while no panel is visible (All,
+    // Facebook, TikTok, or Instagram for non-founders): show the
+    // placeholder instead of a blank shell.
+    if (placeholder) placeholder.hidden = !(member.hidden && ig.hidden);
+    applySearch();
+  }
+
+  // Conversation search: client-side over the loaded threads only,
+  // matching name/handle/date text already shown on each row. Message
+  // bodies are never rendered in the lists, so they are never searched.
+  function applySearch() {
+    const query = (search?.value || "").trim().toLowerCase();
+    const containers = [list, member.querySelector("#pulseMemberThreads"), ig.querySelector("#pulseIgConversations")];
+    for (const container of containers) {
+      if (!container) continue;
+      for (const row of container.querySelectorAll("button")) {
+        const match = !query || (row.textContent || "").toLowerCase().includes(query);
+        row.style.display = match ? "" : "none";
+      }
+    }
+    const active = current === "all" ? list :
+      current === "pulse" ? member.querySelector("#pulseMemberThreads") :
+      current === "instagram" ? ig.querySelector("#pulseIgConversations") : null;
+    let visible = 0;
+    if (active) for (const row of active.querySelectorAll("button")) if (row.style.display !== "none") visible++;
+    if (searchEmpty) searchEmpty.hidden = !(query && visible === 0);
+  }
+
+  // The connection pill and the Instagram health rows mirror the real
+  // Check flow state (#pulseIgCheckStatus): verified, not checked, or
+  // check needed. Never a stored verdict, never prototype copy.
+  function renderIgHealth() {
+    const text = checkStatus?.textContent || "";
+    const verified = text.indexOf("Meta verified") === 0;
+    const failed = text.indexOf("Instagram inbox NOT ready") === 0 || text.indexOf("Instagram check failed") === 0;
+    if (pill) pill.dataset.state = verified ? "ok" : "warn";
+    if (pillText) pillText.textContent = verified ? "Instagram · @nbl_world" : failed ? "Instagram · check needed" : "Instagram · not checked";
+    for (const state of document.querySelectorAll('[data-health="instagram"]')) {
+      state.textContent = verified ? "Verified · @nbl_world" : failed ? "Check needed" : "Not checked";
+    }
   }
 
   function renderOverview(entries, errors) {
@@ -132,8 +178,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     if (errors.length) {
       for (const reason of errors) list.append(create("p","social-feedback",reason));
     }
-    message(entries.length + " conversation" + (entries.length === 1 ? "" : "s") +
-      " across connected sources. Facebook and TikTok require separate messaging access.");
+    message("");
   }
 
   async function loadOverview() {
@@ -185,4 +230,36 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     setTab("pulse");
     hub.scrollIntoView({behavior:"smooth",block:"start"});
   });
+
+  // Shell wiring: search, bell, New message, details toggle, live IG health.
+  search?.addEventListener("input", applySearch);
+  if (typeof MutationObserver !== "undefined") {
+    // The inbox modules re-render their lists on load and poll; re-apply
+    // the active search instead of letting filtered rows come back.
+    const listObserver = new MutationObserver(() => { if (search?.value) applySearch(); });
+    for (const container of [list, member.querySelector("#pulseMemberThreads"), ig.querySelector("#pulseIgConversations")]) {
+      if (container) listObserver.observe(container, { childList: true });
+    }
+    if (checkStatus) new MutationObserver(renderIgHealth).observe(checkStatus, { childList: true, characterData: true, subtree: true });
+  }
+  renderIgHealth();
+  // Bell opens the real Pulse notifications view (the global bell owns it).
+  hub.querySelector("#pulseConnectBell")?.addEventListener("click", () => {
+    document.querySelector("#pulseBellTop")?.click();
+  });
+  // New message opens the existing member username flow.
+  hub.querySelector("#pulseConnectNew")?.addEventListener("click", () => {
+    open("pulse");
+    member.classList.add("pulse-new-message");
+    member.querySelector("#pulseMemberHandle")?.focus();
+  });
+  // Details button: scroll to the rail on wide screens; reopen it as an
+  // overlay where the 1180px breakpoint hides it.
+  const toggleDetails = () => {
+    const active = !member.hidden ? member : (!ig.hidden ? ig : null);
+    hub.classList.toggle("pulse-connect-details-open");
+    active?.querySelector(".pulse-connect-details")?.scrollIntoView({ block: "nearest" });
+  };
+  hub.querySelector("#pulseMemberDetailsBtn")?.addEventListener("click", toggleDetails);
+  hub.querySelector("#pulseIgDetailsBtn")?.addEventListener("click", toggleDetails);
 }
