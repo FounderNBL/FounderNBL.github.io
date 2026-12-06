@@ -138,7 +138,13 @@ test("Pulse DM deep links stay on Pulse, while the full Messenger app remains op
 
 test("Pulse has a separate Messenger link without an embedded call or chat frame",async({page})=>{
   await page.goto("/pulse/");
-  await expect(page.locator("a[href='/messenger/']")).not.toHaveCount(0);
   await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
   await expect(page.locator("[data-feed='messages']")).toHaveCount(0);
+  await page.getByRole("button", { name: "Your profile and menu" }).click();
+  const messenger = page.locator("#view-menu").getByRole("link", { name: "Messenger", exact: true });
+  await expect(messenger).toBeVisible();
+  await expect(messenger).toHaveAttribute("href", "/messenger/");
+  await messenger.click();
+  await expect(page).toHaveURL(/\/messenger\/$/);
+  await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
 });
