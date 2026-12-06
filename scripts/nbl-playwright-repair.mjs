@@ -65,7 +65,7 @@ function run() {
   env.CI = "1";
   const cli = resolve("node_modules/@playwright/test/cli.js");
   const child = spawnSync(process.execPath, [cli, "test", spec, "--grep", title,
-    ...projects.map(p => "--project="+p), "--retries=0", "--reporter=json"], {
+    ...projects.map(p => "--project="+p), "--workers=1", "--retries=0", "--reporter=json"], {
     env, encoding:"utf8", maxBuffer: 8*1024*1024, timeout:120000
   });
   if (child.error || child.signal || child.status == null) return "unverified";
