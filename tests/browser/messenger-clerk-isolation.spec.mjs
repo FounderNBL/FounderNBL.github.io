@@ -153,7 +153,7 @@ test("Pulse has a separate Messenger link without an embedded call or chat frame
 
 test("Playwright repair equipment rejects missing, altered and duplicated knowledge entries",()=>{
   const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair.mjs","self-test"],{encoding:"utf8",timeout:10000});
-  expect(output).toContain("15 offline assertions passed");
+  expect(output).toContain("16 offline assertions passed");
 });
 
 
