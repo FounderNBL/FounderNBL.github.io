@@ -14,6 +14,26 @@ const file = "pulse/home/index.html";
 const anchor = '<a class="btn btn-gray" href="/pulse/connect/">Pulse Connect</a>';
 const link = '<a class="btn btn-gray" href="/messenger/">Messenger</a>';
 const projects = ["chromium", "mobile-chromium"];
+// Read only the single known equipment entry from an explicitly supplied local,
+ // authorized private checkout. Never download, execute or log book contents.
+function readBook(text) {
+  const match = text.match(/<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_BEGIN -->\s*```json\s*([\s\S]*?)\s*```\s*<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_END -->/);
+  if (!match || text.split("<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_BEGIN -->").length !== 2) return false;
+  try {
+    const x = JSON.parse(match[1]);
+    return x.schema === "nbl.master-code-book.equipment.v1" &&
+      x.id === "playwright-001" && x.recipeId === "pulse-messenger-menu-link-v1" &&
+      x.repository === "FounderNBL/FounderNBL.github.io" &&
+      x.target === file && x.test === spec &&
+      JSON.stringify(x.projects) === JSON.stringify(projects) &&
+      x.status === "source-regression-verified" && x.executionAuthorized === false;
+  } catch { return false; }
+}
+function bookAvailable() {
+  const path = process.env.NBL_MASTER_CODE_BOOK_PATH;
+  if (!path) return false;
+  try { return readBook(readFileSync(path, "utf8")); } catch { return false; }
+}
 function recipe(source) {
   if (source.includes('href="/messenger/"') || source.split(anchor).length !== 2 ||
       !source.includes('id="view-menu"')) return null;
@@ -62,6 +82,7 @@ function safeTarget() {
   return target;
 }
 function repair() {
+  if (!bookAvailable()) return {before:"unverified",after:"book-unavailable",changed:false};
   const before = run();
   if (before !== "missing-messenger") return {before, after:before, changed:false};
   const target = safeTarget();
@@ -89,7 +110,16 @@ function selfTest() {
   assert.equal(classify(sample("failed","toBeVisible unrelated element(s) not found"),1),"unresolved");
   assert.equal(classify({},0),"unverified");
   assert.equal(classify(sample("passed"),1),"unresolved");
-  console.log("10 offline assertions passed; browser execution is separate.");
+  const entry = {schema:"nbl.master-code-book.equipment.v1",id:"playwright-001",
+    recipeId:"pulse-messenger-menu-link-v1",repository:"FounderNBL/FounderNBL.github.io",
+    target:file,test:spec,projects,status:"source-regression-verified",executionAuthorized:false};
+  const fixture = x => "<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_BEGIN -->\n```json\n"+JSON.stringify(x)+"\n```\n<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_END -->";
+  assert.equal(readBook(fixture(entry)),true);
+  assert.equal(readBook(fixture({...entry,target:"index.html"})),false);
+  assert.equal(readBook(fixture({...entry,executionAuthorized:true})),false);
+  assert.equal(readBook(fixture(entry)+fixture(entry)),false);
+  assert.equal(readBook(""),false);
+  console.log("15 offline assertions passed; browser execution is separate.");
 }
 const command = process.argv[2];
 if (command === "self-test") selfTest();
