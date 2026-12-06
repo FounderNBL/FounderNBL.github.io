@@ -107,6 +107,19 @@ const pulseInitialQuery=new URL(location.href).searchParams;
 const state={clerk:null,client:null,user:null,me:null,selected:"foryou",feed:null,unsubscribe:null,busy:false,timeline:null};
 let initialNBLUserId=null,accountChanged=false;
 const deletedPostIds=new Set(),postMutations=new Set();
+// Per-feed in-memory cache of the last rendered rows (Assignment 001 GAP 1):
+// switching back to a feed re-renders its cached rows instantly, then
+// refreshes in the background, so a visited feed never flashes "Loading…".
+const feedCache=new Map(),cardStates=new WeakMap();
+let feedEpoch=0,savedEpoch=0;
+// Only counters and the member's own reaction/bookmark state can refresh
+// without rebuilding handlers. Media, caption, visibility, moderation,
+// author and capabilities changes must rebuild the card.
+function cardContentKey(activity){
+  const {comment_count,own_reactions,reaction_groups,own_bookmarks,bookmark_count,...content}=activity;
+  return JSON.stringify(content);
+}
+function publicCacheable(rows){return rows.every(row=>isShareablePost(row)&&!row.deleted_at&&!row.hidden&&!['remove','shadow','shadow_block','bounce'].includes(String(row.moderation?.action||'').toLowerCase()));}
 function assertCurrentAccount(userId){
   if(accountChanged||!userId||state.clerk?.user?.id!==userId||!state.clerk?.isSignedIn||!state.clerk?.session)
     throw new Error("Your NBL account changed. Reload Social to continue securely.");
@@ -119,7 +132,7 @@ function handleNBLAccountChange(){
   accountChanged=true;
   state.unsubscribe?.();state.unsubscribe=null;
   void Promise.resolve(state.client?.disconnectUser?.()).catch(()=>{});
-  state.client=null;state.feed=null;state.user=null;state.me=null;avatarCache.clear();deletedPostIds.clear();postMutations.clear();
+  state.client=null;state.feed=null;state.user=null;state.me=null;avatarCache.clear();deletedPostIds.clear();postMutations.clear();feedCache.clear();feedEpoch++;savedEpoch++;
   $("#socialApp").hidden=true;$("#identity").hidden=true;$("#guest").hidden=true;
   status("Your NBL account changed. Refreshing to protect your feeds.");
   location.reload();
@@ -167,6 +180,21 @@ async function announceNewBeat(activity,viewerId){
 function facebookShareLink(id){
   const shareURL="https://newbeansland.org/pulse/share?post="+encodeURIComponent(id);
   return "https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareURL);
+}
+// Copy a link to the clipboard, with a textarea fallback for browsers
+// without the async Clipboard API. Returns true only when the copy ran.
+async function copyTextToClipboard(text){
+  try{
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true;}
+  }catch{}
+  try{
+    const area=document.createElement("textarea");
+    area.value=text;area.setAttribute("readonly","");
+    area.style.position="fixed";area.style.opacity="0";
+    document.body.append(area);area.select();
+    const ok=document.execCommand("copy");area.remove();
+    return ok===true;
+  }catch{return false;}
 }
 function safeError(error){return String(error?.message||"Unable to connect to NBL Social right now.").slice(0,220);}
 function signInURL(){
@@ -353,15 +381,18 @@ function renderActivity(activity){
   let liked=Boolean((activity.own_reactions||[]).some(reaction=>reaction.type==="like"));
   let likeCount=Number(activity.reaction_groups?.like?.count||0);
   const like=element("button",null,"");like.type="button";
-  const paintLike=()=>{like.textContent=(liked?"♥ Liked":"♡ Like")+" ("+Math.max(0,likeCount)+")";};
+  const paintLike=()=>{like.textContent=(liked?"♥ Liked":"♡ Like")+" ("+Math.max(0,likeCount)+")";like.setAttribute("aria-pressed",String(liked));};
   paintLike();
   // One toggle shared by the Like button and double-tap on the media.
   const toggleLike=async()=>{
     if(like.disabled)return;
     like.disabled=true;
+    const actor=state.user?.id;
     try{
+      assertCurrentAccount(actor);
       if(liked)await state.client.deleteActivityReaction({activity_id:activity.id,type:"like"});
       else await state.client.addActivityReaction({activity_id:activity.id,type:"like",enforce_unique:true});
+      assertCurrentAccount(actor);
       liked=!liked;likeCount+=liked?1:-1;paintLike();
       announcePulseMetric(liked?"pulse_like_added":"pulse_like_removed");
       feedback.textContent=liked?"You liked this post.":"Like removed.";
@@ -369,6 +400,29 @@ function renderActivity(activity){
     finally{like.disabled=false;}
   };
   like.addEventListener("click",()=>{void toggleLike();});
+  // Save / bookmark (Assignment 001 GAP 3): real Stream Bookmarks.
+  // Saved state comes from the activity's own_bookmarks; the toggle calls
+  // addBookmark / deleteBookmark and never reports success it did not get.
+  let saved=Boolean((activity.own_bookmarks||[]).length);
+  const save=element("button","pulse-save-btn","");save.type="button";
+  const paintSave=()=>{save.textContent=saved?"★ Saved":"☆ Save";save.setAttribute("aria-pressed",String(saved));};
+  paintSave();
+  save.addEventListener("click",async()=>{
+    if(save.disabled)return;
+    save.disabled=true;
+    const actor=state.user?.id;
+    try{
+      assertCurrentAccount(actor);
+      if(saved)await state.client.deleteBookmark({activity_id:activity.id});
+      else await state.client.addBookmark({activity_id:activity.id});
+      assertCurrentAccount(actor);
+      saved=!saved;paintSave();
+      announcePulseMetric(saved?"pulse_save_added":"pulse_save_removed");
+      feedback.textContent=saved?"Beat saved. Find it under Menu → Saved.":"Removed from Saved.";
+      void refreshSavedList();
+    }catch(error){feedback.textContent="Save failed: "+safeError(error);}
+    finally{save.disabled=false;}
+  });
   const showComments=element("button",null,"Comments");showComments.type="button";
   const commentsArea=element("div","social-comments");commentsArea.hidden=true;
   const form=commentForm(activity,feedback);form.hidden=true;
@@ -377,7 +431,7 @@ function renderActivity(activity){
     commentsArea.hidden=!reveal;form.hidden=!reveal;
     if(reveal)await loadComments(activity,commentsArea);
   });
-  actions.append(like,showComments);
+  actions.append(like,showComments,save);
   if(activity.id&&authorId!==state.user.id){
     const reportPost=element("button",null,"Report post");reportPost.type="button";
     reportPost.addEventListener("click",async()=>{
@@ -401,6 +455,16 @@ function renderActivity(activity){
     // A click is NOT proof the external share completed.
     share.addEventListener("click",()=>announcePulseMetric("pulse_share_link_opened"));
     actions.append(share);
+    // Copy link (Assignment 001 GAP 4): the post link itself, beside the
+    // Facebook share. Copying is local; it never claims a share happened.
+    const copyLink=element("button",null,"Copy link");copyLink.type="button";
+    copyLink.setAttribute("aria-label","Copy a link to this post");
+    copyLink.addEventListener("click",async()=>{
+      const copied=await copyTextToClipboard(nblPostLink(activity.id));
+      feedback.textContent=copied?"Post link copied.":"Could not copy the link in this browser.";
+      if(copied)announcePulseMetric("pulse_copy_link");
+    });
+    actions.append(copyLink);
   }
   if(isShareablePost(activity)&&authorId===state.user?.id&&state.me?.role==="founder"){
     actions.append(founderFacebookShareButton({
@@ -646,6 +710,18 @@ function renderActivity(activity){
   card.append(head,time,text,media,meta,actions);
   if(!ownPublicVideo)card.append(feedback);
   card.append(form,commentsArea);
+  cardStates.set(card,{
+    key:cardContentKey(activity),
+    update(next){
+      meta.textContent=Number(next.comment_count||0)+" comments";
+      if(!like.disabled){
+        liked=Boolean((next.own_reactions||[]).some(reaction=>reaction.type==="like"));
+        likeCount=Number(next.reaction_groups?.like?.count||0);
+        paintLike();
+      }
+      if(!save.disabled){saved=Boolean((next.own_bookmarks||[]).length);paintSave();}
+    }
+  });
   return card;
 }
 async function loadLinkedPost(){
@@ -803,32 +879,138 @@ async function requestFriend(event){
   finally{button.disabled=false;}
 }
 
+// Update one reused card from a fresh activity, without rebuilding it:
+// comment count, caption, like count/state and save state change in place,
+// so open comment sections, playing video and in-flight toggles survive.
+function updateCardInPlace(card,activity){
+  const current=cardStates.get(card);
+  if(!current||current.key!==cardContentKey(activity))return false;
+  current.update(activity);
+  return true;
+}
 function renderFeed(rows){
   rows=rows.filter(row=>!deletedPostIds.has(row.id)&&!row.deleted_at);
-  const out=$("#feedItems");out.replaceChildren();
-  if(!rows.length){
-    const message=state.selected==="foryou"?"The For You feed is quiet. It needs real community activity to get started.":
-      state.selected==="timeline"?"Follow NBL creators to see their posts here.":
-      state.selected==="notification"?"No notifications yet.":"You haven't posted anything yet.";
-    out.append(element("p","social-empty",message));return;
-  }
-  for(const entry of rows){
-    if(entry.id)out.append(renderActivity(entry));
-    else {
-      // Notification aggregation is a different shape than ordinary feed posts.
-      const n=element("article","social-card");
-      n.append(element("p","social-body",entry.text||entry.verb||entry.type||"Activity notification"));
-      out.append(n);
+  const out=$("#feedItems");
+  const emptyMessage=state.selected==="foryou"?"The For You feed is quiet. It needs real community activity to get started.":
+    state.selected==="timeline"?"Follow NBL creators to see their posts here.":
+    state.selected==="notification"?"No notifications yet.":"You haven't posted anything yet.";
+  if(rows.some(row=>!row.id)){
+    // Notification aggregation is a different shape than ordinary feed posts
+    // and its rows carry no activity id, so they cannot be keyed: keep the
+    // full-replace fallback for feeds that contain them.
+    out.replaceChildren();
+    if(!rows.length){out.append(element("p","social-empty",emptyMessage));return;}
+    for(const entry of rows){
+      if(entry.id)out.append(renderActivity(entry));
+      else {
+        const n=element("article","social-card");
+        n.append(element("p","social-body",entry.text||entry.verb||entry.type||"Activity notification"));
+        out.append(n);
+      }
     }
+    return;
   }
+  // Diffed render (Assignment 001 GAP 1): reuse the existing cards keyed by
+  // data-pulse-post-id, update counts in place, insert new cards in order
+  // and remove vanished ones — a Stream subscription update must never
+  // destroy scroll position, open comment sections, playing video or
+  // like-button state. Non-card children other than the search note
+  // (loading/empty lines) are dropped; the search note is owned by
+  // redesign.mjs and stays where it is.
+  for(const child of [...out.children]){
+    if(!child.matches("[data-pulse-post-id]")&&!child.classList.contains("pulse-search-empty"))child.remove();
+  }
+  if(!rows.length){out.replaceChildren(element("p","social-empty",emptyMessage));return;}
+  const existing=new Map();
+  out.querySelectorAll("[data-pulse-post-id]").forEach(card=>existing.set(card.dataset.pulsePostId,card));
+  let anchor=null;
+  const seen=new Set();
+  for(const entry of rows){
+    let card=existing.get(entry.id);
+    if(card&&!updateCardInPlace(card,entry)){card.remove();card=null;}
+    if(!card)card=renderActivity(entry);
+    seen.add(entry.id);
+    const next=anchor?anchor.nextSibling:out.firstChild;
+    if(card!==next)out.insertBefore(card,next);
+    anchor=card;
+  }
+  for(const [id,card] of existing)if(!seen.has(id))card.remove();
+}
+// Saved Beats (Assignment 001 GAP 3): the real list behind Menu → Saved,
+// read from the signed-in member's Stream bookmarks. No local-only copy:
+// the list is only what queryBookmarks returns.
+async function refreshSavedList(){
+  const list=$("#pulseSavedList"),note=$("#pulseSavedStatus");
+  if(!list||!state.client)return;
+  const actor=state.user?.id,epoch=++savedEpoch;
+  try{
+    assertCurrentAccount(actor);
+    const result=await state.client.queryBookmarks({filter:{},limit:20});
+    assertCurrentAccount(actor);
+    if(epoch!==savedEpoch)return;
+    if(!Array.isArray(result?.bookmarks))throw Error("Saved Beats response unavailable.");
+    const marks=result.bookmarks;
+    list.replaceChildren();
+    if(!marks.length){
+      if(note)note.textContent="No saved Beats yet. Tap Save on a Beat to keep it here.";
+      return;
+    }
+    if(note)note.textContent=marks.length+" saved Beat"+(marks.length===1?"":"s")+".";
+    for(const mark of marks){
+      const activity=mark?.activity||{};
+      if(!activity.id||activity.deleted_at)continue;
+      const item=element("button","pulse-saved-item");item.type="button";
+      const authorId=String(activity.user?.id||activity.user_id||"");
+      const author=element("strong",null,/^user_[A-Za-z0-9_-]+$/.test(authorId)?"NBL member":activity.user?.name||"NBL member");
+      const caption=element("span","pulse-saved-caption",displayedCaption(activity).split("\n")[0].slice(0,90)||"Saved Beat");
+      const thumb=(activity.attachments||[]).find(a=>a?.type==="image"&&trustedMediaLink(a.image_url));
+      if(thumb){
+        const img=element("img","pulse-saved-thumb");img.src=trustedMediaLink(thumb.image_url);img.alt="";img.loading="lazy";
+        item.append(img);
+      }
+      const copy=element("span","pulse-saved-copy");copy.append(author,caption);item.append(copy);
+      item.setAttribute("aria-label","Open saved Beat by "+author.textContent);
+      item.addEventListener("click",()=>{void openSavedBeat(activity.id);});
+      hydrateAuthorName(authorId,author);
+      list.append(item);
+    }
+  }catch(error){
+    if(accountChanged||epoch!==savedEpoch)return;
+    list.replaceChildren();
+    if(note)note.textContent="Saved Beats could not load: "+safeError(error);
+  }
+}
+// A saved Beat opens on Home: switch to the For You feed and scroll to the
+// card when it is in the current feed; otherwise say so honestly instead
+// of pretending the post opened.
+function openSavedBeat(id){
+  if(!isValidPostId(id))return;
+  document.querySelector('[data-view="home"][data-feed="foryou"]')?.click();
+  const scrollToCard=()=>{
+    const card=document.querySelector('[data-pulse-post-id="'+CSS.escape(id)+'"]');
+    if(!card)return false;
+    card.scrollIntoView({block:"center"});
+    return true;
+  };
+  if(scrollToCard())return;
+  setTimeout(()=>{
+    if(!scrollToCard())
+      document.dispatchEvent(new CustomEvent("pulse:toast",{detail:{message:"That saved Beat is not in your current feed."}}));
+  },900);
 }
 async function loadFeed(){
   if(!state.client)return;
+  const epoch=++feedEpoch;
   if(state.selected==="friends"){await Promise.all([loadFriends(),loadMembers()]);return;}
   const selected=state.selected;
   state.unsubscribe?.();state.unsubscribe=null;
   $("#feedTitle").textContent=LABELS[selected];
-  $("#feedItems").replaceChildren(element("p","social-meta","Loading "+LABELS[selected]+"…"));
+  // GAP 1: render the cached rows instantly when this feed was visited
+  // before; the background refresh below replaces them with live data.
+  // Only a never-visited feed shows the "Loading…" line.
+  const cached=feedCache.get(selected);
+  if(cached&&Date.now()-cached.at<=10000&&state.clerk?.user?.id===state.user?.id&&!accountChanged)renderFeed(cached.rows);
+  else $("#feedItems").replaceChildren(element("p","social-meta","Loading "+LABELS[selected]+"…"));
   status("Refreshing "+LABELS[selected]+"…");
   try{
     const actorId=state.user.id;
@@ -851,14 +1033,17 @@ async function loadFeed(){
       ownResponse=ownReady?results[1].value:null;
     }else response=await feed.getOrCreate({watch:true,limit:20});
     assertCurrentAccount(actorId);
-    if(selected!==state.selected)return;
+    if(selected!==state.selected||epoch!==feedEpoch)return;
     state.feed=feed;
     let primaryRows=primaryReady?(feed.state?.getLatestValue()?.activities||response?.activities||[]):[];
     let ownRows=ownReady?(ownFeed.state?.getLatestValue()?.activities||ownResponse?.activities||[]):[];
-    const stillViewing=()=>!accountChanged&&state.selected===selected&&state.clerk?.user?.id===actorId;
+    const stillViewing=()=>!accountChanged&&epoch===feedEpoch&&state.selected===selected&&state.clerk?.user?.id===actorId;
     const show=()=>{
       if(!stillViewing())return;
-      renderFeed(ownFeed?recentHomeBeats([primaryRows,ownRows],{limit:8}):primaryRows);
+      const rows=ownFeed?recentHomeBeats([primaryRows,ownRows],{limit:8}):primaryRows;
+      if(publicCacheable(rows))feedCache.set(selected,{rows,at:Date.now()});
+      else feedCache.delete(selected);
+      renderFeed(rows);
     };
     show();
     newBeatTracker.prime(primaryRows);
@@ -886,7 +1071,8 @@ async function loadFeed(){
     status(LABELS[selected]+" ready.");
     announcePulseMetric("pulse_feed_loaded");
   }catch(error){
-    if(accountChanged)return;
+    if(accountChanged||epoch!==feedEpoch||selected!==state.selected)return;
+    feedCache.delete(selected);
     $("#feedItems").replaceChildren(element("p","social-feedback",safeError(error)));
     status("Stream Feeds could not load. Existing NBL messages remain available.");
   }
@@ -992,6 +1178,11 @@ function selectTab(){
 }
 async function boot(){
   $("#signIn").href=signInURL();
+  // Refresh the real Saved list whenever the Menu view opens (redesign.mjs
+  // owns view switching and announces it with pulse:view-change).
+  document.addEventListener("pulse:view-change",(event)=>{
+    if(event.detail?.view==="menu")void refreshSavedList();
+  });
   $("#postForm").addEventListener("submit",publishPost);
   document.querySelector("#pulseNewBeatDismiss")?.addEventListener("click",()=>{
     const notice=$("#pulseNewBeatNotice");if(notice)notice.hidden=true;
