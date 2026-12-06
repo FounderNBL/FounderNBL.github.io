@@ -255,10 +255,12 @@ function openComposer() {
   }
   const composer = sheet.querySelector(".social-compose");
   if (composer) composer.hidden = false;
-  if (!sheet.open) sheet.showModal();
+  if (!sheet.open) {
+    try { sheet.showModal(); } catch { sheet.setAttribute("open",""); }
+  }
   $("#postText")?.focus();
 }
-function closeComposer() { if (sheet?.open) sheet.close(); }
+function closeComposer() { if (sheet?.open) { if(typeof sheet.close==="function"){try{sheet.close();}catch{sheet.removeAttribute("open");}}else sheet.removeAttribute("open"); } }
 $("#pulseComposerTriggerBtn")?.addEventListener("click", openComposer);
 $("#pulseCreateTop")?.addEventListener("click", openComposer);
 $("#pulseCreateBottom")?.addEventListener("click", openComposer);
