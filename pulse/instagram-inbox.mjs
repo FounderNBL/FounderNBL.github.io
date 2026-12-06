@@ -13,6 +13,17 @@ function readableTime(value){
 }
 // Avatar initial from the real handle only: no photos are invented.
 function initial(label){return (String(label||"").replace(/^@/,"").trim().charAt(0)||"?").toUpperCase();}
+// Day divider label for a message timestamp: Today, Yesterday, or the date.
+function dayLabel(value){
+ const time=Date.parse(String(value||""));
+ if(!Number.isFinite(time))return "";
+ const day=new Date(time),now=new Date();
+ const start=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+ const diff=Math.round((start(now)-start(day))/86400000);
+ if(diff===0)return "Today";
+ if(diff===1)return "Yesterday";
+ return day.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+}
 export function errorText(error){
  const name=String(error?.message||"").slice(0,120);
  const messages={
@@ -60,9 +71,17 @@ export function mountInstagramInbox(invoke){
  const check=panel.querySelector("#pulseIgCheck");
  const checkStatus=panel.querySelector("#pulseIgCheckStatus");
  const back=panel.querySelector("#pulseIgBack");
+ const chatAvatar=panel.querySelector("#pulseIgChatAvatar");
+ const windowBar=panel.querySelector("#pulseIgWindowBar");
+ const hint=panel.querySelector("#pulseIgComposerHint");
+ const detailProfile=panel.querySelector("#pulseIgDetailProfile");
+ const detailAvatar=panel.querySelector("#pulseIgDetailAvatar");
+ const detailName=panel.querySelector("#pulseIgDetailName");
+ const detailHandle=panel.querySelector("#pulseIgDetailHandle");
+ const detailProfileLink=panel.querySelector("#pulseIgDetailProfileLink");
  let selected=null,loading=false,pending=false,lastReadAt=0,readGeneration=0,canReply=false;
  const connected=new URL(location.href).searchParams.get("instagram_connect");
- const say=s=>{status.textContent=s;};
+ const say=s=>{status.textContent=s;if(hint&&!form.hidden)hint.textContent=s;};
  const call=(path,payload)=>invoke("/inbox/"+path,payload);
  if(connected){
    say(connected==="instagram_authorization_received"?
@@ -125,16 +144,44 @@ export function mountInstagramInbox(invoke){
  function renderMessages(data){
   selected=data.conversation_id;
   const participant=data.participant||{};
-  title.textContent="@"+(participant.username||"Instagram user")+" · @nbl_world";
+  const username=participant.username||"Instagram user";
+  title.textContent="@"+username+" · @nbl_world";
+  if(chatAvatar)chatAvatar.textContent=initial(username);
+  if(detailProfile){
+   detailProfile.hidden=false;
+   if(detailAvatar)detailAvatar.textContent=initial(username);
+   if(detailName)detailName.textContent="@"+username;
+   if(detailHandle)detailHandle.textContent="Instagram · @nbl_world";
+   if(detailProfileLink&&/^[A-Za-z0-9._]{1,80}$/.test(username))detailProfileLink.href="https://www.instagram.com/"+username+"/";
+  }
   thread.replaceChildren();
   const messages=Array.isArray(data.messages)?data.messages:[];
   if(!messages.length)thread.append(el("p","social-meta","No messages available in this thread."));
+  let lastDay="";
   for(const m of messages){
-   const line=el("article","pulse-ig-message"+(m.sender_id===participant.id?"":" pulse-ig-outgoing"));
-   const who=el("strong",null,m.sender_id===participant.id?"@"+(participant.username||"Instagram user"):"@nbl_world");
+   const incoming=m.sender_id===participant.id;
+   const day=dayLabel(m.created_at);
+   if(day&&day!==lastDay){thread.append(el("div","pulse-day-divider",day));lastDay=day;}
+   const line=el("article","pulse-ig-message"+(incoming?"":" pulse-ig-outgoing"));
+   const body=el("div","pulse-ig-message-body");
+   const who=el("strong",null,incoming?"@"+username:"@nbl_world");
    const stamp=el("small","social-meta",readableTime(m.created_at));
-   const text=el("p",null,m.text||"[Attachment or unsupported message type]");
-   line.append(who,stamp,text);thread.append(line);
+   body.append(who,stamp);
+   if(m.text)body.append(el("p",null,m.text));
+   else{
+    // Non-text messages render as an attachment card instead of the bare
+    // placeholder line. No type is claimed: the payload carries no title.
+    const card=el("div","pulse-connect-attachment");
+    card.append(el("b",null,"Attachment or unsupported message type"),el("span",null,"Open Instagram to view it."));
+    body.append(card);
+   }
+   // Incoming bubbles carry the participant's real-handle initial.
+   if(incoming){
+    const avatar=el("span","pulse-net-avatar pulse-ig-message-avatar",initial(username));
+    avatar.dataset.provider="instagram";avatar.setAttribute("aria-hidden","true");
+    line.append(avatar,body);
+   }else line.append(body);
+   thread.append(line);
   }
   const flag=v=>v===true?"yes":v===false?"no":"unknown";
   const kind=["text","sticker","share","attachment","unknown","none"].includes(data.last_inbound_kind)?data.last_inbound_kind:"unknown";
@@ -148,11 +195,18 @@ export function mountInstagramInbox(invoke){
   // last inbound; the gate itself stays timestamp-only in the backend.
   const rawKind=String(data.last_inbound_kind||"unknown");
   const kindLabel=rawKind==="sticker"?"a sticker":rawKind==="share"?"a shared post":rawKind.indexOf("attachment:")===0?"an attachment":"a message with no readable text";
-  say(data.is_owner===false?"Meta reports another app owns this thread.":data.reply_window_open===true?
+  const windowNote=data.is_owner===false?"Meta reports another app owns this thread.":data.reply_window_open===true?
    "Conversation loaded from Instagram. Replies go directly to that person.":
    rawKind!=="text"?
    "The latest message from this person is "+kindLabel+", so Meta may not count it toward the 24-hour reply window. A new plain-text message from them is needed before Pulse can reply.":
-   "Messages loaded. A new message from the person is required before Pulse can reply.");
+   "Messages loaded. A new message from the person is required before Pulse can reply.";
+  say(windowNote);
+  // The same window state drives the bar above the thread.
+  if(windowBar){
+   windowBar.hidden=false;
+   windowBar.className="pulse-connect-window-bar"+(data.reply_window_open===true&&data.is_owner!==false?" ok":" closed");
+   windowBar.textContent=windowNote;
+  }
   lastReadAt=Date.now();
  }
  async function openThread(id,quiet=false){
@@ -218,6 +272,8 @@ export function mountInstagramInbox(invoke){
   }catch(error){const detail=errorText(error);replyStatus.textContent=detail;say(detail);}
   finally{pending=false;updateReply(canReply);}
  });
+ // Enter sends; Shift+Enter keeps a newline in the multi-line composer.
+ field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
  // Poll only while the Founder has this inbox open and the tab is visible.
  // Never persist message content to storage, telemetry or NBL Messenger.
  const poll=window.setInterval(()=>{
