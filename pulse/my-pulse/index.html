@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/NBL%20Pulse_Icon.png">
+    <title>My Pulse | New Beansland</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#F4F1EB;
+        --bg-grad:#EFE9DD;
+        --surface:#FFFFFF;
+        --surface-2:#FBF8F2;
+        --ink:#17130E;
+        --ink-2:#5C554A;
+        --ink-3:#8A8172;
+        --line:#E7E0D3;
+        --pulse:#E8480C;
+        --pulse-soft:#FFE9DE;
+        --gold:#FFB81C;
+        --gold-soft:#FFF3D6;
+        --teal:#0E9F8A;
+        --teal-soft:#D9F5EF;
+        --ig:#D62976;
+        --ig-soft:#FDE4EF;
+        --fb:#1877F2;
+        --fb-soft:#E3EEFE;
+        --tt:#16161A;
+        --tt-soft:#E8E8EC;
+        --gm:#EA4335;
+        --gm-soft:#FDE9E7;
+        --warn:#B45309;
+        --warn-soft:#FEF3C7;
+        --shadow:0 12px 32px rgba(23,19,14,.10);
+        --shadow-sm:0 2px 10px rgba(23,19,14,.07);
+        --radius:20px;
+        --nav-h:72px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0F0E0C;
+          --bg-grad:#14110D;
+          --surface:#1C1A17;
+          --surface-2:#23201B;
+          --ink:#F5EFE6;
+          --ink-2:#B9B0A1;
+          --ink-3:#8A8172;
+          --line:#2E2A25;
+          --pulse-soft:#3A1E12;
+          --gold-soft:#332A12;
+          --teal-soft:#12302B;
+          --ig-soft:#331522;
+          --fb-soft:#16283F;
+          --tt:#EDEDF2;
+          --tt-soft:#26262C;
+          --gm-soft:#331815;
+          --warn:#F5B04C;
+          --warn-soft:#33270F;
+          --shadow:0 12px 32px rgba(0,0,0,.45);
+          --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+        background:linear-gradient(180deg,var(--bg) 0%,var(--bg-grad) 100%);
+        background-attachment:fixed;
+        color:var(--ink);
+        min-height:100dvh;
+      }
+      h1,h2,h3{ font-family:"Sora",sans-serif; margin:0; }
+      p{ margin:0; }
+      button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer; }
+      button, [role="button"], a.chip, .tab-btn{ min-height:44px; }
+      :focus-visible{ outline:3px solid var(--pulse); outline-offset:2px; border-radius:8px; }
+
+      /* ---------- App frame ---------- */
+      .app{ max-width:1180px; margin:0 auto; display:flex; min-height:100dvh; }
+      .rail{
+        display:none;
+        width:248px; flex:0 0 248px;
+        padding:28px 18px;
+        position:sticky; top:0; height:100dvh;
+        flex-direction:column; gap:6px;
+      }
+      .rail .brand{ display:flex; align-items:center; gap:12px; padding:4px 8px 20px; }
+      .brand-mark{
+        width:44px; height:44px; border-radius:14px; flex:0 0 44px;
+        background:var(--pulse); color:#fff;
+        display:grid; place-items:center;
+        box-shadow:var(--shadow-sm);
+      }
+      .brand-name{ font-family:"Sora",sans-serif; font-weight:800; font-size:20px; letter-spacing:-.02em; }
+      .brand-sub{ font-size:12px; color:var(--ink-2); font-weight:600; }
+      .rail-btn{
+        display:flex; align-items:center; gap:12px;
+        width:100%; padding:12px 14px; border-radius:14px;
+        font-weight:700; font-size:15px; color:var(--ink-2);
+        text-align:left; min-height:52px;
+      }
+      .rail-btn svg{ flex:0 0 22px; }
+      .rail-btn[aria-selected="true"]{ background:var(--surface); color:var(--ink); box-shadow:var(--shadow-sm); }
+      .rail-btn[aria-selected="true"] svg{ color:var(--pulse); }
+      .rail-foot{ margin-top:auto; font-size:12.5px; color:var(--ink-3); line-height:1.55; padding:0 8px; }
+      .main{ flex:1 1 auto; min-width:0; padding:20px 16px calc(var(--nav-h) + 28px); }
+      .view{ display:none; max-width:760px; margin:0 auto; }
+      .view.active{ display:block; }
+      @media (min-width:960px){
+        .rail{ display:flex; }
+        .main{ padding:36px 40px 48px; }
+        .tabbar{ display:none !important; }
+      }
+
+      /* ---------- Mobile top bar ---------- */
+      .topbar{ display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+      @media (min-width:960px){ .topbar{ display:none; } }
+      .topbar .brand-mark{ width:40px; height:40px; flex-basis:40px; border-radius:12px; }
+      .topbar .brand-name{ font-size:19px; }
+      .avatar-btn{
+        margin-left:auto; width:44px; height:44px; border-radius:50%;
+        background:var(--gold); color:#3A2A00; font-weight:800; font-size:16px;
+        display:grid; place-items:center; box-shadow:var(--shadow-sm);
+      }
+
+      /* ---------- Bottom tab bar ---------- */
+      .tabbar{
+        position:fixed; left:0; right:0; bottom:0; z-index:40;
+        height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+        padding-bottom:env(safe-area-inset-bottom);
+        background:var(--surface);
+        border-top:1px solid var(--line);
+        display:flex;
+        box-shadow:0 -6px 24px rgba(23,19,14,.08);
+      }
+      .tab-btn{
+        flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+        font-size:11px; font-weight:700; color:var(--ink-3); min-height:var(--nav-h);
+        position:relative;
+      }
+      .tab-btn svg{ width:24px; height:24px; }
+      .tab-btn[aria-selected="true"]{ color:var(--pulse); }
+      .tab-btn .dot{
+        position:absolute; top:10px; right:calc(50% - 20px);
+        min-width:18px; height:18px; padding:0 5px; border-radius:9px;
+        background:var(--pulse); color:#fff; font-size:10.5px; font-weight:800;
+        display:grid; place-items:center;
+      }
+
+      /* ---------- Shared pieces ---------- */
+      .greet{ margin-bottom:20px; }
+      .greet h1{ font-size:27px; letter-spacing:-.02em; line-height:1.15; }
+      .greet p{ color:var(--ink-2); font-size:15px; margin-top:6px; line-height:1.5; }
+      .view-head{ margin-bottom:18px; }
+      .view-head h1{ font-size:25px; letter-spacing:-.02em; }
+      .view-head p{ color:var(--ink-2); font-size:14.5px; margin-top:5px; line-height:1.5; }
+      .section{ margin-top:26px; }
+      .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
+      .section-head h2{ font-size:17px; letter-spacing:-.01em; }
+      .section-head button, .section-head a{ font-size:13.5px; font-weight:700; color:var(--pulse); text-decoration:none; min-height:36px; display:inline-flex; align-items:center; }
+      .card{
+        background:var(--surface); border:1px solid var(--line);
+        border-radius:var(--radius); box-shadow:var(--shadow-sm);
+      }
+      .pad{ padding:16px; }
+      .status{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; padding:4px 10px; border-radius:999px; white-space:nowrap; }
+      .status::before{ content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+      .st-ok{ background:var(--teal-soft); color:var(--teal); }
+      .st-warn{ background:var(--warn-soft); color:var(--warn); }
+      .st-off{ background:var(--tt-soft); color:var(--ink-2); }
+      .plat{ --pc:var(--pulse); --ps:var(--pulse-soft); }
+      .plat-ig{ --pc:var(--ig); --ps:var(--ig-soft); }
+      .plat-fb{ --pc:var(--fb); --ps:var(--fb-soft); }
+      .plat-tt{ --pc:var(--tt); --ps:var(--tt-soft); }
+      .plat-gm{ --pc:var(--gm); --ps:var(--gm-soft); }
+      .plat-ic{
+        width:46px; height:46px; border-radius:14px; flex:0 0 46px;
+        background:var(--ps); color:var(--pc);
+        display:grid; place-items:center;
+      }
+      .plat-ic svg{ width:24px; height:24px; }
+      .row{ display:flex; align-items:center; gap:13px; width:100%; text-align:left; padding:13px 16px; }
+      .row + .row{ border-top:1px solid var(--line); }
+      .row .grow{ flex:1 1 auto; min-width:0; }
+      .row .t{ font-weight:700; font-size:15px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+      .row .s{ font-size:13px; color:var(--ink-2); margin-top:2px; line-height:1.45; }
+      .row .chev{ color:var(--ink-3); flex:0 0 20px; }
+      .unread{
+        min-width:24px; height:24px; padding:0 7px; border-radius:12px;
+        background:var(--pc); color:#fff; font-size:12.5px; font-weight:800;
+        display:grid; place-items:center; flex:0 0 auto;
+      }
+      .plat-tt .unread{ background:var(--tt); }
+      @media (prefers-color-scheme: dark){ .plat-tt .unread{ color:#16161A; } }
+
+      /* Attention list */
+      .attn{ display:flex; gap:12px; padding:14px 16px; align-items:flex-start; width:100%; text-align:left; }
+      .attn + .attn{ border-top:1px solid var(--line); }
+      .attn .ic{ width:38px; height:38px; flex:0 0 38px; border-radius:12px; display:grid; place-items:center; }
+      .attn .t{ font-weight:700; font-size:14.5px; }
+      .attn .s{ font-size:13px; color:var(--ink-2); margin-top:2px; line-height:1.5; }
+      .attn .go{ margin-left:auto; font-weight:800; font-size:13px; color:var(--pulse); white-space:nowrap; padding-top:2px; }
+
+      /* Account strip */
+      .accounts{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+      .acct{ padding:14px; display:flex; flex-direction:column; gap:10px; text-align:left; min-height:118px; }
+      .acct .plat-ic{ width:40px; height:40px; flex-basis:40px; border-radius:12px; }
+      .acct .plat-ic svg{ width:21px; height:21px; }
+      .acct .t{ font-weight:800; font-size:14.5px; }
+      .acct .h{ font-size:12.5px; color:var(--ink-2); }
+
+      /* Tool grid */
+      .tools{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; }
+      .tool{
+        display:flex; flex-direction:column; align-items:center; gap:9px;
+        padding:16px 8px 13px; border-radius:18px; text-align:center;
+        background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow-sm);
+        font-weight:700; font-size:13.5px; min-height:104px; justify-content:center;
+      }
+      .tool .tic{ width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:var(--pulse-soft); color:var(--pulse); }
+      .tool small{ display:block; font-weight:600; color:var(--ink-3); font-size:11.5px; margin-top:2px; }
+
+      /* Activity */
+      .act{ display:flex; gap:12px; padding:12px 16px; align-items:flex-start; }
+      .act + .act{ border-top:1px solid var(--line); }
+      .act .dotp{ width:10px; height:10px; border-radius:50%; margin-top:6px; flex:0 0 10px; background:var(--pc,var(--pulse)); }
+      .act .t{ font-size:14px; font-weight:600; line-height:1.45; }
+      .act .when{ font-size:12px; color:var(--ink-3); margin-top:2px; }
+
+      /* Filter chips */
+      .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+      .chip{
+        display:inline-flex; align-items:center; gap:7px;
+        padding:9px 15px; border-radius:999px; min-height:40px;
+        background:var(--surface); border:1.5px solid var(--line);
+        font-weight:700; font-size:13.5px; color:var(--ink-2);
+      }
+      .chip .cdot{ width:9px; height:9px; border-radius:50%; background:var(--pc,var(--ink-3)); }
+      .chip[aria-pressed="true"]{ border-color:var(--pc,var(--pulse)); color:var(--ink); background:var(--ps,var(--pulse-soft)); }
+
+      /* Beans */
+      .beans-hero{ padding:20px; display:flex; gap:16px; align-items:flex-start; }
+      .beans-face{
+        width:58px; height:58px; flex:0 0 58px; border-radius:18px;
+        background:var(--gold); color:#3A2A00; display:grid; place-items:center;
+        box-shadow:var(--shadow-sm);
+      }
+      .beans-hero h2{ font-size:19px; }
+      .beans-hero p{ color:var(--ink-2); font-size:14px; line-height:1.55; margin-top:5px; }
+      .perm-group{ margin-top:22px; }
+      .perm-group > h3{ font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin-bottom:10px; font-family:"Plus Jakarta Sans",sans-serif; font-weight:800; }
+      .perm{ display:flex; align-items:center; gap:13px; padding:14px 16px; width:100%; }
+      .perm + .perm{ border-top:1px solid var(--line); }
+      .perm .grow{ flex:1 1 auto; min-width:0; }
+      .perm .t{ font-weight:700; font-size:14.5px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      .perm .s{ font-size:12.5px; color:var(--ink-2); margin-top:2px; line-height:1.45; }
+      .switch{
+        width:52px; height:32px; border-radius:16px; flex:0 0 52px; min-height:32px;
+        background:var(--line); position:relative; transition:background .18s ease;
+      }
+      .switch::after{
+        content:""; position:absolute; top:3px; left:3px; width:26px; height:26px;
+        border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25);
+        transition:left .18s ease;
+      }
+      .switch[aria-checked="true"]{ background:var(--teal); }
+      .switch[aria-checked="true"]::after{ left:23px; }
+      .switch:disabled{ opacity:.45; cursor:not-allowed; }
+      .lock-note{ font-size:12px; font-weight:700; color:var(--ink-3); white-space:nowrap; }
+      .beans-note{ margin-top:16px; font-size:13px; color:var(--ink-2); line-height:1.6; padding:14px 16px; }
+      .checked-note{ font-size:12.5px; color:var(--ink-3); font-weight:600; white-space:nowrap; }
+      .mini-btn{ font-size:13px; font-weight:800; color:var(--pulse); min-height:36px; padding:0 4px; }
+      .saved-note{ font-size:12.5px; color:var(--teal); font-weight:700; min-height:18px; margin-top:10px; }
+      .acct-head{ display:flex; align-items:center; gap:12px; padding:14px 16px 12px; border-bottom:1px solid var(--line); }
+      .acct-head .t{ font-weight:800; font-size:15px; }
+      .acct-head .status{ margin-left:auto; }
+      .acct-head .plat-ic{ width:38px; height:38px; flex-basis:38px; border-radius:11px; }
+      .acct-head .plat-ic svg{ width:20px; height:20px; }
+
+      /* Create */
+      .draft{ display:flex; align-items:center; gap:13px; padding:13px 16px; width:100%; text-align:left; }
+      .draft + .draft{ border-top:1px solid var(--line); }
+      .thumb{ width:52px; height:52px; border-radius:12px; flex:0 0 52px; display:grid; place-items:center; color:#fff; }
+      .publish-row .s{ max-width:52ch; }
+      .new-draft{ display:flex; gap:10px; margin-top:12px; }
+      .new-draft input{
+        flex:1 1 auto; min-width:0; min-height:48px; padding:0 16px;
+        border-radius:14px; border:1.5px solid var(--line);
+        background:var(--surface); color:var(--ink); font:inherit; font-size:15px;
+      }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        background:var(--pulse); color:#fff; font-weight:800; font-size:14.5px;
+        padding:0 20px; border-radius:14px; min-height:48px; box-shadow:var(--shadow-sm);
+      }
+      .btn.ghost{ background:var(--surface); color:var(--ink); border:1.5px solid var(--line); box-shadow:none; }
+      .btn:disabled{ opacity:.5; cursor:not-allowed; }
+
+      /* Profile */
+      .profile-hero{ padding:20px; display:flex; gap:16px; align-items:center; }
+      .big-avatar{
+        width:68px; height:68px; border-radius:50%; flex:0 0 68px;
+        background:var(--gold); color:#3A2A00; font-weight:800; font-size:26px;
+        display:grid; place-items:center;
+      }
+      .profile-hero h2{ font-size:20px; }
+      .profile-hero p{ color:var(--ink-2); font-size:13.5px; margin-top:3px; line-height:1.5; }
+      .privacy-banner{
+        display:flex; gap:12px; padding:14px 16px; align-items:flex-start;
+        background:var(--teal-soft); border-radius:var(--radius); margin-bottom:4px;
+      }
+      .privacy-banner .t{ font-weight:800; font-size:14px; }
+      .privacy-banner .s{ font-size:13px; color:var(--ink-2); line-height:1.5; margin-top:2px; }
+      .privacy-banner svg{ color:var(--teal); flex:0 0 22px; margin-top:1px; }
+
+      .foot-note{ margin-top:30px; font-size:12.5px; color:var(--ink-3); line-height:1.6; text-align:center; }
+      .hidden{ display:none !important; }
+      @media (prefers-reduced-motion: reduce){
+        *{ transition:none !important; }
+      }
+    </style>
+  <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"></head>
+  <body data-visual-page="my">
+    <div class="app">
+      <!-- Desktop rail -->
+      <nav class="rail" aria-label="My Pulse">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38">
+          </span>
+          <span>
+            <span class="brand-name">My Pulse</span><br />
+            <span class="brand-sub">Private headquarters</span>
+          </span>
+        </div>
+        <button class="rail-btn" data-nav="home" aria-selected="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          Home
+        </button>
+        <button class="rail-btn" data-nav="inbox" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Inbox
+        </button>
+        <button class="rail-btn" data-nav="create" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          Create
+        </button>
+        <button class="rail-btn" data-nav="beans" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+          Beans
+        </button>
+        <button class="rail-btn" data-nav="profile" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          Profile
+        </button>
+        <a class="rail-foot stage-link" href="/pulse/home/">Back to Pulse</a>
+      </nav>
+
+      <div class="main">
+        <!-- Mobile top bar -->
+        <div class="topbar">
+          <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38">
+          </span>
+          <span class="brand-name">My Pulse</span><a class="stage-link" href="/pulse/home/">Pulse</a><button class="avatar-btn" data-nav="profile" aria-label="Your profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></button>
+        </div>
+
+        <!-- ============ HOME ============ -->
+        <section class="view active" id="view-home" aria-label="Home dashboard">
+          <div class="greet">
+            <h1 id="greet-title">Welcome back</h1>
+            
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>Your accounts</h2>
+              <span style="display:inline-flex; align-items:center; gap:10px">
+                
+                <a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Check</a>
+                <button data-nav="profile">Manage</button>
+              </span>
+            </div>
+            <div class="accounts">
+              <button class="card acct plat" data-goto="inbox" data-filter="pulse">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>
+                <span><span class="t">Pulse</span><br /><span class="h">Your NBL account</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+              <button class="card acct plat plat-ig" data-goto="inbox" data-filter="ig">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                <span><span class="t">Instagram</span><br /><span class="h">Your Instagram account</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+              <button class="card acct plat plat-fb" data-goto="profile">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                <span><span class="t">Facebook</span><br /><span class="h">Your Facebook Page</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+              <button class="card acct plat plat-tt" data-goto="profile">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5"/></svg></span>
+                <span><span class="t">TikTok</span><br /><span class="h">Your TikTok account</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+              <button class="card acct plat plat-gm" data-goto="profile">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+                <span><span class="t">Gmail</span><br /><span class="h">Add your mail to My Pulse</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>Inbox</h2>
+              <button data-nav="inbox">Open inbox</button>
+            </div>
+            <div class="card">
+              <button class="row plat" data-goto="inbox" data-filter="pulse">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                <span class="grow"><span class="t">Pulse Connect</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+              <button class="row plat plat-ig" data-goto="inbox" data-filter="ig">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                <span class="grow"><span class="t">Instagram</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+              <button class="row plat plat-fb" data-goto="inbox" data-filter="fb">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                <span class="grow"><span class="t">Facebook</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+              <button class="row plat plat-gm" data-goto="inbox" data-filter="gm">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+                <span class="grow"><span class="t">Gmail</span></span>
+                <span class="status st-off">Not checked</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head">
+              <h2>Create with Studios</h2>
+              <button data-nav="create">All tools</button>
+            </div>
+            <div class="tools">
+              <button class="tool" data-nav="create"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Beat<small>Post to Pulse</small></button>
+              <button class="tool" data-nav="create"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="m10.5 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/></svg></span>Short<small>Vertical video</small></button>
+              <button class="tool" data-nav="create"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>Reel<small>For Instagram</small></button>
+              <button class="tool" data-nav="create"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>Image<small>Photo &amp; art</small></button>
+              <button class="tool" data-nav="create"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>Video<small>Full video</small></button>
+              <button class="tool" data-nav="create"><span class="tic" style="background:var(--gold-soft); color:#9A6E00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/></svg></span>Go Live<small>Pulse Live</small></button>
+            </div>
+          </div>
+
+          </section>
+<!-- ============ INBOX ============ -->
+        <section class="view" id="view-inbox" aria-label="Unified inbox">
+          <div class="view-head">
+            <h1>Unified inbox</h1>
+            
+          </div>
+
+          <div class="chips" role="group" aria-label="Filter inbox by platform">
+            <button class="chip" data-filter="all" aria-pressed="true"><span class="cdot" style="--pc:var(--pulse); background:var(--pulse)"></span>All</button>
+            <button class="chip plat" data-filter="pulse" aria-pressed="false"><span class="cdot" style="background:var(--pulse)"></span>Pulse</button>
+            <button class="chip plat-ig" data-filter="ig" aria-pressed="false"><span class="cdot" style="background:var(--ig)"></span>Instagram</button>
+            <button class="chip plat-fb" data-filter="fb" aria-pressed="false"><span class="cdot" style="background:var(--fb)"></span>Facebook</button>
+            <button class="chip plat-tt" data-filter="tt" aria-pressed="false"><span class="cdot" style="background:var(--tt)"></span>TikTok</button>
+            <button class="chip plat-gm" data-filter="gm" aria-pressed="false"><span class="cdot" style="background:var(--gm)"></span>Gmail</button>
+          </div>
+
+          <div class="card" id="inbox-list">
+            <button class="row plat" data-plat="pulse" data-goto="inbox">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+              <span class="grow"><span class="t">Pulse Connect <span class="status st-off">Not checked</span></span></span>
+            </button>
+            <button class="row plat plat-ig" data-plat="ig" data-goto="inbox">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+              <span class="grow"><span class="t">Instagram DMs <span class="status st-off">Not checked</span></span></span>
+            </button>
+            <button class="row plat plat-fb" data-plat="fb" data-goto="inbox">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+              <span class="grow"><span class="t">Facebook Page <span class="status st-off">Not checked</span></span></span>
+            </button>
+            <button class="row plat plat-tt" data-plat="tt" data-goto="inbox">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5"/></svg></span>
+              <span class="grow"><span class="t">TikTok <span class="status st-off">Not checked</span></span></span>
+            </button>
+            <button class="row plat plat-gm" data-plat="gm" data-goto="inbox">
+              <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+              <span class="grow"><span class="t">Gmail <span class="status st-off">Not checked</span></span></span>
+            </button>
+          </div>
+
+          
+        </section>
+
+        <!-- ============ CREATE ============ -->
+        <section class="view" id="view-create" aria-label="Create and publish">
+          <div class="view-head">
+            <h1>Create &amp; publish</h1>
+            
+          </div>
+
+          <div class="tools">
+            <button class="tool" data-tool><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>New Beat<small>Studios</small></button>
+            <button class="tool" data-tool><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="m10.5 8.5 5 3.5-5 3.5z" fill="currentColor" stroke="none"/></svg></span>New Short<small>Studios</small></button>
+            <button class="tool" data-tool><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>New Reel<small>Studios</small></button>
+            <button class="tool" data-tool><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span>New Image<small>Studios</small></button>
+            <button class="tool" data-tool><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></span>New Video<small>Studios</small></button>
+            <button class="tool" data-tool><span class="tic" style="background:var(--gold-soft); color:#9A6E00"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="3 4"/></svg></span>Go Live<small>Pulse Live</small></button>
+          </div>
+
+          <div class="section">
+            <div class="section-head"><h2>Your drafts</h2></div>
+            <div class="card pad"><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Open drafts</a></div></div><div class="section"><div class="section-head"><h2>Publishing</h2></div><div class="card pad"><a class="stage-link" href="/pulse/publish.html">Social publishing</a></div></div></section>
+<!-- ============ BEANS ============ -->
+        <section class="view" id="view-beans" aria-label="Beans permissions"><div class="view-head"><h1>Beans, your assistant</h1></div><div class="card beans-hero"><h2>Account permissions</h2><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Manage permissions</a></div></section>
+<!-- ============ PROFILE ============ -->
+        <section class="view" id="view-profile" aria-label="Profiles and connections">
+          <div class="view-head">
+            <h1>Profile &amp; connections</h1>
+            
+          </div>
+
+          <div class="privacy-banner">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>
+              <span class="t">This space is private to you</span>
+              
+            </span>
+          </div>
+
+          <div class="card profile-hero" style="margin-top:14px">
+            <span class="big-avatar" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+            <span>
+              <h2>Your NBL profile</h2>
+              <p><a class="stage-link" href="/account.html">Edit profile</a></p>
+            </span>
+          </div>
+
+          <div class="section">
+            <div class="section-head"><h2>Connected profiles</h2><span style="display:inline-flex; align-items:center; gap:10px"><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Check</a></span></div>
+            <div class="card">
+              <div class="row plat">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg></span>
+                <span class="grow"><span class="t">Pulse</span></span>
+                <span class="status st-off">Not checked</span>
+              </div>
+              <div class="row plat plat-ig">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+                <span class="grow"><span class="t">Instagram</span></span>
+                <span class="status st-off">Not checked</span>
+              </div>
+              <div class="row plat plat-fb">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
+                <span class="grow"><span class="t">Facebook</span></span>
+                <span class="status st-off">Not checked</span>
+              </div>
+              <div class="row plat plat-tt">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4c.6 2.5 2.4 4.4 5 5"/></svg></span>
+                <span class="grow"><span class="t">TikTok</span></span>
+                <span class="status st-off">Not checked</span>
+              </div>
+              <div class="row plat plat-gm">
+                <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 7L22 7"/></svg></span>
+                <span class="grow"><span class="t">Gmail</span></span>
+                <span class="status st-off">Not checked</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-head"><h2>Your controls</h2></div>
+            <div class="card">
+              <button class="row" data-nav="beans">
+                <span class="plat-ic" style="background:var(--gold-soft); color:#9A6E00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg></span>
+                <span class="grow"><span class="t">Beans permissions</span></span>
+                <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <button class="row" data-nav="inbox">
+                <span class="plat-ic" style="background:var(--pulse-soft); color:var(--pulse)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+                <span class="grow"><span class="t">Notifications</span></span>
+                <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom tab bar (mobile) -->
+    <nav class="tabbar" aria-label="My Pulse">
+      <button class="tab-btn" data-nav="home" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+        Home
+      </button>
+      <button class="tab-btn" data-nav="inbox" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Inbox
+      </button>
+      <button class="tab-btn" data-nav="create" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Create
+      </button>
+      <button class="tab-btn" data-nav="beans" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"/><path d="M9 21h6"/></svg>
+        Beans
+      </button>
+      <button class="tab-btn" data-nav="profile" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+        Profile
+      </button>
+    </nav>
+
+    
+<script type="module" src="/pulse/visual-shell.mjs?v=1"></script>
+</body>
+</html>
