@@ -45,7 +45,9 @@ test("a confirmed Pulse-only LIVE broadcast is discoverable and the joined WebRT
     return route.fulfill(json({ok:false,reason:"not_found"},404));
   });
 
-  await page.goto("/pulse/", {waitUntil:"domcontentloaded"});
+  await page.goto("/pulse/?runtime=1", {waitUntil:"domcontentloaded"});
+  await expect(page).toHaveURL(/\/pulse\/\?runtime=1$/);
+  await expect(page.locator("#socialApp")).toHaveCount(1);
   await page.evaluate(() => {document.querySelector("#socialApp").hidden=false;});
 
   // Passive feed discovery must never reserve a paid viewer connection.
