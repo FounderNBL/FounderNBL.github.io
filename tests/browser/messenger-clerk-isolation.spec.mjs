@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 
 // Synthetic Clerk identities, no actual customer credentials or private data.
 const identityFixture = String.raw`
@@ -147,4 +148,10 @@ test("Pulse has a separate Messenger link without an embedded call or chat frame
   await messenger.click();
   await expect(page).toHaveURL(/\/messenger\/$/);
   await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
+});
+
+
+test("Playwright repair equipment rejects missing, altered and duplicated knowledge entries",()=>{
+  const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair.mjs","self-test"],{encoding:"utf8",timeout:10000});
+  expect(output).toContain("15 offline assertions passed");
 });
