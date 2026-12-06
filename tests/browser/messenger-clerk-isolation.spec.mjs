@@ -159,6 +159,7 @@ test("Playwright repair equipment rejects missing, altered and duplicated knowle
 
 test("Repair equipment reproduces real baseline failure and repairs only an isolated checkout",({},testInfo)=>{
   test.skip(testInfo.project.name!=="chromium","The independent proof already exercises both browser projects");
+  test.skip(!process.env.NBL_MASTER_CODE_BOOK_PATH,"The optional repair proof requires the authorized local Book");
   testInfo.setTimeout(180000);
   const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair-proof.mjs"],{encoding:"utf8",timeout:165000});
   console.log("NBL_REPAIR_PROOF "+output.trim());
