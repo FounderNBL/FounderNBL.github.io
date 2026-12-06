@@ -102,7 +102,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261205-exact-blue-v1">
+<link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261205-clean-connect-v1">
 <script type="module" src="/pulse/redesign.mjs?v=20261205-exact-blue-v1"></script>
 <script type="module" src="/pulse/my-pulse.mjs?v=20261205-mobile-exact-v1"></script><link rel="manifest" href="/pulse/manifest.webmanifest"></head><body class="pulse-body">
 <header class="pulse-topbar">
@@ -362,20 +362,20 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       <div class="pulse-connect-topbar">
         <div class="pulse-connect-brand">
           <img class="pulse-connect-mark" src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="44" height="44">
-          <div><h1 id="pulseUnifiedInboxHeading">Pulse <span>Connect</span></h1><p>Your native NBL conversations come first. Optional Instagram and other external inboxes remain separate by provider.</p></div>
+          <div><h1 id="pulseUnifiedInboxHeading">Pulse <span>Connect</span></h1></div>
         </div>
         <div class="pulse-connect-top-actions">
           <div class="pulse-connect-pill" id="pulseConnectPill" data-state="warn"><span class="pulse-connect-pill-dot" aria-hidden="true"></span><span id="pulseConnectPillText">Instagram · not checked</span></div>
           <button id="pulseConnectBell" type="button" class="pulse-connect-icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button>
           <button id="pulseConnectNew" type="button" class="pulse-connect-new-btn"><span aria-hidden="true">+</span><span>New message</span></button>
-          <button id="pulseInboxClose" class="btn small" type="button">Close messages</button>
+          <button id="pulseInboxClose" class="btn small" type="button">Close</button>
         </div>
       </div>
       <div class="pulse-connect-inbox-search">
         <div class="pulse-connect-search-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <label class="pulse-visually-hidden" for="pulseConnectSearch">Search conversations</label>
-          <input id="pulseConnectSearch" type="search" placeholder="Search by name, handle or date" autocomplete="off" aria-label="Search conversations">
+          <input id="pulseConnectSearch" type="search" placeholder="Search conversations" autocomplete="off" aria-label="Search conversations">
         </div>
         <p id="pulseConnectSearchEmpty" class="social-meta" hidden>No conversations match that search.</p>
       </div>
@@ -386,11 +386,11 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <button role="tab" type="button" data-pulse-inbox="facebook" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>Facebook</button>
         <button role="tab" type="button" data-pulse-inbox="tiktok" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>TikTok</button>
       </div>
-      <p id="pulseInboxStatus" class="social-feedback" role="status" aria-live="polite">Open Pulse Connect to see private conversations.</p>
+      <p id="pulseInboxStatus" class="social-feedback" role="status" aria-live="polite"></p>
       <div id="pulseInboxAll" hidden>
-        <button type="button" id="pulseInboxRefresh" class="btn small">Refresh all messages</button>
+        <button type="button" id="pulseInboxRefresh" class="btn small">Refresh</button>
         <div id="pulseInboxList" class="pulse-unified-list" aria-label="Conversations from connected networks"></div>
-        <p class="social-meta">To start a new NBL conversation, choose Pulse above. Messages remain private with their original services.</p>
+        
       </div>
       <p id="pulseInboxProviderNote" class="pulse-unified-note" hidden></p>
       <div class="pulse-connect-thread-placeholder" id="pulseConnectAllEmpty" hidden><p>Choose a conversation from the list to read it here.</p></div>
@@ -398,12 +398,12 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     </section>
     <section class="social-list pulse-ig-inbox" id="pulseMemberInbox" data-net="pulse" aria-labelledby="pulseMemberInboxHeading" hidden>
       <div class="pulse-connect-panel-head">
-        <div class="social-list-head"><h2 id="pulseMemberInboxHeading">Pulse Connect · Private messages</h2><button id="pulseMemberClose" type="button" class="btn small">Close inbox</button></div>
-        <p class="social-meta">Private messages between New Beansland members, powered by the existing NBL messaging service. No Meta account needed. <a href="/messenger/">Open the full Pulse Connect app for member calls and additional messaging controls.</a></p>
-        <p class="social-feedback" id="pulseMemberMsgStatus" role="status" aria-live="polite">Open messages to see your conversations.</p>
+        <div class="social-list-head"><h2 id="pulseMemberInboxHeading">Messages</h2><button id="pulseMemberClose" type="button" class="btn small">Close</button></div>
+        <a class="pulse-connect-calls-link" href="/messenger/">Calls</a>
+        <p class="social-feedback" id="pulseMemberMsgStatus" role="status" aria-live="polite"></p>
         <form id="pulseMemberNewForm"><label for="pulseMemberHandle">NBL username</label>
           <input id="pulseMemberHandle" maxlength="65" placeholder="@username" autocomplete="off" required>
-          <button class="btn small" type="submit">Message member</button>
+          <button class="btn small" type="submit">Message</button>
         </form>
       </div>
       <div class="pulse-ig-grid">
@@ -421,9 +421,9 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
           </div>
           <div class="pulse-connect-window-bar" id="pulseMemberWindowBar" hidden></div>
           <div id="pulseMemberMessages" class="pulse-ig-thread" aria-live="polite"></div>
-          <form id="pulseMemberReplyForm" hidden><label for="pulseMemberReplyText">Your private message</label>
-            <textarea id="pulseMemberReplyText" maxlength="8000" rows="3" placeholder="Write an NBL message"></textarea>
-            <button class="btn primary" type="submit">Send message</button>
+          <form id="pulseMemberReplyForm" hidden><label for="pulseMemberReplyText">Message</label>
+            <textarea id="pulseMemberReplyText" maxlength="8000" rows="3" placeholder="Message…"></textarea>
+            <button class="btn primary" type="submit">Send</button>
           </form>
           <p class="pulse-connect-composer-hint" id="pulseMemberComposerHint"></p>
         </section>
@@ -440,7 +440,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
             <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook</li>
             <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok</li>
           </ul>
-          <p>Each network keeps its own color everywhere in Pulse Connect — tabs, avatars, the selected conversation, your sent messages and the send button — so you can tell at a glance where a message comes from.</p>
+          
           <div class="pulse-connect-health">
             <p class="pulse-connect-sec-label">Connection health</p>
             <ul class="pulse-connect-health-list">
@@ -449,20 +449,20 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
               <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook <span class="pulse-connect-health-state" data-health="facebook">Not connected</span></li>
               <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok <span class="pulse-connect-health-state" data-health="tiktok">Not linked</span></li>
             </ul>
-            <p>Instagram replies send inside Meta's 24-hour window, opened by the person's most recent message. Attachment-only messages may not open it — a short text message from them does.</p>
+            
           </div>
         </aside>
       </div>
     </section>
     <section class="social-list pulse-ig-inbox" id="pulseInstagramInbox" data-net="instagram" aria-labelledby="pulseIgHeading" hidden>
       <div class="pulse-connect-panel-head">
-        <div class="social-list-head"><h2 id="pulseIgHeading">Instagram Direct · @nbl_world</h2><button id="pulseIgClose" type="button" class="btn small">Close inbox</button></div>
-        <p class="social-meta">Founder-only business Instagram messages. Read and reply here without leaving NBL Pulse. NBL member conversations remain separate.</p>
-        <p class="social-feedback" role="status" aria-live="polite" id="pulseIgStatus">Open the inbox to load conversations from Instagram.</p>
-        <p class="social-feedback" role="status" aria-live="polite" id="pulseIgCheckStatus">Not checked. This checks the real Meta inbox without sending a message or changing your account.</p>
+        <div class="social-list-head"><h2 id="pulseIgHeading">Instagram Direct · @nbl_world</h2><button id="pulseIgClose" type="button" class="btn small">Close</button></div>
+        
+        <p class="social-feedback" role="status" aria-live="polite" id="pulseIgStatus"></p>
+        <p class="social-feedback" role="status" aria-live="polite" id="pulseIgCheckStatus">Not checked</p>
       </div>
       <div class="pulse-ig-grid">
-        <section aria-label="Instagram conversations"><h3>Conversations</h3><button class="btn small" type="button" id="pulseIgCheck">Check real Instagram access · no message sent</button><button class="btn small" type="button" id="pulseIgConnect">Connect Instagram DMs</button><button class="btn small" type="button" id="pulseIgRefresh">Refresh inbox</button><div id="pulseIgConversations" class="pulse-ig-conversations"></div></section>
+        <section aria-label="Instagram conversations"><h3>Conversations</h3><button class="btn small" type="button" id="pulseIgCheck">Check access</button><button class="btn small" type="button" id="pulseIgConnect">Connect Instagram</button><button class="btn small" type="button" id="pulseIgRefresh">Refresh</button><div id="pulseIgConversations" class="pulse-ig-conversations"></div></section>
         <section aria-label="Instagram direct-message thread" class="pulse-connect-thread-col">
           <div class="pulse-connect-chat-head">
             <button class="btn small pulse-thread-back" type="button" id="pulseIgBack">← Conversations</button>
@@ -476,9 +476,9 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
           </div>
           <div class="pulse-connect-window-bar" id="pulseIgWindowBar" hidden></div>
           <div id="pulseIgThread" class="pulse-ig-thread" aria-live="polite"></div>
-          <form id="pulseIgReplyForm" hidden><label for="pulseIgReplyText">Your Instagram reply</label>
+          <form id="pulseIgReplyForm" hidden><label for="pulseIgReplyText">Reply</label>
             <textarea id="pulseIgReplyText" maxlength="1000" rows="3" placeholder="Write a reply"></textarea>
-            <button class="btn primary" type="submit">Send Instagram reply</button><p id="pulseIgReplyStatus" class="social-feedback" role="status" aria-live="polite"></p>
+            <button class="btn primary" type="submit">Send</button><p id="pulseIgReplyStatus" class="social-feedback" role="status" aria-live="polite"></p>
           </form>
           <p class="pulse-connect-composer-hint" id="pulseIgComposerHint"></p>
         </section>
@@ -496,7 +496,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
             <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook</li>
             <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok</li>
           </ul>
-          <p>Each network keeps its own color everywhere in Pulse Connect — tabs, avatars, the selected conversation, your sent messages and the send button — so you can tell at a glance where a message comes from.</p>
+          
           <div class="pulse-connect-health">
             <p class="pulse-connect-sec-label">Connection health</p>
             <ul class="pulse-connect-health-list">
@@ -505,7 +505,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
               <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook <span class="pulse-connect-health-state" data-health="facebook">Not connected</span></li>
               <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok <span class="pulse-connect-health-state" data-health="tiktok">Not linked</span></li>
             </ul>
-            <p>Instagram replies send inside Meta's 24-hour window, opened by the person's most recent message. Attachment-only messages may not open it — a short text message from them does.</p>
+            
           </div>
         </aside>
       </div>
@@ -567,7 +567,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         </div><section class="view" id="mpx-view-home" data-my-pulse-panel="home" aria-label="Home dashboard">
           <div class="greet">
             <h1 id="myPulseGreeting">Welcome back</h1>
-            <p>Here's your whole social world at a glance — what needs you, what's connected, and what you're working on.</p>
+            <p>Your private dashboard.</p>
           </div>
 
           <div class="section" style="margin-top:0">
@@ -579,7 +579,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
                 </span>
                 <span>
                   <span class="t">Check Instagram reply windows</span>
-                  <span class="s" style="display:block">Instagram only allows replies within 24 hours of a person's last message. Check the inbox before windows close.</span>
+                  <span class="s" style="display:block">Reply within 24 hours of the last incoming message.</span>
                 </span>
                 <span class="go">Review</span>
               </button>
@@ -589,7 +589,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
                 </span>
                 <span>
                   <span class="t">Review Beans permissions</span>
-                  <span class="s" style="display:block">Nothing is monitored in the background. Review exactly which accounts Beans can read and what he can do on each one.</span>
+                  <span class="s" style="display:block">Review account permissions.</span>
                 </span>
                 <span class="go">Review</span>
               </button>
@@ -681,9 +681,9 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
           <div class="section">
             <div class="section-head"><h2>Where things stand</h2></div>
             <div class="card">
-              <div class="act plat-ig"><span class="dotp"></span><span><span class="t">Instagram messages are gathered when you open the inbox — there is no background alert yet, so check in regularly to stay inside the 24-hour reply window</span><span class="when" style="display:block">Instagram</span></span></div>
+              <div class="act plat-ig"><span class="dotp"></span><span><span class="t">Instagram: refresh inbox for new messages.</span><span class="when" style="display:block">Instagram</span></span></div>
               <div class="act"><span class="dotp" style="background:var(--teal)"></span><span><span class="t">Connection statuses are read from the live service when My Pulse opens or you re-check.</span><span class="when" style="display:block">Your accounts</span></span></div>
-              <div class="act"><span class="dotp" style="background:var(--gold)"></span><span><span class="t">Beans never monitors in the background — he checks an account only when you open My Pulse, and only where your switches allow it</span><span class="when" style="display:block">Beans</span></span></div>
+              <div class="act"><span class="dotp" style="background:var(--gold)"></span><span><span class="t">Beans checks only approved accounts when opened.</span><span class="when" style="display:block">Beans</span></span></div>
               <div class="act"><span class="dotp" style="background:var(--gold)"></span><span><span class="t">Open Pulse Live to check current hosting readiness and start a private preview.</span><span class="when" style="display:block">Pulse Live</span></span></div>
             </div>
           </div>
@@ -692,7 +692,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         </section><section class="view" id="mpx-view-inbox" data-my-pulse-panel="inbox" hidden aria-label="Unified inbox">
           <div class="view-head">
             <h1>Unified inbox</h1>
-            <p>Open the real connected inboxes. The color tells you where it came from — orange is Pulse, pink is Instagram, blue is Facebook, black is TikTok, red is Gmail.</p>
+            <p></p>
           </div>
 
           <p class="mp-help">Gmail is available only after its separate authorization. <a href="/messenger/#gmail">Open Gmail</a> · <a href="/account.html#nblConnectCard">Manage connections</a></p><div class="chips" role="group" aria-label="Filter inbox by platform">
@@ -736,7 +736,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         </section><section class="view" id="mpx-view-create" data-my-pulse-panel="create" hidden aria-label="Create and publish">
           <div class="view-head">
             <h1>Create &amp; publish</h1><p><a href="/still.html">Create an image with Still</a></p>
-            <p>Use the existing Pulse Studios tools. Publishing only goes where the connection really supports it — anything else says so, plainly.</p>
+            <p></p>
           </div>
 
           <div class="tools">
@@ -750,7 +750,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 
           <div class="section"><section class="my-pulse-card wide" aria-labelledby="myPulseDraftsTitle">
             <h3 id="myPulseDraftsTitle">Saved drafts</h3>
-            <p>Create a draft or choose an existing one. Publish your selected draft directly to Pulse and check its result here.</p>
+            <p></p>
             <div id="myPulseDrafts">
               <form id="myPulseDraftForm">
                 <label for="myPulseDraftTitle">Title</label>
@@ -779,7 +779,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
               </div>
               <div class="row plat plat-ig publish-row">
                 <span class="plat-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
-                <span class="grow"><span class="t">Instagram</span><span class="s" style="display:block">Instagram publishing depends on the signed-in account's real provider permissions. Check availability in Social publishing.</span></span>
+                <span class="grow"><span class="t">Instagram</span><span class="s" style="display:block">Check publishing access.</span></span>
                 <span class="status st-warn">Not yet</span>
               </div>
               <div class="row plat plat-fb publish-row">
@@ -798,7 +798,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <div class="my-pulse-grid">
           <section class="my-pulse-card wide" aria-labelledby="myPulseBeansTitle">
             <h3 id="myPulseBeansTitle">Beans · Your optional assistant</h3>
-            <p>Choose a job for Beans. He opens an actual chat with your request ready to review, never an automatic send, account connection, or public post.</p>
+            <p>Choose a task.</p>
             <div class="my-pulse-actions">
               <button type="button" data-my-pulse-beans="inbox">Help with inbox</button>
               <button type="button" data-my-pulse-beans="reply">Draft a reply</button>
@@ -812,7 +812,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
           </section>
           <section class="my-pulse-card wide" aria-labelledby="myPulseBeansPermTitle">
             <h3 id="myPulseBeansPermTitle">Beans permissions — real switches, per account</h3>
-            <p>Each switch below writes one permission record for one account. Toggling one account never touches another. A direct authorized publish order is sufficient. Spending permissions remain separate.</p>
+            <p>Permissions are per account. Spending is separate.</p>
             <div id="myPulseBeansPermissions"><p class="my-pulse-empty">Open My Pulse to load your Beans permissions.</p></div>
             <p id="myPulseBeansSummary" role="status" aria-live="polite">No Beans permissions are on. Beans does nothing with your accounts until you switch one on.</p>
           </section>
@@ -827,7 +827,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             <span>
               <span class="t">This space is private to you</span>
-              <span class="s" style="display:block">My Pulse is your headquarters, separate from your public Pulse profile. Other residents never see your inboxes, drafts, or Beans settings.</span>
+              <span class="s" style="display:block">Inboxes, drafts and Beans settings stay private.</span>
             </span>
           </div>
 
@@ -886,7 +886,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
             </div>
           </div>
 
-          <p class="foot-note">Signed in · My Pulse stays private to the signed-in resident — your accounts, drafts, and Beans permissions are yours alone.</p>
+          <p class="foot-note">Private · Your account only</p>
         </section></div></div><nav class="tabbar" aria-label="My Pulse">
       <button class="tab-btn" data-my-pulse-tab="home" aria-selected="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
