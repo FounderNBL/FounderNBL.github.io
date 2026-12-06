@@ -8,7 +8,7 @@ const block=home.slice(home.indexOf('<section class="build-block-feature"'),home
 
 test("homepage remains a large feature, not a seventh World Card",()=>{
   const cards=home.slice(home.indexOf('<div class="world-grid">'),home.indexOf('</div></section>',home.indexOf('<div class="world-grid">')));
-  assert.equal((cards.match(/class="world-card official-art reveal"/g)||[]).length,6);
+  assert.equal((cards.match(/class="world-card official-art reveal"/g)||[]).length,9);
   assert.ok(!cards.includes("Build-A-Block"));
   assert.ok(block.includes('href="build-a-block.html#programs"'));
   assert.ok(block.includes('href="build-a-block.html#get-involved"'));
@@ -17,7 +17,7 @@ test("homepage remains a large feature, not a seventh World Card",()=>{
 
 test("public interactions have content and no unverified checkout",()=>{
   assert.equal((page.match(/<details class="card program-card">/g)||[]).length,4);
-  assert.equal((page.slice(page.indexOf('<div class="faq">'),page.indexOf('</div></div></section>',page.indexOf('<div class="faq">'))).match(/<details>/g)||[]).length,6);
+  assert.equal((page.slice(page.indexOf('<div class="faq">'),page.indexOf('</div></div></section>',page.indexOf('<div class="faq">'))).match(/<details>/g)||[]).length,9);
   for(const id of ["mission","programs","pilot","questions","get-involved"])assert.ok(page.includes('id="'+id+'"'));
   assert.ok(page.includes('id="block-interest"'));
   assert.ok(page.includes('window.location.href=url'));
