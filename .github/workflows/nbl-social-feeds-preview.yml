@@ -1,22 +1,25 @@
 name: NBL Social Feeds Preview — unsigned source checks
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "messenger/social-v1.*"
+      - "pulse/index.html"
+      - "pulse/unified-inbox.mjs"
+      - "pulse/instagram-inbox.mjs"
+      - "pulse/member-inbox.mjs"
       - "scripts/check-nbl-social-v1.mjs"
+      - "scripts/check-pulse-unified-inbox.test.mjs"
       - ".github/workflows/nbl-social-feeds-preview.yml"
+      - ".github/workflows/nbl-maintenance-shared-events.yml"
       - "docs/nbl-social/**"
 permissions:
   contents: read
 jobs:
   source-check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-      - name: Check browser JS syntax
-        run: node --check messenger/social-v1.mjs
-      - name: Assert DM separation, auth boundaries and safe preview
-        run: node scripts/check-nbl-social-v1.mjs
+    if: ${{ !github.event.pull_request.draft }}
+    uses: ./.github/workflows/nbl-maintenance-shared-events.yml
+    with:
+      component: website
+    permissions:
+      contents: read
