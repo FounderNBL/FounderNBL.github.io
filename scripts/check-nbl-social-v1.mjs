@@ -285,3 +285,20 @@ assert.match(fbPublish,/message:sharedMessage/);
 assert.match(igPublish,/founder_access_required/);
 assert.match(fbPublish,/founder_access_required/);
 console.log("PASS: Pulse author handles follow NBL profiles; official Meta posts credit the original Founder.");
+
+
+// Muse assignment 001: preserve live host-specific behavior while reusing feed cards.
+assert.match(js,/const feedCache=new Map\(\),cardStates=new WeakMap\(\)/);
+assert.match(js,/function cardContentKey\(activity\)/);
+assert.match(js,/current\.key!==cardContentKey\(activity\)/);
+assert.match(js,/liked=Boolean\(\(next\.own_reactions\|\|\[\]\)\.some/);
+assert.match(js,/saved=Boolean\(\(next\.own_bookmarks\|\|\[\]\)\.length\);paintSave\(\)/);
+assert.match(js,/assertCurrentAccount\(actor\);\s*if\(saved\)await state\.client\.deleteBookmark/);
+assert.match(js,/queryBookmarks\(\{filter:\{\},limit:20\}\)/);
+assert.match(js,/if\(!Array\.isArray\(result\?\.bookmarks\)\)throw Error/);
+assert.match(js,/if\(publicCacheable\(rows\)\)feedCache\.set\(selected,\{rows,at:Date\.now\(\)\}\)/);
+assert.match(js,/Date\.now\(\)-cached\.at<=10000/);
+assert.match(js,/epoch!==feedEpoch/);
+assert.match(read("pulse/redesign.mjs"),/if \(currentView === view\) window\.scrollTo\(0, y\)/);
+assert.match(read("pulse/index.html"),/id="pulseSavedList"/);
+assert.match(read("pulse/pulse-redesign.css"),/\.social-media \{ touch-action: manipulation; \}/);
