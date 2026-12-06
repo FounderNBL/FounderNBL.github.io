@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 
 // Synthetic Clerk identities, no actual customer credentials or private data.
 const identityFixture = String.raw`
@@ -138,7 +139,29 @@ test("Pulse DM deep links stay on Pulse, while the full Messenger app remains op
 
 test("Pulse has a separate Messenger link without an embedded call or chat frame",async({page})=>{
   await page.goto("/pulse/");
-  await expect(page.locator("a[href='/messenger/']")).not.toHaveCount(0);
   await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
   await expect(page.locator("[data-feed='messages']")).toHaveCount(0);
+  await page.getByRole("button", { name: "Your profile and menu" }).click();
+  const messenger = page.locator("#view-menu").getByRole("link", { name: "Messenger", exact: true });
+  await expect(messenger).toBeVisible();
+  await expect(messenger).toHaveAttribute("href", "/messenger/");
+  await messenger.click();
+  await expect(page).toHaveURL(/\/messenger\/$/);
+  await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
+});
+
+
+test("Playwright repair equipment rejects missing, altered and duplicated knowledge entries",()=>{
+  const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair.mjs","self-test"],{encoding:"utf8",timeout:10000});
+  expect(output).toContain("16 offline assertions passed");
+});
+
+
+test("Repair equipment reproduces real baseline failure and repairs only an isolated checkout",({},testInfo)=>{
+  test.skip(testInfo.project.name!=="chromium","The independent proof already exercises both browser projects");
+  test.skip(!process.env.NBL_MASTER_CODE_BOOK_PATH,"The optional repair proof requires the authorized local Book");
+  testInfo.setTimeout(180000);
+  const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair-proof.mjs"],{encoding:"utf8",timeout:165000});
+  console.log("NBL_REPAIR_PROOF "+output.trim());
+  expect(JSON.parse(output.trim()).originalUnchanged).toBe(true);
 });
