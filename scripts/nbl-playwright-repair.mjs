@@ -14,6 +14,10 @@ const file = "pulse/home/index.html";
 const anchor = '<a class="btn btn-gray" href="/pulse/connect/">Pulse Connect</a>';
 const link = '<a class="btn btn-gray" href="/messenger/">Messenger</a>';
 const projects = ["chromium", "mobile-chromium"];
+const allowedProcedure = Object.freeze({op:"insert-after-unique-anchor",require:'id="view-menu"',absent:'href="/messenger/"',anchor,insert:link});
+function validProcedure(p) {
+  return p && Object.keys(p).length === Object.keys(allowedProcedure).length && Object.entries(allowedProcedure).every(([k,v])=>p[k]===v);
+}
 // Read only the single known equipment entry from an explicitly supplied local,
  // authorized private checkout. Never download, execute or log book contents.
 function readBook(text) {
@@ -21,12 +25,13 @@ function readBook(text) {
   if (!match || text.split("<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_BEGIN -->").length !== 2) return false;
   try {
     const x = JSON.parse(match[1]);
-    return x.schema === "nbl.master-code-book.equipment.v1" &&
+    return (x.schema === "nbl.master-code-book.equipment.v1" &&
       x.id === "playwright-001" && x.recipeId === "pulse-messenger-menu-link-v1" &&
       x.repository === "FounderNBL/FounderNBL.github.io" &&
       x.target === file && x.test === spec &&
       JSON.stringify(x.projects) === JSON.stringify(projects) &&
-      x.status === "source-regression-verified" && x.executionAuthorized === false;
+      x.status === "source-regression-verified" && x.executionAuthorized === false &&
+      x.category === "navigation" && x.subcategory === "missing-route" && validProcedure(x.procedure)) ? x.procedure : false;
   } catch { return false; }
 }
 function bookAvailable() {
@@ -34,10 +39,10 @@ function bookAvailable() {
   if (!path) return false;
   try { return readBook(readFileSync(path, "utf8")); } catch { return false; }
 }
-function recipe(source) {
-  if (source.includes('href="/messenger/"') || source.split(anchor).length !== 2 ||
-      !source.includes('id="view-menu"')) return null;
-  return source.replace(anchor, anchor + link);
+function recipe(source, procedure) {
+  if (!validProcedure(procedure) || source.includes(procedure.absent) || source.split(procedure.anchor).length !== 2 ||
+      !source.includes(procedure.require)) return null;
+  return source.replace(procedure.anchor, procedure.anchor + procedure.insert);
 }
 function classify(report, exitCode) {
   const matches = [];
@@ -82,11 +87,12 @@ function safeTarget() {
   return target;
 }
 function repair() {
-  if (!bookAvailable()) return {before:"unverified",after:"book-unavailable",changed:false};
+  const procedure = bookAvailable();
+  if (!procedure) return {before:"unverified",after:"book-unavailable",changed:false};
   const before = run();
   if (before !== "missing-messenger") return {before, after:before, changed:false};
   const target = safeTarget();
-  const old = readFileSync(target,"utf8"), next = recipe(old);
+  const old = readFileSync(target,"utf8"), next = recipe(old,procedure);
   if (!next) return {before, after:"unresolved", changed:false};
   // Local isolated checkout only. Do not change tests or commit/deploy.
   writeFileSync(target,next);
@@ -97,10 +103,10 @@ function repair() {
 }
 function selfTest() {
   const original = '<section id="view-menu">'+anchor+'</section>';
-  assert.equal(recipe(original),'<section id="view-menu">'+anchor+link+'</section>');
-  assert.equal(recipe(original+original),null);
-  assert.equal(recipe(recipe(original)),null);
-  assert.equal(recipe(anchor),null);
+  assert.equal(recipe(original,allowedProcedure),'<section id="view-menu">'+anchor+link+'</section>');
+  assert.equal(recipe(original+original,allowedProcedure),null);
+  assert.equal(recipe(recipe(original,allowedProcedure),allowedProcedure),null);
+  assert.equal(recipe(anchor,allowedProcedure),null);
   const sample = (status, error="") => ({suites:[{specs:[{title,tests:projects.map(projectName=>({
     projectName,expectedStatus:"passed",results:[{status,errors:error?[{message:error}]:[]}]
   }))}]}]});
@@ -112,14 +118,16 @@ function selfTest() {
   assert.equal(classify(sample("passed"),1),"unresolved");
   const entry = {schema:"nbl.master-code-book.equipment.v1",id:"playwright-001",
     recipeId:"pulse-messenger-menu-link-v1",repository:"FounderNBL/FounderNBL.github.io",
-    target:file,test:spec,projects,status:"source-regression-verified",executionAuthorized:false};
+    target:file,test:spec,projects,status:"source-regression-verified",executionAuthorized:false,
+    category:"navigation",subcategory:"missing-route",procedure:allowedProcedure};
   const fixture = x => "<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_BEGIN -->\n```json\n"+JSON.stringify(x)+"\n```\n<!-- NBL_EQUIPMENT_PLAYWRIGHT_001_END -->";
-  assert.equal(readBook(fixture(entry)),true);
+  assert.deepEqual(readBook(fixture(entry)),allowedProcedure);
+  assert.equal(readBook(fixture({...entry,procedure:{...allowedProcedure,insert:"unapproved"}})),false);
   assert.equal(readBook(fixture({...entry,target:"index.html"})),false);
   assert.equal(readBook(fixture({...entry,executionAuthorized:true})),false);
   assert.equal(readBook(fixture(entry)+fixture(entry)),false);
   assert.equal(readBook(""),false);
-  console.log("15 offline assertions passed; browser execution is separate.");
+  console.log("16 offline assertions passed; browser execution is separate.");
 }
 const command = process.argv[2];
 if (command === "self-test") selfTest();
