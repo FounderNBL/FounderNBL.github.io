@@ -430,6 +430,10 @@ html[data-theme="auto"] .pulse-sidebar .social-tabs button[aria-pressed="true"] 
   background: var(--pulse-surface);
   border-color: var(--pulse-border);
 }
+/* Assignment 001 GAP 5: double-tap-to-like must not zoom the page on
+   mobile browsers — disable the double-tap zoom gesture on feed media. */
+.social-media { touch-action: manipulation; }
+.social-actions button[aria-pressed="true"] { font-weight: 700; }
 .pulse-main .social-author { color: var(--pulse-text); }
 .pulse-main .social-actions button,
 .pulse-main .social-actions a {
@@ -797,6 +801,28 @@ body.pulse-body #socialApp .pulse-rail { position: sticky; top: 74px; }
 }
 .pulse-menu-tiles button:hover { background: var(--pulse-input-bg); }
 .pulse-menu-tiles button span[aria-hidden="true"] { font-size: 1.15rem; }
+
+/* Assignment 001 GAP 3: the real Saved list in Menu (rendered by
+   social-v1.mjs from Stream bookmarks — author, caption, thumbnail). */
+#pulseSavedList { display: grid; gap: 8px; margin-top: 10px; }
+#pulseSavedList:empty { display: none; }
+.pulse-saved-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--pulse-border);
+  border-radius: var(--pulse-radius);
+  background: var(--pulse-surface-2);
+  color: var(--pulse-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pulse-saved-thumb { width: 56px; height: 56px; flex: none; object-fit: cover; border-radius: 8px; }
+.pulse-saved-copy { display: grid; gap: 2px; min-width: 0; }
+.pulse-saved-caption { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pulse-muted); }
 
 /* Live view: the existing #pulseLive block, restyled to the card. */
 #pulseLiveView .pulse-live {

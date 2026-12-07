@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261206-feed-001">
 <style>
   :root{
     --bg:#F4F1EB; --bg2:#EDE8DF; --surface:#FFFFFF; --surface2:#F8F6F1; --surface3:#FFF7ED;
@@ -186,94 +187,176 @@
     .chat-head{padding:11px 12px;gap:9px}
   }
 </style>
-<meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"></head>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><style>[hidden]{display:none!important} #socialApp{width:100%;max-width:none} #pulseUnifiedInbox{min-height:85vh}</style>
+</head>
 <body data-visual-page="connect">
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <div class="pulse-mark" aria-hidden="true"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38">
+<div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
+  <p class="status" id="socialStatus" role="status" aria-live="polite">Checking your NBL account…</p>
+  <div class="app" id="socialApp" hidden="">
+  
+
+  <section class="social-list pulse-unified-inbox" id="pulseUnifiedInbox" aria-labelledby="pulseUnifiedInboxHeading" hidden>
+      <div class="pulse-connect-topbar">
+        <div class="pulse-connect-brand">
+          <img class="pulse-connect-mark" src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="44" height="44">
+          <div><h1 id="pulseUnifiedInboxHeading">Pulse <span>Connect</span></h1></div>
+        </div>
+        <div class="pulse-connect-top-actions">
+          <a class="conn-pill" href="/pulse/home/">Pulse</a>
+      <div class="pulse-connect-pill" id="pulseConnectPill" data-state="warn"><span class="pulse-connect-pill-dot" aria-hidden="true"></span><span id="pulseConnectPillText">Instagram · not checked</span></div>
+          <button class="icon-btn" id="pulseConnectBell" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path><path d="M13.7 20a2 2 0 0 1-3.4 0"></path></svg></button>
+      <button class="new-btn" id="pulseConnectNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg><span>New message</span></button>
+    
+        </div>
       </div>
-      <div>
-        <h1>Pulse <span>Connect</span></h1>
+      <div class="pulse-connect-inbox-search">
+        <div class="pulse-connect-search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <label class="pulse-visually-hidden" for="pulseConnectSearch">Search conversations</label>
+          <input id="pulseConnectSearch" type="search" placeholder="Search conversations" autocomplete="off" aria-label="Search conversations">
+        </div>
+        <p id="pulseConnectSearchEmpty" class="social-meta" hidden>No conversations match that search.</p>
+      </div>
+      <div class="pulse-unified-tabs" role="tablist" aria-label="Message networks">
+        <button role="tab" type="button" data-pulse-inbox="all" aria-selected="false">All</button>
+        <button role="tab" type="button" data-pulse-inbox="pulse" aria-selected="true"><span class="pulse-net-dot" aria-hidden="true"></span>Pulse</button>
+        <button role="tab" type="button" data-pulse-inbox="instagram" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>Instagram</button>
+        <button role="tab" type="button" data-pulse-inbox="facebook" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>Facebook</button>
+        <button role="tab" type="button" data-pulse-inbox="tiktok" aria-selected="false"><span class="pulse-net-dot" aria-hidden="true"></span>TikTok</button>
+      <button type="button" role="tab" data-pulse-inbox="unread" aria-selected="false">Unread</button></div>
+      <p id="pulseInboxStatus" class="social-feedback" role="status" aria-live="polite"></p>
+      <div id="pulseInboxAll" hidden>
+        <button type="button" id="pulseInboxRefresh" class="btn small">Refresh</button>
+        <div id="pulseInboxList" class="pulse-unified-list" aria-label="Conversations from connected networks"></div>
         
       </div>
-    </div>
-    <div class="top-actions">
-      <a class="conn-pill" href="/pulse/home/">Pulse</a>
-      <button class="icon-btn" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button>
-      <button class="new-btn" id="newBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>New message</span></button>
-    </div>
-  </header>
-
-  <div class="shell">
-    <!-- ── INBOX ── -->
-    <section class="panel inbox-panel" aria-label="Conversations">
-      <div class="inbox-head">
-        <label class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="searchInput" type="search" placeholder="Search people and messages…" aria-label="Search conversations" disabled>
-        </label>
-        <div class="tabs" role="tablist" aria-label="Filter inboxes">
-          <button class="tab active" disabled data-filter="all" role="tab">All </button>
-          <button class="tab" disabled data-filter="pulse" role="tab"><span class="dot" style="background:var(--pulse)"></span>Pulse</button>
-          <button class="tab" disabled data-filter="instagram" role="tab"><span class="dot" style="background:var(--ig)"></span>Instagram</button>
-          <button class="tab" disabled data-filter="facebook" role="tab"><span class="dot" style="background:var(--fb)"></span>Facebook</button>
-          <button class="tab" disabled data-filter="tiktok" role="tab"><span class="dot" style="background:var(--tt)"></span>TikTok</button>
-          <button class="tab" disabled data-filter="unread" role="tab">Unread </button>
-        </div>
-      </div>
-      
-      <div class="list" id="convoList"><div class="stage-empty"><a class="new-btn stage-link" href="/pulse/?runtime=1&amp;messages=1">Open inbox</a></div></div>
+      <p id="pulseInboxProviderNote" class="pulse-unified-note" hidden></p>
+      <div class="pulse-connect-thread-placeholder" id="pulseConnectAllEmpty" hidden><p>Choose a conversation from the list to read it here.</p></div>
+      <div id="pulseInboxThreadHost"></div>
     </section>
-
-    <!-- ── CHAT ── -->
-    <section class="panel chat-panel" aria-label="Conversation">
-      <div class="chat-head">
-        <button class="icon-btn back-btn" id="backBtn" aria-label="Back to inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m14 6-6 6 6 6"/></svg></button>
-        <div id="chatAvatar"></div>
-        <div class="who"><b id="chatName">Select a conversation</b><span id="chatStatus"></span></div>
-        <div class="head-actions">
-          <button class="icon-btn" data-act="Voice call" aria-label="Voice call" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
-          <button class="icon-btn" data-act="Video call" aria-label="Video call" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
-          <button class="icon-btn" data-act="Conversation details" aria-label="Conversation details" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".5" fill="currentColor"/></svg></button>
-        </div>
+    <section class="social-list pulse-ig-inbox" id="pulseMemberInbox" data-net="pulse" aria-labelledby="pulseMemberInboxHeading" hidden>
+      <div class="pulse-connect-panel-head">
+        <div class="social-list-head"><h2 id="pulseMemberInboxHeading">Messages</h2><button id="pulseMemberClose" type="button" class="btn small">Close</button></div>
+        <a class="pulse-connect-calls-link" href="/messenger/">Calls</a>
+        <p class="social-feedback" id="pulseMemberMsgStatus" role="status" aria-live="polite"></p>
+        <form id="pulseMemberNewForm"><label for="pulseMemberHandle">NBL username</label>
+          <input id="pulseMemberHandle" maxlength="65" placeholder="@username" autocomplete="off" required>
+          <button class="btn small" type="submit">Message</button>
+        </form>
       </div>
-      <div id="windowBar"></div>
-      <div class="thread" id="thread"></div>
-      <div class="composer">
-        <div class="composer-row">
-          <button class="tool-btn" id="attachBtn" aria-label="Attach a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
-          <button class="tool-btn" id="emojiBtn" aria-label="Add emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg></button>
-          <div class="input-wrap">
-            <input id="msgInput" type="text" placeholder="Message…" aria-label="Type a message" autocomplete="off" disabled>
+      <div class="pulse-ig-grid">
+        <section aria-label="Your private NBL conversations"><h3>Conversations</h3><button class="btn small" type="button" id="pulseMemberRefresh">Refresh</button><div id="pulseMemberThreads" class="pulse-ig-conversations"></div></section>
+        <section aria-label="NBL private message thread" class="pulse-connect-thread-col">
+          <div class="pulse-connect-chat-head">
+            <button class="btn small pulse-thread-back" type="button" id="pulseMemberBack">← Conversations</button>
+            <span class="pulse-net-avatar pulse-connect-chat-avatar" id="pulseMemberChatAvatar" data-provider="pulse" aria-hidden="true">?</span>
+            <div class="pulse-connect-chat-who"><h3 id="pulseMemberThreadTitle">Choose a conversation</h3><span class="pulse-connect-chat-status">Pulse</span></div>
+            <div class="pulse-connect-head-actions">
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Voice call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"></path></svg></a>
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Video call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></svg></a>
+              <button class="pulse-connect-call-btn" id="pulseMemberDetailsBtn" type="button" aria-label="Conversation details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><circle cx="12" cy="8" r=".5" fill="currentColor"></circle></svg></button>
+            </div>
           </div>
-          <button class="tool-btn" id="micBtn" aria-label="Voice message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></button>
-          <button class="send-btn" id="sendBtn" aria-label="Send message"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></button>
-        </div>
-        <p class="composer-hint" id="composerHint"></p>
+          <div class="pulse-connect-window-bar" id="pulseMemberWindowBar" hidden></div>
+          <div id="pulseMemberMessages" class="pulse-ig-thread" aria-live="polite"></div>
+          <form id="pulseMemberReplyForm" hidden><label for="pulseMemberReplyText">Message</label>
+            <textarea id="pulseMemberReplyText" maxlength="8000" rows="3" placeholder="Message…"></textarea>
+            <button class="btn primary" type="submit">Send</button>
+          </form>
+          <p class="pulse-connect-composer-hint" id="pulseMemberComposerHint"></p>
+        </section>
+        <aside class="pulse-connect-details" aria-label="One color per network">
+          <div class="pulse-connect-profile" id="pulseMemberDetailProfile" hidden>
+            <span class="pulse-net-avatar pulse-connect-profile-avatar" id="pulseMemberDetailAvatar" data-provider="pulse" aria-hidden="true">?</span>
+            <h3 id="pulseMemberDetailName">—</h3>
+            <p id="pulseMemberDetailHandle">—</p>
+          </div>
+          <h3>One color per network</h3>
+          <ul class="pulse-net-legend">
+            <li><span class="pulse-net-dot" data-net="pulse" aria-hidden="true"></span>Pulse</li>
+            <li><span class="pulse-net-dot" data-net="instagram" aria-hidden="true"></span>Instagram</li>
+            <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook</li>
+            <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok</li>
+          </ul>
+          
+          <div class="pulse-connect-health">
+            <p class="pulse-connect-sec-label">Connection health</p>
+            <ul class="pulse-connect-health-list">
+              <li><span class="pulse-net-dot" data-net="pulse" aria-hidden="true"></span>Pulse <span class="pulse-connect-health-state" data-health="pulse">Live in Pulse</span></li>
+              <li><span class="pulse-net-dot" data-net="instagram" aria-hidden="true"></span>Instagram <span class="pulse-connect-health-state" data-health="instagram">Not checked</span></li>
+              <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook <span class="pulse-connect-health-state" data-health="facebook">Not connected</span></li>
+              <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok <span class="pulse-connect-health-state" data-health="tiktok">Not linked</span></li>
+            </ul>
+            
+          </div>
+        </aside>
       </div>
     </section>
-
-    <!-- ── DETAILS ── -->
-    <aside class="panel details-panel" aria-label="Details">
-      <div class="details">
-        <div class="profile">
-          <div id="detailAvatar"></div>
-          <h3 id="detailName">Conversation details</h3>
-          <p id="detailHandle"></p>
-          <div class="quick">
-            <button data-act="Profile" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
-            <button data-act="Mute" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="m4 4 16 16"/></svg>Mute</button>
-            <button data-act="Search in conversation" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button>
+    <section class="social-list pulse-ig-inbox" id="pulseInstagramInbox" data-net="instagram" aria-labelledby="pulseIgHeading" hidden>
+      <div class="pulse-connect-panel-head">
+        <div class="social-list-head"><h2 id="pulseIgHeading">Instagram Direct · @nbl_world</h2><button id="pulseIgClose" type="button" class="btn small">Close</button></div>
+        
+        <p class="social-feedback" role="status" aria-live="polite" id="pulseIgStatus"></p>
+        <p class="social-feedback" role="status" aria-live="polite" id="pulseIgCheckStatus">Not checked</p>
+      </div>
+      <div class="pulse-ig-grid">
+        <section aria-label="Instagram conversations"><h3>Conversations</h3><button class="btn small" type="button" id="pulseIgCheck">Check access</button><button class="btn small" type="button" id="pulseIgConnect">Connect Instagram</button><button class="btn small" type="button" id="pulseIgRefresh">Refresh</button><div id="pulseIgConversations" class="pulse-ig-conversations"></div></section>
+        <section aria-label="Instagram direct-message thread" class="pulse-connect-thread-col">
+          <div class="pulse-connect-chat-head">
+            <button class="btn small pulse-thread-back" type="button" id="pulseIgBack">← Conversations</button>
+            <span class="pulse-net-avatar pulse-connect-chat-avatar" id="pulseIgChatAvatar" data-provider="instagram" aria-hidden="true">?</span>
+            <div class="pulse-connect-chat-who"><h3 id="pulseIgThreadTitle">Choose a conversation</h3><span class="pulse-connect-chat-status">Instagram</span></div>
+            <div class="pulse-connect-head-actions">
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Voice call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"></path></svg></a>
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Video call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></svg></a>
+              <button class="pulse-connect-call-btn" id="pulseIgDetailsBtn" type="button" aria-label="Conversation details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><circle cx="12" cy="8" r=".5" fill="currentColor"></circle></svg></button>
+            </div>
           </div>
-        </div>
-        <div class="dsec"><p class="sec-label">Shared media</p><p class="note">Select a conversation.</p></div></div>
-</aside>
-  </div>
-</div>
+          <div class="pulse-connect-window-bar" id="pulseIgWindowBar" hidden></div>
+          <div id="pulseIgThread" class="pulse-ig-thread" aria-live="polite"></div>
+          <form id="pulseIgReplyForm" hidden><label for="pulseIgReplyText">Reply</label>
+            <textarea id="pulseIgReplyText" maxlength="1000" rows="3" placeholder="Write a reply"></textarea>
+            <button class="btn primary" type="submit">Send</button><p id="pulseIgReplyStatus" class="social-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <p class="pulse-connect-composer-hint" id="pulseIgComposerHint"></p>
+        </section>
+        <aside class="pulse-connect-details" aria-label="One color per network">
+          <div class="pulse-connect-profile" id="pulseIgDetailProfile" hidden>
+            <span class="pulse-net-avatar pulse-connect-profile-avatar" id="pulseIgDetailAvatar" data-provider="instagram" aria-hidden="true">?</span>
+            <h3 id="pulseIgDetailName">—</h3>
+            <p id="pulseIgDetailHandle">—</p>
+            <div class="pulse-connect-quick"><a id="pulseIgDetailProfileLink" href="https://www.instagram.com/nbl_world/" target="_blank" rel="noopener noreferrer">Profile</a></div>
+          </div>
+          <h3>One color per network</h3>
+          <ul class="pulse-net-legend">
+            <li><span class="pulse-net-dot" data-net="pulse" aria-hidden="true"></span>Pulse</li>
+            <li><span class="pulse-net-dot" data-net="instagram" aria-hidden="true"></span>Instagram</li>
+            <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook</li>
+            <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok</li>
+          </ul>
+          
+          <div class="pulse-connect-health">
+            <p class="pulse-connect-sec-label">Connection health</p>
+            <ul class="pulse-connect-health-list">
+              <li><span class="pulse-net-dot" data-net="pulse" aria-hidden="true"></span>Pulse <span class="pulse-connect-health-state" data-health="pulse">Live in Pulse</span></li>
+              <li><span class="pulse-net-dot" data-net="instagram" aria-hidden="true"></span>Instagram <span class="pulse-connect-health-state" data-health="instagram">Not checked</span></li>
+              <li><span class="pulse-net-dot" data-net="facebook" aria-hidden="true"></span>Facebook <span class="pulse-connect-health-state" data-health="facebook">Not connected</span></li>
+              <li><span class="pulse-net-dot" data-net="tiktok" aria-hidden="true"></span>TikTok <span class="pulse-connect-health-state" data-health="tiktok">Not linked</span></li>
+            </ul>
+            
+          </div>
+        </aside>
+      </div>
+    </section>
+    <div id="pulseToasts" aria-live="polite"></div>
+<div hidden><button id="pulseUnifiedInboxNav" type="button" class="pulse-message-tab" hidden aria-label="Open Pulse Connect private messaging" data-view="messages" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
+    </div><div hidden><button id="pulseMemberInboxNav" type="button" class="pulse-message-tab pulse-legacy-message-tab" hidden aria-label="Open private NBL member messages inside Pulse"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
+    </div><div hidden><button id="pulseInstagramInboxNav" type="button" class="pulse-message-tab pulse-legacy-message-tab" hidden aria-label="Open Instagram Direct messages inside Pulse"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Instagram DMs</span></button>
+    </div></div>
 <div class="toast" id="toast" role="status"></div>
 
 
-<script type="module" src="/pulse/visual-shell.mjs?v=1"></script>
-</body>
+
+<script type="module" src="/pulse/connect-bootstrap.mjs"></script></body>
+
 </html>

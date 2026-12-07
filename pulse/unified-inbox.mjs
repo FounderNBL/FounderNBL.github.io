@@ -57,13 +57,17 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   const all = $("#pulseInboxAll");
   const note = $("#pulseInboxProviderNote");
   const refresh = $("#pulseInboxRefresh");
+  // Guard BEFORE any hub/ig dereference: a page that loads social-v1.mjs
+  // without the inbox hub (e.g. the Pulse Home stage page) must not throw
+  // in boot(). mountMemberInbox and mountInstagramInbox already guard
+  // first; this keeps mountUnifiedInbox to the same contract.
+  if (!hub || !nav || !member || !ig || !host || hub.dataset.mounted === "true") return;
   const placeholder = hub.querySelector("#pulseConnectAllEmpty");
   const search = hub.querySelector("#pulseConnectSearch");
   const searchEmpty = hub.querySelector("#pulseConnectSearchEmpty");
   const pill = hub.querySelector("#pulseConnectPill");
   const pillText = hub.querySelector("#pulseConnectPillText");
   const checkStatus = ig.querySelector("#pulseIgCheckStatus");
-  if (!hub || !nav || !member || !ig || !host || hub.dataset.mounted === "true") return;
   hub.dataset.mounted = "true";
   // Move the two existing, authenticated inboxes into ONE Pulse section.
   // Their proven sending/receiving logic remains the sole message transport.

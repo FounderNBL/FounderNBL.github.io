@@ -8,6 +8,12 @@ const node=(tag,cls,text)=>{
 };
 let openInbox=null,openMemberThread=null;
 export function showPulseMemberInbox(handle=""){
+ if (!openInbox && location.pathname === "/pulse/home/") {
+  const url = new URL("/pulse/connect/", location.origin);
+  if (handle) url.searchParams.set("dm", handle);
+  location.assign(url.href);
+  return;
+ }
  if(openInbox){
   document.dispatchEvent(new CustomEvent("pulse:member-inbox-open"));
   void openInbox(handle);

@@ -18,11 +18,21 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 const FEED_VIEWS = new Set(["home", "following", "myposts", "stories", "notifications", "friends", "messages"]);
 let currentView = "home";
 let feedClickFromWatch = false;
+// Assignment 001 GAP 2: remember each feed view's scroll position so
+// returning to it lands where the member left off, instead of the top.
+const savedFeedScroll = new Map();
 
 function show(el, on) { if (el) el.hidden = !on; }
 
 function switchView(view, opts = {}) {
+  if (FEED_VIEWS.has(currentView) && view !== currentView) savedFeedScroll.set(currentView, window.scrollY);
   currentView = view;
+  // Restore the saved position after the panel is shown (rAF runs after
+  // this task's synchronous show/hide work).
+  if (FEED_VIEWS.has(view)) {
+    const y = savedFeedScroll.get(view);
+    if (typeof y === "number") requestAnimationFrame(() => { if (currentView === view) window.scrollTo(0, y); });
+  }
   const app = $("#socialApp");
   $$("[data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view ? "page" : "false"));
   // The stories strip sits above the composer on every feed view, prototype
