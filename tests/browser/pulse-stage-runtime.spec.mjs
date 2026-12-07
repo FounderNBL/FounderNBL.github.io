@@ -78,3 +78,35 @@ test("member pages automatically load the feed, private overview and connection 
   await page.locator("[data-recheck]:visible").first().click();
   await expect.poll(() => requests.filter(row => row.url.includes("nbl-meta-business")).length).toBeGreaterThan(before);
 });
+
+test("Inspector: actual member avatar decodes in Connect and My Pulse, broken photo falls back", async ({page}) => {
+  const own="https://fixture.stream-io-cdn.com/own.png";
+  const peer="https://fixture.stream-io-cdn.com/peer.png";
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=","base64");
+  let broken=false;
+  await page.addInitScript(() => {
+    window.Clerk={isSignedIn:true,user:{id:"user_fixture"},session:{getToken:async()=>"fixture"},load:async()=>{},addListener(){}};
+  });
+  await page.route("https://fixture.stream-io-cdn.com/**", route =>
+    broken && route.request().url()===own ? route.fulfill({status:404}) :
+      route.fulfill({contentType:"image/png",body:png}));
+  await page.route("**/functions/v1/**", route => {
+    const action=route.request().postDataJSON()?.action;
+    const thread={id:"11111111-1111-4111-8111-111111111111",thread_type:"direct",peer:{userId:"user_peer",handle:"peer",avatarUrl:peer}};
+    return route.fulfill({json:{ok:true,me:{role:"member",handle:"fixture",avatarUrl:own},threads:action==="list_threads"?[thread]:[],messages:[],connections:[]}});
+  });
+  const decoded=async locator=>{
+    await expect(locator).toHaveAttribute("src",/fixture\.stream-io-cdn\.com/);
+    await expect.poll(()=>locator.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+  };
+  await page.goto("/pulse/connect/");
+  await decoded(page.locator(".pulse-unified-thread img").first());
+  await page.goto("/pulse/my-pulse/");
+  await decoded(page.locator(".avatar-btn img"));
+  await page.locator(".avatar-btn").click();
+  await decoded(page.locator(".big-avatar img"));
+  broken=true;
+  await page.reload();
+  await expect(page.locator(".avatar-btn")).toHaveText("F");
+  await expect(page.locator(".avatar-btn img")).toHaveCount(0);
+});
