@@ -52,6 +52,19 @@ test("member pages automatically load the feed, private overview and connection 
   await page.locator("#pulseComposerTriggerBtn").click();
   await expect(page.locator("#pulseComposerSheet")).toBeVisible();
   await page.locator("#pulseComposerClose").click();
+  const shortcut=page.locator('.shortcuts a[href="/studios.html"]');
+  await expect(shortcut).toHaveCount(1);
+  await expect(page.locator('.shortcuts a[href="/studio/"]')).toHaveCount(0);
+  if(await shortcut.isVisible()) await shortcut.click();
+  else {
+    await page.getByRole("button",{name:"Your profile and menu"}).click();
+    await page.locator("#pulseMenuView").getByRole("link",{name:"Studios",exact:true}).click();
+  }
+  await expect(page).toHaveURL(/\/studios\.html$/);
+  await expect(page.getByRole("link",{name:/Still · Image/})).toHaveAttribute("href","/still.html");
+  await page.getByRole("link",{name:/Image maker/}).click();
+  await expect(page).toHaveURL(/\/still\.html#image-production-title$/);
+  await expect(page.locator("#image-production-title")).toBeVisible();
   requests.length = 0;
   await page.goto("/pulse/connect/");
   await expect.poll(() => requests.some(row => row.action === "list_threads")).toBe(true);
