@@ -812,7 +812,7 @@ function memberListItem(item){
   line.append(picture,who,controls);
   return line;
 }
-async function loadMembers(offset=0){
+export async function loadMembers(offset=0){
   const out=$("#pulseMemberItems");
   if(offset===0)out.replaceChildren(element("p","social-meta","Finding NBL members…"));
   try{
@@ -846,7 +846,7 @@ async function loadMembers(offset=0){
   }
 }
 
-async function loadFriends(){
+export async function loadFriends(){
   const out=$("#friendItems");
   out.replaceChildren(element("p","social-meta","Loading your NBL friends…"));
   try{

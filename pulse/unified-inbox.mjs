@@ -57,13 +57,17 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   const all = $("#pulseInboxAll");
   const note = $("#pulseInboxProviderNote");
   const refresh = $("#pulseInboxRefresh");
+  // Guard BEFORE any hub/ig dereference: a page that loads social-v1.mjs
+  // without the inbox hub (e.g. the Pulse Home stage page) must not throw
+  // in boot(). mountMemberInbox and mountInstagramInbox already guard
+  // first; this keeps mountUnifiedInbox to the same contract.
+  if (!hub || !nav || !member || !ig || !host || hub.dataset.mounted === "true") return;
   const placeholder = hub.querySelector("#pulseConnectAllEmpty");
   const search = hub.querySelector("#pulseConnectSearch");
   const searchEmpty = hub.querySelector("#pulseConnectSearchEmpty");
   const pill = hub.querySelector("#pulseConnectPill");
   const pillText = hub.querySelector("#pulseConnectPillText");
   const checkStatus = ig.querySelector("#pulseIgCheckStatus");
-  if (!hub || !nav || !member || !ig || !host || hub.dataset.mounted === "true") return;
   hub.dataset.mounted = "true";
   // Move the two existing, authenticated inboxes into ONE Pulse section.
   // Their proven sending/receiving logic remains the sole message transport.
@@ -147,8 +151,8 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     list.replaceChildren();
     if (!entries.length) {
       list.append(create("p","social-meta",errors.length ?
-        "No connected conversations could be loaded. Check the connection messages below." :
-        "No conversations yet. Open Pulse Connect to start one."));
+        "No connected conversations could be loaded." :
+        "No conversations yet."));
     }
     for (const entry of entries) {
       const button = create("button","pulse-unified-thread");
@@ -195,10 +199,10 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
       const entries = [];
       const errors = [];
       if (results[0].status === "fulfilled") entries.push(...normalizePulseThreads(results[0].value));
-      else errors.push("Pulse member messages could not load. Open Pulse and try Refresh.");
+      else errors.push("Pulse member messages could not load.");
       if (founder) {
         if (results[1].status === "fulfilled") entries.push(...normalizeInstagramThreads(results[1].value));
-        else errors.push("Instagram DMs could not load. Check your Meta messaging connection under Instagram.");
+        else errors.push("Instagram DMs could not load.");
       }
       recent = sortConversations(entries);
       renderOverview(recent,errors);

@@ -6,7 +6,11 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/NBL%20Pulse_Icon.png">
     <title>Pulse | New Beansland</title>
-    <style>
+    <link rel="stylesheet" href="/messenger/social-v1.css?v=20261119-meta-community-v1">
+<link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261206-feed-001">
+<link rel="stylesheet" href="/pulse/pulse-skin.css?v=20261119-independent-columns-v1">
+    <link rel="stylesheet" href="/pulse/home-stage.css">
+<style>
       /* ============ Meta-style design tokens ============ */
       :root{
         --blue:#0866ff; --blue-press:#0757d6; --blue-soft:rgba(8,102,255,.10);
@@ -575,9 +579,12 @@
         *{ animation-duration:.001s !important; transition-duration:.001s !important; }
       }
     </style>
-  <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"></head>
+  <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><style>#socialApp > .social-compose{display:none} #socialApp[hidden],[hidden]{display:none!important}.col-center{min-width:0}.topnav a,.tabbar a{color:inherit;text-decoration:none}.topnav a{display:grid;place-items:center}.topnav [aria-current="page"]{color:var(--blue)}</style>
+</head>
   <body data-visual-page="pulse">
-    <!-- ================= Top bar ================= -->
+    <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
+  <p class="status" id="socialStatus" role="status" aria-live="polite">Checking your NBL account…</p>
+  <div id="socialApp" hidden><!-- ================= Top bar ================= -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38">
@@ -585,33 +592,33 @@
         <span class="brand-name">Pulse</span>
       </div>
       <div class="searchbox">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.4 13.5l4.5 4.5 1.6-1.6-4.5-4.5A7.5 7.5 0 0 0 10.5 3Zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"/></svg>
-        <input id="searchInput" type="search" placeholder="Search Pulse" aria-label="Search Pulse" autocomplete="off" />
-        <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.4 13.5l4.5 4.5 1.6-1.6-4.5-4.5A7.5 7.5 0 0 0 10.5 3Zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"></path></svg>
+        <input id="pulseSearch" type="search" placeholder="Search Pulse" aria-label="Search Pulse" autocomplete="off">
+        
       </div>
 
       <nav class="topnav" aria-label="Primary">
-        <button type="button" data-view="home" class="active" aria-label="Home"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.7 2.8 11h2.4v9.3h5.4v-6h2.8v6h5.4V11h2.4L12 2.7Z"/></svg></button>
-        <button type="button" data-view="watch" aria-label="Watch"><svg class="ic" viewBox="0 0 24 24"><path d="M21 4.2a2.6 2.6 0 0 0-1.8-1.9C17.6 2 12 2 12 2s-5.6 0-7.2.3A2.6 2.6 0 0 0 3 4.2 27.3 27.3 0 0 0 2.7 12 27.3 27.3 0 0 0 3 19.8a2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.2.3 7.2.3s5.6 0 7.2-.3a2.6 2.6 0 0 0 1.8-1.9A27.3 27.3 0 0 0 21.3 12 27.3 27.3 0 0 0 21 4.2ZM10 15.2V8.8l5.2 3.2L10 15.2Z"/></svg></button>
-        <button type="button" data-view="live" aria-label="Live"><svg class="ic" viewBox="0 0 24 24"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6ZM7.6 6.4a6.2 6.2 0 0 0 0 11.2 1.4 1.4 0 1 0-2-2 8.9 8.9 0 0 1 0-7.2 1.4 1.4 0 1 0 2-2Zm8.8 0a1.4 1.4 0 1 0-2 2 8.9 8.9 0 0 1 0 7.2 1.4 1.4 0 1 0 2 2 6.2 6.2 0 0 0 0-11.2ZM4.5 3.3a10.7 10.7 0 0 0 0 17.4 1.4 1.4 0 1 0-2-2A13.4 13.4 0 0 1 2.5 5.3a1.4 1.4 0 1 0 2-2Zm15 0a1.4 1.4 0 1 0-2 2 13.4 13.4 0 0 1 0 13.4 1.4 1.4 0 1 0 2 2 10.7 10.7 0 0 0 0-17.4Z"/></svg></button>
-        <button type="button" data-view="messages" aria-label="Messages"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Zm1.2 12.7-2.6-2.7-5 2.7 5.5-5.9 2.6 2.7 4.9-2.7-5.4 5.9Z"/></svg></button>
+        <button type="button" data-view="home" class="active" aria-label="Home" data-feed="foryou"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.7 2.8 11h2.4v9.3h5.4v-6h2.8v6h5.4V11h2.4L12 2.7Z"></path></svg></button>
+        <button type="button" data-view="watch" aria-label="Watch"><svg class="ic" viewBox="0 0 24 24"><path d="M21 4.2a2.6 2.6 0 0 0-1.8-1.9C17.6 2 12 2 12 2s-5.6 0-7.2.3A2.6 2.6 0 0 0 3 4.2 27.3 27.3 0 0 0 2.7 12 27.3 27.3 0 0 0 3 19.8a2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.2.3 7.2.3s5.6 0 7.2-.3a2.6 2.6 0 0 0 1.8-1.9A27.3 27.3 0 0 0 21.3 12 27.3 27.3 0 0 0 21 4.2ZM10 15.2V8.8l5.2 3.2L10 15.2Z"></path></svg></button>
+        <button type="button" data-view="live" aria-label="Live"><svg class="ic" viewBox="0 0 24 24"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6ZM7.6 6.4a6.2 6.2 0 0 0 0 11.2 1.4 1.4 0 1 0-2-2 8.9 8.9 0 0 1 0-7.2 1.4 1.4 0 1 0 2-2Zm8.8 0a1.4 1.4 0 1 0-2 2 8.9 8.9 0 0 1 0 7.2 1.4 1.4 0 1 0 2 2 6.2 6.2 0 0 0 0-11.2ZM4.5 3.3a10.7 10.7 0 0 0 0 17.4 1.4 1.4 0 1 0-2-2A13.4 13.4 0 0 1 2.5 5.3a1.4 1.4 0 1 0 2-2Zm15 0a1.4 1.4 0 1 0-2 2 13.4 13.4 0 0 1 0 13.4 1.4 1.4 0 1 0 2 2 10.7 10.7 0 0 0 0-17.4Z"></path></svg></button>
+        <a type="button" aria-label="Messages" href="/pulse/connect/"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Zm1.2 12.7-2.6-2.7-5 2.7 5.5-5.9 2.6 2.7 4.9-2.7-5.4 5.9Z"></path></svg></a>
       </nav>
 
       <div class="top-actions">
-        <button type="button" class="round-btn hide-m" id="createBtnTop" aria-label="Create">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>
+        <button type="button" class="round-btn hide-m" id="pulseCreateTop" aria-label="Create">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"></path></svg>
         </button>
-        <button type="button" class="round-btn" data-view="messages" aria-label="Messenger">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Zm1.2 12.7-2.6-2.7-5 2.7 5.5-5.9 2.6 2.7 4.9-2.7-5.4 5.9Z"/></svg>
+        <a type="button" class="round-btn" aria-label="Messenger" href="/pulse/connect/">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Zm1.2 12.7-2.6-2.7-5 2.7 5.5-5.9 2.6 2.7 4.9-2.7-5.4 5.9Z"></path></svg>
           
-        </button>
-        <button type="button" class="round-btn" data-view="alerts" aria-label="Notifications">
-          <svg class="ic" viewBox="0 0 24 24"><path d="M12 22.2a2.9 2.9 0 0 0 2.9-2.9H9.1A2.9 2.9 0 0 0 12 22.2Zm7.5-3.4v-1.9c0-.8-.5-1.3-.9-2-.5-.7-.8-1.6-.8-3.3 0-3.6-2.3-5.7-4.6-6.1V4.3a1.2 1.2 0 1 0-2.4 0v1.2C8.5 5.9 6.2 8 6.2 11.6c0 1.7-.3 2.6-.8 3.3-.4.7-.9 1.2-.9 2v1.9H2.7v2h18.6v-2h-1.8Z"/></svg>
+        </a>
+        <button type="button" class="round-btn" data-view="notifications" aria-label="Notifications" data-feed="notification">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 22.2a2.9 2.9 0 0 0 2.9-2.9H9.1A2.9 2.9 0 0 0 12 22.2Zm7.5-3.4v-1.9c0-.8-.5-1.3-.9-2-.5-.7-.8-1.6-.8-3.3 0-3.6-2.3-5.7-4.6-6.1V4.3a1.2 1.2 0 1 0-2.4 0v1.2C8.5 5.9 6.2 8 6.2 11.6c0 1.7-.3 2.6-.8 3.3-.4.7-.9 1.2-.9 2v1.9H2.7v2h18.6v-2h-1.8Z"></path></svg>
           
         </button>
         <button type="button" class="me-chip" data-view="menu" aria-label="Your profile and menu">
           <span class="avatar-initial" style="width:40px;height:40px;font-size:17px;"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38"></span>
-          <span class="chev"><svg viewBox="0 0 24 24"><path d="M12 15.4 4.6 8l1.8-1.8L12 11.8l5.6-5.6L19.4 8 12 15.4Z"/></svg></span>
+          <span class="chev"><svg viewBox="0 0 24 24"><path d="M12 15.4 4.6 8l1.8-1.8L12 11.8l5.6-5.6L19.4 8 12 15.4Z"></path></svg></span>
         </button>
       </div>
     </header>
@@ -623,31 +630,31 @@
           <span class="avatar-initial" style="width:36px;height:36px;font-size:15px;"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38"></span>
           <span class="rl-label">My profile</span>
         </button>
-        <button type="button" class="rail-item active" data-view="home">
-          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.7 2.8 11h2.4v9.3h5.4v-6h2.8v6h5.4V11h2.4L12 2.7Z"/></svg></span>
+        <button type="button" class="rail-item active" data-view="home" data-feed="foryou">
+          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.7 2.8 11h2.4v9.3h5.4v-6h2.8v6h5.4V11h2.4L12 2.7Z"></path></svg></span>
           <span class="rl-label">Home feed</span>
         </button>
         <button type="button" class="rail-item" data-view="watch">
-          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M21 4.2a2.6 2.6 0 0 0-1.8-1.9C17.6 2 12 2 12 2s-5.6 0-7.2.3A2.6 2.6 0 0 0 3 4.2 27.3 27.3 0 0 0 2.7 12 27.3 27.3 0 0 0 3 19.8a2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.2.3 7.2.3s5.6 0 7.2-.3a2.6 2.6 0 0 0 1.8-1.9A27.3 27.3 0 0 0 21.3 12 27.3 27.3 0 0 0 21 4.2ZM10 15.2V8.8l5.2 3.2L10 15.2Z"/></svg></span>
+          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M21 4.2a2.6 2.6 0 0 0-1.8-1.9C17.6 2 12 2 12 2s-5.6 0-7.2.3A2.6 2.6 0 0 0 3 4.2 27.3 27.3 0 0 0 2.7 12 27.3 27.3 0 0 0 3 19.8a2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.2.3 7.2.3s5.6 0 7.2-.3a2.6 2.6 0 0 0 1.8-1.9A27.3 27.3 0 0 0 21.3 12 27.3 27.3 0 0 0 21 4.2ZM10 15.2V8.8l5.2 3.2L10 15.2Z"></path></svg></span>
           <span class="rl-label">Watch</span>
         </button>
         <button type="button" class="rail-item" data-view="live">
-          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6ZM7.6 6.4a6.2 6.2 0 0 0 0 11.2 1.4 1.4 0 1 0-2-2 8.9 8.9 0 0 1 0-7.2 1.4 1.4 0 1 0 2-2Zm8.8 0a1.4 1.4 0 1 0-2 2 8.9 8.9 0 0 1 0 7.2 1.4 1.4 0 1 0 2 2 6.2 6.2 0 0 0 0-11.2ZM4.5 3.3a10.7 10.7 0 0 0 0 17.4 1.4 1.4 0 1 0-2-2A13.4 13.4 0 0 1 2.5 5.3a1.4 1.4 0 1 0 2-2Zm15 0a1.4 1.4 0 1 0-2 2 13.4 13.4 0 0 1 0 13.4 1.4 1.4 0 1 0 2 2 10.7 10.7 0 0 0 0-17.4Z"/></svg></span>
+          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6ZM7.6 6.4a6.2 6.2 0 0 0 0 11.2 1.4 1.4 0 1 0-2-2 8.9 8.9 0 0 1 0-7.2 1.4 1.4 0 1 0 2-2Zm8.8 0a1.4 1.4 0 1 0-2 2 8.9 8.9 0 0 1 0 7.2 1.4 1.4 0 1 0 2 2 6.2 6.2 0 0 0 0-11.2ZM4.5 3.3a10.7 10.7 0 0 0 0 17.4 1.4 1.4 0 1 0-2-2A13.4 13.4 0 0 1 2.5 5.3a1.4 1.4 0 1 0 2-2Zm15 0a1.4 1.4 0 1 0-2 2 13.4 13.4 0 0 1 0 13.4 1.4 1.4 0 1 0 2 2 10.7 10.7 0 0 0 0-17.4Z"></path></svg></span>
           <span class="rl-label">Live</span>
           
         </button>
-        <button type="button" class="rail-item" data-view="messages">
-          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Zm1.2 12.7-2.6-2.7-5 2.7 5.5-5.9 2.6 2.7 4.9-2.7-5.4 5.9Z"/></svg></span>
+        <a type="button" class="rail-item" href="/pulse/connect/">
+          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Zm1.2 12.7-2.6-2.7-5 2.7 5.5-5.9 2.6 2.7 4.9-2.7-5.4 5.9Z"></path></svg></span>
           <span class="rl-label">Messages</span>
           
-        </button>
-        <button type="button" class="rail-item" data-view="alerts">
-          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22.2a2.9 2.9 0 0 0 2.9-2.9H9.1A2.9 2.9 0 0 0 12 22.2Zm7.5-3.4v-1.9c0-.8-.5-1.3-.9-2-.5-.7-.8-1.6-.8-3.3 0-3.6-2.3-5.7-4.6-6.1V4.3a1.2 1.2 0 1 0-2.4 0v1.2C8.5 5.9 6.2 8 6.2 11.6c0 1.7-.3 2.6-.8 3.3-.4.7-.9 1.2-.9 2v1.9H2.7v2h18.6v-2h-1.8Z"/></svg></span>
+        </a>
+        <button type="button" class="rail-item" data-view="notifications" data-feed="notification">
+          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M12 22.2a2.9 2.9 0 0 0 2.9-2.9H9.1A2.9 2.9 0 0 0 12 22.2Zm7.5-3.4v-1.9c0-.8-.5-1.3-.9-2-.5-.7-.8-1.6-.8-3.3 0-3.6-2.3-5.7-4.6-6.1V4.3a1.2 1.2 0 1 0-2.4 0v1.2C8.5 5.9 6.2 8 6.2 11.6c0 1.7-.3 2.6-.8 3.3-.4.7-.9 1.2-.9 2v1.9H2.7v2h18.6v-2h-1.8Z"></path></svg></span>
           <span class="rl-label">Notifications</span>
           
         </button>
-        <button type="button" class="rail-item" data-view="menu" data-scroll="saved">
-          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4.2L6 21V3.5Z"/></svg></span>
+        <button type="button" class="rail-item" data-view="menu" data-scroll="saved" data-menu-section="pulseSavedSection">
+          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4.2L6 21V3.5Z"></path></svg></span>
           <span class="rl-label">Saved</span>
         </button>
         <div class="divider"></div>
@@ -658,146 +665,205 @@
       <main class="col-center">
         <!-- ===== Home ===== -->
         <section class="view active" id="view-home" aria-label="Home feed">
-          <div class="stories" id="stories"></div>
-
-          <div class="card composer">
+          <section id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden>
+      <div class="pulse-highlights" aria-label="Pulse videos, official sources and NBL destinations">
+        <div id="pulseStoryFeedVideos" class="pulse-story-feed-videos" hidden></div>
+        <a class="pulse-highlight pulse-story-source" href="https://www.youtube.com/@NBL_Music_Official" target="_blank" rel="noopener noreferrer" aria-label="Visit New Beansland official YouTube channel"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▶</span><span>YouTube</span></a>
+        <a class="pulse-highlight pulse-story-source" href="https://openai.com/news/" target="_blank" rel="noopener noreferrer" aria-label="Read real OpenAI announcements"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">AI</span><span>OpenAI News</span></a>
+        <a class="pulse-highlight" href="/books.html"><span class="pulse-highlight-circle"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="" loading="lazy"></span><span>NBL Books</span></a>
+        <a class="pulse-highlight" href="/clothing.html"><span class="pulse-highlight-circle pulse-highlight-text">NBL</span><span>Clothing</span></a>
+        <a class="pulse-highlight" href="/studio/"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">♫</span><span>NBL Music</span></a>
+        <a class="pulse-highlight" href="/studios.html"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▣</span><span>NBL Studios</span></a>
+        <a class="pulse-highlight" href="/messenger/"><span class="pulse-highlight-circle"><img src="/messenger/icon.svg" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
+      </div>
+      <p class="pulse-story-caption">Tap a circle to explore real updates. Videos from your current Pulse feed appear here automatically.</p>
+    </section>
+    <div class="card composer" id="pulseComposerTrigger">
             <div class="composer-row">
               <span class="avatar-initial" style="width:40px;height:40px;font-size:16px;"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38"></span>
-              <button type="button" class="composer-fake" id="composerOpen">What's on your mind?</button>
+              <button type="button" class="composer-fake" id="pulseComposerTriggerBtn">What's on your mind?</button>
             </div>
             <div class="composer-actions">
-              <button type="button" class="ca-live" id="quickLive">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg>
+              <button type="button" class="ca-live" id="quickLive" data-view="live">
+                <svg class="ic" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"></path></svg>
                 Live video
               </button>
               <button type="button" class="ca-photo" id="quickPhoto">
-                <svg class="ic" viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5L19 17H5l3.5-3.5Z"/></svg>
+                <svg class="ic" viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5L19 17H5l3.5-3.5Z"></path></svg>
                 Photo
               </button>
-              <button type="button" class="ca-reel" id="quickReel">
-                <svg class="ic" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm5 5.2v7.6L16.5 12 10 8.2Z"/></svg>
+              <a type="button" class="ca-reel" id="quickReel" href="/studio/">
+                <svg class="ic" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm5 5.2v7.6L16.5 12 10 8.2Z"></path></svg>
                 Reel
-              </button>
+              </a>
             </div>
           </div>
 
-          <div id="feed" class="card stage-empty"><a class="btn btn-blue" href="/pulse/?runtime=1">Open feed</a></div>
-        </section>
+          <section class="social-list" id="sharedPost" aria-labelledby="sharedPostTitle" hidden>
+      <h2 id="sharedPostTitle">Shared Beat</h2>
+      <div id="sharedPostContent" aria-live="polite"></div>
+    </section>
+    <section class="social-list" id="feedPanel" aria-labelledby="feedTitle">
+      <div id="pulseLiveFeedAlert" class="pulse-live-feed-alert" role="status" hidden>
+        <span class="pulse-live-feed-dot" aria-hidden="true"></span>
+        <div class="pulse-live-feed-copy"><strong>LIVE NOW</strong><span id="pulseLiveFeedAlertTitle">NBL Pulse Live</span></div>
+        <button type="button" data-view="live" class="btn primary">Watch live</button>
+      </div>
+      <div class="social-list-head"><h2 id="feedTitle">For You</h2><button id="refreshFeed" class="btn small" type="button">Refresh</button></div>
+      <div id="feedItems" aria-live="polite"><p class="hint">Loading Stream Feeds…</p></div>
+    </section>
+    </section>
 
         <!-- ===== Watch ===== -->
-        <section class="view" id="view-watch" aria-label="Watch">
-          <div class="view-pad">
-            <h1 class="view-title">Watch</h1>
-            
-            <h2 class="section-h" style="margin-top:6px;">Reels for you</h2>
-            <div class="reel-grid" id="reelGrid"></div><div class="card stage-empty"><a class="btn btn-blue" href="/pulse/?runtime=1">Open videos</a></div>
-          </div>
-        </section>
-
-        <!-- ===== Live ===== -->
-        <section class="view" id="view-live" aria-label="Live">
-          <div class="view-pad">
-            <h1 class="view-title">Live</h1>
-            <div class="golive-banner">
-              <span class="gl-ic"><svg class="ic" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg></span>
-              <div style="flex:1; min-width:200px;">
-                <h2>Go Live</h2>
-                
-              </div>
-              <button type="button" class="btn btn-red" id="goLiveBtn">
-                <svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px;"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6Z"/></svg>
-                Go Live
-              </button>
-            </div>
-
-            <h2 class="section-h">Live now</h2>
-            <div class="live-grid" id="liveGrid"><p class="empty-note">Live status not loaded.</p></div>
-
-            <h2 class="section-h">Upcoming</h2>
-            <div class="card" style="padding:4px 0;" id="upcomingList"></div>
-
-            <h2 class="section-h">Recent broadcasts</h2>
-            <div class="live-grid" id="recentGrid"></div>
-          </div>
-        </section>
-
-        <!-- ===== Messages ===== -->
-        <section class="view" id="view-messages" aria-label="Messages"><div class="card stage-empty"><a class="btn btn-blue" href="/pulse/connect/">Pulse Connect</a></div></section>
+        <section id="pulseWatchView" aria-labelledby="pulseWatchTitle" hidden>
+      <div class="pulse-view-head"><h2 id="pulseWatchTitle">Watch</h2>
+        <p id="pulseWatchNote">Showing video Beats from your For You feed.</p>
+      </div>
+      <div id="pulseWatchFeature"></div>
+      <div id="pulseWatchGrid" class="pulse-watch-grid"></div>
+      <p id="pulseWatchEmpty" class="pulse-watch-empty" hidden>No video Beats in your For You feed yet. Post a video Beat and it will show up here.</p>
+    </section>
+<!-- ===== Live ===== -->
+        <section id="pulseLiveView" aria-labelledby="pulseLiveViewTitle" hidden>
+      <div class="pulse-view-head"><h2 id="pulseLiveViewTitle">Pulse Live</h2>
+        <p>Existing Pulse Go Live controls, backstage preview, and authorized destinations. Your camera and microphone stay under your control.</p>
+      </div>
+      <div class="pulse-live-banner">
+        <div class="pulse-live-banner-copy"><strong>Go live in one tap</strong><span>Start your backstage preview, then Go Live when you are ready.</span></div>
+        <button type="button" id="pulseLiveBannerGo" class="pulse-live-go">Go Live</button>
+      </div>
+      <section class="pulse-live-section" aria-labelledby="pulseLiveViewNowTitle">
+        <h3 id="pulseLiveViewNowTitle">Live now</h3>
+        <div class="pulse-live-now-row">
+          <span class="pulse-live-now-dot" id="pulseLiveViewNowDot" hidden></span>
+          <div class="pulse-live-now-text"><strong id="pulseLiveViewNowText">Nobody is live right now</strong><small id="pulseLiveViewNowSub"></small></div>
+        </div>
+      </section>
+      <section class="pulse-live-section" aria-labelledby="pulseLiveRecentTitle">
+        <h3 id="pulseLiveRecentTitle">Recent broadcasts</h3>
+        <p class="pulse-live-empty">Your saved Live videos appear below when you look them up. Nothing is listed here until you do — no other broadcaster is shown.</p>
+        <div class="pulse-live-recent-actions"><button type="button" id="pulseLiveRecentFind">My saved Live videos</button></div>
+      </section>
+    <div class="pulse-live" id="pulseLive"><strong>● Go Live</strong>
+  <p class="pulse-live-status" id="pulseLiveStatus" role="status" aria-live="polite">Checking Pulse Live…</p>
+  <button id="pulseLiveCheck" type="button" class="btn small">Check Live connection</button><p id="pulseLiveCheckStatus" class="pulse-live-meta" role="status" aria-live="polite">Check your Live connection before starting.</p>
+  <div id="pulseLiveAlerts" aria-label="Optional Pulse Live phone notifications">
+    <button id="pulseLiveAlertsEnable" type="button" class="btn small">🔔 Notify me when anyone goes live</button>
+    <button id="pulseLiveAlertsDisable" type="button" class="btn small" hidden>Turn off Live alerts</button>
+    <p id="pulseLiveAlertsStatus" class="pulse-live-meta" role="status" aria-live="polite">Live alerts are off until enabled on this device. No automatic notifications or subscriptions.</p>
+  </div>
+  <div id="pulseLiveAdmin" hidden aria-label="Founder livestream controls">
+    <button id="pulseLiveToggle" type="button" class="pulse-live-danger" aria-describedby="pulseLiveStatus">Turn Pulse Live ON</button>
+  </div>
+  <p><span class="pulse-live-badge pulse-live-badge-off" id="pulseLiveBadge" hidden>LIVE</span> <span class="pulse-live-meta" id="pulseLiveViewers" hidden></span> <span class="pulse-live-meta" id="pulseLiveElapsed" hidden></span></p>
+  <p class="pulse-live-title" id="pulseLiveTitle" hidden></p>
+  <div id="pulseLiveSetup" hidden>
+    <p class="pulse-live-meta">Members get 50 free Live minutes each month. Each broadcast is up to 5 minutes, with up to 25 viewers.</p>
+    <p id="pulseLiveStreamOnlyNote" class="pulse-live-meta">Preview your camera and microphone privately before going live.</p>
+    <div id="pulseLiveDestinationOption" hidden>
+      <label for="pulseLiveDestination">Broadcast destination</label>
+      <select id="pulseLiveDestination" aria-describedby="pulseLiveDestinationStatus">
+        <option value="pulse" selected>Pulse only</option>
+        <option value="facebook" disabled>Pulse + Facebook</option>
+        <option value="google" disabled>Pulse + Google relay</option>
+      </select>
+      <p id="pulseLiveDestinationStatus" class="pulse-live-meta" role="status">Checking optional destinations. Pulse only is the default.</p>
+      <button id="pulseGoogleCheck" type="button" hidden>Check Google relay setup (no stream)</button>
+    </div>
+    <label for="pulseLiveTitleInput">Broadcast title</label>
+    <input id="pulseLiveTitleInput" type="text" maxlength="140" value="NBL Pulse Live" autocomplete="off">
+     <label id="pulseLiveRecordOption" class="pulse-live-check" hidden><input id="pulseLiveRecord" type="checkbox"> Save this Live video (optional)</label>
+    <p id="pulseLiveRecordNote" class="pulse-live-meta" hidden>Saving a recording may incur storage charges. Leave this unchecked for live-only video.</p>
+    <label class="pulse-live-check" for="pulseLiveScreenOnly"><input id="pulseLiveScreenOnly" type="checkbox"> Share screen (desktop) — camera OFF</label>
+    <label id="pulseLiveScreenMicOption" class="pulse-live-check" for="pulseLiveScreenMic" hidden><input id="pulseLiveScreenMic" type="checkbox"> Include my microphone with screen sharing</label>
+    <label class="pulse-live-check" for="pulseLiveRehearsal"><input id="pulseLiveRehearsal" type="checkbox"> Rehearsal — backstage preview only (nothing is broadcast, posted, or saved)</label>
+    <p id="pulseLiveRehearsalNote" class="pulse-live-rehearsal-note" hidden>Rehearsal on — backstage preview only. Nothing is broadcast, posted, or saved.</p>
+    <p class="pulse-live-delay-note">Pulse viewers watch on a short delay (about 15–30 seconds).</p>
+    <p class="pulse-live-meta">Check your camera and microphone in the private preview. Press Go Live when you are ready.</p>
+<details id="pulseLiveBeatsControls" class="ps-live-beats"><summary>LiveBeats · camera effects and my music (optional)</summary>
+      <label for="pulseLiveBeatsEffect">Live camera effect</label>
+      <select id="pulseLiveBeatsEffect"><option value="none" selected>None · original camera</option><option value="glow">Glow lighting</option><option value="noir">Noir · black and white</option><option value="face">FaceBeats · blush and lip tint (MediaPipe, on-device)</option></select>
+      <label for="pulseLiveBeatsMusic">Background music from my device (audio file)</label>
+      <input type="file" id="pulseLiveBeatsMusic" accept="audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/mp4">
+      <label for="pulseLiveBeatsMusicVolume">Music volume</label><input type="range" id="pulseLiveBeatsMusicVolume" min="0" max="80" value="20">
+      <label class="pulse-live-check" for="pulseLiveBeatsMonitor"><input type="checkbox" id="pulseLiveBeatsMonitor" checked> Hear music on my device (headphones recommended)</label>
+      <label class="pulse-live-check"><input type="checkbox" id="pulseLiveBeatsRights"> I own this recording or have permission to broadcast it</label>
+      <p id="pulseLiveBeatsStatus" class="pulse-live-meta" role="status">Choose your song before Start Live. The full song streams when you press Go Live, repeats if needed, and stops when Live ends. Background music uses your microphone's outgoing audio.</p>
+      </details>
+        <button id="pulseLiveStart" type="button" class="pulse-live-primary">Start Live</button>
+     <button id="pulseLiveFindRecording" type="button">My saved Live videos</button>
+     <div class="pulse-live-meta" id="pulseLiveSavedResult" role="status" aria-live="polite"></div>
+  </div>
+  <div id="pulseLiveHost" hidden>
+    <div id="pulseLiveMediaControls" hidden>
+      <p id="pulseLiveMediaStatus" class="pulse-live-meta" role="status" aria-live="polite">Camera off · Microphone off</p>
+      <button id="pulseLiveCameraToggle" type="button">Turn camera on</button>
+      <button id="pulseLiveMicToggle" type="button">Unmute microphone</button>
+    </div>
+    <button id="pulseLiveGoLive" type="button" class="pulse-live-primary">Go Live</button>
+    <button id="pulseLiveEnd" type="button" class="pulse-live-danger">End Live</button>
+  </div>
+  <video id="pulseLivePreview" class="pulse-live-video" autoplay muted playsinline hidden></video>
+  <div id="pulseLiveViewer" hidden>
+    <video id="pulseLiveVideo" class="pulse-live-video" controls autoplay muted playsinline></video>
+  </div>
+  <p class="pulse-live-error" id="pulseLiveError" role="alert" hidden></p>
+</div>
+  </section>
+    <!-- ===== Messages ===== -->
+        
 <!-- ===== Alerts ===== -->
-        <section class="view" id="view-alerts" aria-label="Notifications">
-          <div class="view-pad">
-            <div style="display:flex; align-items:center; justify-content:space-between;">
-              <h1 class="view-title" style="margin-bottom:6px;">Notifications</h1>
-              
-            </div>
-            <div class="card stage-empty" id="alertList"><a class="btn btn-blue" href="/pulse/?runtime=1">Open notifications</a></div>
-          </div>
-        </section>
+        
 
         <!-- ===== Menu / profile ===== -->
-        <section class="view" id="view-menu" aria-label="Menu">
-          <div class="view-pad">
-            <h1 class="view-title">Menu</h1><div class="card stage-links"><a class="btn btn-blue" href="/pulse/my-pulse/">My Pulse</a><a class="btn btn-gray" href="/pulse/connect/">Pulse Connect</a><a class="btn btn-gray" href="/messenger/">Messenger</a><a class="btn btn-gray" href="/pulse/?runtime=1">Open feed</a></div>
-            <div class="card" style="padding:0; overflow:hidden;">
-              <div class="profile-card">
-                <span class="avatar-initial" style="width:66px;height:66px;font-size:27px;"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38"></span>
-                <div>
-                  <div class="pf-name">My profile</div>
-                  
-                  <button type="button" class="btn btn-gray" style="height:34px; padding:0 12px; font-size:13.5px; margin-top:8px;" data-toast="Profile editing lives in the full Pulse app">Edit profile</button>
-                </div>
-              </div>
-              </div>
-
-            <div class="tile-grid">
-              <button type="button" class="tile" data-view="live">
-                <span class="t-ic" style="background:var(--red);"><svg class="ic" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg></span>
-                <span><span class="t-name">Go Live</span><br /><span class="t-sub">Pulse Live</span></span>
-              </button>
-              <button type="button" class="tile" data-view="watch">
-                <span class="t-ic" style="background:var(--blue);"><svg class="ic" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm5 5.2v7.6L16.5 12 10 8.2Z"/></svg></span>
-                <span><span class="t-name">Watch</span><br /><span class="t-sub">Reels and videos for you</span></span>
-              </button>
-              <button type="button" class="tile" data-scroll="saved">
-                <span class="t-ic" style="background:#7c4dff;"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4.2L6 21V3.5Z"/></svg></span>
-                <span><span class="t-name">Saved</span><br /><span class="t-sub" id="savedTileSub">Not available here</span></span>
-              </button>
-              <button type="button" class="tile" data-view="messages">
-                <span class="t-ic" style="background:#00875a;"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Zm1.2 12.7-2.6-2.7-5 2.7 5.5-5.9 2.6 2.7 4.9-2.7-5.4 5.9Z"/></svg></span>
-                <span><span class="t-name">Messages</span><br /><span class="t-sub">Pulse Connect</span></span>
-              </button>
-            </div>
-
-            <h2 class="section-h" id="savedAnchor">Saved posts</h2>
-            <div class="card" style="padding:4px 0;" id="savedList">
-              <p class="empty-note">Saved posts not connected.</p>
-            </div>
-
-            <h2 class="section-h">Settings</h2>
-            <div class="card" style="padding:0; overflow:hidden;">
-              <div class="setting-row">
-                <span class="ric" style="width:38px;height:38px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></span>
-                <div><div class="s-name">Appearance</div><div class="s-sub">Follows your device by default</div></div>
-                <div class="seg" role="group" aria-label="Appearance">
-                  <button type="button" data-theme-set="auto" class="on">Auto</button>
-                  <button type="button" data-theme-set="light">Light</button>
-                  <button type="button" data-theme-set="dark">Dark</button>
-                </div>
-              </div>
-              <button type="button" class="setting-row" data-toast="Connected accounts are managed in the full Pulse app">
-                <span style="width:38px;height:38px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;"><svg class="ic" viewBox="0 0 24 24"><path d="M10.6 13.4a4 4 0 0 0 5.7 0l3-3a4 4 0 1 0-5.7-5.7l-1.5 1.5 1.4 1.4 1.5-1.5a2 2 0 1 1 2.8 2.8l-3 3a2 2 0 0 1-2.8 0l-1.4-1.4Zm2.8-2.8a4 4 0 0 0-5.7 0l-3 3a4 4 0 1 0 5.7 5.7l1.5-1.5-1.4-1.4-1.5 1.5a2 2 0 1 1-2.8-2.8l3-3a2 2 0 0 1 2.8 0l1.4 1.4Z"/></svg></span>
-                <div style="text-align:left;"><div class="s-name">Connected accounts</div></div>
-              </button>
-              <button type="button" class="setting-row" data-toast="Business tools are managed in the full Pulse app">
-                <span style="width:38px;height:38px;border-radius:50%;background:var(--surface-3);display:flex;align-items:center;justify-content:center;"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5V9h-5.5V7.8a2.3 2.3 0 0 0-2.3-2.3h-.4A2.3 2.3 0 0 0 9.5 7.8V9H4V7.5ZM4 11h5.5v1.2c0 .6.4 1 1 1h3c.6 0 1-.4 1-1V11H20v5.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5V11Z"/></svg></span>
-                <div style="text-align:left;"><div class="s-name">Business assets</div></div>
-              </button>
-            </div>
-
-            
-          </div>
-        </section>
-      </main>
+        <section id="pulseMenuView" aria-labelledby="pulseMenuTitle" hidden>
+      <div class="social-identity" id="identity" hidden>
+      <img id="identityAvatar" class="pulse-avatar" src="/messenger/icon.svg" width="54" height="54" alt="My NBL profile picture">
+      <span id="identityHandle">NBL member</span><button id="signOut" type="button" class="btn small">Sign out</button>
+      <details class="pulse-avatar-settings"><summary class="btn small">Profile picture</summary>
+        <label for="profileAvatarFile">Choose your NBL profile photo</label>
+        <input id="profileAvatarFile" type="file" accept="image/jpeg,image/png,image/webp">
+        
+        <a class="btn small" href="/still.html#still-local-heading">Choose from Still</a>
+        <a class="btn small" href="/still.html#image-production-title">Create with Still (optional)</a>
+        <p class="hint">Choose, crop, resize, rotate and adjust your photo for free. No plan, Beanies or AI credits required for basic editing. Optional AI creation uses Still's existing displayed allowance or credit cost.</p>
+        <button class="btn small" id="saveProfileAvatar" type="button">Save picture</button>
+        <p id="profileAvatarStatus" class="social-feedback" role="status"></p>
+      </details>
+    </div>
+    <h2 id="pulseMenuTitle">Pulse Menu</h2>
+      <div class="pulse-menu-profile">
+        <img data-avatar-mirror src="/messenger/icon.svg" width="64" height="64" alt="">
+        <div class="pulse-menu-profile-text">
+          <strong data-identity-name>Your NBL account</strong>
+          <span>Signed in to New Beansland</span>
+          <a href="/account.html">Edit profile</a>
+        </div>
+      </div>
+      <div class="pulse-menu-tiles">
+        <button type="button" data-view="live"><span aria-hidden="true">◉</span>Go Live</button>
+        <button type="button" data-view="watch"><span aria-hidden="true">▶</span>Watch</button>
+        <a type="button" href="/pulse/connect/"><span aria-hidden="true">✉</span>Messages</a>
+        <a type="button" href="/pulse/my-pulse/"><span aria-hidden="true">◈</span>My Pulse</a>
+        <button type="button" data-view="menu" data-menu-section="pulseSavedSection"><span aria-hidden="true">☆</span>Saved</button>
+      </div>
+      <a type="button" class="btn primary" href="/pulse/my-pulse/">My Pulse · Private HQ</a>
+      <section class="ps-menu-entry"><h3>Pulse Studios · BEATS</h3><p>Free photo, face, music and video editing on your own device. No AI credits required.</p><a id="psOpenMenu" type="button" class="btn primary" href="/pulse/?runtime=1#psOpenMenu">Open Pulse Studios</a></section>
+      <section><h3>NBL destinations</h3><nav class="pulse-site-nav" aria-label="NBL destinations">
+    <a href="/chat.html">Beans</a><a href="/pulse/" class="pulse-site-current" aria-current="page"><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> Pulse</a>
+    <a href="/studios.html">Studios</a><a href="/studio/">Music</a><a href="/books.html">Books</a><a href="/games.html" title="NBL Games — coming soon">Games</a>
+  </nav><details class="pulse-mobile-more"><summary aria-label="More Pulse options">☰</summary><div class="pulse-mobile-more-options"><a type="button" href="/pulse/my-pulse/">My Pulse</a><button type="button" data-feed="user">My Beats</button><a href="/account.html">My account</a><a href="/pulse/publish.html">Post to social apps</a><a href="#pulseLive">Go Live controls</a><a href="/messenger/">Pulse Connect</a><a href="/pulse/guide.html">Help, Costs &amp; Privacy</a></div></details></section>
+      <section id="pulseSavedSection"><h3>Saved</h3><p id="pulseSavedStatus" role="status">No saved Beats yet. Tap Save on a Beat to keep it here.</p><div id="pulseSavedList"></div></section>
+      <section id="pulseAppearance"><h3>Appearance</h3><div role="radiogroup" aria-label="Appearance" class="pulse-appearance-group">
+        <button type="button" data-appearance="auto" role="radio" aria-checked="false">Auto</button>
+        <button type="button" data-appearance="light" role="radio" aria-checked="true">Light</button>
+        <button type="button" data-appearance="dark" role="radio" aria-checked="false">Dark</button>
+      </div><p>Auto follows your device. Dark uses a neutral grey palette.</p></section>
+      <section><h3>Connect and privacy</h3><p><a href="/account.html">My account</a> · <a href="/messenger/">Pulse Connect calls</a> · <a href="/pulse/guide.html">How Pulse works</a></p>
+      <p>Post to your connected social accounts. Each network confirms its own result.</p><p><a href="/pulse/publish.html">Post to Facebook, Instagram or TikTok</a></p>
+      <a type="button" id="pulseBusinessOpen" href="/pulse/?runtime=1#manageBusinessAssets">Manage Meta Business assets</a></section>
+    </section>
+    </main>
 
       <!-- ================= Right rail ================= -->
       <aside class="rail rail-right" aria-label="Live, suggestions and contacts">
@@ -805,16 +871,17 @@
           <div class="rc-head"><h3>Live now</h3><button type="button" data-view="live">See all</button></div>
           
           
-        </div>
+        <p id="pulseLiveNowStatus" role="status">Checking Pulse Live…</p></div>
 
         <div class="rail-card">
           <h3>Suggested for you</h3>
-          <div id="suggestList"><a class="stage-link" href="/pulse/?runtime=1">Find people</a></div>
-        </div>
+          <div id="friendItems" aria-live="polite"></div>
+    </div>
 
         <div class="rail-card">
           <h3 style="margin-bottom:6px;">Contacts</h3>
-          <div id="contactList"><a class="stage-link" href="/pulse/connect/">Open Connect</a></div>
+          <div id="contactList"><div id="pulseMemberItems" aria-live="polite"><p class="social-meta">Finding people…</p></div>
+        <a class="stage-link" href="/pulse/connect/">Open Connect</a></div>
         </div>
       </aside>
     </div>
@@ -822,20 +889,20 @@
     <!-- ================= Mobile tab bar ================= -->
     <div class="tabbar">
       <nav aria-label="Primary">
-        <button type="button" data-view="home" class="active">
-          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 2.7 2.8 11h2.4v9.3h5.4v-6h2.8v6h5.4V11h2.4L12 2.7Z"/></svg>
+        <button type="button" data-view="home" class="active" data-feed="foryou">
+          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 2.7 2.8 11h2.4v9.3h5.4v-6h2.8v6h5.4V11h2.4L12 2.7Z"></path></svg>
           Home
         </button>
         <button type="button" data-view="watch">
-          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M21 4.2a2.6 2.6 0 0 0-1.8-1.9C17.6 2 12 2 12 2s-5.6 0-7.2.3A2.6 2.6 0 0 0 3 4.2 27.3 27.3 0 0 0 2.7 12 27.3 27.3 0 0 0 3 19.8a2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.2.3 7.2.3s5.6 0 7.2-.3a2.6 2.6 0 0 0 1.8-1.9A27.3 27.3 0 0 0 21.3 12 27.3 27.3 0 0 0 21 4.2ZM10 15.2V8.8l5.2 3.2L10 15.2Z"/></svg>
+          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M21 4.2a2.6 2.6 0 0 0-1.8-1.9C17.6 2 12 2 12 2s-5.6 0-7.2.3A2.6 2.6 0 0 0 3 4.2 27.3 27.3 0 0 0 2.7 12 27.3 27.3 0 0 0 3 19.8a2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.2.3 7.2.3s5.6 0 7.2-.3a2.6 2.6 0 0 0 1.8-1.9A27.3 27.3 0 0 0 21.3 12 27.3 27.3 0 0 0 21 4.2ZM10 15.2V8.8l5.2 3.2L10 15.2Z"></path></svg>
           Watch
         </button>
-        <button type="button" class="tab-create" id="createBtnMobile" aria-label="Create">
-          <span class="fab"><svg class="ic" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg></span>
+        <button type="button" class="tab-create" id="pulseCreateBottom" aria-label="Create">
+          <span class="fab"><svg class="ic" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"></path></svg></span>
           Create
         </button>
         <button type="button" data-view="live">
-          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6ZM7.6 6.4a6.2 6.2 0 0 0 0 11.2 1.4 1.4 0 1 0-2-2 8.9 8.9 0 0 1 0-7.2 1.4 1.4 0 1 0 2-2Zm8.8 0a1.4 1.4 0 1 0-2 2 8.9 8.9 0 0 1 0 7.2 1.4 1.4 0 1 0 2 2 6.2 6.2 0 0 0 0-11.2ZM4.5 3.3a10.7 10.7 0 0 0 0 17.4 1.4 1.4 0 1 0-2-2A13.4 13.4 0 0 1 2.5 5.3a1.4 1.4 0 1 0 2-2Zm15 0a1.4 1.4 0 1 0-2 2 13.4 13.4 0 0 1 0 13.4 1.4 1.4 0 1 0 2 2 10.7 10.7 0 0 0 0-17.4Z"/></svg>
+          <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6ZM7.6 6.4a6.2 6.2 0 0 0 0 11.2 1.4 1.4 0 1 0-2-2 8.9 8.9 0 0 1 0-7.2 1.4 1.4 0 1 0 2-2Zm8.8 0a1.4 1.4 0 1 0-2 2 8.9 8.9 0 0 1 0 7.2 1.4 1.4 0 1 0 2 2 6.2 6.2 0 0 0 0-11.2ZM4.5 3.3a10.7 10.7 0 0 0 0 17.4 1.4 1.4 0 1 0-2-2A13.4 13.4 0 0 1 2.5 5.3a1.4 1.4 0 1 0 2-2Zm15 0a1.4 1.4 0 1 0-2 2 13.4 13.4 0 0 1 0 13.4 1.4 1.4 0 1 0 2 2 10.7 10.7 0 0 0 0-17.4Z"></path></svg>
           Live
           
         </button>
@@ -847,34 +914,62 @@
     </div>
 
     <!-- ================= Create sheet ================= -->
-    <div class="scrim" id="createSheet" role="dialog" aria-modal="true" aria-label="Create">
-      <div class="sheet">
-        <div class="sheet-head">
-          <span style="width:38px;"></span><h2>Create</h2>
-          <button type="button" class="x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M5 6.4 6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4L12 13.4l-5.6 5.6L5 17.6 10.6 12 5 6.4Z"/></svg></button>
+    <dialog id="pulseComposerSheet" aria-labelledby="composeTitle">
+<div class="pulse-composer-sheet-head"><h2>Create post</h2></div>
+<button type="button" id="pulseComposerClose" aria-label="Close composer">✕</button>
+<div class="pulse-sheet-actions"><button type="button" id="pulseComposerPost" class="btn primary">Post</button>
+<button type="button" id="pulseComposerMedia" class="btn">Add photo or video</button>
+<button type="button" id="pulseComposerGoLive" class="btn">Go Live</button></div></dialog>
+<section class="social-list" id="friendsPanel" aria-labelledby="friendsTitle" hidden>
+      <h2 id="friendsTitle">People &amp; Friends in New Beansland</h2>
+      <p class="hint">Send a request by NBL username. Only people who accept become friends. No Facebook contacts are imported.</p>
+      <form id="friendForm">
+        <label for="friendHandle">NBL username</label>
+        <div class="friend-form-row">
+          <input id="friendHandle" maxlength="80" placeholder="@username" autocomplete="off" required>
+          <button class="btn primary" type="submit">Send request</button>
         </div>
-        <div class="sheet-body">
-          <button type="button" class="create-opt" id="coPost">
-            <span class="co-ic" style="background:var(--blue);"><svg class="ic" viewBox="0 0 24 24"><path d="M3 17.2V21h3.8L17.9 9.9l-3.8-3.8L3 17.2ZM20.7 7.1a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.8 3.8 1.8-1.8Z"/></svg></span>
-            <span><span class="co-name">Post</span><br /><span class="co-sub">Share a photo, update or link</span></span>
-          </button>
-          <button type="button" class="create-opt" id="coLive">
-            <span class="co-ic" style="background:var(--red);"><svg class="ic" viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4Z"/></svg></span>
-            <span><span class="co-name">Live video</span><br /><span class="co-sub">Open Pulse Live</span></span>
-          </button>
-          <button type="button" class="create-opt" id="coReel">
-            <span class="co-ic" style="background:#7c4dff;"><svg class="ic" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm5 5.2v7.6L16.5 12 10 8.2Z"/></svg></span>
-            <span><span class="co-name">Reel</span><br /><span class="co-sub">A short vertical video</span></span>
-          </button>
-          <button type="button" class="create-opt" id="coStory">
-            <span class="co-ic" style="background:#e37400;"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V3Zm1 1.6 7.4 4.3-1.1 1.9L13 7.2V4.6Z"/></svg></span>
-            <span><span class="co-name">Story</span><br /><span class="co-sub">Disappears in 24 hours</span></span>
-          </button>
+      </form>
+      <section aria-labelledby="pulseMembersTitle" class="pulse-members-discovery">
+          <h3 id="pulseMembersTitle">All NBL members</h3>
+          <p class="hint">Every NBL member has a public Pulse profile. Find people by their NBL handle, message them, or send a friend request.</p>
+          </section>
+        </section>
+    <section class="social-compose" aria-labelledby="composeTitle">
+      <h2 id="composeTitle">Create a Beat</h2>
+      <div class="pulse-composer-who"><img id="composerAvatar" class="social-avatar" src="/messenger/icon.svg" width="46" height="46" alt="Your NBL profile picture"><span id="composerHandle">Your NBL account</span></div>
+      <form id="postForm">
+        <label class="pulse-visually-hidden" for="postText">Your post</label>
+        <textarea id="postText" rows="2" maxlength="1500" placeholder="What’s on your mind?"></textarea>
+        <div class="pulse-compose-actions">
+          <button type="button" class="pulse-compose-tool" data-pulse-compose="photo"><span aria-hidden="true">▧</span> Photo</button>
+          
+          
+          <button type="button" class="pulse-compose-tool" data-pulse-compose="video"><span aria-hidden="true">▣</span> Video</button>
+          <button type="button" class="pulse-compose-tool" data-pulse-compose="link"><span aria-hidden="true">↗</span> Public link</button>
+          <a class="pulse-compose-tool" href="/pulse/publish.html">Post to Facebook · Instagram · TikTok · X</a>
+          <a class="pulse-compose-tool" href="/pulse/embed-preview.html" title="Preview public Facebook, Instagram and Threads posts">Public embeds</a>
+          <button class="btn primary pulse-submit" type="submit">Publish Beat</button>
         </div>
-      </div>
-    </div>
+        <div id="pulseComposerExtra" class="pulse-composer-extra" hidden>
+          <label for="postMedia">Add photos or a video from your device</label>
+          <input id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple>
+          <p class="social-feedback" id="mediaSelection" role="status">Up to 4 photos (8 MB each) or 1 MP4/WebM video (40 MB).</p>
+          
+          
+          <div id="pulseAiImagePreview" class="pulse-ai-image-preview" aria-label="Unpublished photo previews" hidden></div>
+          <button type="button" class="pulse-ai-remove" id="pulseAiRemoveMedia" hidden>Remove staged media</button>
+          <div id="videoLinkArea">
+            <label for="videoLink">Or share a public YouTube, Facebook, Instagram or Threads post/video</label>
+            <input id="videoLink" type="url" inputmode="url" placeholder="Paste a public post or video link" autocomplete="off">
+            <label class="pulse-video-rights"><input id="videoShareRights" type="checkbox"> I confirm the original public post can be shared by embedding</label>
+            <p class="social-feedback">Public posts and videos display when their original provider allows embedding. <a href="/pulse/embed-preview.html">Preview Facebook, Instagram or Threads posts</a>.</p>
+          </div>
+        </div>
+        <div class="compose-bottom"><small id="postCount">0 / 1500</small></div>
+      </form>
+    </section>
+    <div id="pulseToasts" aria-live="polite"></div>
+</div><script type="module" src="/messenger/social-v1.mjs?v=20261206-feed-001"></script><script type="module" src="/pulse/redesign.mjs?v=20261206-feed-001"></script><script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/home-stage.mjs"></script></body>
 
-    
-<script type="module" src="/pulse/visual-shell.mjs?v=1"></script>
-</body>
 </html>
