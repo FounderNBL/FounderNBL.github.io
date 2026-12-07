@@ -1,0 +1,67 @@
+import { test, expect } from "@playwright/test";
+
+for (const stage of ["home", "connect", "my-pulse"]) {
+  test(stage + " retains the account boundary on a guest visit", async ({ page }) => {
+    const calls = [];
+    await page.addInitScript(() => {
+      window.Clerk = { isSignedIn: false, session: null, load: async () => {}, addListener() {} };
+    });
+    await page.route("https://esm.sh/@stream-io/feeds-client@**", route =>
+      route.fulfill({contentType:"application/javascript",body:"export class FeedsClient {}"}));
+    await page.route("**/functions/v1/**", route => {
+      calls.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto("/pulse/" + stage + "/");
+    await expect(page.locator("#signIn")).toBeVisible();
+    if (stage === "home") await expect(page.locator("#socialStatus")).toContainText("Sign in");
+    else if (stage === "connect") await expect(page.locator("#socialStatus")).toBeHidden();
+    else {
+      await expect(page.locator("[data-platform]")).toHaveCount(19);
+      await expect(page.locator("[data-recheck]").first()).toBeHidden();
+    }
+    expect(calls).toEqual([]);
+  });
+}
+
+test("member pages automatically load the feed, private overview and connection states", async ({ page }) => {
+  const requests = [];
+  await page.addInitScript(() => {
+    window.Clerk = {
+      isSignedIn: true, user: {id:"fixture"}, session: {getToken: async () => "fixture"},
+      load: async () => {}, addListener() {}
+    };
+  });
+  await page.route("https://esm.sh/@stream-io/feeds-client@**", route => route.fulfill({
+    contentType:"application/javascript",
+    body:"export class FeedsClient {async connectUser(){} feed(){return {getOrCreate:async()=>({activities:[]})}}}"
+  }));
+  await page.route("**/functions/v1/**", route => {
+    const action = route.request().postDataJSON()?.action;
+    const url = route.request().url();
+    requests.push({action,url});
+    if (url.includes("nbl-meta-business"))
+      return route.fulfill({status:503,json:{ok:false,reason:"unavailable"}});
+    return route.fulfill({json:{
+      ok:true, me:{role:"member",handle:"fixture"}, user:{id:"fixture"}, key:"fixture",token:"fixture",
+      threads:[],conversations:[],connections:[],users:[],nextOffset:null
+    }});
+  });
+  await page.goto("/pulse/home/");
+  await expect(page.locator("#socialStatus")).toHaveText("For You ready.");
+  await page.locator("#pulseComposerTriggerBtn").click();
+  await expect(page.locator("#pulseComposerSheet")).toBeVisible();
+  await page.locator("#pulseComposerClose").click();
+  requests.length = 0;
+  await page.goto("/pulse/connect/");
+  await expect.poll(() => requests.some(row => row.action === "list_threads")).toBe(true);
+  expect(requests.some(row => row.url.includes("nbl-instagram-connect"))).toBe(false);
+  await page.locator('[data-pulse-inbox="facebook"]').click();
+  await expect(page.locator("#pulseInboxProviderNote")).toContainText("unavailable");
+  await page.goto("/pulse/my-pulse/");
+  await expect(page.locator("[data-platform=pulse]").first()).toHaveText("Connected");
+  await expect(page.locator("[data-platform=facebook]").first()).toHaveText("Unknown — check again");
+  const before = requests.filter(row => row.url.includes("nbl-meta-business")).length;
+  await page.locator("[data-recheck]:visible").first().click();
+  await expect.poll(() => requests.filter(row => row.url.includes("nbl-meta-business")).length).toBeGreaterThan(before);
+});
