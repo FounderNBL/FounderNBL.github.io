@@ -1,6 +1,7 @@
 // NBL Pulse unified message center: one private view for supported inboxes.
 // Direct messages stay at their existing NBL/Meta providers. No DM content,
 // access tokens, or message identifiers are copied to analytics or storage.
+import {renderMemberAvatar} from "./member-avatar.mjs";
 import {showPulseMemberThread} from "./member-inbox.mjs?v=20261205-exact-blue-v1";
 import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261205-exact-blue-v1";
 
@@ -27,7 +28,7 @@ export function normalizePulseThreads(data) {
     .map(thread => ({
       provider: "pulse", id: String(thread.id),
       label: "@" + String(thread.contactNickname || thread.peer?.handle || "NBL member").slice(0,80),
-      updated: String(thread.updated_at || ""), source: "NBL Pulse"
+      updated: String(thread.updated_at || ""), source: "NBL Pulse", avatarUrl: thread.peer?.avatarUrl || null
     }));
 }
 export function normalizeInstagramThreads(data) {
@@ -161,6 +162,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
       const avatar = create("span","pulse-net-avatar",initial(entry.label));
       avatar.dataset.provider = entry.provider;
       avatar.setAttribute("aria-hidden","true");
+       if (entry.provider === "pulse") renderMemberAvatar(avatar,entry.avatarUrl,initial(entry.label));
       const body = create("span","pulse-unified-thread-body");
       const top = create("span","pulse-unified-thread-head");
       top.append(create("strong",null,entry.label), create("small","pulse-unified-provider",entry.source));
