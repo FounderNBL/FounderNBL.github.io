@@ -1,3 +1,4 @@
+import {renderMemberAvatar} from "./member-avatar.mjs";
 // Pulse member DMs use the existing NBL Social private-message backend.
 // Messages remain private; no Stream Feed posts, Meta tokens or Beans credits.
 const node=(tag,cls,text)=>{
@@ -114,15 +115,16 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    if(!outgoing){
     const avatar=node("span","pulse-net-avatar pulse-ig-message-avatar",initial(m.sender?.handle||"NBL member"));
     avatar.dataset.provider="pulse";avatar.setAttribute("aria-hidden","true");
+    renderMemberAvatar(avatar,m.sender?.avatarUrl,initial(m.sender?.handle||"NBL member"));
     box.append(avatar,body);
    }else box.append(body);
    transcript.append(box);
   }
   compose.hidden=false;heading.textContent="@"+peerLabel;
-  if(chatAvatar)chatAvatar.textContent=initial(peerLabel);
+  renderMemberAvatar(chatAvatar,peer?.peer?.avatarUrl,initial(peerLabel));
   if(detailProfile){
    detailProfile.hidden=false;
-   if(detailAvatar)detailAvatar.textContent=initial(peerLabel);
+   renderMemberAvatar(detailAvatar,peer?.peer?.avatarUrl,initial(peerLabel));
    if(detailName)detailName.textContent="@"+peerLabel;
    if(detailHandle)detailHandle.textContent="NBL member";
   }
@@ -151,6 +153,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
     const avatar=node("span","pulse-net-avatar",initial(label));
     avatar.dataset.provider="pulse";
     avatar.setAttribute("aria-hidden","true");
+    renderMemberAvatar(avatar,t.peer?.avatarUrl,initial(label));
     const text=node("span","pulse-ig-conversation-text","@"+label);
     button.append(avatar,text);
     button.addEventListener("click",()=>{
