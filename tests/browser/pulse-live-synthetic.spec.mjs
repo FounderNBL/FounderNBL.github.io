@@ -212,19 +212,21 @@ test("mobile normal Live camera path is unchanged and needs no screen picker",as
  expect(await page.evaluate(()=>window.__pulseScreenRequests||0)).toBe(0);
 });
 
-// The public shell and runtime are distinct surfaces. Exercise their real link
-// before any fixture-only host controls are revealed. No broadcast starts.
-test("Pulse public Home Go Live opens the real Live runtime without starting a broadcast",async({page})=>{
+test("Pulse Home opens its integrated Live controls without starting a broadcast",async({page})=>{
  const api=syntheticBackend();
  await setup(page,"host",api);
+ await page.unroute("**/messenger/social-v1.mjs**");
+ await page.route("https://esm.sh/@stream-io/feeds-client@**",r=>r.fulfill({
+   contentType:"application/javascript",
+   body:"export class FeedsClient {async connectUser(){} feed(){return {getOrCreate:async()=>({activities:[]})}}}"
+ }));
+ await page.route(/\/functions\/v1\/nbl-(social|stream)$/,r=>r.fulfill(response({
+   ok:true, me:{role:"member",handle:"host"}, user:{id:"host"}, key:"fixture",
+   token:"fixture", users:[], threads:[], connections:[]
+ })));
  await page.goto("/pulse/",{waitUntil:"domcontentloaded"});
  await expect(page).toHaveURL(/\/pulse\/home\/$/);
  await page.locator('button[data-view="live"]:visible').first().click();
- await expect(page.locator("#view-live")).toBeVisible();
- await page.locator("#goLiveBtn").click();
- await expect(page).toHaveURL(/\/pulse\/\?runtime=1&view=live$/);
- await expect(page.locator("#socialApp")).toHaveCount(1);
- await page.evaluate(()=>{document.querySelector("#socialApp").hidden=false;});
  await expect(page.locator("#pulseLiveView")).toBeVisible();
  await expect(page.locator("#pulseLiveStart")).toBeVisible();
  expect(api.s.actions.filter(x=>["start","go-live","join-viewer","end"].includes(x.action))).toHaveLength(0);
