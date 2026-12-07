@@ -531,3 +531,21 @@ test("Beans navigation opens the local planner and offers encoded external route
   await expect(planner.locator("#waze")).toBeHidden();
   await expect(planner.locator("#maps")).toHaveAttribute("href",/travelmode=walking/);
 });
+
+
+test("Pulse Studios shortcut reaches visual production and Still image maker, not music", async ({page}) => {
+  await open("/pulse/home/",page);
+  const shortcut=page.locator(".shortcuts").getByRole("link",{name:"Studios",exact:true});
+  await expect(page.locator('.shortcuts a[href="/studios.html"]')).toHaveCount(1);
+  await expect(page.locator('.shortcuts a[href="/studio/"]')).toHaveCount(0);
+  if(await shortcut.isVisible()) await shortcut.click();
+  else {
+    await page.getByRole("button",{name:"Your profile and menu"}).click();
+    await page.locator("#view-menu").getByRole("link",{name:"Studios",exact:true}).click();
+  }
+  await expect(page).toHaveURL(/\/studios\.html$/);
+  await expect(page.getByRole("link",{name:/Still · Image/})).toHaveAttribute("href","/still.html");
+  await page.getByRole("link",{name:/Image maker/}).click();
+  await expect(page).toHaveURL(/\/still\.html#image-production-title$/);
+  await expect(page.locator("#image-production-title")).toBeVisible();
+});
