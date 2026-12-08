@@ -1,8 +1,58 @@
 "use strict";
 const lessons = {"1":[["Blend short-a words","Add within 10"],["Blend short-i words","Subtract within 10"],["Blend short-o words","Make ten"],["Read short-u words","Count by tens"],["Read short-e words","Compare two-digit numbers"],["Read a sentence aloud","Add within 20"],["Practice consonant blends","Subtract within 20"],["Read a short story","Tell time to the hour"],["Retell beginning and end","Measure with objects"],["Read words with sh and ch","Identify 2D shapes"],["Practice common words","Group tens and ones"],["Write one sentence","Solve a simple word problem"],["Read to a grown-up","Compare lengths"],["Review tricky words","Review addition and subtraction"]],"2":[["Read a short passage","Add two-digit numbers"],["Find the main idea","Subtract two-digit numbers"],["Practice long vowel words","Identify hundreds, tens and ones"],["Retell a story","Compare three-digit numbers"],["Practice vowel teams","Count by fives and tens"],["Read with expression","Solve an addition word problem"],["Explain a new word","Solve a subtraction word problem"],["Find details in a passage","Tell time to five minutes"],["Practice prefixes","Measure in inches or centimeters"],["Practice suffixes","Identify halves and fourths"],["Write a story beginning","Compare lengths"],["Read an informational text","Read a simple picture graph"],["Summarize a story","Practice adding within 100"],["Review your favorite story","Review place value and math facts"]],"K":[["Name letters in your name","Count objects to 5"],["Listen for first sounds","Count to 10"],["Match letter sounds","Compare more and fewer"],["Rhyme with a grown-up","Sort objects by color"],["Listen to a short story","Name circles and squares"],["Clap syllables","Count objects to 15"],["Find the letter M","Make groups of five"],["Find the letter S","Compare lengths"],["Blend two or three sounds","Count to 20"],["Describe a picture","Add one more"],["Read a familiar word","Take one away"],["Retell a short story","Make a repeating pattern"],["Practice letters you know","Find shapes at home"],["Review favorite sounds","Review counting and shapes"]]};
+const activities={
+K:[
+["Say each letter in your name. Find the same letter on a page.","Put out five small objects. Touch each one as you count."],
+["Say sun and sock. What sound comes first? Find another word with that sound.","Count ten objects. Move each one as you say its number."],
+["Say the sound at the start of moon. Find M in a book or on paper.","Make a group of three and a group of five. Which has more?"],
+["Say cat, hat, and bat. Make up another rhyming word.","Sort crayons or blocks into color groups. Count each group."],
+["Listen to a story. Point to a character and say what they did.","Draw a circle and a square. Find one of each nearby."],
+["Clap the beats in ap-ple and ba-na-na. Try your name.","Count fifteen small objects into a line."],
+["Find M or m on a page. Say its sound: /m/.","Make two groups of five objects. Count both groups."],
+["Find S or s on a page. Say its sound: /s/.","Place two pencils side by side. Which is longer?"],
+["Say /s/ /u/ /n/ slowly, then blend the sounds: sun.","Count twenty objects. Try grouping them into tens."],
+["Look at a picture. Tell who you see and what is happening.","Put out four objects. Add one more. How many now?"],
+["Find the word 'the' in a book. Point to it each time you see it.","Put out five objects. Take one away. How many remain?"],
+["Tell a story's beginning, middle, and end in your own words.","Make a red-blue-red-blue pattern with objects or drawings. What comes next?"],
+["Write two letters you know. Say a sound for each.","Find a circle, square, and triangle in your surroundings."],
+["Choose a letter. Say its sound and a word that starts with it.","Count ten objects, then draw a circle and a square."]
+],
+1:[
+["Sound out c-a-t and m-a-p. Change the first sound in cat to /b/.","Put out 4 objects and add 3. Count them all."],
+["Sound out p-i-g and s-i-t. Change the first sound in pig to /d/.","Put out 9 objects and take 4 away. Count what remains."],
+["Sound out h-o-p and t-o-p. What rhymes with hop?","Put out 6 objects. How many more make ten?"],
+["Sound out s-u-n and r-u-n. Use one in a sentence.","Count 10, 20, 30, 40, 50. Add another ten."],
+["Sound out p-e-n and h-e-n. What sound is in the middle?","Compare 24 and 42. Which has more tens?"],
+["Read 'Beans sees a red bird.' Point to each word as you read.","Use objects or a drawing to solve 8 + 7."],
+["Say each sound in stop. Blend them together. Try flag.","Draw 15 dots and cross out 6. How many are left?"],
+["Read the duck story above. Tell one thing Beans saw.","Draw a clock showing 3 o'clock. Where does the short hand point?"],
+["Tell what happened first and last in the duck story.","Measure a book using paper clips laid end to end."],
+["Read ship, shop, chip, and chop. Sort the words by sh and ch.","Draw a circle, square, and triangle. Count their sides."],
+["Read and write: the, and, you. Use one in a sentence.","Draw 3 groups of ten dots and 4 single dots. What number is it?"],
+["Write a sentence about a bird. Start with a capital and end with a period.","Beans has 8 crayons and gets 5 more. Draw them and count the total."],
+["Read the pigeon story above to someone, or read it aloud to yourself.","Find two objects. Line up one end and compare their lengths."],
+["Choose two words from this week's practice and read them aloud.","Solve 9 + 6 and 14 − 5 using drawings."]
+],
+2:[
+["Read the bird count story above. Tell what it is about.","Draw tens and ones to solve 24 + 15."],
+["Read the bird count story. Tell its main idea in one sentence.","Use tens and ones to solve 58 − 23."],
+["Read cake, bike, and home. Notice the silent e and long vowel.","Draw 126 as a hundred, tens, and ones."],
+["Retell the bird count story in order: first, next, last.","Compare 203 and 230. Which has more tens?"],
+["Read rain, seed, and boat. Find the vowel team in each word.","Count by fives from 5 to 50, then by tens from 10 to 100."],
+["Read the bird count story aloud. Change your voice at each sentence ending.","A class sees 27 ducks and then 14 more. How many altogether?"],
+["What does survey mean in the story? Use it in your own sentence.","There are 45 birds. 12 fly away. How many remain?"],
+["Name two details that tell how the class counted birds.","Draw a clock showing 2:15. Count by fives around the clock."],
+["Add un- to happy. How does the meaning change? Try unfair.","Measure a pencil in inches or centimeters with a ruler."],
+["Add -ful to help and -less to care. What do the new words mean?","Draw a rectangle. Divide one copy into halves and another into fourths."],
+["Write an opening sentence about a visit to a park.","Measure two objects with the same unit. How much longer is one?"],
+["Read the bird count story. Name one fact you learned.","Draw a graph: ducks 3, pigeons 5. Which has more? How many more?"],
+["Summarize the bird count story in two sentences.","Solve 36 + 28 using tens and ones."],
+["Tell a favorite story in your own words.","Write 340 as hundreds, tens, and ones. Solve 50 − 20."]
+]
+};
 const grade=document.querySelector("#grade"),day=document.querySelector("#day");
 for(let n=1;n<=14;n++){const opt=document.createElement("option");opt.value=String(n);opt.textContent="Day "+n;day.append(opt);}
-function showLesson(){const row=lessons[grade.value][Number(day.value)-1];document.querySelector("#reading").textContent=row[0];document.querySelector("#math").textContent=row[1];}
+function showLesson(){const index=Number(day.value)-1,row=lessons[grade.value][index],activity=activities[grade.value][index];document.querySelector("#reading").textContent=row[0];document.querySelector("#math").textContent=row[1];document.querySelector("#reading-activity").textContent=activity[0];document.querySelector("#math-activity").textContent=activity[1];}
 grade.addEventListener("change",showLesson);day.addEventListener("change",showLesson);showLesson();
 const colors=[["Gold","#f0bd36"],["Red","#ef4444"],["Blue","#3b82f6"],["Green","#34b76b"],["Purple","#a78bfa"],["Pink","#f9a8d4"],["Orange","#fb923c"],["White","#ffffff"]];
 let color=colors[0][1];
@@ -17,7 +67,7 @@ shapes.duck=[["ellipse","Body",{cx:190,cy:205,rx:100,ry:58}],["circle","Head",{c
 shapes.pigeon=[["path","Body",{d:"M70 250 L168 168 Q200 148 228 156 Q213 100 260 90 Q300 86 314 125 L345 137 L313 147 Q305 220 245 250Z"}],["ellipse","Wing",{cx:208,cy:205,rx:50,ry:28}],["circle","Eye",{cx:285,cy:119,r:6}],["rect","Left leg",{x:235,y:250,width:10,height:35}],["rect","Right leg",{x:260,y:250,width:10,height:35}]];
 shapes.numbers=[["path","One",{d:"M25 100 L65 70 H88 V250 H105 V280 H25 V250 H52 V110 L25 120Z"}],["path","Two",{d:"M125 120 Q125 70 167 70 Q215 70 215 115 Q215 150 178 190 L150 245 H215 V280 H120 V245 L180 150 Q195 115 170 110 Q155 108 155 130Z"}],["path","Three",{d:"M230 100 Q265 60 300 85 Q330 115 300 165 Q345 210 300 260 Q265 290 230 270 L240 240 Q280 260 293 230 Q307 196 262 195 V165 Q310 145 290 115 Q270 100 245 125Z"}],["path","Four",{d:"M355 80 H390 L354 190 H386 V150 H414 V190 H430 V220 H414 V280 H386 V220 H328 V190Z"}]];
 
-function renderDrawing(){const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 440 320");svg.setAttribute("role","group");svg.setAttribute("aria-label","Colorable shapes");for(const [tag,name,attrs] of shapes[document.querySelector("#drawing").value]){const shape=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))shape.setAttribute(key,String(value));shape.setAttribute("fill","#fff");shape.setAttribute("data-part","");shape.setAttribute("tabindex","0");shape.setAttribute("role","button");shape.setAttribute("aria-label","Color "+name);const paint=()=>shape.setAttribute("fill",color);shape.addEventListener("click",paint);shape.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();paint();}});svg.append(shape);}document.querySelector("#canvas").replaceChildren(svg);}
+function renderDrawing(){if(document.querySelector("#drawing").value==="family"){window.NBLFamilyColoring.mount(document.querySelector("#canvas"),()=>color);return;}const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 440 320");svg.setAttribute("role","group");svg.setAttribute("aria-label","Colorable shapes");for(const [tag,name,attrs] of shapes[document.querySelector("#drawing").value]){const shape=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))shape.setAttribute(key,String(value));shape.setAttribute("fill","#fff");shape.setAttribute("data-part","");shape.setAttribute("tabindex","0");shape.setAttribute("role","button");shape.setAttribute("aria-label","Color "+name);const paint=()=>shape.setAttribute("fill",color);shape.addEventListener("click",paint);shape.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();paint();}});svg.append(shape);}document.querySelector("#canvas").replaceChildren(svg);}
 document.querySelector("#drawing").addEventListener("change",renderDrawing);document.querySelector("#reset").addEventListener("click",renderDrawing);document.querySelector("#print").addEventListener("click",()=>window.print());renderDrawing();
 
 const explorer={
@@ -27,3 +77,34 @@ K:{title:"Ducks at the park",summary:"Count ducks, read short-a words, and tell 
 };
 function showExplorer(){const x=explorer[grade.value];for(const [id,key] of Object.entries({"lesson-title":"title","lesson-summary":"summary","word-work":"words","story":"story","read-question":"question","read-answer":"readingAnswer","math-answer":"answer","write-task":"write","write-check":"check"}))document.getElementById(id).textContent=x[key];const items=x.math.map((v,i)=>{const p=document.createElement("p");p.textContent=(i+1)+". "+v;return p;});document.querySelector("#math-items").replaceChildren(...items);document.querySelector("#writing").value="";for(const d of document.querySelectorAll(".sheets details"))d.open=false;}
 grade.addEventListener("change",showExplorer);showExplorer();
+
+const challenges={
+K:[
+{question:"How many ducks? 🦆 🦆 🦆",choices:["2","3","4"],answer:"3"},
+{question:"Which shape has three sides?",choices:["Circle","Triangle","Square"],answer:"Triangle"},
+{question:"Which word rhymes with cat?",choices:["Sun","Hat","Dog"],answer:"Hat"},
+{question:"What comes after 9?",choices:["8","10","12"],answer:"10"},
+{question:"What is one more than 4?",choices:["3","5","7"],answer:"5"},
+{question:"Which word starts with the same sound as moon?",choices:["Map","Dog","Sun"],answer:"Map"}
+],
+1:[
+{question:"Beans has 7 crayons and gets 5 more. How many?",choices:["12","10","11"],answer:"12"},
+{question:"Which word begins with sh?",choices:["Chip","Ship","Cat"],answer:"Ship"},
+{question:"There are 12 birds. 4 fly away. How many remain?",choices:["6","8","9"],answer:"8"},
+{question:"Which number has 3 tens and 4 ones?",choices:["43","34","7"],answer:"34"},
+{question:"I have 15 stickers and give away 6. How many do I have left?",choices:["8","9","10"],answer:"9"},
+{question:"Which word ends with ch?",choices:["Fish","Lunch","Lamp"],answer:"Lunch"}
+],
+2:[
+{question:"What is 126 in hundreds, tens, and ones?",choices:["1 hundred, 2 tens, 6 ones","1 hundred, 6 tens, 2 ones","12 hundreds, 6 ones"],answer:"1 hundred, 2 tens, 6 ones"},
+{question:"Which word has a long a sound?",choices:["Cake","Cat","Cup"],answer:"Cake"},
+{question:"What is 24 + 15?",choices:["29","39","49"],answer:"39"},
+{question:"What is half of 8?",choices:["2","4","6"],answer:"4"},
+{question:"Which is another way to write 236?",choices:["200 + 30 + 6","20 + 30 + 6","200 + 3 + 6"],answer:"200 + 30 + 6"},
+{question:"Nova saw 17 sparrows and 28 pigeons. How many birds?",choices:["35","45","55"],answer:"45"}
+]
+};
+let challengeIndex=0;
+function showChallenge(){const challenge=challenges[grade.value][challengeIndex];document.querySelector("#game-question").textContent=challenge.question;document.querySelector("#game-feedback").textContent="";const buttons=challenge.choices.map(choice=>{const button=document.createElement("button");button.type="button";button.textContent=choice;button.addEventListener("click",()=>{document.querySelector("#game-feedback").textContent=choice===challenge.answer?"You got it!":"Try again!";});return button;});document.querySelector("#game-choices").replaceChildren(...buttons);}
+document.querySelector("#next-question").addEventListener("click",()=>{challengeIndex=(challengeIndex+1)%challenges[grade.value].length;showChallenge();});
+grade.addEventListener("change",()=>{challengeIndex=0;showChallenge();});showChallenge();
