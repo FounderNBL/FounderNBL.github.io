@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 
 for (const stage of ["home", "connect", "my-pulse"]) {
@@ -114,4 +115,43 @@ test("Inspector: actual member avatar decodes in Connect and My Pulse, broken ph
   await profileButton.click();
   await expect(page.locator(".big-avatar")).toBeVisible();
   await expect(page.locator(".big-avatar")).toHaveText("F");
+});
+
+test("Inspector: a cached status module without the avatar export keeps both member screens working", async ({page,baseURL}) => {
+  test.skip(!["127.0.0.1","localhost"].includes(new URL(baseURL).hostname), "Test identity stays local.");
+  const marker = "\n// Member avatars use only URLs from the existing NBL Social avatar contract.";
+  const source = readFileSync(new URL("../../pulse/my-pulse-status.mjs", import.meta.url), "utf8");
+  const boundary = source.indexOf(marker);
+  expect(boundary).toBeGreaterThan(0);
+  let servedOldStatus = 0;
+  await page.route("**/pulse/my-pulse-status.mjs", route => {
+    servedOldStatus++;
+    return route.fulfill({contentType:"application/javascript",body:source.slice(0,boundary)});
+  });
+  await page.addInitScript(() => {
+    window.Clerk={isSignedIn:true,user:{id:"user_fixture"},session:{getToken:async()=>"fixture"},load:async()=>{},addListener(){}};
+  });
+  const avatarRequests = [];
+  await page.route("https://fixture.stream-io-cdn.com/**", route => {
+    avatarRequests.push(route.request().url());
+    return route.abort();
+  });
+  await page.route("**/functions/v1/**", route => {
+    const action = route.request().postDataJSON()?.action;
+    const thread={id:"11111111-1111-4111-8111-111111111111",thread_type:"direct",peer:{userId:"user_peer",handle:"peer",avatarUrl:"https://fixture.stream-io-cdn.com/peer.png"}};
+    return route.fulfill({json:{ok:true,me:{role:"member",handle:"fixture",avatarUrl:"https://fixture.stream-io-cdn.com/own.png"},threads:action==="list_threads"?[thread]:[],messages:[],connections:[]}});
+  });
+  await page.goto("/pulse/connect/");
+  const thread = page.locator(".pulse-unified-thread").first();
+  await expect(thread).toBeVisible();
+  await expect(thread.locator(".pulse-net-avatar")).toHaveText("P");
+  await thread.click();
+  await expect(page.locator("#pulseMemberReplyForm")).toBeVisible();
+  await page.goto("/pulse/my-pulse/");
+  await expect(page.locator("[data-platform=pulse]").first()).toHaveText("Connected");
+  await page.locator(".rail-btn[data-nav=profile]:visible,.avatar-btn:visible").click();
+  await expect(page.locator(".big-avatar")).toBeVisible();
+  await expect(page.locator(".big-avatar")).toHaveText("F");
+  expect(servedOldStatus).toBeGreaterThanOrEqual(2);
+  expect(avatarRequests).toEqual([]);
 });

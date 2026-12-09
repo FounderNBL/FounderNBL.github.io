@@ -1,9 +1,13 @@
 // NBL Pulse unified message center: one private view for supported inboxes.
 // Direct messages stay at their existing NBL/Meta providers. No DM content,
 // access tokens, or message identifiers are copied to analytics or storage.
-import {renderMemberAvatar} from "./member-avatar.mjs";
+import * as pulseStatus from "./my-pulse-status.mjs";
 import {showPulseMemberThread} from "./member-inbox.mjs?v=20261205-exact-blue-v1";
 import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261205-exact-blue-v1";
+// A cached copy of the existing status module may not have the avatar export yet.
+const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
+  if (host) host.textContent = fallback;
+});
 
 const $ = selector => document.querySelector(selector);
 const create = (tag, cls, value) => {
@@ -176,7 +180,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
       const avatar = create("span","pulse-net-avatar",initial(entry.label));
       avatar.dataset.provider = entry.provider;
       avatar.setAttribute("aria-hidden","true");
-       if (entry.provider === "pulse") renderMemberAvatar(avatar,entry.avatarUrl,initial(entry.label));
+      if (entry.provider === "pulse") renderMemberAvatar(avatar,entry.avatarUrl,initial(entry.label));
       const body = create("span","pulse-unified-thread-body");
       const top = create("span","pulse-unified-thread-head");
       top.append(create("strong",null,entry.label), create("small","pulse-unified-provider",entry.source));

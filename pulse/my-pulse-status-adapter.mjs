@@ -1,6 +1,10 @@
-import {renderMemberAvatar} from "./member-avatar.mjs";
+import * as pulseStatus from "./my-pulse-status.mjs";
 import { stageAccount } from "./stage-account.mjs";
-import { authedPost, checkAllStatuses, STATE_LABELS } from "./my-pulse-status.mjs";
+const { authedPost, checkAllStatuses, STATE_LABELS } = pulseStatus;
+// A cached copy of the existing status module may not have the avatar export yet.
+const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
+  if (host) host.textContent = fallback;
+});
 const buttons = document.querySelectorAll("[data-recheck]");
 const slots = document.querySelectorAll("[data-platform]");
 const checked = document.querySelector("#checkedAt");

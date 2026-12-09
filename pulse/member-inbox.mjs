@@ -1,4 +1,8 @@
-import {renderMemberAvatar} from "./member-avatar.mjs";
+import * as pulseStatus from "./my-pulse-status.mjs";
+// A cached copy of the existing status module may not have the avatar export yet.
+const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
+  if (host) host.textContent = fallback;
+});
 // Pulse member DMs use the existing NBL Social private-message backend.
 // Messages remain private; no Stream Feed posts, Meta tokens or Beans credits.
 const node=(tag,cls,text)=>{
