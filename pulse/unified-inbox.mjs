@@ -78,7 +78,21 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   let recent = [];
 
   function message(text) { summary.textContent = String(text); }
+
+  const detailsButtons = [
+    hub.querySelector("#pulseMemberDetailsBtn"),
+    hub.querySelector("#pulseIgDetailsBtn"),
+  ];
+  let expandedDetailsButton = null;
+  function closeDetails(restoreFocus = false) {
+    const trigger = expandedDetailsButton;
+    expandedDetailsButton = null;
+    hub.classList.remove("pulse-connect-details-open");
+    trigger?.setAttribute("aria-expanded", "false");
+    if (restoreFocus) trigger?.focus();
+  }
   function setTab(name) {
+    closeDetails();
     current = name;
     // The hub carries the active network so the thread area can tint in
     // that network's color; "all" has no single network.
@@ -225,6 +239,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   refresh.addEventListener("click", () => { void loadOverview(); });
   for (const tab of tabs) tab.addEventListener("click", () => open(tab.dataset.pulseInbox));
   hub.querySelector("#pulseInboxClose")?.addEventListener("click", () => {
+    closeDetails();
     hub.hidden = true; member.hidden = true; ig.hidden = true; nav.focus();
   });
   member.querySelector("#pulseMemberClose")?.addEventListener("click", () => open("pulse"));
@@ -257,13 +272,22 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     member.classList.add("pulse-new-message");
     member.querySelector("#pulseMemberHandle")?.focus();
   });
-  // Details button: scroll to the rail on wide screens; reopen it as an
-  // overlay where the 1180px breakpoint hides it.
-  const toggleDetails = () => {
-    const active = !member.hidden ? member : (!ig.hidden ? ig : null);
-    hub.classList.toggle("pulse-connect-details-open");
-    active?.querySelector(".pulse-connect-details")?.scrollIntoView({ block: "nearest" });
-  };
-  hub.querySelector("#pulseMemberDetailsBtn")?.addEventListener("click", toggleDetails);
-  hub.querySelector("#pulseIgDetailsBtn")?.addEventListener("click", toggleDetails);
+  for (const button of detailsButtons) button?.addEventListener("click", () => {
+    if (expandedDetailsButton === button) return closeDetails(true);
+    const panel = document.getElementById(button.getAttribute("aria-controls"));
+    if (!panel || !hub.contains(panel)) return;
+    closeDetails();
+    expandedDetailsButton = button;
+    hub.classList.add("pulse-connect-details-open");
+    button.setAttribute("aria-expanded", "true");
+    panel.querySelector("[data-pulse-close-details]")?.focus();
+  });
+  for (const button of hub.querySelectorAll("[data-pulse-close-details]")) {
+    button.addEventListener("click", () => closeDetails(true));
+  }
+  hub.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !expandedDetailsButton) return;
+    event.preventDefault();
+    closeDetails(true);
+  });
 }
