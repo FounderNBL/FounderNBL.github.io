@@ -78,9 +78,13 @@ assert.match(js,/location\.reload\(\)/);
 assert.match(js,/client\.connectUser\(\{id:api\.user\.id/);
 assert.match(js,/new FeedsClient\(api\.key/);
 assert.match(js,/getOrCreate\(\{watch:true,limit:20\}\)/);
-for(const method of ["addActivity","addActivityReaction","addComment","getComments","getOrCreateFollows","getOrCreateUnfollows"]){
+for(const method of ["addActivity","addActivityReaction","addComment","getComments"]){
   assert.match(js,new RegExp(method+"\\("),method+" missing");
 }
+const follow=read("messenger/pulse-home-recent.mjs");
+for(const method of ["getOrCreateFollows","getOrCreateUnfollows"])assert.ok(follow.includes(method+"("),method+" missing");
+assert.match(js,/readFollowState/);
+assert.match(js,/writeFollowState/);
 assert.match(js,/textContent=String\(text\)/);
 assert.doesNotMatch(js,/(?:innerHTML|document\.write|localStorage|sessionStorage|STR[E]?AM_API_SECRET|SERVICE_ROLE_KEY|\bsecret:)/);
 assert.doesNotMatch(js,/https:\/\/.*secret/i);
@@ -138,14 +142,14 @@ assert.match(js,/location\.pathname\.startsWith\("\/pulse"\)/);
 assert.match(pulse,/postMedia" type="file" accept="image\/jpeg,image\/png,image\/webp,video\/mp4,video\/webm" multiple/);
 assert.doesNotMatch(pulse,/postMedia" type="file" disabled/);
 assert.match(pulse,/postMedia"[^>]*video\/mp4/);
-assert.match(pulse,/social-v1\.mjs\?v=20261206-feed-001/);
+assert.match(pulse,/social-v1\.mjs\?v=20261209-feed-connect/);
 assert.match(pulse,/id="pulseInstagramInboxNav"/);
 assert.match(pulse,/id="pulseInstagramInbox"/);
 assert.match(js,/mountInstagramInbox\(\(path,payload\)=>secured\(INSTAGRAM_API\+path,payload\)\)/);
 
-assert.match(js,/import \{recentHomeBeats\} from "\.\/pulse-home-recent\.mjs"/);
+assert.match(js,/import \{recentHomeBeats,recentFollowingBeats,[^}]*\} from "\.\/pulse-home-recent\.mjs\?v=20261209-feed-fallback"/);
 assert.match(js,/ownFeed=selected==="foryou"\?state\.client\.feed\("user",actorId\):null/);
-assert.match(js,/recentHomeBeats\(\[primaryRows,ownRows\],\{limit:8\}\)/);
+assert.match(js,/recentHomeBeats\(\[ranked,ownRows,useFallback\?fallbackRows:\[\]\],\{limit:8\}\)/);
 assert.match(js,/getOrCreate\(\{watch:true,limit:20\}\)/);
 assert.match(pulse,/id="pulseNewBeatNotice"[^>]*role="status"/);
 assert.match(pulse,/id="pulseNewBeatView"/);
@@ -296,9 +300,9 @@ assert.match(js,/saved=Boolean\(\(next\.own_bookmarks\|\|\[\]\)\.length\);paintS
 assert.match(js,/assertCurrentAccount\(actor\);\s*if\(saved\)await state\.client\.deleteBookmark/);
 assert.match(js,/queryBookmarks\(\{filter:\{\},limit:20\}\)/);
 assert.match(js,/if\(!Array\.isArray\(result\?\.bookmarks\)\)throw Error/);
-assert.match(js,/if\(publicCacheable\(rows\)\)feedCache\.set\(selected,\{rows,at:Date\.now\(\)\}\)/);
+assert.match(js,/if\(!useFallback&&publicCacheable\(rows\)\)feedCache\.set\(selected,\{rows,at:Date\.now\(\)\}\)/);
 assert.match(js,/Date\.now\(\)-cached\.at<=10000/);
 assert.match(js,/epoch!==feedEpoch/);
-assert.match(read("pulse/redesign.mjs"),/if \(currentView === view\) window\.scrollTo\(0, y\)/);
+assert.match(read("pulse/redesign.mjs"),/savedFeedScroll\.set\(currentView, \{ pageY: window\.scrollY, paneY: pane\?\.scrollTop \?\? 0 \}\)/);
 assert.match(read("pulse/index.html"),/id="pulseSavedList"/);
 assert.match(read("pulse/pulse-redesign.css"),/\.social-media \{ touch-action: manipulation; \}/);

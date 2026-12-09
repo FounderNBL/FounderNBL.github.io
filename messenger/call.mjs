@@ -7,11 +7,13 @@ const CLERK_KEY="pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
 const ACCOUNT="https://accounts.newbeansland.org";
 const $=selector=>document.querySelector(selector);
 let clerk=null,client=null,call=null,owner=null,sub=null,joined=false;
-let mediaWarning="";
+let mediaWarning="",joining=false,finishing=false;
 const tracks=new Map();
 function status(message){$("#callStatus").textContent=String(message);}
 function validCallId(value){return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);}
-const callId=new URL(location.href).searchParams.get("call");
+const callParams=new URL(location.href).searchParams;
+const callId=callParams.get("call");
+const audioIntent=callParams.get("outgoing")==="1"&&callParams.get("mode")==="audio";
 function clerkDomain(){
  const part=(CLERK_KEY.split("_")[2]||"").replace(/-/g,"+").replace(/_/g,"/");
  return atob(part.padEnd(Math.ceil(part.length/4)*4,"=")).replace(/\$/,"");
@@ -38,7 +40,7 @@ async function videoRequest(action){
  if(!token)throw Error("Sign in to NBL again.");
  const response=await fetch(ENDPOINT,{
   method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},
-  body:JSON.stringify({action,callId}),cache:"no-store"
+  body:JSON.stringify({action,callId}),cache:"no-store",signal:AbortSignal.timeout(20000)
  });
  if(c.user?.id!==owner||!c.isSignedIn)throw Error("Your account changed.");
  const result=await response.json().catch(()=>({}));
@@ -126,11 +128,12 @@ async function leave(){
  try{await client?.disconnectUser();}catch{}
  call=null;client=null;joined=false;mediaWarning="";
  $("#participants").hidden=true;
- $("#join").hidden=false;$("#joinAudio").hidden=false;$("#leave").hidden=true;$("#camera").hidden=true;$("#microphone").hidden=true;$("#callSound").hidden=true;
+ $("#join").hidden=audioIntent;$("#joinAudio").hidden=false;$("#leave").hidden=true;$("#camera").hidden=true;$("#microphone").hidden=true;$("#callSound").hidden=true;
  status("Call left. Return to Messenger or rejoin while the invite is active.");
 }
 async function join({audioOnly=false}={}){
- if(joined||!validCallId(callId))return;
+ if(joined||joining||finishing||!owner||!validCallId(callId))return;
+ joining=true;
  $("#join").disabled=true;$("#joinAudio").disabled=true;
  status("Checking NBL account and call permissions…");
  try{
@@ -151,7 +154,7 @@ async function join({audioOnly=false}={}){
   await call.join({create:false});
   if(clerk.user?.id!==owner||!clerk.isSignedIn)throw Error("Your NBL account changed.");
   joined=true;
-  $("#join").hidden=true;$("#joinAudio").hidden=true;$("#leave").hidden=false;$("#camera").hidden=false;$("#microphone").hidden=false;$("#callSound").hidden=false;
+  $("#join").hidden=true;$("#joinAudio").hidden=true;$("#leave").hidden=false;$("#camera").hidden=audioIntent;$("#microphone").hidden=false;$("#callSound").hidden=false;
   $("#participants").hidden=false;
   $("#camera").textContent=cameraReady?"Turn camera off":"Turn camera on";
   $("#microphone").textContent=microphoneReady?"Mute microphone":"Unmute microphone";
@@ -161,7 +164,11 @@ async function join({audioOnly=false}={}){
   status(error?.message||"This call is unavailable.");
   await leave();
   status(error?.message||"This call is unavailable.");
- }finally{$("#join").disabled=false;$("#joinAudio").disabled=false;}
+ }finally{
+  joining=false;
+  const signedIn=Boolean(owner&&clerk?.isSignedIn&&clerk.user?.id===owner);
+  $("#join").disabled=!signedIn;$("#joinAudio").disabled=!signedIn;
+ }
 }
 async function boot(){
  if(!validCallId(callId)){status("This is not a valid NBL call invitation.");$("#join").disabled=true;return;}
@@ -175,23 +182,22 @@ async function boot(){
   }
   owner=c.user?.id||null;
   c.addListener?.(()=>{
-   if(c.user?.id!==owner||!c.isSignedIn){void leave();status("Account changed. Call closed for privacy.");$("#join").disabled=true;}
+   if(c.user?.id!==owner||!c.isSignedIn){void leave().then(()=>status("Account changed. Call closed for privacy."));$("#join").disabled=true;$("#joinAudio").disabled=true;}
   });
   const params=new URL(location.href).searchParams;
   if(params.get("decline")==="1"){
-   $("#join").disabled=true;
+   $("#join").disabled=true;$("#joinAudio").disabled=true;
    try{await videoRequest("finish");status("Call declined.");}
    catch(error){status(error?.message||"This call is no longer available.");}
    return;
   }
   if(params.get("outgoing")==="1"){
-   status("Calling your NBL member… Connecting video.");
-   // On browsers requiring a separate permission gesture the Join button remains available.
-   void join();
+   if(audioIntent)$("#join").hidden=true;
+   status(audioIntent?"Voice call sent. Join without camera.":"Call sent. Choose video or audio to join.");
   }else status("Incoming NBL video call. Tap Join to answer.");
  }catch(error){status(error?.message||"NBL account connection unavailable.");$("#join").disabled=true;}
 }
-$("#join").addEventListener("click",()=>{void join({audioOnly:false});});
+$("#join").addEventListener("click",()=>{void join({audioOnly:audioIntent});});
 $("#joinAudio").addEventListener("click",()=>{void join({audioOnly:true});});
 $("#camera").addEventListener("click",async()=>{
  try{await call.camera.toggle();$("#camera").textContent=call.camera.state.status==="enabled"?"Turn camera off":"Turn camera on";}
@@ -203,9 +209,19 @@ $("#microphone").addEventListener("click",async()=>{
 });
 $("#callSound").addEventListener("click",()=>{void enableRemoteSound();});
 $("#leave").addEventListener("click",async()=>{
- try{await videoRequest("finish");}catch{}
+ if(finishing)return;
+ finishing=true;
+ $("#leave").disabled=true;
+ // Leave local media immediately, even if the remote confirmation is delayed.
+ const stop=videoRequest("finish").then(r=>r.ended===true,()=>false);
  await leave();
- status("NBL video call ended.");
+ const ended=await stop;
+ status(ended?"NBL call ended.":"You left. Couldn't confirm the call ended for everyone.");
+ $("#leave").disabled=false;
+ $("#leave").hidden=ended;
+ $("#leave").textContent=ended?"End call":"Retry end call";
+ $("#join").disabled=ended;$("#joinAudio").disabled=ended;
+ finishing=false;
 });
 window.addEventListener("pagehide",()=>{if(joined)void leave();});
 void boot();

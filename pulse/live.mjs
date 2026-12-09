@@ -40,9 +40,9 @@ const state = {
   liveSince: null, timerId: null, pollId: null, busy: false, viewerConnecting: false,
   recordingRequested: false, liveEnabled: false,
   isAdmin: false, screenOnly: false, screenReady: false,
-  destination: "pulse", facebookReady: false, googleReady: false,
+  facebookReady: false, googleReady: false,
   googleCheckMessage: "",
-  mediaSubs: [], liveBeatsCleanup: null,
+  mediaSubs: [], liveBeatsCleanup: null, statusRequest: 0, recoverable: null,
   soundId: null, soundButton: null,
 };
 
@@ -63,8 +63,9 @@ function showError(text) {
 }
 function show(id, on) { const el = $(id); if (el) el.hidden = !on; }
 function setBusy(on) {
+  if (on) state.statusRequest += 1;
   state.busy = on;
-  for (const id of ["#pulseLiveStart", "#pulseLiveGoLive", "#pulseLiveEnd", "#pulseLiveToggle", "#pulseLiveCameraToggle", "#pulseLiveMicToggle"]) {
+  for (const id of ["#pulseLiveStart", "#pulseLiveGoLive", "#pulseLiveResume", "#pulseLiveEnd", "#pulseLiveToggle", "#pulseLiveCameraToggle", "#pulseLiveMicToggle"]) {
     const el = $(id); if (el) el.disabled = on;
   }
 }
@@ -156,10 +157,14 @@ async function liveApi(action, body = {}, auth = "required") {
   const send = async (token) => {
     const headers = { "content-type": "application/json" };
     if (token) headers.authorization = "Bearer " + token;
+    const subject = token ? state.userId : null;
     const res = await fetch(ENDPOINT, {
       method: "POST", headers, body: JSON.stringify(payload), cache: "no-store",
+      signal: AbortSignal.timeout(20000),
     });
     const data = await res.json().catch(() => ({}));
+    if (subject && (state.clerk?.user?.id !== subject || state.userId !== subject))
+      throw Error("NBL account changed. Reload Pulse.");
     if (!res.ok || data.ok !== true) {
       const e = Error(data.message || data.reason || "Pulse Live is unavailable.");
       e.reason = data.reason || null; e.status = res.status; throw e;
@@ -500,10 +505,12 @@ async function joinAsWebRtcViewer(callId) {
 
 // --- Status / viewer flow ---
 async function refreshStatus(silent = false) {
+  const request = ++state.statusRequest;
   let data;
   try {
     data = await liveApi("status", state.callId ? { callId: state.callId } : {}, "required");
   } catch (e) {
+    if (request !== state.statusRequest || state.busy) return;
     updateLiveDiscovery(null);
     if (e.reason === "sign_in_required" && !silent) {
       setStatus("Sign in to watch Pulse Live.");
@@ -514,6 +521,7 @@ async function refreshStatus(silent = false) {
     if (!silent) { setStatus("Could not verify Pulse Live status."); showError(plainError(e)); }
     return;
   }
+  if (request !== state.statusRequest || state.busy) return;
   if (!data || typeof data !== "object") { updateLiveDiscovery(null); return; }
   updateLiveDiscovery(data);
   state.liveEnabled = data.enabled === true;
@@ -556,8 +564,27 @@ async function refreshStatus(silent = false) {
       ". Google: " + (state.googleReady ? "READY" : googleConfigured ? "configured; check Google relay setup before selection" : "not enabled/configured") + ".");
   }
   const status = data.status;
+  // On reload the server still owns the active session. Hosts must not be
+  // auto-joined as a viewer or lose the ability to end their own broadcast.
+  if (state.mode === "idle" && data.isHost === true &&
+      ["pending", "backstage", "live"].includes(status) && typeof data.callId === "string") {
+    state.callId = data.callId;
+    state.recoverable = status;
+    if (data.startedAt) state.liveSince = new Date(data.startedAt).getTime();
+    show("#pulseLiveSetup", false);
+    show("#pulseLiveHost", true);
+    show("#pulseLiveResume", status !== "pending" && data.enabled === true);
+    show("#pulseLiveMediaControls", false);
+    show("#pulseLiveGoLive", false);
+    show("#pulseLiveEnd", true);
+    setStatus(status === "live" ? "Broadcast active" : status === "pending" ? "Broadcast status pending" : "Backstage session active");
+    return;
+  }
+  state.recoverable = null;
+  show("#pulseLiveResume", false);
   if (state.mode === "live" && data.facebook?.status === "live") setStatus("You are LIVE on Pulse and Facebook");
   if (status === "ended" || status === "failed") {
+    if (state.mode === "idle") { state.callId = null; return; }
     if (state.mode === "viewing" || state.mode === "live" || state.mode === "backstage") {
       await teardownStream();
       state.callId = null; // Do not keep polling an ended call instead of new Live sessions.
@@ -568,6 +595,7 @@ async function refreshStatus(silent = false) {
     return;
   }
   if (status !== "live" && status !== "backstage") {
+    if (state.mode === "idle") state.callId = null;
     if (state.mode === "viewing") await teardownStream();
     if (status === "idle") {
       const remaining = data.isAdmin ? null : data.allowance?.remainingSeconds;
@@ -588,6 +616,15 @@ async function refreshStatus(silent = false) {
     // Backstage stays host-only: viewers see "starting soon", never the preview.
     setStatus("A Pulse Live broadcast is getting ready — check back soon.");
     return;
+  }
+  if (state.mode === "backstage" && status === "live" && data.isHost === true) {
+    // Go Live may have succeeded even when its response was lost.
+    state.mode = "live";
+    state.liveSince = data.startedAt ? new Date(data.startedAt).getTime() : Date.now();
+    show("#pulseLiveGoLive", false);
+    show("#pulseLiveBadge", true);
+    setStatus("You are LIVE on Pulse");
+    startTimer();
   }
   if (state.mode === "viewing" || state.mode === "live" || state.mode === "backstage") {
     return;
@@ -743,6 +780,42 @@ async function onToggleLive() {
     await refreshStatus(false);
   }
 }
+async function onResumeHost() {
+  const callId = state.callId, recoveryStatus = state.recoverable;
+  if (state.busy || state.mode !== "idle" || !callId ||
+      !["backstage", "live"].includes(recoveryStatus)) return;
+  setBusy(true); showError(""); setStatus("Reconnecting…");
+  try {
+    const data = await liveApi("resume-host", { callId }, "required");
+    if (data.callId !== callId || data.callType !== CALL_TYPE || !data.key || !data.token ||
+        !["backstage", "live"].includes(data.status)) throw Error("Could not verify your live session.");
+    const VideoClient = await videoClientConstructor();
+    state.client = new VideoClient({ apiKey: data.key, user: { id: state.userId }, token: data.token });
+    state.call = state.client.call(CALL_TYPE, callId);
+    await joinWithoutCapture(state.call); // reconnect never reopens devices
+    state.mode = data.status;
+    state.recoverable = null;
+    state.recordingRequested = data.recordRequested === true;
+    state.liveSince = data.startedAt ? new Date(data.startedAt).getTime() : null;
+    show("#pulseLiveResume", false);
+    show("#pulseLiveMediaControls", true);
+    show("#pulseLivePreview", true);
+    show("#pulseLiveGoLive", data.status === "backstage");
+    show("#pulseLiveBadge", data.status === "live");
+    state.mediaSubs = [state.call.camera.state.status$.subscribe(syncHostMedia),
+      state.call.microphone.state.status$.subscribe(syncHostMedia)];
+    syncHostMedia();
+    state.sub = state.call.state.participants$.subscribe(renderHostPreview);
+    setStatus(data.status === "live" ? "You are LIVE on Pulse" : "Backstage");
+    startTimer();
+  } catch (e) {
+    await teardownStream();
+    state.recoverable = recoveryStatus;
+    show("#pulseLiveResume", true);
+    showError(plainError(e, "Could not reconnect."));
+    setStatus("Reconnect failed");
+  } finally { setBusy(false); }
+}
 async function onStart() {
   if (state.busy) return;
   const title = ($("#pulseLiveTitleInput")?.value || "").trim().slice(0, 140) || DEFAULT_TITLE;
@@ -750,17 +823,6 @@ async function onStart() {
   // Rehearsal is backstage-only preview: nothing is broadcast, posted, or saved.
   const recordRequested = !rehearsal && $("#pulseLiveRecord")?.checked === true;
   // Use existing Stream Video only. No optional Meta/Google relays in this pilot.
-  const destination = "pulse";
-  // Never silently start another destination when Google was chosen; move
-  // the picker to working Pulse-only mode and require a fresh Start click.
-  if (destination === "google" && !state.googleReady) {
-    const picker = $("#pulseLiveDestination");
-    if (picker) picker.value = "pulse";
-    showError("Google relay is not ready. Switched to Pulse only; press Start Live again to use Stream without Google.");
-    return;
-  }
-  if (destination === "facebook" && !state.facebookReady) { showError("Facebook relay is not ready. Choose Pulse only."); return; }
-  if (!["pulse","facebook","google"].includes(destination)) return;
   const screenOnly = $("#pulseLiveScreenOnly")?.checked === true;
   if (screenOnly && $("#pulseLiveBeatsMusic")?.files?.length) {
     showError("Selected LiveBeats music needs the microphone. Turn off screen-only mode to include your song.");
@@ -772,12 +834,11 @@ async function onStart() {
   try {
     // Founder Start explicitly prepares the existing call-member screenshare grant.
     if (screenOnly && state.isAdmin) await liveApi("admin-switch", { enabled: true }, "required");
-    const data = await liveApi("start", { title, facebook_enabled: destination === "facebook", google_enabled: destination === "google", record_requested: recordRequested }, "required");
+    const data = await liveApi("start", { title, record_requested: recordRequested }, "required");
     if (!data.key || !data.token || !data.callId || data.callType !== CALL_TYPE)
       throw Error("Live session identity verification failed.");
     state.callId = data.callId;
-    state.destination = destination;
-    if (Boolean(data.facebook?.enabled) !== (destination === "facebook") || Boolean(data.google?.requested) !== (destination === "google")) throw Error("live_destination_conflict");
+    if (data.facebook?.enabled || data.google?.requested) throw Error("live_destination_conflict");
     state.recordingRequested = recordRequested;
     stage="loading the Stream Video client";
     const VideoClient = await videoClientConstructor();
@@ -887,7 +948,7 @@ async function onGoLive() {
   } finally { setBusy(false); }
 }
 async function onEnd() {
-  if (state.busy || !state.callId) return;
+  if (state.busy || !state.callId || !(["live", "backstage"].includes(state.mode) || state.recoverable)) return;
   if (!confirm("End this Pulse Live broadcast for everyone?")) return;
   setBusy(true); showError("");
   try { await liveApi("end", { callId: state.callId }, "required"); }
@@ -898,15 +959,17 @@ async function onEnd() {
     return;
   }
   setBusy(false);
-  const wasLive = state.mode === "live";
+  const wasLive = state.mode === "live" || state.recoverable === "live";
+  const wasRecovered = Boolean(state.recoverable);
+  state.recoverable = null;
   await teardownStream();
   state.callId = null;
   show("#pulseLiveBadge", false);
   const vc = $("#pulseLiveViewers"); if (vc) vc.hidden = true;
   show("#pulseLivePreview", false); show("#pulseLiveViewer", false);
-  show("#pulseLiveGoLive", false); show("#pulseLiveEnd", false);
+  show("#pulseLiveGoLive", false); show("#pulseLiveResume", false); show("#pulseLiveEnd", false);
   show("#pulseLiveSetup", true); show("#pulseLiveHost", false);
-  setStatus(wasLive ? (state.recordingRequested
+  setStatus(wasRecovered ? "Session ended." : wasLive ? (state.recordingRequested
     ? "Live ended. Your saved video may take a few minutes to process; select My saved Live videos to find it."
     : "Live ended successfully. No video was saved because Save this Live video was OFF.")
     : "Backstage ended. No broadcast or recording was made.");
@@ -1069,6 +1132,7 @@ export function initPulseLive() {
   $("#pulseLiveToggle")?.addEventListener("click", () => { void onToggleLive(); });
   $("#pulseLiveCheck")?.addEventListener("click", () => { void onLiveReadiness(); });
   $("#pulseGoogleCheck")?.addEventListener("click", () => { void onGoogleCheck(); });
+  $("#pulseLiveResume")?.addEventListener("click", () => { void onResumeHost(); });
   $("#pulseLiveGoLive")?.addEventListener("click", () => { void onGoLive(); });
   $("#pulseLiveEnd")?.addEventListener("click", () => { void onEnd(); });
   $("#pulseLiveFindRecording")?.addEventListener("click", () => { void onFindRecording(); });

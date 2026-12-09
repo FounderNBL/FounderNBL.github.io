@@ -2001,7 +2001,7 @@ html[data-theme="dark"] #socialApp #pulseUnifiedInbox { --soft: #b8afa2; }
    a thread is open, and the inbox swaps to showing one pane at a time
    (prototype breakpoint 760px; the class mechanism is unchanged). */
 .pulse-thread-back { display: none; }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1280px) {
   #socialApp #pulseUnifiedInbox { display: block; padding: 4px 10px 10px; }
   #socialApp #pulseUnifiedInbox .pulse-connect-topbar { padding: 12px 4px 8px; }
   #socialApp #pulseUnifiedInbox .pulse-connect-brand p { display: none; }
@@ -2060,7 +2060,7 @@ html[data-theme="dark"] #socialApp #pulseUnifiedInbox{background:#0f0e0c}
 #socialApp #pulseUnifiedInbox .pulse-connect-brand{min-width:0;flex:1 1 auto}
 #socialApp #pulseUnifiedInbox .pulse-connect-top-actions{gap:6px;flex-wrap:wrap}
 #socialApp #pulseUnifiedInbox #pulseInboxClose{min-height:40px;padding:6px 10px;font-size:13px}
-@media(max-width:760px){
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1280px) {
  #socialApp #pulseUnifiedInbox .pulse-connect-brand h1{font-size:20px;white-space:nowrap}
  #socialApp #pulseUnifiedInbox .pulse-connect-mark{width:34px;height:34px}
  #socialApp #pulseUnifiedInbox #pulseConnectPill{display:none}
@@ -2169,4 +2169,57 @@ body.pulse-body #socialStatus:empty {display:none}
  body.pulse-body #socialApp .pulse-grid {block-size:auto}
  body.pulse-body .pulse-topbar .pulse-top-actions {gap:2px}
  body.pulse-body .pulse-topbar .pulse-brand {white-space:normal}
+}
+
+/* Preserve the hosted canvas, but let the Connect list yield room to the thread. */
+@media (min-width: 761px) and (pointer: fine), (min-width: 1281px) {
+  #socialApp #pulseUnifiedInbox { grid-template-columns: minmax(0,min(42%,340px)) minmax(0,1fr); }
+  #socialApp #pulseUnifiedInbox .pulse-connect-details { display: none; }
+}
+/* Restore document scrolling on compact surfaces, including phones using
+   a desktop viewport. Transcript scrolling chains to the document at its
+   edges, so long threads can keep their composer within reach. */
+#socialApp #pulseUnifiedInbox .pulse-thread-back { display: none; }
+#socialApp #pulseUnifiedInbox .pulse-connect-details-close { min-block-size: 44px; margin-block-end: 10px; }
+#socialApp #pulseUnifiedInbox :is(.pulse-ig-grid > section, .pulse-connect-head-actions) { min-inline-size: 0; }
+#socialApp #pulseUnifiedInbox .pulse-connect-head-actions { flex-wrap: wrap; }
+#socialApp #pulseUnifiedInbox :is(.pulse-connect-call-btn, .pulse-connect-new-btn, .pulse-connect-icon-btn) { flex-shrink: 0; }
+#socialApp #pulseUnifiedInbox.pulse-connect-details-open .pulse-connect-details {
+  display: block;
+  position: fixed;
+  inset: 80px 12px 12px auto;
+  inline-size: min(320px, calc(100vw - 24px));
+  z-index: 110;
+  overflow-y: auto;
+  box-shadow: 0 12px 32px rgba(23, 19, 14, .25);
+}
+@media (max-width: 760px), (pointer: coarse) and (max-width: 1280px) {
+  body.pulse-body #socialApp .pulse-grid { block-size: auto; }
+  body.pulse-body #socialApp .pulse-grid > .pulse-main {
+    max-block-size: none;
+    overflow: visible;
+    overscroll-behavior-y: auto;
+  }
+  #socialApp #pulseUnifiedInbox .pulse-connect-thread-col { padding-bottom: 16px; }
+  #socialApp #pulseUnifiedInbox .pulse-ig-inbox.pulse-show-thread .pulse-thread-back { display: inline-flex; }
+  #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-thread {
+    flex: none;
+    min-block-size: 0;
+    max-block-size: min(46dvh, 390px);
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    touch-action: pan-y pinch-zoom;
+  }
+  #socialApp #pulseUnifiedInbox :is(input, textarea) { font-size: 16px; }
+  #socialApp #pulseUnifiedInbox :is(.pulse-connect-call-btn, .pulse-connect-new-btn, .pulse-connect-icon-btn, #pulseInboxClose) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  #socialApp #pulseUnifiedInbox.pulse-connect-details-open .pulse-connect-details {
+    inset-block-start: 12px;
+    inset-block-end: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 380px) {
+  #socialApp #pulseUnifiedInbox { margin-inline: 0; padding-inline: 6px; }
 }
