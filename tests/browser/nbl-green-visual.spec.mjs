@@ -113,7 +113,7 @@ for(const shell of ["/pulse/","/pulse/home/"]){
     threads:[],conversations:[],connections:[],users:[],nextOffset:null}});
   });
   const moduleResponse=page.waitForResponse(response=>
-   new URL(response.url()).pathname==="/pulse/share-intake.54b3607f.mjs");
+   { const url=new URL(response.url()); return url.pathname==="/messenger/social-video-connect.mjs"&&url.searchParams.get("v")==="20261209-share-compat-v2"; });
   await page.goto(shell+"?"+new URLSearchParams({share_title:title,share_url:link}));
   const intake=await moduleResponse;
   expect(intake.status()).toBe(200);
