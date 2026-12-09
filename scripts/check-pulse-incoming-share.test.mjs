@@ -31,3 +31,16 @@ test("ordinary valid native share text strips only the accepted embedded link",(
  const got=readSharedBeat(new URLSearchParams({share_text:"Watch this "+share_url,share_url}));
  assert.deepEqual(got,{video:share_url,text:"Watch this"});
 });
+
+test("both public Pulse shells pin the entry and resolve its fingerprinted share module",()=>{
+ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+ for(const path of ["pulse/index.html","pulse/home/index.html"]){
+  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261209-share-delivery"));
+ }
+ const entry=read("pulse/redesign.mjs");
+ assert.ok(entry.includes('import("./share-intake.54b3607f.mjs")'));
+ assert.ok(read("pulse/share-intake.54b3607f.mjs").includes('export function readSharedBeat'));
+ assert.ok(read("pulse/share-intake.mjs").includes('./share-intake.54b3607f.mjs'));
+ assert.ok(entry.includes('if(!app||app.hidden||!text||!link)return false;'));
+ assert.ok(entry.includes('$("#videoShareRights").checked=false;'));
+});
