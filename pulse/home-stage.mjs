@@ -1,4 +1,4 @@
-import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261206-feed-001";
+import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261209-feed-connect";
 const app = document.querySelector("#socialApp");
 function loadRail() {
   if (app.hidden) return;
@@ -17,3 +17,17 @@ document.addEventListener("pulse:view-change", ({detail}) => {
   if (["home", "notifications", "following", "myposts"].includes(detail.view))
     document.querySelector("#feedPanel").hidden = false;
 });
+
+
+// Open the actual notifications feed from Pulse Connect after account boot.
+if (new URLSearchParams(location.search).get("view")==="notifications") {
+  const app=document.querySelector("#socialApp");
+  const select=()=>{
+    if (!app||app.hidden) return;
+    document.querySelector('[data-view="notifications"][data-feed="notification"]')?.click();
+    observer?.disconnect();
+  };
+  const observer=app?new MutationObserver(select):null;
+  observer?.observe(app,{attributes:true,attributeFilter:["hidden"]});
+  select();
+}

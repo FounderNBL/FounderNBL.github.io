@@ -1,8 +1,8 @@
 import { stageAccount } from "./stage-account.mjs";
-import { authedPost, SOCIAL_API, INSTAGRAM_API } from "./my-pulse-status.mjs";
-import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261205-exact-blue-v1";
+import { authedPost, FUNCTIONS_BASE, SOCIAL_API, INSTAGRAM_API } from "./my-pulse-status.mjs";
+import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261209-native-call";
 import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261205-exact-blue-v1";
-import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261205-exact-blue-v1";
+import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261209-connect-details";
 
 async function openConnect() {
   const actor = await stageAccount();
@@ -18,15 +18,10 @@ async function openConnect() {
   const instagram = (path, payload) => invoke(INSTAGRAM_API + path, payload);
   const identity = await social({action:"me"});
   const founder = identity.me?.role === "founder";
-  mountMemberInbox(social, actor);
+  mountMemberInbox(social, actor, payload=>invoke(FUNCTIONS_BASE + "/nbl-video", payload));
   if (founder) mountInstagramInbox(instagram);
   mountUnifiedInbox({social, instagram, founder});
-  document.querySelector('[data-pulse-inbox="unread"]').addEventListener("click", () => {
-    const note = document.querySelector("#pulseInboxProviderNote");
-    note.textContent = "Unread status is unavailable.";
-    note.hidden = false;
-  });
-  document.querySelector("#pulseConnectBell").onclick = () => location.assign("/pulse/home/");
+  document.querySelector("#pulseConnectBell").onclick = () => location.assign("/pulse/home/?view=notifications");
   document.querySelector("#socialApp").hidden = false;
   status.hidden = true;
   const params = new URLSearchParams(location.search);

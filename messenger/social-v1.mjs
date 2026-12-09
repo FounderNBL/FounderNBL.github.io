@@ -4,15 +4,16 @@
 import { FeedsClient } from "https://esm.sh/@stream-io/feeds-client@2.9.0?bundle";
 import {parsePublicVideo,resolvePublicVideo,mountPublicVideo} from "./social-video-connect.mjs?v=20261120-threads-share-resolve";
 import {createNewBeatTracker,pulseHandle} from "./pulse-new-beat.mjs";
-import {recentHomeBeats} from "./pulse-home-recent.mjs";
+import {recentHomeBeats,recentFollowingBeats,followPair,readFollowState,writeFollowState} from "./pulse-home-recent.mjs?v=20261209-feed-fallback";
 import {ownPost,mediaCaption,displayedCaption,mutateOwnPost} from "./pulse-post-controls.mjs?v=20261120-own-post";
 import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261122-live-ui-v3";
 import {mountInstagramInbox} from "../pulse/instagram-inbox.mjs?v=20261205-exact-blue-v1";
-import {mountMemberInbox,showPulseMemberInbox} from "../pulse/member-inbox.mjs?v=20261205-exact-blue-v1";
-import {mountUnifiedInbox} from "../pulse/unified-inbox.mjs?v=20261205-exact-blue-v1";
+import {mountMemberInbox,showPulseMemberInbox} from "../pulse/member-inbox.mjs?v=20261209-native-call";
+import {mountUnifiedInbox} from "../pulse/unified-inbox.mjs?v=20261209-connect-details";
 
 const STREAM_BRIDGE="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-stream";
 const SOCIAL_API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-social";
+const VIDEO_API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-video";
 const INSTAGRAM_API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-instagram-connect";
 const META_COMMUNITY_API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-meta-community";
 const CLERK_PUBLISHABLE_KEY="pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
@@ -323,7 +324,7 @@ function renderActivity(activity){
   const card=element("article","social-card");
   if(isValidPostId(activity.id))card.dataset.pulsePostId=activity.id;
   const authorId=String(activity.user?.id||activity.user_id||"");
-  const signedActor=Boolean(/^user_[a-zA-Z0-9_-]+$/.test(authorId));
+  const signedActor=Boolean(/^user_[a-zA-Z0-9_-]{1,84}$/.test(authorId));
   // Public author identity must come from the verified NBL profile, not
   // Stream's cached/display name (which may be a generated member ID).
   const authorLabel=signedActor?"NBL member":activity.user?.name||"NBL member";
@@ -636,21 +637,43 @@ function renderActivity(activity){
     actions.append(reel,feedback);
   }
   if(signedActor&&authorId!==state.user.id){
-    const follow=element("button",null,"Follow");follow.type="button";
-    let following=false;
+    const follow=element("button",null,"Check follow");follow.type="button";
+    const viewer=state.user.id,client=state.client,pair=followPair(viewer,authorId);
+    let following=null;
+    const paintFollow=()=>{
+      follow.textContent=following==="accepted"?"Unfollow":following==="pending"?"Cancel request":
+        following==="rejected"?"Follow declined":following==="none"?"Follow":"Check follow";
+      follow.setAttribute("aria-pressed",String(following==="accepted"||following==="pending"));
+      follow.disabled=following==="rejected";
+    };
+    const refreshFollow=async()=>{
+      assertCurrentAccount(viewer);
+      const value=await readFollowState(client,pair);
+      assertCurrentAccount(viewer);
+      following=value;paintFollow();
+    };
+    follow.disabled=true;
+    void refreshFollow().catch(()=>paintFollow());
     follow.addEventListener("click",async()=>{
       follow.disabled=true;
       try{
-        if(!following){
-          await state.client.getOrCreateFollows({follows:[{source:state.timeline.feed,target:"user:"+authorId}]});
-          following=true;follow.textContent="Unfollow";
-        }else{
-          await state.client.getOrCreateUnfollows({follows:[{source:state.timeline.feed,target:"user:"+authorId}]});
-          following=false;follow.textContent="Follow";
-        }
-        feedback.textContent=following?"Following this creator.":"Creator unfollowed.";
-      }catch(error){feedback.textContent=safeError(error);}
-      finally{follow.disabled=false;}
+        assertCurrentAccount(viewer);
+        // Re-read before writing so another open card/device cannot cause a
+        // stale Follow label to silently perform the opposite action.
+        const actual=await readFollowState(client,pair);
+        assertCurrentAccount(viewer);
+        if(actual!==following){following=actual;feedback.textContent="Follow status updated.";return;}
+        const profile=await secured(SOCIAL_API,{action:"social_profile",userId:authorId});
+        assertCurrentAccount(viewer);
+        if(!profile.profile?.handle)throw new Error("Creator is unavailable.");
+        following=await writeFollowState(client,pair,actual);
+        assertCurrentAccount(viewer);
+        feedback.textContent=following==="accepted"?"Following.":following==="pending"?"Follow requested.":"Not following.";
+        // Following changes invalidate the selected viewer's cached timeline.
+        feedCache.delete("timeline");feedCache.delete("foryou");
+        if(state.selected==="foryou"||state.selected==="timeline")void loadFeed();
+      }catch(error){following=null;feedback.textContent=safeError(error);}
+      finally{if(!accountChanged)paintFollow();}
     });
     actions.append(follow);
     // Stream Feeds is PUBLIC social activity only. Look up the author's actual
@@ -891,7 +914,7 @@ function updateCardInPlace(card,activity){
 function renderFeed(rows){
   rows=rows.filter(row=>!deletedPostIds.has(row.id)&&!row.deleted_at);
   const out=$("#feedItems");
-  const emptyMessage=state.selected==="foryou"?"The For You feed is quiet. It needs real community activity to get started.":
+  const emptyMessage=state.selected==="foryou"?"No Beats yet.":
     state.selected==="timeline"?"Follow NBL creators to see their posts here.":
     state.selected==="notification"?"No notifications yet.":"You haven't posted anything yet.";
   if(rows.some(row=>!row.id)){
@@ -1001,9 +1024,9 @@ function openSavedBeat(id){
 async function loadFeed(){
   if(!state.client)return;
   const epoch=++feedEpoch;
+  state.unsubscribe?.();state.unsubscribe=null;
   if(state.selected==="friends"){await Promise.all([loadFriends(),loadMembers()]);return;}
   const selected=state.selected;
-  state.unsubscribe?.();state.unsubscribe=null;
   $("#feedTitle").textContent=LABELS[selected];
   // GAP 1: render the cached rows instantly when this feed was visited
   // before; the background refresh below replaces them with live data.
@@ -1038,12 +1061,24 @@ async function loadFeed(){
     let primaryRows=primaryReady?(feed.state?.getLatestValue()?.activities||response?.activities||[]):[];
     let ownRows=ownReady?(ownFeed.state?.getLatestValue()?.activities||ownResponse?.activities||[]):[];
     const stillViewing=()=>!accountChanged&&epoch===feedEpoch&&state.selected===selected&&state.clerk?.user?.id===actorId;
+    let tryingFallback=false,fallbackRows=[];
     const show=()=>{
       if(!stillViewing())return;
-      const rows=ownFeed?recentHomeBeats([primaryRows,ownRows],{limit:8}):primaryRows;
-      if(publicCacheable(rows))feedCache.set(selected,{rows,at:Date.now()});
+      const ranked=ownFeed?recentHomeBeats([primaryRows],{limit:8}):[];
+      const useFallback=Boolean(ownFeed&&primaryReady&&!ranked.length&&fallbackRows.length);
+      const rows=ownFeed?recentHomeBeats([ranked,ownRows,useFallback?fallbackRows:[]],{limit:8}):primaryRows;
+      if(!useFallback&&publicCacheable(rows))feedCache.set(selected,{rows,at:Date.now()});
       else feedCache.delete(selected);
       renderFeed(rows);
+      if(ownFeed&&primaryReady&&!ranked.length&&!tryingFallback){
+        tryingFallback=true;
+        void recentFollowingBeats({client:state.client,viewer:actorId,isCurrent:stillViewing,
+          canSeeAuthor:async userId=>Boolean((await secured(SOCIAL_API,{action:"social_profile",userId})).profile?.handle)
+        }).then(fallback=>{
+          if(!stillViewing()||!fallback.length)return;
+          fallbackRows=fallback;show();
+        }).catch(()=>{});
+      }
     };
     show();
     newBeatTracker.prime(primaryRows);
@@ -1227,7 +1262,7 @@ async function boot(){
     assertCurrentAccount(initialNBLUserId);
     $("#guest").hidden=true;$("#identity").hidden=false;$("#socialApp").hidden=false;
     selectTab();
-    if(location.pathname.startsWith("/pulse"))mountMemberInbox(payload=>secured(SOCIAL_API,payload),()=>accountChanged?null:state.clerk?.user?.id);
+    if(location.pathname.startsWith("/pulse"))mountMemberInbox(payload=>secured(SOCIAL_API,payload),()=>accountChanged?null:state.clerk?.user?.id, payload=>secured(VIDEO_API,payload));
     if(state.me?.role==="founder"&&location.pathname.startsWith("/pulse")){
       initMetaCommunity((path,payload)=>secured(META_COMMUNITY_API+path,payload));
       mountInstagramInbox((path,payload)=>secured(INSTAGRAM_API+path,payload));
