@@ -125,3 +125,21 @@ for(const shell of ["/pulse/","/pulse/home/"]){
   expect(sent.filter(action=>/(?:create|publish|add).*(?:post|beat)|^(?:post|publish)$/i.test(action))).toEqual([]);
  });
 }
+
+test("Pulse shows a sign-in review cue only when a share was received",async({page,baseURL})=>{
+ const host=new URL(baseURL).hostname;
+ test.skip(host!=="127.0.0.1"&&host!=="localhost","Fixture test runs against the local source checkout only.");
+ const cue="Sign in to review what you shared. Nothing posts automatically.";
+ await page.addInitScript(()=>{
+  window.Clerk={isSignedIn:false,session:null,load:async()=>{},addListener(){}};
+ });
+ await page.route("https://esm.sh/@stream-io/feeds-client@**",route=>route.fulfill({
+  contentType:"application/javascript",body:"export class FeedsClient {}"
+ }));
+ await page.goto("/pulse/");
+ await expect(page.locator("#guest > p")).toBeVisible();
+ await expect(page.locator("#guest > p")).not.toHaveText(cue);
+ await page.goto("/pulse/?"+new URLSearchParams({share_title:"Synthetic share, no post"}));
+ await expect(page.locator("#guest > p")).toHaveText(cue);
+ await expect(page.locator("#pulseComposerSheet")).toBeHidden();
+});

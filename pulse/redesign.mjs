@@ -430,6 +430,8 @@ async function initializeIncomingShare(){
  const {readSharedBeat}=await import("../messenger/social-video-connect.mjs?v=20261209-share-compat-v2");
  const sharedBeat=readSharedBeat(location.search);
 if(sharedBeat){
+ const guestShareNote=$("#guest > p");
+ if(guestShareNote)guestShareNote.textContent="Sign in to review what you shared. Nothing posts automatically.";
  const applySharedBeat=()=>{
   const app=$("#socialApp"), text=$("#postText"), link=$("#videoLink");
   if(!app||app.hidden||!text||!link)return false;
