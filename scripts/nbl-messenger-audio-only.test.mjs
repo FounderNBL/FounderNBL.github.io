@@ -9,7 +9,10 @@ test("the existing member-only call has an explicit no-camera join action",()=>{
   assert.match(page,/id="join" type="button">Join video call/);
   assert.match(script,/async function join\(\{audioOnly=false\}=\{\}\)/);
   assert.match(script,/join\(\{audioOnly:true\}\)/);
-  assert.match(script,/join\(\{audioOnly:false\}\)/);
+  assert.match(script,/const audioIntent=callParams\.get\("outgoing"\)==="1"&&callParams\.get\("mode"\)==="audio"/);
+  assert.match(script,/join\(\{audioOnly:audioIntent\}\)/);
+  const boot=script.split("async function boot(){")[1].split('$("#join").addEventListener')[0];
+  assert.doesNotMatch(boot,/\bjoin\s*\(/,"opening the call page must not begin media capture");
 });
 test("audio-only path does not request or publish camera access",()=>{
   const start=script.indexOf("let cameraReady=!audioOnly");
@@ -26,7 +29,8 @@ test("both join actions have lifecycle and permission controls",()=>{
   assert.match(script,/joinAudio"\)\.disabled=true/);
   assert.match(script,/joinAudio"\)\.hidden=true/);
   assert.match(script,/joinAudio"\)\.hidden=false/);
-  assert.match(script,/joinAudio"\)\.disabled=false/);
+  assert.match(script,/joinAudio"\)\.disabled=!signedIn/);
+  assert.match(script,/if\(joined\|\|joining\|\|finishing\|\|!owner/);
   assert.match(script,/const PRIVATE_CALL_TYPE="nbl_private"/);
   assert.match(script,/if\(access\.user\?\.id!==owner/);
   assert.match(script,/call\.bindAudioElement/);
