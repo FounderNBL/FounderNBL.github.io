@@ -9,7 +9,14 @@ export function parsePublicVideo(raw){
     if(!m)return null;
     source=m[1].replace(/&amp;/g,"&");
   }
-  if(source.length>350)return null;
+  if(source.length>350||/[\\\u0000-\u0020\u007f]/.test(source))return null;
+  // WHATWG URL normalizes path segments first. Check the original path so a
+  // malformed shared URL cannot turn into a different, embeddable post.
+  const original=source.match(/^https:\/\/[^/?#]+([^?#]*)/i);
+  if(!original || original[1].split("/").some(segment=>{
+    const dots=segment.replace(/%2e/ig,".");
+    return dots==="."||dots==="..";
+  }))return null;
   try{
     const u=new URL(source);
     if(u.protocol!=="https:"||u.username||u.password||u.port)return null;
