@@ -25,14 +25,19 @@ const savedFeedScroll = new Map();
 function show(el, on) { if (el) el.hidden = !on; }
 
 function switchView(view, opts = {}) {
-  if (FEED_VIEWS.has(currentView) && view !== currentView) savedFeedScroll.set(currentView, window.scrollY);
-  currentView = view;
-  // Restore the saved position after the panel is shown (rAF runs after
-  // this task's synchronous show/hide work).
-  if (FEED_VIEWS.has(view)) {
-    const y = savedFeedScroll.get(view);
-    if (typeof y === "number") requestAnimationFrame(() => { if (currentView === view) window.scrollTo(0, y); });
+  const pane = $("#socialApp .pulse-main");
+  if (FEED_VIEWS.has(currentView) && view !== currentView) {
+    savedFeedScroll.set(currentView, { pageY: window.scrollY, paneY: pane?.scrollTop ?? 0 });
   }
+  currentView = view;
+  // Desktop scrolls the center pane; compact touch layouts scroll the
+  // document. Restore both positions after showing the view.
+  const scroll = FEED_VIEWS.has(view) && savedFeedScroll.get(view);
+  if (scroll) requestAnimationFrame(() => {
+    if (currentView !== view) return;
+    if (pane) pane.scrollTop = scroll.paneY;
+    window.scrollTo(0, scroll.pageY);
+  });
   const app = $("#socialApp");
   $$("[data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view ? "page" : "false"));
   // The stories strip sits above the composer on every feed view, prototype
@@ -422,7 +427,7 @@ if(new URL(location.href).searchParams.get("view")==="live"){
  // Incoming Android web share: wait for existing signed-in composer, never publish.
 async function initializeIncomingShare(){
  if(!["share_title","share_text","share_url"].some(key=>new URLSearchParams(location.search).has(key)))return;
- const {readSharedBeat}=await import("./share-intake.mjs");
+ const {readSharedBeat}=await import("./share-intake.54b3607f.mjs");
  const sharedBeat=readSharedBeat(location.search);
 if(sharedBeat){
  const applySharedBeat=()=>{

@@ -4,15 +4,15 @@ import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 const source=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const approved=[
- ["nbl-community-affairs.webp","","https://nblworld.com/#community-affairs"],
- ["NBL_Books.png","e7397f38","books.html"],
- ["NBL_Clothing_Co.png","f06b568f","clothing.html"],
+ ["NBL_Community_Affairs_World_Card_1448x1086.png","2c2fe76b","https://nblworld.com/#community-affairs"],
+ ["NBL_Books_World_Card_1448x1086.png","4f7c416a","books.html"],
+ ["NBL_Clothing_Co_World_Card_1448x1086.png","2779a453","clothing.html"],
  ["NBL_Music_Productions%20(1).png","32e2b3ba","studio/"],
- ["NBL_Studios.png","c342a8ee","studios.html"],
+ ["NBL_Studios_World_Card_1448x1086.png","d1bce7a9","studios.html"],
  ["About_NBLWorld_Card.png","fcfba2cd","about.html"],
  ["assets/site/homepage/nbl-bank-world-card.png","21514905","customer-bank.html"],
  ["NBL_Kidz_Worldcard.png","c0964f97","kids-learn.html"],
- ["NBL_University.png","5fa210ae","https://nblschool.com/"]
+ ["NBL_University_World_Card_1448x1086.png","25b029c4","https://nblschool.com/"]
 ];
 test("exact uploaded assets survive and browser references are cache refreshed",()=>{
  for(const [name,tag,href] of approved){
@@ -21,7 +21,7 @@ test("exact uploaded assets survive and browser references are cache refreshed",
   assert.ok(source.includes('href="'+href+'"'),href+" was changed");
  }
 });
-test("all eight World Cards have equal 4:3 frames and uncropped artwork",()=>{
+test("all nine World Cards have equal 4:3 frames and uncropped artwork",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
  const cards=[...grid.matchAll(/<a class="world-card official-art reveal" href="([^"]+)" style="--nbl-world-card-art:url\('([^']+)'\)"><div class="media"><img src="([^"]+)"/g)];
  assert.equal(cards.length,9,"all nine active cards must use the same background-fill/foreground-art system");
@@ -46,7 +46,7 @@ test("Founder's nine homepage destinations preserve the approved order with Univ
  const actual=grid.split('<h3>').slice(1).map(part=>part.split('</h3>')[0]);
  assert.deepEqual(actual,names,"no extra homepage destinations or reordered cards");
  assert.ok(!grid.includes("The City"),"The City belongs inside Stories, not as a homepage card");
- assert.ok(grid.includes('src="NBL_University.png?v=5fa210ae"'),"University existing art must remain");
+ assert.ok(grid.includes('src="NBL_University_World_Card_1448x1086.png?v=25b029c4"'),"University must use the approved size; its destination and hold stay unchanged");
  assert.match(grid,/class="world-card official-art reveal" href="https:\/\/nblschool\.com\/"/,"University full artwork must not be cropped");
  assert.ok(source.includes("object-fit:contain;object-position:center;background:transparent"),"Official art must scale without cropping");
  assert.ok(source.includes("@media(max-width:520px){.world-card.official-art{width:100%;max-width:520px"),"Mobile cards need full-width frames");
@@ -98,7 +98,27 @@ test("Pulse fits the screen without cropping artwork or touching the six origina
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.card-body\{[\s\S]*?min-height:0;height:auto/);
 });
 
-test("Report actual image dimensions and Music aspect ratio",()=>{const sizes=[...approved,...["NBL_Books_New.png","NBL-Books-Patch.png","NBL-Clothing-Patch.png","NBL_Studios (1).png"].filter(name=>existsSync(new URL("../"+name,import.meta.url))).map(name=>[name])].map(([name])=>{const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));if(name==="nbl-community-affairs.webp"){assert.equal(b.subarray(0,4).toString(),"RIFF");assert.equal(b.subarray(8,16).toString(),"WEBPVP8X");assert.equal(b.readUInt32LE(4)+8,b.length);assert.equal(b.readUInt32LE(16),10);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),"f3aaffdba65b14ca4f50b5e295b3f52c791d2532","Preserve exact Founder-approved image bytes");const width=1+b.readUIntLE(24,3),height=1+b.readUIntLE(27,3);assert.equal(width,1536);assert.equal(height,1536);assert.match(source,/src="\/nbl-community-affairs\.webp"[^>]*width="1536" height="1536"/);return {name,width,height};}assert.equal(b.subarray(0,8).toString("hex"),"89504e470d0a1a0a");assert.equal(b.subarray(12,16).toString(),"IHDR");return {name,width:b.readUInt32BE(16),height:b.readUInt32BE(20)};});console.log("World card actual source dimensions:",JSON.stringify(sizes));const music=sizes.find(x=>x.name.includes("Music_Productions"));assert.ok(Math.abs(music.width/music.height-4/3)<0.02);});
+const replacementHashes = {
+  "NBL_Community_Affairs_World_Card_1448x1086.png": "2c2fe76be06975eeb92b3382faf0008324319624",
+  "NBL_Books_World_Card_1448x1086.png": "4f7c416a9e0d6926e5591430a5c46554d8c0ae47",
+  "NBL_Clothing_Co_World_Card_1448x1086.png": "2779a453bdb741351bcee21e7174ca5dd6a3d3e0",
+  "NBL_Studios_World_Card_1448x1086.png": "d1bce7a988237227d2d6b13b5af5b6ba18f6054f",
+  "NBL_University_World_Card_1448x1086.png": "25b029c480b93529a9ae881c2f78c90f27b8e537",
+};
+test("approved grid artwork is full 4:3; new files match Founder's exact uploads",()=>{
+ for (const [name,tag] of approved) {
+  const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));
+  assert.equal(b.subarray(0,8).toString("hex"),"89504e470d0a1a0a",name);
+  assert.equal(b.subarray(12,16).toString(),"IHDR",name);
+  const width=b.readUInt32BE(16),height=b.readUInt32BE(20);
+  assert.equal(width*3,height*4,name+" must exactly fit the 4:3 card");
+  if (!Object.hasOwn(replacementHashes,name)) continue;
+  assert.deepEqual([width,height],[1448,1086]);
+  const sha=createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");
+  assert.equal(sha,replacementHashes[name],name+" must match the Founder upload");
+  assert.equal(tag,sha.slice(0,8));
+ }
+});
 
 test("Kidz uses Founder uploaded learning artwork, preserving original in repository",()=>{
  assert.ok(existsSync(new URL("../NBL_Kidz_World_Card.png",import.meta.url)));

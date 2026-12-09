@@ -83,7 +83,7 @@ assert.match(html,/Live <small id="pulseLiveNavStatus">Checking…<\/small>/,"Na
 assert.match(html,/id="pulseLiveAdmin" hidden/,"Founder-only switch is hidden until server authorization");
 assert.match(html,/id="pulseLiveToggle"/,"Founder ON/OFF button is wired");
 assert.doesNotMatch(html,/Go Live · setup pending/,"Do not retain the fake setup placeholder");
-assert.match(html,/src="\/NBL_Studios\.png"/,"Real NBL Studios artwork in featured panel");
+assert.match(html,/src="\/NBL_Studios_World_Card_1448x1086\.png"/,"Real NBL Studios artwork in featured panel");
 assert.match(html,/class="pulse-feature-brand"/);
 assert.match(founderCss,/#socialApp \.pulse-grid/);
 assert.match(founderCss,/grid-template-columns:minmax\(219px,255px\) minmax\(0,1fr\) minmax\(235px,294px\)/);

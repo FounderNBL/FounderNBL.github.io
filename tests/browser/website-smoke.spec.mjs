@@ -28,23 +28,24 @@ test.describe("New Beansland web app browser smoke", () => {
   test("official Founder World Card artwork survives all deferred scripts", async ({ page }) => {
     await page.goto("/", {waitUntil:"load"});
     const cards=[
-      ["https://nblworld.com/#community-affairs","nbl-community-affairs.webp"],
-      ["clothing.html","NBL_Clothing_Co.png"],
-      ["books.html","NBL_Books.png"],
+      ["https://nblworld.com/#community-affairs","NBL_Community_Affairs_World_Card_1448x1086.png"],
+      ["clothing.html","NBL_Clothing_Co_World_Card_1448x1086.png"],
+      ["books.html","NBL_Books_World_Card_1448x1086.png"],
       ["studio/","NBL_Music_Productions%20(1).png"],
-      ["studios.html","NBL_Studios.png"],
+      ["studios.html","NBL_Studios_World_Card_1448x1086.png"],
       ["about.html","About_NBLWorld_Card.png"],
       ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
       ["kids-learn.html","NBL_Kidz_Worldcard.png"],
-      ["https://nblschool.com/","NBL_University.png"]
+      ["https://nblschool.com/","NBL_University_World_Card_1448x1086.png"]
     ];
     await expect(page.locator(".world-card.official-art")).toHaveCount(9);
     for(const [href,name] of cards) {
       const img=page.locator('.world-card.official-art[href="'+href+'"] .media img');
       await expect.poll(async()=>img.getAttribute("src")).toContain(name);
+      await img.scrollIntoViewIfNeeded();
       await expect(img).toHaveCSS("object-fit","contain");
       await expect(img).toHaveCSS("object-position","50% 50%");
-      await expect.poll(async()=>img.evaluate(node=>node.complete&&node.naturalWidth>0)).toBe(true);
+      await expect.poll(async()=>img.evaluate(node=>node.complete&&node.naturalWidth>0&&node.naturalWidth*3===node.naturalHeight*4)).toBe(true);
     }
     await expect(page.locator('.world-card[href="clothing.html"]')).toHaveCount(1);
     await expect(page.locator('.world-card.official-art').first()).toHaveCSS("aspect-ratio","4 / 3");

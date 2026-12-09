@@ -20,3 +20,27 @@ test("unsupported platforms remain text, never arbitrary embeds",()=>{
  assert.equal(readSharedBeat("?view=home"),null);
  assert.equal(readSharedBeat("?share_url=javascript:alert(1)").video,"");
 });
+test("incoming share never upgrades a normalized dot-segment path to an embed",()=>{
+ const bad="https://www.threads.com/share/%2e./@bad/post/Df75NmboHQ_";
+ const result=readSharedBeat(new URLSearchParams({share_url:bad,share_text:"check https://example.com/about"}));
+ assert.equal(result.video,"");
+ assert.ok(result.text.includes(bad)); // preserved as text, not a different post
+});
+test("ordinary valid native share text strips only the accepted embedded link",()=>{
+ const share_url="https://www.threads.com/share/FQ88FtqTF";
+ const got=readSharedBeat(new URLSearchParams({share_text:"Watch this "+share_url,share_url}));
+ assert.deepEqual(got,{video:share_url,text:"Watch this"});
+});
+
+test("both public Pulse shells pin the entry and resolve its fingerprinted share module",()=>{
+ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+ for(const path of ["pulse/index.html","pulse/home/index.html"]){
+  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261209-share-delivery"));
+ }
+ const entry=read("pulse/redesign.mjs");
+ assert.ok(entry.includes('import("./share-intake.54b3607f.mjs")'));
+ assert.ok(read("pulse/share-intake.54b3607f.mjs").includes('export function readSharedBeat'));
+ assert.ok(read("pulse/share-intake.mjs").includes('./share-intake.54b3607f.mjs'));
+ assert.ok(entry.includes('if(!app||app.hidden||!text||!link)return false;'));
+ assert.ok(entry.includes('$("#videoShareRights").checked=false;'));
+});

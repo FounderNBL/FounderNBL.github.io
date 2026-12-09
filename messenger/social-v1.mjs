@@ -9,7 +9,7 @@ import {ownPost,mediaCaption,displayedCaption,mutateOwnPost} from "./pulse-post-
 import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261122-live-ui-v3";
 import {mountInstagramInbox} from "../pulse/instagram-inbox.mjs?v=20261205-exact-blue-v1";
 import {mountMemberInbox,showPulseMemberInbox} from "../pulse/member-inbox.mjs?v=20261205-exact-blue-v1";
-import {mountUnifiedInbox} from "../pulse/unified-inbox.mjs?v=20261205-exact-blue-v1";
+import {mountUnifiedInbox} from "../pulse/unified-inbox.mjs?v=20261209-layout-details";
 
 const STREAM_BRIDGE="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-stream";
 const SOCIAL_API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-social";
