@@ -103,10 +103,15 @@ test("Inspector: actual member avatar decodes in Connect and My Pulse, broken ph
   await decoded(page.locator(".pulse-unified-thread img").first(), peer);
   await page.goto("/pulse/my-pulse/");
   await decoded(page.locator(".avatar-btn img"), own);
-  await page.locator(".avatar-btn").click();
+  const profileButton=page.locator(".rail-btn[data-nav=profile]:visible,.avatar-btn:visible");
+  await profileButton.click();
+  await expect(page.locator(".big-avatar")).toBeVisible();
   await decoded(page.locator(".big-avatar img"), own);
   broken=true;
   await page.reload();
   await expect(page.locator(".avatar-btn")).toHaveText("F");
   await expect(page.locator(".avatar-btn img")).toHaveCount(0);
+  await profileButton.click();
+  await expect(page.locator(".big-avatar")).toBeVisible();
+  await expect(page.locator(".big-avatar")).toHaveText("F");
 });
