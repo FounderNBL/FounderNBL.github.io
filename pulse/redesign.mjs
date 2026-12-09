@@ -427,9 +427,11 @@ if(new URL(location.href).searchParams.get("view")==="live"){
  // Incoming Android web share: wait for existing signed-in composer, never publish.
 async function initializeIncomingShare(){
  if(!["share_title","share_text","share_url"].some(key=>new URLSearchParams(location.search).has(key)))return;
- const {readSharedBeat}=await import("./share-intake.54b3607f.mjs");
+ const {readSharedBeat}=await import("../messenger/social-video-connect.mjs?v=20261209-share-compat-v2");
  const sharedBeat=readSharedBeat(location.search);
 if(sharedBeat){
+ const guestShareNote=$("#guest > p");
+ if(guestShareNote)guestShareNote.textContent="Sign in to review what you shared. Nothing posts automatically.";
  const applySharedBeat=()=>{
   const app=$("#socialApp"), text=$("#postText"), link=$("#videoLink");
   if(!app||app.hidden||!text||!link)return false;

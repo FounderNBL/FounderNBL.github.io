@@ -32,15 +32,15 @@ test("ordinary valid native share text strips only the accepted embedded link",(
  assert.deepEqual(got,{video:share_url,text:"Watch this"});
 });
 
-test("both public Pulse shells pin the entry and resolve its fingerprinted share module",()=>{
+test("Pulse share uses the existing video module with no new required asset",()=>{
  const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
  for(const path of ["pulse/index.html","pulse/home/index.html"]){
-  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261209-share-delivery"));
+  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261209-share-served-module"));
  }
  const entry=read("pulse/redesign.mjs");
- assert.ok(entry.includes('import("./share-intake.54b3607f.mjs")'));
- assert.ok(read("pulse/share-intake.54b3607f.mjs").includes('export function readSharedBeat'));
- assert.ok(read("pulse/share-intake.mjs").includes('./share-intake.54b3607f.mjs'));
+ assert.ok(entry.includes('import("../messenger/social-video-connect.mjs?v=20261209-share-compat-v2")'));
+ assert.ok(read("messenger/social-video-connect.mjs").includes('export function readSharedBeat'));
+ assert.ok(read("pulse/share-intake.mjs").includes('../messenger/social-video-connect.mjs'));
  assert.ok(entry.includes('if(!app||app.hidden||!text||!link)return false;'));
  assert.ok(entry.includes('$("#videoShareRights").checked=false;'));
 });
