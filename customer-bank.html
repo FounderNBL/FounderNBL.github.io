@@ -1,11 +1,84 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bank of New Beansland · Customer account</title><meta name="theme-color" content="#07131f"><link rel="stylesheet" href="/nbl-world-header.css"><script defer src="/nbl-product-plans.js"></script><script defer src="/nbl-world-header.js"></script><style>
-*{box-sizing:border-box}body{margin:0;background:#07131f;color:#f0ece5;font:16px/1.55 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:130px 18px 60px}h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.1;margin:0;color:#efc66f}h2{color:#efc66f;margin:0 0 8px}p{margin:8px 0 16px}.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:20px 0}.hero img{width:200px;max-width:100%;height:auto;border-radius:10px}.hero div{flex:1;min-width:min(260px,100%)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}.panel{padding:22px;border:1px solid #594b34;background:#102237;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start}.panel p{flex:1}.muted{color:#c0ccd4}.action{display:inline-block;background:#efc66f;color:#15202b;text-decoration:none;font-weight:700;border-radius:9px;padding:11px 15px}.action:focus-visible{outline:3px solid white;outline-offset:3px}.notice{border-top:1px solid #594b34;padding-top:18px;margin-top:24px}.note{color:#c0ccd4;font-size:.9rem}a{color:#efc66f}
-</style></head><body><main><div class="hero"><img src="/assets/site/homepage/nbl-bank-world-card.svg" alt="" width="400" height="300"><div><p class="muted">NEW BEANSLAND · RESIDENT SERVICES</p><h1>Bank of New Beansland</h1><p>Your membership, Beanies and usage, in one place. Sign in to see your own verified account records.</p><a class="action" href="/account.html">Open my account</a></div></div>
-<div class="grid"><section class="panel"><h2>My Bag</h2><p>See your purchased and reward Beanies. 100 Beanies equal one Rack. The established exchange for eligible future top-ups is 300 Beanies per $1 paid ($0.75 service-credit value). Paid Bag purchases and spending are not yet enabled.</p><a class="action" href="/account.html#nblBagCard">Open my Bag</a></section>
-<section class="panel"><h2>My Vault</h2><p>See your actual remaining Beans replies, Get More replies, Studios credits and included tool usage. Balances are read from your signed-in account.</p><a class="action" href="/vault.html#my-usage">View my usage</a></section>
-<section class="panel"><h2>Membership &amp; billing</h2><p>Review your existing membership, manage billing and access available purchase options. Checkout terms and verified account records control each purchase.</p><a class="action" href="/account.html#membershipCard">Manage membership</a></section>
-<section class="panel"><h2>Prices &amp; additional usage</h2><p>Review the published service catalog and current availability. Additional credits and allowances have separate terms; held products are not available for purchase.</p><a class="action" href="/pricing.html">View prices</a></section>
-<section class="panel" id="family"><h2>Family management</h2><p>Parent-managed child profiles, separate Beans Kids Mode reply allowances and private activity oversight are being prepared and are not yet enabled. The free learning and coloring room does not require a subscription.</p><a class="action" href="/kids-learn.html">Open free NBL Kids learning</a></section>
-<section class="panel"><h2>My statements</h2><p>Account transaction statements are being prepared. Until verified statements are available, use your existing membership billing records and receipts.</p><a class="action" href="/account.html#membershipCard">Review billing records</a></section></div>
-<p class="notice note">The Bank of New Beansland is an internal service account center, not a licensed deposit-taking bank. Beanies, Racks and service allowances are not cash, are not withdrawable and are not insured deposits. No company treasury records are shown here.</p></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#083D32">
+<meta name="robots" content="noindex,nofollow">
+<title>Bank of New Beansland</title>
+<link rel="stylesheet" href="/nbl-world-header.css">
+<link rel="stylesheet" href="/assets/bank/bank.css">
+<script defer src="/nbl-product-plans.js"></script>
+<script defer src="/nbl-world-header.js"></script>
+<script type="module" src="/assets/bank/bank-ui.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#bank-main">Skip to Bank</a>
+<main id="bank-main" class="bank">
+  <header class="bank-hero">
+    <div class="intro">
+      <p class="eyebrow"><span aria-hidden="true" class="seal">NBL</span> New Beansland · Resident services</p>
+      <h1>Bank of<br class="title-break"> New Beansland</h1>
+      <p class="hero-sub">Your Beanies, savings, and activity.</p>
+      <a id="bank-business" class="account-link" href="/bank.html" hidden>Business</a>
+      <a class="account-link" href="/account.html">My NBL account <span aria-hidden="true">↗</span></a>
+    </div>
+    <img class="hero-art" src="/assets/site/homepage/nbl-bank-world-card.png" width="1792" height="1344" alt="" fetchpriority="high">
+  </header>
+  <p id="bank-status" class="bank-status" role="status" aria-live="polite">Checking NBL sign-in…</p>
+  <section id="bank-data" hidden aria-labelledby="balance-heading">
+    <nav class="bank-nav" aria-label="Bank sections">
+      <a href="#balances">Overview</a>
+      <a href="#activity">Activity &amp; statements</a>
+      <a id="bank-nav-moves" href="#moves" hidden>Move Beanies</a>
+    </nav>
+    <section class="bank-section" id="balances" aria-labelledby="balance-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Account overview</p><h2 id="balance-heading">Beanies balances</h2></div>
+        <button id="bank-refresh" type="button" class="secondary">Refresh balances</button>
+      </div>
+      <dl class="balances">
+        <div class="primary-balance"><dt>Available</dt><dd><span id="available"></span><small>Beanies</small></dd></div>
+        <div><dt>Savings</dt><dd><span id="savings"></span><small>Beanies</small></dd></div>
+        <div><dt>Pending</dt><dd id="pending"></dd></div>
+        <div><dt>Purchased</dt><dd><span id="purchased"></span><small>Beanies</small></dd></div>
+        <div><dt>Rewards</dt><dd><span id="promotional"></span><small>Beanies</small></dd></div>
+      </dl>
+      <p id="receive-panel" class="receive" hidden><span>Receiving code</span> <code id="receiving"></code></p>
+    </section>
+    <div class="workspace">
+      <section id="activity" class="bank-section" aria-labelledby="activity-heading">
+        <div class="section-heading"><div><p class="eyebrow">Account records</p><h2 id="activity-heading">Activity &amp; statements</h2></div></div>
+        <form id="statement-form">
+          <label>From <input name="from" type="date"></label>
+          <label>Through <input name="to" type="date"></label>
+          <button class="secondary">Show statement</button>
+        </form>
+        <p id="activity-status" role="status"></p>
+        <ol id="bank-activity" class="activity"></ol>
+        <button id="bank-more" type="button" class="secondary" hidden>Load more</button>
+        <section id="bank-receipt" aria-live="polite" hidden></section>
+      </section>
+      <section id="moves" class="bank-section" aria-labelledby="moves-heading" hidden>
+        <div class="section-heading"><div><p class="eyebrow">Beanies only</p><h2 id="moves-heading">Move Beanies</h2></div></div>
+        <form id="move-form">
+          <label>Action <select name="kind"><option value="deposit">Move to savings</option><option value="withdraw">Move from savings</option><option id="transfer-option" value="transfer" disabled>Send with a receiving code</option></select></label>
+          <label id="recipient-field" hidden>Receiving code <input name="recipient" maxlength="36" autocomplete="off" disabled></label>
+          <label>Beanies <input name="units" type="number" min="1" max="1000000" step="1" inputmode="numeric" required></label>
+          <button>Review move</button>
+        </form>
+        <div id="confirm-panel" hidden><p id="confirm-summary"></p><button id="bank-confirm" type="button">Confirm move</button> <button id="bank-cancel" type="button" class="secondary">Cancel</button></div>
+        <p id="move-status" role="status"></p>
+      </section>
+    </div>
+    <section id="vault-view" class="bank-section vault" hidden aria-labelledby="vault-summary">
+      <div class="section-heading"><div><p class="eyebrow">Separate from Beanies</p><h2 id="vault-summary">My Vault usage</h2></div></div>
+      <p id="vault-balances"></p>
+    </section>
+  </section>
+  <p class="note-gallery-foot">1 Rack = 100 Beanies.</p>
+  <nav class="bank-links" aria-label="Account links"><a href="/account.html#nblBagCard">My Bag</a><a href="/vault.html#my-usage">My Vault</a><a href="/account.html#membershipCard">Membership &amp; billing</a><a href="/pricing.html">Pricing</a><a href="/kids-learn.html">NBL Kids learning</a></nav>
+  <p class="note">Beanies are NBL service credits, not cash or insured deposits. Savings does not earn interest.</p>
+</main>
+</body>
+</html>
