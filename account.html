@@ -567,11 +567,11 @@
     const bankNext=document.getElementById("nblBankNextStatement");
     const bankCompany=document.getElementById("nblBankCompany");
     const bankCompanyStatus=document.getElementById("nblBankCompanyStatus");
-    let bankOffset=0,bankEpoch=0,bankBusy=false;
+    let bankCursor=null,bankEpoch=0,bankBusy=false;
     const bankIdentity=()=>String(clerk.user?.id||clerk.session?.user?.id||"");
     const bankSession=()=>String(clerk.session?.id||"");
     const clearBank=()=>{
-      bankEpoch++;bankBusy=false;bankOffset=0;bankRows.replaceChildren();
+      bankEpoch++;bankBusy=false;bankCursor=null;bankRows.replaceChildren();
       bankStatus.textContent="";bankNext.hidden=true;
       bankCompany.hidden=true;bankCompanyStatus.textContent="";
     };
@@ -583,38 +583,41 @@
       bankLastSession=sid;
     });
     window.addEventListener("pagehide",clearBank);
-    const bankRead=async(view,offset=0)=>{
+    const bankRead=async(view,cursor=null)=>{
       const id=bankIdentity(),sid=bankSession(),epoch=bankEpoch;
       const t=await token();
       if(!t||!bankStillCurrent(id,sid,epoch))throw Error("Account changed.");
       const url=new URL("https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-bag");
       url.searchParams.set("view",view);
-      if(view==="statement")url.searchParams.set("offset",String(offset));
+      if(view==="bank_statement"&&cursor)url.searchParams.set("cursor",cursor);
       const response=await fetch(url,{method:"GET",cache:"no-store",headers:{Accept:"application/json",Authorization:"Bearer "+t}});
       const data=await response.json().catch(()=>({}));
       if(!bankStillCurrent(id,sid,epoch))throw Error("Account changed.");
-      if(!response.ok||data.ok!==true||data.scope!==(view==="statement"?"own":"company"))throw Error("Report is unavailable.");
+      if(!response.ok||data.ok!==true||(view==="company"&&data.scope!=="company"))throw Error("Report is unavailable.");
       return data;
     };
     const loadBankStatement=async(reset)=>{
       if(bankBusy)return;
       const epoch=bankEpoch;
       bankBusy=true;bankNext.hidden=true;
-      if(reset){bankOffset=0;bankRows.replaceChildren();}
+      if(reset){bankCursor=null;bankRows.replaceChildren();}
       bankStatus.textContent="Loading your statement…";
       try{
-        const data=await bankRead("statement",bankOffset);
+        const data=await bankRead("bank_statement",bankCursor);
         if(epoch!==bankEpoch)return;
-        if(!Array.isArray(data.entries)||data.unit!=="beanies")throw Error("Statement unavailable.");
-        for(const entry of data.entries){
+        if(!Array.isArray(data.transactions))throw Error("Statement unavailable.");
+        const next=data.nextCursor;
+        if(next!==null&&(typeof next!=="string"||!(/^[A-Za-z0-9_-]{1,100}$/).test(next)||next===bankCursor))throw Error("Statement unavailable.");
+        if(data.transactions.some(entry=>!entry||!Number.isSafeInteger(entry.units)||!Number.isSafeInteger(entry.balanceAfterUnits)))throw Error("Statement unavailable.");
+        for(const entry of data.transactions){
           const li=document.createElement("li");
-          li.textContent=[String(entry.createdAt||"").slice(0,10),String(entry.event||"").replaceAll("_"," "),String(entry.bucket||""),String(entry.changeUnits)+" Beanies","balance "+String(entry.balanceAfterUnits)].join(" · ");
+          li.textContent=[String(entry.createdAt||"").slice(0,10),String(entry.kind||"").replaceAll("_"," "),String(entry.bucket||""),String(entry.units)+" Beanies","balance "+String(entry.balanceAfterUnits)].join(" · ");
           bankRows.append(li);
         }
         bankStatus.textContent=bankRows.children.length?"Your recorded Beanies activity.":"No Beanies transactions recorded.";
-        bankOffset=Number.isSafeInteger(data.nextOffset)?data.nextOffset:0;
-        bankNext.hidden=!bankOffset;
-      }catch{if(epoch===bankEpoch)bankStatus.textContent="Your statement is not available yet.";}
+        bankCursor=next;
+        bankNext.hidden=!bankCursor;
+      }catch{if(epoch===bankEpoch){bankStatus.textContent="Your statement is not available yet.";bankNext.hidden=!bankCursor;}}
       finally{if(epoch===bankEpoch)bankBusy=false;}
     };
     const loadBankCompany=async()=>{
@@ -632,7 +635,7 @@
     document.getElementById("nblBankLoadStatement").addEventListener("click",()=>loadBankStatement(true));
     bankNext.addEventListener("click",()=>loadBankStatement(false));
     document.getElementById("nblBankRefreshCompany").addEventListener("click",loadBankCompany);
-    bankStatement.addEventListener("toggle",()=>{if(!bankStatement.open){bankEpoch++;bankBusy=false;bankOffset=0;bankRows.replaceChildren();bankNext.hidden=true;bankStatus.textContent="";}});
+    bankStatement.addEventListener("toggle",()=>{if(!bankStatement.open){bankEpoch++;bankBusy=false;bankCursor=null;bankRows.replaceChildren();bankNext.hidden=true;bankStatus.textContent="";}});
     const renderBag=async()=>{
       const status=document.getElementById("nblBagStatus");
       const balance=document.getElementById("nblBagBalance");
