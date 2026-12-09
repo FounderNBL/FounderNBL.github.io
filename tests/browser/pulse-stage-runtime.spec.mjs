@@ -82,7 +82,7 @@ test("member pages automatically load the feed, private overview and connection 
 test("Inspector: actual member avatar decodes in Connect and My Pulse, broken photo falls back", async ({page}) => {
   const own="https://fixture.stream-io-cdn.com/own.png";
   const peer="https://fixture.stream-io-cdn.com/peer.png";
-  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a5xkAAAAASUVORK5CYII=","base64");
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQzt0GAAHlAT+AOzIUAAAAAElFTkSuQmCC","base64");
   let broken=false;
   await page.addInitScript(() => {
     window.Clerk={isSignedIn:true,user:{id:"user_fixture"},session:{getToken:async()=>"fixture"},load:async()=>{},addListener(){}};
@@ -95,16 +95,16 @@ test("Inspector: actual member avatar decodes in Connect and My Pulse, broken ph
     const thread={id:"11111111-1111-4111-8111-111111111111",thread_type:"direct",peer:{userId:"user_peer",handle:"peer",avatarUrl:peer}};
     return route.fulfill({json:{ok:true,me:{role:"member",handle:"fixture",avatarUrl:own},threads:action==="list_threads"?[thread]:[],messages:[],connections:[]}});
   });
-  const decoded=async locator=>{
-    await expect(locator).toHaveAttribute("src",/fixture\.stream-io-cdn\.com/);
+  const decoded=async (locator, expectedUrl)=>{
+    await expect(locator).toHaveAttribute("src",expectedUrl);
     await expect.poll(()=>locator.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
   };
   await page.goto("/pulse/connect/");
-  await decoded(page.locator(".pulse-unified-thread img").first());
+  await decoded(page.locator(".pulse-unified-thread img").first(), peer);
   await page.goto("/pulse/my-pulse/");
-  await decoded(page.locator(".avatar-btn img"));
+  await decoded(page.locator(".avatar-btn img"), own);
   await page.locator(".avatar-btn").click();
-  await decoded(page.locator(".big-avatar img"));
+  await decoded(page.locator(".big-avatar img"), own);
   broken=true;
   await page.reload();
   await expect(page.locator(".avatar-btn")).toHaveText("F");
