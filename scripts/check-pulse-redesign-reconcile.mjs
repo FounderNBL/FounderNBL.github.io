@@ -20,3 +20,12 @@ assert.match(ui,/pulse-appearance/);
 assert.doesNotMatch(ui,/fetch\s*\(/);
 assert.match(css,/html\[data-theme="dark"\]/);
 console.log("Muse Pulse website reconciliation: source invariants PASS");
+
+// Actual desktop regression: old body tokens masked root blue, absolute navigation overlapped search, and the center track clipped content.
+assert.match(html,/pulse-redesign\.css\?v=20261206-shell-cascade-v1/);
+assert.match(css,/html body\.pulse-body\s*\{\s*--pulse-accent:#0866ff/);
+assert.match(css,/\.pulse-topbar \.pulse-tabs \{position:static;transform:none/);
+assert.match(css,/grid-template-columns:minmax\(0,1fr\); min-width:0; max-width:100%; width:100%;/);
+assert.match(css,/\.pulse-grid \{width:100%;min-width:0;block-size:auto/);
+assert.match(css,/\.pulse-grid > \.pulse-main > \* \{min-width:0;max-width:100%/);
+console.log("Pulse shell cascade source contract PASS");

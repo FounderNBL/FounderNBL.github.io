@@ -21,6 +21,7 @@
     if(/\/stories\.html$/.test(path)) return {label:"TV & Film",key:"stories"};
     if(/\/studio\/?(?:index\.html)?$/.test(path)) return {label:"NBL Music Productions",key:"studio"};
     if(/\/studios\.html$/.test(path)||/\/studio\/creator\.html$/.test(path)) return {label:"NBL Studios",key:"studios"};
+    if(/\/customer-bank\.html$/.test(path)) return {label:"Bank of New Beansland",key:"bank"};
     if(/\/(?:pricing|vault)\.html$/.test(path)) return {label:"NBL Vault & Pricing",key:"pricing"};
     if(/\/founder-office\.html$/.test(path)) return {label:"Founder’s Office",key:"office"};
     if(/\/about\.html$/.test(path)||/\/jamel-hawkins\.html$/.test(path)) return {label:"About NBL",key:"about"};
@@ -39,6 +40,7 @@
     ["stories","TV & Film","/stories.html",false],
     ["studio","NBL Music Productions","/studio/",false],
     ["studios","NBL Studios","/studios.html",false],
+    ["bank","NBL Bank","/customer-bank.html",false],
     ["pricing","Vault & Pricing","/vault.html#pricing",false],
     ["office","Founder’s Office","/founder-office.html",false],
     ["search","Search","#nbl-search",false]
@@ -571,7 +573,7 @@
           </section>
 
           <button class="nbl-chat-drawer-item" type="button" data-nbl-drawer-grey hidden>
-            <img src="/NBL_University.png" alt="" aria-hidden="true">
+            <img src="/NBL_University_World_Card_1448x1086.png" alt="" aria-hidden="true">
             <span><strong>Professor Grey™</strong><small>Virgo System™ faculty layer · NBL University entitlement required</small></span>
           </button>
 
@@ -581,7 +583,7 @@
           </button>
           <div class="nbl-chat-drawer-plans" data-nbl-drawer-plan-card hidden>
 <details class="nbl-drawer-category"><summary><strong>Beans &amp; add-ons</strong><small>Starter · Basic · Plus · Deluxe · replies</small></summary><div class="nbl-drawer-category-content">
-<article><strong>${NBL_PRODUCT_PLANS.beans.name} · ${NBL_PRODUCT_PLANS.beans.price}</strong><span>Beans only for seven days, followed by NBL Basic at $20/month unless cancelled or upgraded during days 1–6. Eligible upgrades credit $4.99.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans">Beans Starter</button></article>
+<article><strong>${NBL_PRODUCT_PLANS.beans.name} · ${NBL_PRODUCT_PLANS.beans.price}</strong><span>Beans only for seven days, followed by NBL Basic at $24.99/month unless cancelled or upgraded during days 1–6. Eligible upgrades credit $4.99.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans">Beans Starter</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.allInOne.name} · ${NBL_PRODUCT_PLANS.allInOne.price}</strong><span>Beans and eligible NBL services.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nbl_basic">NBL Basic</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.nblPlus.name} · ${NBL_PRODUCT_PLANS.nblPlus.price}</strong><span>Higher included NBL service allowances; University separate.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nbl_plus">NBL Plus</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.foundersDeluxe.name} · ${NBL_PRODUCT_PLANS.foundersDeluxe.price}</strong><span>Highest NBL membership tier.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="founders_deluxe">Founder's Deluxe</button></article>
@@ -627,7 +629,7 @@
       <div class="nbl-quick-selector" id="nbl-quick-selector" data-nbl-quick-selector role="group" aria-label="Retired conversation switcher" hidden inert style="display:none!important">
         <button type="button" data-nbl-quick="beans" aria-label="Chat with Beans"><img src="/Beans_Hi_Basic.png" alt="" aria-hidden="true"><strong>Beans</strong><small>AI assistant</small></button>
         <button type="button" data-nbl-quick="grey" aria-label="Talk to Professor Grey, LOCKE authorization required"><img src="/Professor_Grey.png" alt="" aria-hidden="true"><strong>Grey</strong><small>Teaching · LOCKE</small></button>
-        <a href="/university.html" data-nbl-quick="university" aria-label="NBL University entrance, enrollment and LOCKE approval required"><img src="/NBL_University.png" alt="" aria-hidden="true"><strong>University</strong><small>Locked · enrollment</small></a>
+        <a href="/university.html" data-nbl-quick="university" aria-label="NBL University entrance, enrollment and LOCKE approval required"><img src="/NBL_University_World_Card_1448x1086.png" alt="" aria-hidden="true"><strong>University</strong><small>Locked · enrollment</small></a>
       </div>
       <div class="nbl-chat-modes" role="tablist" aria-label="Beans mode" hidden style="display:none!important">
         <button id="nbl-chat-tab-beans" type="button" class="is-active" data-nbl-chat-mode="beans" role="tab" aria-controls="nbl-chat-panel-beans" aria-selected="true" tabindex="0">Beans</button>
@@ -907,10 +909,11 @@
   const speechMute=beansPanel.querySelector("[data-nbl-speech-mute]");
   const voiceSettings=beansPanel.querySelector("[data-nbl-voice-settings]");
   const voiceChoice=beansPanel.querySelector("[data-nbl-voice-choice]");
-  let activeSpeechText=null;
-  const speechReadLabels=()=>{for(const button of beansLog.querySelectorAll('[data-nbl-read-reply]')){const active=activeSpeechText!==null&&button.beansReplyText===activeSpeechText;button.textContent=active?'Stop talking':'Read';button.setAttribute('aria-label',active?'Stop talking':'Read Beans reply aloud');button.setAttribute('aria-pressed',String(active));}};
+  let activeSpeechText=null, speechNeedsPlay=false;
+  const speechReadLabels=()=>{for(const button of beansLog.querySelectorAll('[data-nbl-read-reply]')){const active=activeSpeechText!==null&&button.beansReplyText===activeSpeechText;button.textContent=active?(speechNeedsPlay?'Play audio':'Stop talking'):'Read';button.setAttribute('aria-label',active?(speechNeedsPlay?'Play Beans audio':'Stop talking'):'Read Beans reply aloud');button.setAttribute('aria-pressed',String(active));}};
   const stopBeansSpeech=({announce=false}={})=>{
     activeSpeechText=null;
+    speechNeedsPlay=false;
     speechReadLabels();
     beansSpeechGeneration++;
     beansSpeechController?.abort();beansSpeechController=null;
@@ -1154,7 +1157,7 @@
       read.setAttribute("aria-label","Read Beans reply aloud");
       read.dataset.nblReadReply="true";read.beansReplyText=String(content||"").trim();
       read.setAttribute("aria-pressed","false");
-      read.addEventListener("click",()=>{if(activeSpeechText===read.beansReplyText){stopBeansSpeech({announce:true});return;}void speakBeansReply(content);});
+      read.addEventListener("click",()=>{if(activeSpeechText===read.beansReplyText){if(speechNeedsPlay&&beansVoicePlayer){void playPreparedBeansAudio(beansVoicePlayer,beansSpeechGeneration);return;}stopBeansSpeech({announce:true});return;}void speakBeansReply(content);});
       actions.append(copy,read);
       wrap.append(actions);
     }
@@ -1688,6 +1691,25 @@
     }
   };
 
+  const playPreparedBeansAudio=async(player,generation)=>{
+    const current=()=>generation===beansSpeechGeneration&&player===beansVoicePlayer;
+    if(!current())return;
+    speechNeedsPlay=false;speechReadLabels();
+    let timer;
+    try{
+      await Promise.race([player.play(),new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(new Error("Audio playback timed out.")),12000);})]);
+      if(current())beansStatus.textContent="Beans is speaking.";
+    }catch(error){
+      if(!current())return;
+      if(error?.name==="NotAllowedError"){
+        speechNeedsPlay=true;speechReadLabels();
+        beansStatus.textContent="Beans audio is ready. Click Play audio on the reply to listen.";
+      }else{
+        stopBeansSpeech();beansStatus.textContent="Beans audio could not play. Reply stays in text.";
+      }
+    }finally{window.clearTimeout(timer);}
+  };
+
   const speakBeansReply=async(text,{automatic=false}={})=>{
     const value=String(text||"").trim();
     if(!value||(automatic&&(!beansVoiceMode||beansSpeechMuted||beansPanel.hidden)))return;
@@ -1698,7 +1720,7 @@
     const fail=message=>{if(!current())return;stopBeansSpeech();beansStatus.textContent=message;};
     activeSpeechText=value;
     speechReadLabels();
-    speechStop.hidden=false;
+    speechStop.hidden=Array.from(beansLog.querySelectorAll("[data-nbl-read-reply]")).some(button=>button.beansReplyText===value);
     if(beansVoiceChoice==="device"){
       try{
         if(!("speechSynthesis" in window))throw Error("Device voice unavailable.");
@@ -1710,18 +1732,18 @@
     }
     const controller=new AbortController();beansSpeechController=controller;
     beansStatus.textContent="Preparing Beans’ official voice…";
+    let timeout;
     try{
-      const payload=await callBeansUtility("/voice/speak",{text:value},controller.signal);
+      const payload=await Promise.race([callBeansUtility("/voice/speak",{text:value},controller.signal),new Promise((_,reject)=>{timeout=window.setTimeout(()=>{controller.abort();reject(new Error("Voice request timed out."));},75000);})]);
       if(!current())return;
       if(payload?.voiceProvider!=="ElevenLabs"||typeof payload.audio!=="string"||!payload.audio.startsWith("data:audio/"))throw Error("Official voice response could not be verified.");
       const player=new Audio(payload.audio);beansVoicePlayer=player;
       player.addEventListener("ended",finish,{once:true});
       player.addEventListener("error",()=>fail("Beans’ official voice could not play. Reply stays in text."),{once:true});
-      await player.play();
-      if(current())beansStatus.textContent="Beans is speaking.";
+      await playPreparedBeansAudio(player,generation);
     }catch(error){
       if(current())fail("Beans’ official voice is unavailable. Reply stays in text. "+(error?.message||""));
-    }
+    }finally{window.clearTimeout(timeout);}
   };
 
   const lastBeansReply=()=>[...beansHistory].reverse().find(item=>item.role==="assistant"&&String(item.content||"").trim())?.content||"";
@@ -2232,12 +2254,15 @@
       }catch{if(!/^find\b/i.test(text)){beansStatus.textContent="Navigation tool unavailable. Try the + menu or retry.";return;}}
       finally{setBeansBusy(false);}
     }
-    // Free chat requires a real Clerk account. Preserve unsent text on sign-in.
-    let preflightToken=await getNblBeansAuthToken();
+    // Free chat requires a real Clerk account. Lock submission before the first await.
+    setBeansBusy(true);
+    let preflightToken=null;
+    try{preflightToken=await getNblBeansAuthToken();}catch{}
     if(!preflightToken&&currentClerkUserId()){
       try{preflightToken=await nblClerk.session?.getToken({skipCache:true})}catch{}
       if(!preflightToken){
         beansStatus.textContent="Your NBL account is signed in, but its secure session is still connecting. Please retry.";
+        setBeansBusy(false);
         return;
       }
     }
@@ -2245,6 +2270,7 @@
       beansAuthNote.hidden=false;
       beansStatus.textContent="Create a free NBL account or sign in to chat with Beans. Your unsent message stays here.";
       beansSignInLink.focus();
+      setBeansBusy(false);
       return;
     }
     beansAuthNote.hidden=true;
@@ -2269,6 +2295,8 @@
     activeBeansChatController=controller;
     beansInput.value="";
     beansInput.style.height="";
+    const submittedAttachments=beansAttachments.slice();
+    const submittedTool=beansToolMode;
     const userMessageEl=appendBeansMessage("user",text);
     beansHistory.push({role:"user",content:text});
     beansStatus.textContent="Beans is thinking…";
@@ -2291,7 +2319,7 @@
       if(currentClerkUserId()!==requestedUserId) throw new Error("Your NBL account changed while Beans was preparing the reply. Please send again.");
       if(accountToken) headers.Authorization=`Bearer ${String(accountToken).trim()}`;
       const requestId=(globalThis.crypto?.randomUUID?.()||`web-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-      const requestBody={action:"chat",mode:"beans",clientChannel:"website",requestId,conversationId:beansConversationId,timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"),messages:beansHistory.slice(-12),toolMode:beansToolMode,intelligenceMode,attachments:beansAttachments.map(({name,mime,data})=>({name,mime,data}))};
+      const requestBody={action:"chat",mode:"beans",clientChannel:"website",requestId,conversationId:beansConversationId,timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"),messages:beansHistory.slice(-12),toolMode:beansToolMode,intelligenceMode,attachments:submittedAttachments.map(({name,mime,data})=>({name,mime,data}))};
       const endpoint=NBL_BEANS_WEB_API;
       const response=await fetch(endpoint,{
         method:"POST",
@@ -2337,10 +2365,27 @@
       if(accountGeneration!==beansAccountGeneration||conversationGeneration!==beansConversationGeneration||currentClerkUserId()!==requestedUserId||error?.name==="AbortError") return;
       const last=beansHistory.at(-1);
       if(last?.role==="user"&&last?.content===text) beansHistory.pop();
-      userMessageEl?.remove();
-      if(!beansInput.value.trim()) beansInput.value=text;
       const message=error?.message||"Beans could not answer just now.";
-      beansStatus.textContent=`${message} Your message is still here so you can try again.`;
+      // Rejected requests stay visible as failures, not as completed history or auto-filled drafts.
+      if(userMessageEl){
+        userMessageEl.dataset.nblFailedSend="true";
+        const note=document.createElement("p");note.textContent="Not sent successfully: "+message;
+        note.setAttribute("role","status");userMessageEl.append(note);
+        const retry=document.createElement("button");retry.type="button";retry.textContent="Edit / retry";
+        retry.addEventListener("click",()=>{
+          if(beansSubmit.disabled||beansInput.value.trim()||beansAttachments.length){
+            beansStatus.textContent="Finish or clear your current draft before retrying.";return;
+          }
+          beansInput.value=text;beansAttachments=submittedAttachments.slice();beansToolMode=submittedTool;
+          renderBeansToolState();resizeBeansComposer();userMessageEl.remove();beansInput.focus();
+          beansStatus.textContent="Draft restored. Send when ready.";
+        });
+        userMessageEl.append(retry);
+      }
+      if(beansAttachments.length===submittedAttachments.length&&beansAttachments.every((item,i)=>item===submittedAttachments[i])){
+        beansAttachments=[];renderBeansToolState();
+      }
+      beansStatus.textContent=message+" Use Edit / retry on the failed message when ready.";
     }finally{
       if(activeBeansChatController===controller) activeBeansChatController=null;
       setBeansBusy(false);
@@ -2654,7 +2699,7 @@
 
   const runBillingAction=async({plan=null,portal=false}={})=>{
     if(!portal&&["nbl_basic","nbl_plus","founders_deluxe"].includes(plan)){
-      const label={nbl_basic:"NBL Basic $20/month",nbl_plus:"NBL Plus $40/month",founders_deluxe:"Founder’s Deluxe $100/month"}[plan];
+      const label={nbl_basic:"NBL Basic $24.99/month",nbl_plus:"NBL Plus $40/month",founders_deluxe:"Founder’s Deluxe $100/month"}[plan];
       if(!window.confirm(`Continue with ${label}? Your $4.99 Starter payment counts toward your upgrade during Days 1–6.`))return;
     }
     // Restore each control to its original status; held University/Foundation
@@ -2925,7 +2970,7 @@
       }
       if(/\b(price|pricing|prices|cost|costs|plan|plans|membership|how much)\b/i.test(query)&&["results","not_found"].includes(payload?.status)){
         const catalogText=[
-          `${NBL_PRODUCT_PLANS.beans.name}: ${NBL_PRODUCT_PLANS.beans.price}, Beans only for seven days; then Basic at $20/month unless cancelled or upgraded during days 1–6; eligible upgrade credit $4.99.`,
+          `${NBL_PRODUCT_PLANS.beans.name}: ${NBL_PRODUCT_PLANS.beans.price}, Beans only for seven days; then Basic at $24.99/month unless cancelled or upgraded during days 1–6; eligible upgrade credit $4.99.`,
           `${NBL_PRODUCT_PLANS.allInOne.name}: ${NBL_PRODUCT_PLANS.allInOne.price}, eligible NBL services included.`,
           `${NBL_PRODUCT_PLANS.nblPlus.name}: ${NBL_PRODUCT_PLANS.nblPlus.price}.`,
           `${NBL_PRODUCT_PLANS.foundersDeluxe.name}: ${NBL_PRODUCT_PLANS.foundersDeluxe.price}.`,
@@ -3011,14 +3056,8 @@
   document.body.prepend(header);
   document.body.append(searchPanel);
   document.body.append(beansPanel);
-  // Portable Still is opt-in, camera-off by default; never surface it on held,
-  // child-only, account, payment or protected school routes.
-  if(!/^\/(?:university(?:[\/.-]|$)|nbl-kids(?:[\/.-]|$)|games(?:[\/.-]|$)|messenger(?:\/|$)|account(?:[\/.-]|$)|checkout(?:[\/.-]|$)|privacy\.html$|terms\.html$)/i.test(location.pathname)){
-    const stillLauncher=document.createElement("script");
-    stillLauncher.src="/studio/still-launcher.js?v=20261127-portable-camera-v1";
-    stillLauncher.defer=true;
-    document.body.appendChild(stillLauncher);
-  }
+  // Still is an NBL Studios camera/editor tool, not a global floating assistant.
+  // Open it through /still.html or the existing Pulse editing tools.
   // Independent presentation layer around the existing real Beans chat.
   // No screenshot-as-a-background, no generated wardrobe, no change to the AI runtime.
   const beansExperienceScript=document.createElement("script");

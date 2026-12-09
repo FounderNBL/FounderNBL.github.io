@@ -51,7 +51,7 @@ test("Pulse Founder inbox is on the Pulse page with a separate NBL Messenger lin
  assert.match(api,/instagram_dm=1&instagram_connect=/);
  assert.doesNotMatch(panel,/messaging permission is not approved for this connected account\/app/);
  assert.match(ui,/href="\/messenger\/"/);
- assert.match(ui,/social-v1\.mjs\?v=20261123-ai-draft-clear-v1/);
+ assert.match(ui,/social-v1\.mjs\?v=20261206-feed-001/);
  assert.match(social,/import \{mountInstagramInbox\} from "\.\.\/pulse\/instagram-inbox\.mjs/);
  assert.match(social,/if\(state\.me\?\.role==="founder"&&location\.pathname\.startsWith\("\/pulse"\)\)/);
  assert.match(social,/mountInstagramInbox\(\(path,payload\)=>secured\(INSTAGRAM_API\+path,payload\)\)/);
@@ -137,3 +137,20 @@ test("Provider error codes remain visible",async()=>{
  assert.match(panel,/data.is_owner!==false/);
  assert.match(social,/error.metaTrace=/);
  });
+
+test("Instagram token-check is founder-only and probes the DM grant path",()=>{
+ const start=api.indexOf('pathname.endsWith("/token-check")');
+ const end=api.indexOf('if(req.method==="GET")return response(req,{',start);
+ assert.ok(start>0&&end>start);
+ const tokenCheck=api.slice(start,end);
+ assert.match(tokenCheck,/const actor=await founderUser\(req\)/);
+ assert.match(tokenCheck,/if\(!actor\)return response\(req,\{ok:false,reason:"founder_access_required"\},403\)/);
+ assert.match(tokenCheck,/const grant=await founderInboxToken\(actor\)/);
+ assert.match(tokenCheck,/const permissions=await inspectMessagingGrant\(grant\.token\)/);
+ assert.match(tokenCheck,/const ig=await officialInstagramInboxAccount\(grant\.token\)/);
+ assert.match(tokenCheck,/graphInboxRead\(inboxId\+"\/conversations",params,ig\)/);
+ assert.match(tokenCheck,/inboxRead:"verified"/);
+ assert.match(tokenCheck,/legacy_token_probe:legacy/);
+ assert.doesNotMatch(tokenCheck,/publishing_status:"not_verified"/);
+ assert.doesNotMatch(tokenCheck,/\.\.\.check,publishing_status/);
+});

@@ -128,6 +128,12 @@ async function usePhoto(target){
     }else if(target==="profile"){
       fileToInput($("#profileAvatarFile"),file);
       message("Edited profile photo is staged. Press Save picture in your NBL profile to publish it.");
+      const profile=$(".pulse-avatar-settings");
+      if(profile)profile.open=true;
+      const status=$("#profileAvatarStatus");
+      if(status)status.textContent="Edited photo ready. Select Save picture when you are happy with it. No AI credits used.";
+      modal.close();
+      $("#saveProfileAvatar")?.focus();
     }else{download(file);message("Saved your edited picture to this device.");}
   }catch(error){message(error?.message||"Could not export photo.");}
   finally{button.disabled=false;}

@@ -104,7 +104,9 @@ async function setup(page,user,api){
  });
 }
 async function open(page){
- await page.goto("/pulse/",{waitUntil:"domcontentloaded"});
+ await page.goto("/pulse/?runtime=1",{waitUntil:"domcontentloaded"});
+ await expect(page).toHaveURL(/\/pulse\/\?runtime=1$/);
+ await expect(page.locator("#socialApp")).toHaveCount(1);
  // The Feed's own Clerk gate is stubbed; Live still verifies Clerk itself.
  await page.evaluate(()=>{document.querySelector("#socialApp").hidden=false;});
  // Pulse now has a dedicated Live view; tests must open it before checking host/viewer controls.
@@ -187,12 +189,14 @@ test("cancel screen picker does not go LIVE, and retry uses the same Go Live but
 test("Pulse Live starts independently with no Facebook Live control or relay request",async({page})=>{
  const api=syntheticBackend();
  await setup(page,"host",api);await open(page);
- await expect(page.locator("#pulseLiveFacebook")).toHaveCount(0);
+ await expect(page.locator("#pulseLiveDestinationOption")).toBeHidden();
  await expect(page.locator("#pulseLiveStart")).toBeVisible();
  await page.locator("#pulseLiveStart").click();
  await expect(page.locator("#pulseLiveStatus")).toContainText("Backstage");
  expect(api.s.actions.find(x=>x.action==="start")?.body?.facebook_enabled).toBe(false);
  expect(api.s.facebook_enabled).toBe(false);
+ expect(api.s.actions.find(x=>x.action==="start")?.body?.google_enabled).toBe(false);
+ expect(api.s.actions.find(x=>x.action==="start")?.body?.record_requested).toBe(false);
 });
 test("mobile normal Live camera path is unchanged and needs no screen picker",async({page})=>{
  await page.setViewportSize({width:390,height:740});
@@ -206,4 +210,24 @@ test("mobile normal Live camera path is unchanged and needs no screen picker",as
  await expect(page.locator("#pulseLiveStatus")).toContainText("You are LIVE");
  expect(await page.evaluate(()=>window.__pulseCameraEnabled===true&&window.__pulseMicrophoneEnabled===true)).toBe(true);
  expect(await page.evaluate(()=>window.__pulseScreenRequests||0)).toBe(0);
+});
+
+test("Pulse Home opens its integrated Live controls without starting a broadcast",async({page})=>{
+ const api=syntheticBackend();
+ await setup(page,"host",api);
+ await page.unroute("**/messenger/social-v1.mjs**");
+ await page.route("https://esm.sh/@stream-io/feeds-client@**",r=>r.fulfill({
+   contentType:"application/javascript",
+   body:"export class FeedsClient {async connectUser(){} feed(){return {getOrCreate:async()=>({activities:[]})}}}"
+ }));
+ await page.route(/\/functions\/v1\/nbl-(social|stream)$/,r=>r.fulfill(response({
+   ok:true, me:{role:"member",handle:"host"}, user:{id:"host"}, key:"fixture",
+   token:"fixture", users:[], threads:[], connections:[]
+ })));
+ await page.goto("/pulse/",{waitUntil:"domcontentloaded"});
+ await expect(page).toHaveURL(/\/pulse\/home\/$/);
+ await page.locator('button[data-view="live"]:visible').first().click();
+ await expect(page.locator("#pulseLiveView")).toBeVisible();
+ await expect(page.locator("#pulseLiveStart")).toBeVisible();
+ expect(api.s.actions.filter(x=>["start","go-live","join-viewer","end"].includes(x.action))).toHaveLength(0);
 });

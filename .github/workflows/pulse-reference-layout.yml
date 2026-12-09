@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - pulse/index.html
+      - pulse/manifest.webmanifest
+      - pulse/share-intake.mjs
+      - pulse/redesign.mjs
+      - scripts/check-pulse-incoming-share.test.mjs
       - pulse/pulse-reference-ui.css
       - pulse/pulse-live-design.css
       - pulse/pulse-founder-ui.css
@@ -14,6 +18,9 @@ on:
       - pulse/studios-live.mjs
       - pulse/pulse-studios.css
       - scripts/check-pulse-studios.test.mjs
+      - studio/google.html
+      - studio/voicebeats.mjs
+      - scripts/check-studio-voicebeats.test.mjs
       - pulse/pulse-live-design.mjs
       - scripts/check-pulse-reference-layout.mjs
       - .github/workflows/pulse-reference-layout.yml
@@ -28,8 +35,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '20'
+      - run: node --test scripts/check-pulse-incoming-share.test.mjs
+      - run: node --check pulse/redesign.mjs
       - run: node scripts/check-pulse-reference-layout.mjs
-      - run: node --test scripts/check-pulse-studios.test.mjs
+      - run: node --test scripts/check-pulse-studios.test.mjs scripts/check-studio-voicebeats.test.mjs
+      - run: node --check studio/voicebeats.mjs
       - run: node --check pulse/pulse-studios.mjs
       - run: node --check pulse/studios-media.mjs
       - run: node --check pulse/studios-live.mjs

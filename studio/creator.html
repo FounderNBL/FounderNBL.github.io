@@ -15,20 +15,20 @@
 <body>
   <main class="studio-creator">
     <header class="hero">
-      <a class="back" href="/studios.html">← NBL Studios</a>
+      <a class="back" href="/studios.html">← NBL Studios</a> · <a href="/studio/my-creations.html">My Creations &amp; credits</a>
       <p class="eyebrow">NEW BEANSLAND · NBL STUDIOS</p>
       <h1>Make something of your own.</h1>
-      <p class="intro">Create original video and short movie clips. Choose a production model and describe your scene.</p>
+      <p class="intro"></p>
       <p id="residentReleaseNote" class="release-note" role="status" hidden>Creator preview. NBL Studios is a paid credit-based creation service. New credit purchases remain disabled until account, billing and production verification is complete. <a href="/pricing.html">See approved NBL prices</a>.</p>
     </header>
-    <p class="release-note"><a href="/studio/google.html?kind=video">Google Veo · Text or upload image to video</a> — Founder verification. Existing production models remain below.</p>
+    <p class="release-note"><a href="/studio/google.html?kind=video">NBL Studios · Google video quality options</a> — Text or image to video. Check model availability; existing production models remain below.</p>
     <div class="columns">
       <section class="panel" aria-labelledby="create-heading">
         <div class="section-top">
           <h2 id="create-heading">Your production desk</h2>
           <span id="catalogStatus" class="muted" aria-live="polite">Loading the model catalog…</span>
         </div>
-        <p class="hint">Video production models only. Images may be used as starting references for eligible videos, not as standalone Studio products.</p>
+        <p class="hint">Video only. Some models accept reference images.</p>
         <form id="createForm">
           <label for="model">Video production model</label>
           <select id="model" required disabled><option value="">Loading models…</option></select>
@@ -37,7 +37,7 @@
           <textarea id="prompt" required maxlength="32000" rows="5" placeholder="A quiet city street at golden hour, cinematic wide shot…"></textarea>
           <label for="imageUrl">Starting image URL <span class="optional">(optional unless required by model)</span></label>
           <input type="url" id="imageUrl" inputmode="url" placeholder="https://…">
-          <p class="hint">Use an HTTPS image you own or have permission to use. Some video models require a starting image.</p>
+          <p class="hint">Use an HTTPS image you own or have permission to use.</p>
           <div class="action-line">
             <p id="residentQuote" class="quoted-cost" hidden>Cost: <strong id="quotedCost">—</strong> NBL Studios Credits</p>
             <button id="createButton" class="primary" type="submit" disabled>Create</button>
@@ -58,14 +58,14 @@
           <p class="package">500 Studio Credits <strong data-nbl-plan-value="studiosCredits.price">$8.99 one-time</strong></p>
           <p class="hint">Studio Credits are separate from Beans chat replies. Credits do not expire while your account remains active.</p>
           <button id="buyCredits" type="button">Get 500 credits</button>
-          <p class="hint">Checkout is temporarily held for safety verification. The button will report the current checkout status and won't charge you on this page.</p></div>
+          <p class="hint">Checkout on hold. No charge.</p></div>
         </section>
         <section class="panel" aria-labelledby="resultTitle">
           <h2 id="resultTitle">Your latest creation</h2>
           <p id="jobStatus" class="hint">No generation submitted this session.</p>
           <div id="output" class="output" aria-live="polite"></div>
           <button type="button" id="refreshJob" hidden>Check status</button>
-          <p class="hint">Generated media may have limited storage availability. Save your completed work promptly.</p>
+          <p class="hint">Download completed media before it expires.</p>
         </section>
       </aside>
     </div>

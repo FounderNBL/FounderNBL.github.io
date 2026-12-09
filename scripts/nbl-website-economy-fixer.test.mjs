@@ -185,3 +185,16 @@ test("Later independently verified failures lower a remembered recipe's score",(
  assert.equal(after[0].failureCount,3);
  assert.equal(after[0].executionAuthorized,false);
 });
+
+// Native recipes must not be blocked by an optional external model credential.
+test("production Fixer lets local repair proceed without model key; unknown repairs stop before external calls",()=>{
+ const workflow=readFileSync(new URL("../.github/workflows/nbl-live-production-watch.yml",import.meta.url),"utf8");
+ const controls=workflow.slice(workflow.indexOf("      - name: Verify real NBL site API connection"),workflow.indexOf("      - name: Get only approved website source"));
+ assert.match(controls,/Optional AI key missing/);
+ assert.doesNotMatch(controls,/exit 1|::error::/);
+ const source=readFileSync(new URL("./nbl-website-economy-fixer.mjs",import.meta.url),"utf8");
+ const gate=source.indexOf('throw Error("local_repair_unavailable_optional_ai_key_absent")');
+ assert.ok(gate>source.indexOf('if(comparison.selectedCaseId==="nbl-local-recipe")'));
+ assert.ok(gate<source.indexOf("study=await research(incident"));
+ assert.ok(gate<source.indexOf("const ai=await ask(incident"));
+});

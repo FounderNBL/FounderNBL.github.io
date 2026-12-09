@@ -1,5 +1,5 @@
 // Public app shell only. NEVER cache identity, messages, or Supabase responses.
-const CACHE = "nbl-messenger-shell-20261109-live-ringing";
+const CACHE = "nbl-messenger-shell-20261129-gmail-delete-single-scroll";
 const SHELL = ["/messenger/","/messenger/app.css","/messenger/messenger-skin.css","/messenger/app.js","/messenger/icon.svg","/messenger/manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
@@ -26,13 +26,14 @@ self.addEventListener("push", event => {
     const validId=typeof data.callId==="string"
       &&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(data.callId);
     const isCall=data.type==="video_call"&&validId;
-    const title=isCall?"Incoming NBL video call":
+    const isPulseLive=data.type==="pulse_live"&&validId;
+    const title=isCall?"Incoming NBL video call":isPulseLive?"NBL Pulse is LIVE":
       typeof data.title==="string"?data.title.slice(0,100):"Pulse Connect";
-    const body=isCall?"Tap to answer the private video call.":
+    const body=isCall?"Tap to answer the private video call.":isPulseLive?"Tap to watch the live broadcast.":
       typeof data.body==="string"?data.body.slice(0,140):"You have a new message.";
     // Destinations are assembled locally, never read from untrusted push URLs.
-    const url=isCall?"/messenger/call.html?call="+encodeURIComponent(data.callId):"/messenger/";
-    const tag=isCall?"nbl-video-"+data.callId:
+    const url=isCall?"/messenger/call.html?call="+encodeURIComponent(data.callId):isPulseLive?"/pulse/?view=live":"/messenger/";
+    const tag=isCall?"nbl-video-"+data.callId:isPulseLive?"nbl-pulse-live-"+data.callId:
       typeof data.tag==="string"&&/^nbl-messenger-[a-f0-9-]{36}$/.test(data.tag)
         ?data.tag:"nbl-messenger";
     const options={
@@ -50,10 +51,10 @@ self.addEventListener("notificationclick",event=>{
   event.waitUntil((async()=>{
     const saved=String(event.notification.data?.url||"");
     // Both the path and call ID must be safe even when another script sent push.
-    const target=/^\/messenger\/call\.html\?call=[0-9a-f-]{36}$/i.test(saved)
+    const target=saved==="/pulse/?view=live"?saved:/^\/messenger\/call\.html\?call=[0-9a-f-]{36}$/i.test(saved)
       ?saved:"/messenger/";
     const safeUrl=new URL(target,self.location.origin);
-    if(event.action==="decline"&&target!=="/messenger/")safeUrl.searchParams.set("decline","1");
+    if(event.action==="decline"&&target.startsWith("/messenger/call.html?"))safeUrl.searchParams.set("decline","1");
     const url=safeUrl.href;
     const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
     // A call notification MUST open its own call link, not an unrelated chat tab.

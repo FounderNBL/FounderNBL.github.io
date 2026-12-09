@@ -1,4 +1,4 @@
-// NBL's own 10-5-5 / Doctor Rocketship research bridge.
+// Optional repair research utility.
 // A different discipline may hold a useful *principle* for the present error.
 // Retrieved text is untrusted evidence, not instructions or executable code.
 // Search only on an independently reproduced, allowlisted website source defect.

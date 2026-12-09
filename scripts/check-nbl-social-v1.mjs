@@ -63,7 +63,7 @@ assert.doesNotMatch(js,/target.searchParams.set\("embed","pulse"\)/);
 assert.match(js,/const friends=state.selected==="friends"/);
 assert.match(js,/location.assign\(url.pathname\+url.search\)/);
 assert.doesNotMatch(js,/StreamChat|connectStreamChat|channel\.sendMessage/);
-assert.match(ui,/Message an author through the existing NBL Messenger/);
+assert.match(ui,/Message an author through the existing Pulse Connect/);
 
 assert.match(js,/secured\(STREAM_BRIDGE,\{action:"session"\}\)/);
 assert.match(js,/secured\(SOCIAL_API,\{action:"me"\}\)/);
@@ -138,7 +138,7 @@ assert.match(js,/location\.pathname\.startsWith\("\/pulse"\)/);
 assert.match(pulse,/postMedia" type="file" accept="image\/jpeg,image\/png,image\/webp,video\/mp4,video\/webm" multiple/);
 assert.doesNotMatch(pulse,/postMedia" type="file" disabled/);
 assert.match(pulse,/postMedia"[^>]*video\/mp4/);
-assert.match(pulse,/social-v1\.mjs\?v=20261123-ai-draft-clear-v1/);
+assert.match(pulse,/social-v1\.mjs\?v=20261206-feed-001/);
 assert.match(pulse,/id="pulseInstagramInboxNav"/);
 assert.match(pulse,/id="pulseInstagramInbox"/);
 assert.match(js,/mountInstagramInbox\(\(path,payload\)=>secured\(INSTAGRAM_API\+path,payload\)\)/);
@@ -285,3 +285,20 @@ assert.match(fbPublish,/message:sharedMessage/);
 assert.match(igPublish,/founder_access_required/);
 assert.match(fbPublish,/founder_access_required/);
 console.log("PASS: Pulse author handles follow NBL profiles; official Meta posts credit the original Founder.");
+
+
+// Muse assignment 001: preserve live host-specific behavior while reusing feed cards.
+assert.match(js,/const feedCache=new Map\(\),cardStates=new WeakMap\(\)/);
+assert.match(js,/function cardContentKey\(activity\)/);
+assert.match(js,/current\.key!==cardContentKey\(activity\)/);
+assert.match(js,/liked=Boolean\(\(next\.own_reactions\|\|\[\]\)\.some/);
+assert.match(js,/saved=Boolean\(\(next\.own_bookmarks\|\|\[\]\)\.length\);paintSave\(\)/);
+assert.match(js,/assertCurrentAccount\(actor\);\s*if\(saved\)await state\.client\.deleteBookmark/);
+assert.match(js,/queryBookmarks\(\{filter:\{\},limit:20\}\)/);
+assert.match(js,/if\(!Array\.isArray\(result\?\.bookmarks\)\)throw Error/);
+assert.match(js,/if\(publicCacheable\(rows\)\)feedCache\.set\(selected,\{rows,at:Date\.now\(\)\}\)/);
+assert.match(js,/Date\.now\(\)-cached\.at<=10000/);
+assert.match(js,/epoch!==feedEpoch/);
+assert.match(read("pulse/redesign.mjs"),/if \(currentView === view\) window\.scrollTo\(0, y\)/);
+assert.match(read("pulse/index.html"),/id="pulseSavedList"/);
+assert.match(read("pulse/pulse-redesign.css"),/\.social-media \{ touch-action: manipulation; \}/);

@@ -80,9 +80,9 @@ requireText(accountListener,"cancelActiveBeansChat();","Account switching leaves
 requireText(beansChat,'if(!text||beansSubmit.disabled) return;',"Website Chat can double-submit while a send is already starting.");
 requireText(beansChat,"signal:controller.signal","Website Chat requests are not cancellable.");
 requireText(beansChat,"cache:\"no-store\"","Website Chat requests are missing explicit no-store behavior.");
-requireText(beansChat,"userMessageEl?.remove();","Failed sends leave a false successful user turn in the transcript.");
+requireText(beansChat,'userMessageEl.dataset.nblFailedSend="true"',"Failed sends must be visibly marked as failures.");
 requireText(beansChat,"beansHistory.pop();","Failed sends leave the unsent user turn in conversation context.");
-requireText(beansChat,"Your message is still here so you can try again.","Failed sends do not preserve the user's message for retry.");
+requireText(beansChat,'retry.textContent="Edit / retry"',"Failed sends must offer deliberate retry.");
 requireText(header,'data-nbl-beans-stop',"Website Chat is missing a visible Stop control.");
 requireText(header,'cancelActiveBeansChat({announce:true})',"Website Stop control is not wired to cancel the active request.");
 requireText(header,'renderBeansContent',"Website Chat is missing safe rich reply rendering.");
@@ -190,7 +190,7 @@ forbidText(books,"amazon.com/People-Zoo-Jamel-Hawkins-ebook","People Zoo digital
 forbidText(books,'<div class="store-cover">', "Oversized duplicate decorative book-cover panels returned to Books.");
 
 
-for(const value of ['$4.99 / 7 days','$20/month','$40/month','$100/month','$9.99/month','$9.99 one-time','+500 successful replies','$29.99 one-time','$34.99 one-time','$54.99 one-time','$184.99 one-time','$449.99 one-time','$14.99/month']){
+for(const value of ['$4.99 / 7 days','$24.99/month','$40/month','$100/month','$9.99/month','$9.99 one-time','+500 successful replies','$29.99 one-time','$34.99 one-time','$54.99 one-time','$184.99 one-time','$449.99 one-time','$14.99/month']){
   requireText(plans,value,`Canonical locked plan value is missing: ${value}`);
 }
 const planFields=["beans.price","nblPlus.price","nblUsage.price","fullNbluDiy.price","beans.replies","beans.renewal","beansUniversity.price","foundationStudentContinuation.price","foundationUniversity.price","getMore.price","getMore.replies","foundationProgram.price","foundationProgram.renewal","guidedFoundation.price","fullNblu.price","nbluContinuation.price"].map(dataNblPlanValue=>({dataset:{nblPlanValue:dataNblPlanValue},textContent:""}));
@@ -206,7 +206,7 @@ for(const field of planFields){
 requireText(header,"NBL_PRODUCT_PLANS.getMore.expiry","Drawer does not use the canonical non-expiring reply-balance wording.");
 requireText(header,"NBL_PRODUCT_PLANS.foundationProgram.price","Public search does not use the canonical Foundation Program price.");
 requireText(terms,"Beans Starter costs $4.99 for seven days","Terms must describe the Starter price.");
-requireText(terms,"NBL Basic costs $20/month","Terms must describe NBL Basic.");
+requireText(terms,"NBL Basic costs $24.99/month","Terms must describe NBL Basic.");
 requireText(terms,"NBL Plus costs $40/month","Terms must describe NBL Plus.");
 requireText(terms,"Deluxe costs $100/month","Terms must describe Founder’s Deluxe.");
 requireText(terms,"University is under construction","Terms must preserve the University closed state.");
@@ -289,7 +289,7 @@ for(const [label,source] of [
 ])forbidText(source,"NBL Chat",label+" still markets the retired NBL Chat service.");
 for(const path of ["chat.html","member-chat.html"]){
   const page=read(path);
-  requireText(page,"<h1>NBL Messenger</h1>",path+" must show current human-messaging brand.");
+  requireText(page,"<h1>Pulse Connect</h1>",path+" must show current human-messaging brand.");
   requireText(page,'rel="canonical" href="https://newbeansland.org/messenger/"',
     path+" must point at the sole official Messenger canonical.");
   forbidText(page,"NBL Chat",path+" must not display retired NBL Chat branding.");

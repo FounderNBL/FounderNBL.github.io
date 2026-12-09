@@ -47,3 +47,19 @@ footer{padding-top:24px;text-align:center;font-size:.85rem}
 @media(min-width:720px){#settings{margin-top:24px}#settings>label{max-width:600px}}
 @media(max-width:480px){main{padding:12px 10px 42px}.hero{padding:24px 16px}section,form,.history,aside.help{margin:12px 0}button{width:100%;margin:9px 0 0}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* Customer presentation: keep connection and upload status focused. */
+#status{margin:16px 0;padding:10px 14px;background:#1c1429;border-left:3px solid #ad81d2}
+#settings .readiness{background:#21162e;border:1px solid #654779;margin-top:22px}
+#settings .readiness p{color:#e4d3ed}
+#modeNotice{font-size:.88rem;color:#dbb7f2;margin:4px 0 12px}
+#identity{font-weight:650;margin:0 0 6px}
+#accountOptions{border-top:1px solid #473352;margin-top:18px;padding-top:12px}
+#accountOptions>summary{cursor:pointer;display:inline-block;color:#debae9;font-size:.9rem}
+#accountOptions button{font-weight:600}
+#post>h2,#currentUpload>h2{margin-top:0}
+#post .final-step{padding:8px 0;border:0;background:transparent}
+#post .final-step p{font-size:.85rem}
+#settings button:disabled{cursor:wait}
+.current{border-color:#665070}
+@media(max-width:480px){#accountOptions>summary{min-height:44px;display:flex;align-items:center}}

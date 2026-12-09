@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#170b25">
+<title>Post to social | NBL Pulse</title>
+<link rel="icon" href="/NBL%20Pulse_Icon.png">
+<link rel="stylesheet" href="/pulse/tiktok.css?v=20261129-clean">
+<style>
+.hero{background:linear-gradient(130deg,#402259,#171122)}
+.social-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.social-picker button{width:100%;margin:0;min-width:0;background:#55306e}
+.social-picker button:disabled{opacity:.48}
+#shareFile{width:100%} #sharePreview{max-height:360px;width:auto;max-width:100%;margin-top:10px}
+#photoPreview{max-width:100%;max-height:360px;border-radius:12px;margin:14px 0}
+#shareStatus,#fbStatus,#igStatus,#tkStatus,#xStatus{white-space:pre-line;overflow-wrap:anywhere}
+.social-network{margin:14px 0;padding:15px;border-radius:12px;background:#1c1729;border:1px solid #574568}
+.social-network h3{margin:0 0 6px;font-size:1.05rem}
+.social-network button{margin-top:6px}
+.account-status{color:#dcc5ef}
+#shareStatus{padding:12px;background:#1c1729;border-left:3px solid #8f68d1;border-radius:8px}
+#shareActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#shareActions button{margin:0;width:100%}
+.note{color:#d5c3e7;font-size:.88rem}
+@media(max-width:650px){#shareActions,.social-picker{grid-template-columns:1fr}#shareActions button{margin:3px 0}}
+</style>
+<script type="module" src="/pulse/publish.mjs?v=20261130-x-text-v1"></script>
+</head><body><main>
+<header class="hero"><a class="back" href="/pulse/">← Pulse</a><p class="eyebrow">NBL PULSE</p>
+<h1>Post to your accounts</h1><p>Write a caption, add a photo or video, then choose where to post.</p>
+</header>
+<p id="shareStatus" role="status" aria-live="polite">Checking your NBL account…</p>
+<section id="shareComposer">
+<label for="shareCaption">Your words</label>
+<textarea id="shareCaption" rows="4" maxlength="1500" placeholder="Write your post…"></textarea>
+<label for="shareFile">Picture or video (optional)</label>
+<input id="shareFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
+<p id="shareFileStatus" class="note" role="status">Facebook/X: text · Instagram: photo/video · TikTok: video. X media unavailable.</p>
+<img id="photoPreview" alt="Selected photo preview" hidden>
+<video id="sharePreview" controls playsinline hidden></video>
+<label><input id="shareConsent" type="checkbox"> I own or have permission to post this content.</label>
+<div class="social-network">
+<h3>Facebook</h3><p id="fbStatus" class="account-status" role="status">Checking connection…</p>
+<button id="shareFacebook" type="button" disabled>Post to Facebook</button>
+<button id="connectMeta" type="button" disabled>Connect your Meta account</button>
+<p class="note">Connect your Facebook Page and linked professional Instagram account.</p>
+</div>
+<div class="social-network">
+<h3>Instagram</h3><p id="igStatus" class="account-status" role="status">Checking connection…</p>
+<button id="shareInstagram" type="button" disabled>Prepare Instagram post</button>
+</div>
+<div class="social-network">
+<h3>TikTok</h3><p id="tkStatus" class="account-status" role="status">Checking connection…</p>
+<button id="shareTikTok" type="button" disabled>Post to TikTok</button>
+<button id="shareTikTokCheck" type="button" hidden>Check TikTok post</button>
+<a href="/pulse/tiktok-callback.html">Manage TikTok connection</a>
+</div>
+<div class="social-network">
+<h3>X (Twitter)</h3><p id="xStatus" class="account-status" role="status">Checking connection…</p>
+<button id="shareX" type="button" disabled>Post text to X</button>
+<button id="connectX" type="button" disabled>Connect X account</button>
+<button id="disconnectX" type="button" hidden>Disconnect X</button>
+<p class="note">Text only. X API charges apply. No automatic posting.</p>
+</div>
+</section>
+<footer><a href="/pulse/">Pulse</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></footer>
+</main></body></html>

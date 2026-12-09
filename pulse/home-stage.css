@@ -1,0 +1,36 @@
+/* The stage has its own shell. Constrain runtime story art inside its scrolling rail. */
+#pulseStories .pulse-highlights {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  overflow-x: auto;
+  padding: 8px;
+}
+#pulseStoryFeedVideos:not([hidden]) { display: contents; }
+#pulseStories .pulse-highlight {
+  flex: 0 0 76px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--text);
+}
+#pulseStories .pulse-highlight-circle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+}
+#pulseStories .pulse-highlight-circle img { width: 100%; height: 100%; object-fit: cover; }
+#pulseStories .pulse-story-video-play { position: absolute; }
+#feedPanel, #pulseComposerSheet, #pulseComposerSheet .social-compose {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+#feedPanel h2, #feedPanel .social-empty, #feedPanel .social-feedback { color: var(--text); }

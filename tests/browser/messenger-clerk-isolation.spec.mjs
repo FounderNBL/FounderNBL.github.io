@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 
 // Synthetic Clerk identities, no actual customer credentials or private data.
-const identityFixture = String.raw`
+const identityFixture = (initialUser = null) => String.raw`
 (() => {
   const listeners=[];
-  let current=null;
+  let current=${JSON.stringify(initialUser)};
   const session={getToken:async()=>"fake-fixture-token"};
   window.Clerk={
     load:async()=>{},
@@ -20,8 +21,9 @@ const identityFixture = String.raw`
   };
 })();
 `;
-test.beforeEach(async({page})=>{
-  await page.addInitScript({content:identityFixture});
+test.beforeEach(async({page}, testInfo)=>{
+  const initialUser = testInfo.annotations.some(item => item.type === "signed-in-member") ? "user_A" : null;
+  await page.addInitScript({content:identityFixture(initialUser)});
   await page.route("**/social-realtime.js*",route=>route.fulfill({
     status:200,contentType:"application/javascript",
     body:"window.NBLSocialRealtime={watchInbox(){return ()=>{}},watchThread(){return ()=>{}}};"
@@ -136,9 +138,39 @@ test("Pulse DM deep links stay on Pulse, while the full Messenger app remains op
  await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
 });
 
-test("Pulse has a separate Messenger link without an embedded call or chat frame",async({page})=>{
+test("Pulse has a separate Messenger link without an embedded call or chat frame",{annotation:{type:"signed-in-member"}},async({page})=>{
+  await page.route("https://esm.sh/@stream-io/feeds-client@**", route => route.fulfill({
+    contentType:"application/javascript",
+    body:"export class FeedsClient { async connectUser(){} feed(){return {getOrCreate:async()=>({activities:[]})}} }"
+  }));
+  await page.route("**/functions/v1/**", route => route.fulfill({json:{
+    ok:true, me:{role:"member",handle:"fixture"}, user:{id:"user_A"}, key:"fixture",
+    token:"fixture", users:[], threads:[], messages:[], connections:[]
+  }}));
   await page.goto("/pulse/");
-  await expect(page.locator("a[href='/messenger/']")).not.toHaveCount(0);
+  await expect(page).toHaveURL(/\/pulse\/home\/$/);
   await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
   await expect(page.locator("[data-feed='messages']")).toHaveCount(0);
+  await page.getByRole("button",{name:"Your profile and menu"}).click();
+  const link=page.locator("#pulseMenuView").getByRole("link",{name:"Pulse Connect calls",exact:true});
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href","/messenger/");
+  await link.click();
+  await expect(page).toHaveURL(/\/messenger\/$/);
+  await expect(page.locator("iframe#pulseMessengerFrame")).toHaveCount(0);
+});
+
+test("Playwright repair equipment rejects missing, altered and duplicated knowledge entries",()=>{
+  const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair.mjs","self-test"],{encoding:"utf8",timeout:10000});
+  expect(output).toContain("16 offline assertions passed");
+});
+
+
+test("Repair equipment reproduces real baseline failure and repairs only an isolated checkout",({},testInfo)=>{
+  test.skip(testInfo.project.name!=="chromium","The independent proof already exercises both browser projects");
+  test.skip(!process.env.NBL_MASTER_CODE_BOOK_PATH,"The optional repair proof requires the authorized local Book");
+  testInfo.setTimeout(180000);
+  const output=execFileSync(process.execPath,["scripts/nbl-playwright-repair-proof.mjs"],{encoding:"utf8",timeout:165000});
+  console.log("NBL_REPAIR_PROOF "+output.trim());
+  expect(JSON.parse(output.trim()).originalUnchanged).toBe(true);
 });

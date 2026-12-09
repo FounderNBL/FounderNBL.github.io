@@ -11,21 +11,34 @@ function readableTime(value){
  const when=new Date(String(value||""));
  return Number.isNaN(when.getTime())?"":when.toLocaleString();
 }
+// Avatar initial from the real handle only: no photos are invented.
+function initial(label){return (String(label||"").replace(/^@/,"").trim().charAt(0)||"?").toUpperCase();}
+// Day divider label for a message timestamp: Today, Yesterday, or the date.
+function dayLabel(value){
+ const time=Date.parse(String(value||""));
+ if(!Number.isFinite(time))return "";
+ const day=new Date(time),now=new Date();
+ const start=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+ const diff=Math.round((start(now)-start(day))/86400000);
+ if(diff===0)return "Today";
+ if(diff===1)return "Yesterday";
+ return day.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+}
 export function errorText(error){
  const name=String(error?.message||"").slice(0,120);
  const messages={
   instagram_dm_permission_or_token_required:"Meta denied this request. If Standard Access is active, test with an accepted app-role account; do not reconnect a working inbox unless the token has expired.",
   instagram_dm_permission_missing:"Meta authorization completed, but the Login for Business configuration did not grant instagram_manage_messages. Add that permission to the existing Meta login configuration, then reconnect Instagram DMs in Pulse.",
   instagram_dm_page_access_required:"The saved Instagram grant must include access to the linked New Beansland Facebook Page. Check pages_manage_metadata, pages_show_list, and pages_messaging in the existing Meta login configuration, and approve the Page once.",
-  instagram_dm_connection_required:"Connect Instagram DMs to @nbl_world, then refresh the inbox. You can test with Meta app roles before App Review.",
-  instagram_dm_oauth_expired:"The Instagram DM connection has expired. Press Connect Instagram DMs to authorize it again.",
-  instagram_dm_connection_unavailable:"The saved Instagram authorization could not be read. Press Connect Instagram DMs again.",
+  instagram_dm_connection_required:"Connect Instagram to @nbl_world, then refresh the inbox.",
+  instagram_dm_oauth_expired:"The Instagram DM connection has expired. Press Connect Instagram to authorize it again.",
+  instagram_dm_connection_unavailable:"The saved Instagram authorization could not be read. Press Connect Instagram again.",
   instagram_meta_secrets_not_configured:"Meta Instagram authorization is not configured for this app. Check the existing Meta app ID, login configuration and encryption secret.",
   official_instagram_not_accessible:"Pulse cannot verify the official @nbl_world Instagram account. Check the existing Meta business connection.",
   instagram_token_secret_missing:"The official Instagram API token is not configured.",
-  instagram_dm_reply_window_closed:"Meta rejected the reply as outside its 24-hour window. This can happen even when Pulse sees a recent inbound. Do not repeat the send without checking the diagnostics.",
+  instagram_dm_reply_window_closed:"Meta rejected the reply as outside its 24-hour window. This can happen even when Pulse sees a recent inbound.",
   conversation_not_owned:"This conversation does not belong to the connected Instagram account.",
-  instagram_dm_meta_unavailable:"Instagram messaging is temporarily unavailable. Try Refresh.",
+  instagram_dm_meta_unavailable:"Instagram messaging is temporarily unavailable.",
   instagram_dm_routing_not_owner:"Meta reports that another app owns this conversation. Check Conversation Routing in Meta Business Suite.",
   instagram_dm_routing_owned:"Meta Conversation Routing assigns this thread to another app. Check the conversation owner in Meta Business Suite.",
   instagram_dm_rate_limited:"Instagram asked us to slow down. Try again later.",
@@ -57,9 +70,18 @@ export function mountInstagramInbox(invoke){
  const close=panel.querySelector("#pulseIgClose");
  const check=panel.querySelector("#pulseIgCheck");
  const checkStatus=panel.querySelector("#pulseIgCheckStatus");
+ const back=panel.querySelector("#pulseIgBack");
+ const chatAvatar=panel.querySelector("#pulseIgChatAvatar");
+ const windowBar=panel.querySelector("#pulseIgWindowBar");
+ const hint=panel.querySelector("#pulseIgComposerHint");
+ const detailProfile=panel.querySelector("#pulseIgDetailProfile");
+ const detailAvatar=panel.querySelector("#pulseIgDetailAvatar");
+ const detailName=panel.querySelector("#pulseIgDetailName");
+ const detailHandle=panel.querySelector("#pulseIgDetailHandle");
+ const detailProfileLink=panel.querySelector("#pulseIgDetailProfileLink");
  let selected=null,loading=false,pending=false,lastReadAt=0,readGeneration=0,canReply=false;
  const connected=new URL(location.href).searchParams.get("instagram_connect");
- const say=s=>{status.textContent=s;};
+ const say=s=>{status.textContent=s;if(hint)hint.textContent="";};
  const call=(path,payload)=>invoke("/inbox/"+path,payload);
  if(connected){
    say(connected==="instagram_authorization_received"?
@@ -71,7 +93,7 @@ export function mountInstagramInbox(invoke){
  check?.addEventListener("click",async()=>{
   if(loading||pending||check.disabled)return;
   check.disabled=true;
-  checkStatus.textContent="Checking actual Meta permission, Page and inbox access. No messages sent.";
+  checkStatus.textContent="Checking access…";
   try{
    const result=await call("check",{action:"check"});
    if(result.ready===true&&result.pageAccess==="verified"&&result.inboxRead==="verified"){
@@ -96,6 +118,7 @@ export function mountInstagramInbox(invoke){
  });
  function show(){
   panel.hidden=false;
+  panel.classList.remove("pulse-show-thread");
   // Keep focus inside Pulse instead of navigating to another application.
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   void loadList(false);
@@ -105,9 +128,11 @@ export function mountInstagramInbox(invoke){
   panel.scrollIntoView({behavior:"smooth",block:"start"});
   await loadList(false);
   await openThread(id);
+  panel.classList.add("pulse-show-thread");
  };
  nav.addEventListener("click",show);
- close.addEventListener("click",()=>{panel.hidden=true;nav.focus();});
+ close.addEventListener("click",()=>{panel.hidden=true;panel.classList.remove("pulse-show-thread");nav.focus();});
+ back?.addEventListener("click",()=>{panel.classList.remove("pulse-show-thread");conversations.scrollIntoView({behavior:"smooth",block:"start"});});
  refresh.addEventListener("click",()=>{void loadList(false);});
  function updateReply(allowed){
   canReply=allowed;
@@ -119,24 +144,69 @@ export function mountInstagramInbox(invoke){
  function renderMessages(data){
   selected=data.conversation_id;
   const participant=data.participant||{};
-  title.textContent="@"+(participant.username||"Instagram user")+" · @nbl_world";
+  const username=participant.username||"Instagram user";
+  title.textContent="@"+username+" · @nbl_world";
+  if(chatAvatar)chatAvatar.textContent=initial(username);
+  if(detailProfile){
+   detailProfile.hidden=false;
+   if(detailAvatar)detailAvatar.textContent=initial(username);
+   if(detailName)detailName.textContent="@"+username;
+   if(detailHandle)detailHandle.textContent="Instagram · @nbl_world";
+   if(detailProfileLink&&/^[A-Za-z0-9._]{1,80}$/.test(username))detailProfileLink.href="https://www.instagram.com/"+username+"/";
+  }
   thread.replaceChildren();
   const messages=Array.isArray(data.messages)?data.messages:[];
   if(!messages.length)thread.append(el("p","social-meta","No messages available in this thread."));
+  let lastDay="";
   for(const m of messages){
-   const line=el("article","pulse-ig-message"+(m.sender_id===participant.id?"":" pulse-ig-outgoing"));
-   const who=el("strong",null,m.sender_id===participant.id?"@"+(participant.username||"Instagram user"):"@nbl_world");
+   const incoming=m.sender_id===participant.id;
+   const day=dayLabel(m.created_at);
+   if(day&&day!==lastDay){thread.append(el("div","pulse-day-divider",day));lastDay=day;}
+   const line=el("article","pulse-ig-message"+(incoming?"":" pulse-ig-outgoing"));
+   const body=el("div","pulse-ig-message-body");
+   const who=el("strong",null,incoming?"@"+username:"@nbl_world");
    const stamp=el("small","social-meta",readableTime(m.created_at));
-   const text=el("p",null,m.text||"[Attachment or unsupported message type]");
-   line.append(who,stamp,text);thread.append(line);
+   body.append(who,stamp);
+   if(m.text)body.append(el("p",null,m.text));
+   else{
+    // Non-text messages render as an attachment card instead of the bare
+    // placeholder line. No type is claimed: the payload carries no title.
+    const card=el("div","pulse-connect-attachment");
+    card.append(el("b",null,"Attachment or unsupported message type"),el("span",null,"Open Instagram to view it."));
+    body.append(card);
+   }
+   // Incoming bubbles carry the participant's real-handle initial.
+   if(incoming){
+    const avatar=el("span","pulse-net-avatar pulse-ig-message-avatar",initial(username));
+    avatar.dataset.provider="instagram";avatar.setAttribute("aria-hidden","true");
+    line.append(avatar,body);
+   }else line.append(body);
+   thread.append(line);
   }
   const flag=v=>v===true?"yes":v===false?"no":"unknown";
   const kind=["text","sticker","share","attachment","unknown","none"].includes(data.last_inbound_kind)?data.last_inbound_kind:"unknown";
   thread.append(el("p","social-meta","Diagnostics · App owns thread: "+flag(data.is_owner)+" · Last inbound: "+kind+" · Recipient identity matches: "+flag(data.recipient_identity_matches)+" · Token identity matches: "+flag(data.token_identity_matches)));
+  // Mark the open conversation in the list so it tints in the network color.
+  for(const item of conversations.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===selected));
   updateReply(data.reply_window_open===true&&data.is_owner!==false);
-  say(data.is_owner===false?"Meta reports another app owns this thread.":data.reply_window_open===true?
-   "Conversation loaded from Instagram. Replies go directly to that person.":
-   "Messages loaded. A new message from the person is required before Pulse can reply.");
+  // Attachment-only inbounds do not reliably open Meta's 24-hour window
+  // (decisive test 2026-11-29: two attachment inbounds, reply refused
+  // 10/2534022). Say so plainly when the window is closed on a non-text
+  // last inbound; the gate itself stays timestamp-only in the backend.
+  const rawKind=String(data.last_inbound_kind||"unknown");
+  const kindLabel=rawKind==="sticker"?"a sticker":rawKind==="share"?"a shared post":rawKind.indexOf("attachment:")===0?"an attachment":"a message with no readable text";
+  const windowNote=data.is_owner===false?"Meta reports another app owns this thread.":data.reply_window_open===true?
+   "Reply available":
+   rawKind!=="text"?
+   "Reply unavailable: "+kindLabel+". Ask for a text message.":
+   "Reply window closed.";
+  say("");
+  // The same window state drives the bar above the thread.
+  if(windowBar){
+   windowBar.hidden=false;
+   windowBar.className="pulse-connect-window-bar"+(data.reply_window_open===true&&data.is_owner!==false?" ok":" closed");
+   windowBar.textContent=windowNote;
+  }
   lastReadAt=Date.now();
  }
  async function openThread(id,quiet=false){
@@ -162,16 +232,22 @@ export function mountInstagramInbox(invoke){
    for(const item of entries){
     if(!/^[A-Za-z0-9_=-]{6,512}$/.test(String(item.id||"")))continue;
     const name=item.people?.[0]?.username||"Instagram conversation";
-    const button=el("button","btn small pulse-ig-conversation","@"+name);
+    const button=el("button","btn small pulse-ig-conversation");
     button.type="button";button.setAttribute("aria-label","Read Instagram messages from @"+name);
+    button.dataset.threadId=String(item.id);
+    const avatar=el("span","pulse-net-avatar",initial(name));
+    avatar.dataset.provider="instagram";
+    avatar.setAttribute("aria-hidden","true");
+    const text=el("span","pulse-ig-conversation-text","@"+name);
     const time=el("small","social-meta",readableTime(item.updated_at));
-    button.append(time);
-    button.addEventListener("click",()=>void openThread(String(item.id)));
+    text.append(time);
+    button.append(avatar,text);
+    button.addEventListener("click",()=>{panel.classList.add("pulse-show-thread");void openThread(String(item.id));});
     conversations.append(button);
    }
    if(result.has_more)conversations.append(el("p","social-meta","Showing the 25 most recent conversations."));
    if(selected)await openThread(selected,true);
-   if(!selected)say(entries.length?"Instagram inbox connected. Choose a conversation to read and reply.":"Meta returned no accessible conversations.");
+   if(!selected)say(entries.length?"":"No conversations yet.");
   }catch(error){say(errorText(error));}
   finally{loading=false;}
  }
@@ -196,6 +272,8 @@ export function mountInstagramInbox(invoke){
   }catch(error){const detail=errorText(error);replyStatus.textContent=detail;say(detail);}
   finally{pending=false;updateReply(canReply);}
  });
+ // Enter sends; Shift+Enter keeps a newline in the multi-line composer.
+ field.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
  // Poll only while the Founder has this inbox open and the tab is visible.
  // Never persist message content to storage, telemetry or NBL Messenger.
  const poll=window.setInterval(()=>{

@@ -10,14 +10,14 @@ const businessClient=read("pulse/business-assets.mjs"),businessCss=read("pulse/p
 assert.doesNotMatch(html+css, /the[\s-]*city|thecity|cityworld|phone.mockup/i, "Pulse must not include forbidden promotional content");
 assert.match(html,/href="\/pulse\/" class="pulse-site-current" aria-current="page"/);
 assert.match(html,/id="pulseUnifiedInboxNav"[^>]*class="pulse-message-tab"/);
-assert.match(html,/href="\/messenger\/">Open the full Pulse Connect app/);
+assert.match(html,/href="\/messenger\/">Calls<\/a>/);
 assert.match(html,/pulse\/pulse-reference-ui\.css\?v=20261109-no-city/);
 assert.match(html,/class="pulse-rail"/);
 assert.match(html,/id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels"/);
 assert.match(html,/class="pulse-create-shortcut" href="#composeTitle"/);
 assert.match(html,/<section id="socialApp" hidden/);
 assert.match(html,/social-v1\.mjs/);
-assert.match(html,/pulse-story-highlights\.mjs\?v=20261121-existing-video/);
+assert.match(html,/pulse-story-highlights\.mjs\?v=20261205-exact-blue-v1/);
 assert.match(html,/pulse-story-highlights\.css\?v=20261121-existing-video/);
 assert.match(html,/id="pulseStoryFeedVideos"/);
 for (const id of ["manageBusinessAssets","metaBusinessPanel","metaBusinessConnect","metaBusinessBusinesses","metaBusinessPages","metaBusinessInstagramAccounts"])
@@ -83,7 +83,7 @@ assert.match(html,/Live <small id="pulseLiveNavStatus">Checking…<\/small>/,"Na
 assert.match(html,/id="pulseLiveAdmin" hidden/,"Founder-only switch is hidden until server authorization");
 assert.match(html,/id="pulseLiveToggle"/,"Founder ON/OFF button is wired");
 assert.doesNotMatch(html,/Go Live · setup pending/,"Do not retain the fake setup placeholder");
-assert.match(html,/src="\/NBL_Studios\.png"/,"Real NBL Studios artwork in featured panel");
+assert.match(html,/src="\/NBL_Studios_World_Card_1448x1086\.png"/,"Real NBL Studios artwork in featured panel");
 assert.match(html,/class="pulse-feature-brand"/);
 assert.match(founderCss,/#socialApp \.pulse-grid/);
 assert.match(founderCss,/grid-template-columns:minmax\(219px,255px\) minmax\(0,1fr\) minmax\(235px,294px\)/);
@@ -118,10 +118,11 @@ const redesignUi=read("pulse/redesign.mjs");
 const metaCommunity=read("pulse/meta-community.mjs");
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(ids.length,new Set(ids).size,"Pulse DOM IDs are unique");
-assert.match(redesignCss,/\.pulse-topbar \.pulse-tabs \{display:none!important/);
-assert.match(redesignCss,/\.pulse-rail \.pulse-rail-activity/);
+assert.match(redesignCss,/grid-template-columns:300px minmax\(0,1fr\) 340px/);
+assert.match(html,/class="pulse-rail-card pulse-rail-activity"/);
+assert.match(redesignCss,/\.pulse-rail-card/);
 assert.match(html,/id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden/);
-assert.match(redesignUi,/show\(\$\("#pulseStories"\), view === "stories"\)/);
+assert.match(redesignUi,/show\(\$\("#pulseStories"\), view === "stories" \|\| view === "home"/);
 assert.match(metaCommunity,/querySelector\("#pulseMenuView"\)/);
 assert.match(metaCommunity,/root\.append\(panel\)/);
 assert.match(html,/id="pulseLiveRecord" type="checkbox"/);
@@ -132,7 +133,7 @@ assert.match(liveClient,/else if \(screenMic\)/);
 assert.match(liveClient,/No video was saved because Save this Live video was OFF/);
 assert.match(redesignCss,/#pulseLiveMediaControls button/);
 assert.match(redesignCss,/html\[data-theme="light"\] body\.pulse-body/);
-assert.match(redesignCss,/--pulse-bg:#f7f4ff!important/);
+assert.match(redesignCss,/--pulse-bg:#f0f2f5!important/);
 console.log("PASS Pulse single-navigation layout, Founder recording choice, explicit screen microphone, replay feedback.");
 
 assert.match(html,/id="pulseLiveSavedResult" role="status"/);
@@ -141,6 +142,20 @@ assert.match(liveClient,/window\.confirm\("Permanently delete this saved Pulse L
 assert.match(liveClient,/if \(deleted\?\.deleted !== true\)/);
 assert.match(liveClient,/row\.remove\(\)/);
 console.log("PASS Pulse delete recording requires confirmation and provider success.");
+assert.match(liveClient,/async function prepareReplayBeat\(item, button\)/,
+  "Saved Live replay must have a draft preparation path");
+assert.match(liveClient,/postReplay\.addEventListener\("click"/,
+  "Saved recordings must show the optional Add-to-Beat draft button");
+assert.match(liveClient,/40 \* 1024 \* 1024/,
+  "Saved replay draft must respect existing Pulse video size limit");
+assert.match(liveClient,/input\.dispatchEvent\(new Event\("change"/,
+  "Saved replay must use the existing validated Beat media input");
+assert.match(liveClient,/pulseComposerTriggerBtn/,
+  "Saved replay must open the existing composer for review");
+assert.match(html,/pulse\/live\.mjs\?v=20261205-exact-blue-v1/,
+  "Replay draft script cache version must be current");
+console.log("PASS Saved Live replay prepares the existing Pulse Beat draft without auto-publishing.");
+
 
 
 // The actual Pulse audience must discover a broadcast, not a saved video or an
@@ -179,7 +194,7 @@ assert.ok(viewerJoin.indexOf('show("#pulseLiveViewer", true)') >
   "Only reveal the player after Stream confirms the viewer joined");
 assert.match(viewerJoin,/if \(\$\("#pulseLiveView"\)\?\.hidden !== false\) return/);
 assert.match(liveClient,/show\("#pulseLiveViewer", false\); \/\/ An ended viewer call/);
-assert.match(html,/live\.mjs\?v=20261123-stream-only-pilot-v1/);
+assert.match(html,/live\.mjs\?v=20261205-exact-blue-v1/);
 // Subscriber regression: Stream must never bind remote tracks while detached.
 const remoteEntry=liveClient.split("function buildRemoteEntry(p, area, sig) {")[1]
   ?.split("function renderViewerParticipants(")[0] || "";
@@ -209,3 +224,5 @@ assert.match(liveClient,/if \(destination\?\.value === "google"\) destination\.v
 assert.match(liveClient,/Google relay is not ready\. Switched to Pulse only; press Start Live again/,
   "Never silently start an alternative destination on a failed Google start");
 console.log("PASS Stream-only is not gated by optional Google; safe fallback requires a fresh Start click.");
+
+await import("./check-pulse-visual-shell.mjs");

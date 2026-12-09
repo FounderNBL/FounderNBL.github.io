@@ -2,7 +2,7 @@
 // RIGHTS-CONFIRMED background music through the existing Stream Video call.
 // No new provider or livestream. Graceful fallback if the pinned SDK/browser
 // has no registerFilter support. NEVER request camera/microphone here.
-import {AUDIO_TYPES,STUDIO_LIMITS,validateLocalFile} from "./studios-core.mjs";
+import {AUDIO_TYPES} from "./studios-core.mjs";
 const $=s=>document.querySelector(s);
 const VISION_VERSION="0.10.22";
 const modelUrl="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
@@ -71,33 +71,116 @@ export async function setupLiveBeats(call){
       if(detector)cleanups.push(()=>detector.close?.());
     }
   }
+  // Stream the user's chosen audio file; no full-song memory decode, no
+  // arbitrary song duration or 40 MB editing cap. Music ends with the Live.
+  let playerControl=null, musicError=null;
   if(hasMusic){
-    if(!$("#pulseLiveBeatsRights")?.checked){status("Music not enabled: confirm you own or have permission to stream this track.");}
-    else if(typeof call?.microphone?.registerFilter!=="function"){status("This Stream SDK cannot mix background music. Normal microphone still works.");}
+    if(!$("#pulseLiveBeatsRights")?.checked)
+      musicError="Confirm you own or have permission to broadcast the selected song.";
+    else if(typeof call?.microphone?.registerFilter!=="function")
+      musicError="This Stream client does not support background-music mixing.";
     else{
+      let ctx=null, url=null, player=null, registration=null, volume=null, syncVolume=null;
       try{
-        validateLocalFile(file,AUDIO_TYPES,STUDIO_LIMITS.audioBytes);
-        const ctx=new (window.AudioContext||window.webkitAudioContext)();
-        const buffer=await ctx.decodeAudioData(await file.arrayBuffer());
-        let activeMusic=null;
-        const registration=call.microphone.registerFilter(input=>{
-          const destination=ctx.createMediaStreamDestination();
-          const mic=ctx.createMediaStreamSource(input);mic.connect(destination);
-          const music=ctx.createBufferSource();music.buffer=buffer;music.loop=true;
-          const gain=ctx.createGain();gain.gain.value=Math.min(.8,Math.max(0,Number($("#pulseLiveBeatsMusicVolume")?.value||20)/100));
-          music.connect(gain).connect(destination);music.start();activeMusic=music;
-          void ctx.resume().catch(()=>status("Tap Start Live again if background music is silent."));
-          return {output:destination.stream,stop:()=>{
-            try{music.stop();}catch{}
-            mic.disconnect();gain.disconnect();destination.stream.getTracks().forEach(t=>t.stop());
+        if(file.size<1 || !(AUDIO_TYPES.has(file.type)||/\.(mp3|m4a|mp4|wav|ogg|webm)$/i.test(file.name||"")))
+          throw Error("Choose a playable MP3, M4A, WAV, OGG or WebM file.");
+        const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+        if(!AudioContextClass)throw Error("This browser cannot mix music into Live.");
+        ctx=new AudioContextClass();
+        url=URL.createObjectURL(file);
+        player=document.createElement("audio");
+        player.src=url;player.preload="auto";player.loop=true;
+        const source=ctx.createMediaElementSource(player);
+        const gain=ctx.createGain();
+        const monitorGain=ctx.createGain();
+        const monitor=$("#pulseLiveBeatsMonitor");
+        // Local preview lets the host hear what was selected; headphones help
+        // avoid speaker feedback into the same outgoing mic mix.
+        source.connect(monitorGain);monitorGain.connect(ctx.destination);
+        volume=$("#pulseLiveBeatsMusicVolume");
+        syncVolume=()=>{gain.gain.value=Math.min(.8,Math.max(0,Number(volume?.value??20)/100));monitorGain.gain.value=monitor?.checked?gain.gain.value:0;};
+        syncVolume();
+        volume?.addEventListener("input",syncVolume);
+        monitor?.addEventListener("change",syncVolume);
+        source.connect(gain);
+        const activeSources=new Set();
+        registration=call.microphone.registerFilter(input=>{
+          const dest=ctx.createMediaStreamDestination();
+          const mic=ctx.createMediaStreamSource(input);
+          mic.connect(dest);gain.connect(dest);
+          const active={dest,mic};
+          activeSources.add(active);
+          return {output:dest.stream,stop:()=>{
+            try{mic.disconnect();}catch{}
+            try{gain.disconnect(dest);}catch{}
+            for(const track of dest.stream.getTracks())track.stop();
+            activeSources.delete(active);
           }};
         });
-        cleanups.push(()=>registration.unregister?.());
-        cleanups.push(()=>{try{activeMusic?.stop();}catch{};void ctx.close().catch(()=>{});});
-        registration.registered?.catch(()=>status("Music filter could not start. Your microphone still works."));
-      }catch{status("Music could not be decoded or mixed. Normal Live still works.");}
+        const registered=Promise.resolve(registration.registered);
+        // A filter failure must not silently send a music-free broadcast.
+        registered.catch(()=>status("Music could not attach to Stream audio. Check your microphone."));
+        let closed=false;
+        playerControl={
+          async start(){
+            if(closed)throw Error("LiveBeats music is already stopped.");
+            // The real Go Live tap calls play/resume before its first await.
+            const play=player.play();
+            const resume=ctx.resume();
+            try{await Promise.all([play,resume,registered]);}
+            catch{
+              player.pause();
+              throw Error("LiveBeats music could not play. Check the audio file and microphone.");
+            }
+            status("Music ON for viewers" + (monitor?.checked?" and this device":"") + ". It stops when Live ends.");
+          },
+          stop(){
+            player.pause();
+            try{player.currentTime=0;}catch{}
+            status("LiveBeats music stopped.");
+          },
+          cleanup(){
+            if(closed)return;
+            closed=true;
+            player.pause();
+            try{registration.unregister?.();}catch{}
+            for(const {dest,mic} of activeSources){
+              try{mic.disconnect();}catch{}
+              try{gain.disconnect(dest);}catch{}
+              for(const track of dest.stream.getTracks())track.stop();
+            }
+            activeSources.clear();
+            try{gain.disconnect();monitorGain.disconnect();source.disconnect();}catch{}
+            volume?.removeEventListener("input",syncVolume);
+            monitor?.removeEventListener("change",syncVolume);
+            player.removeAttribute("src");player.load();
+            URL.revokeObjectURL(url);
+            try{void ctx.close().catch(()=>{});}catch{}
+          }
+        };
+        cleanups.push(()=>playerControl.cleanup());
+      }catch(e){
+        musicError=e?.message||"Music could not be prepared.";
+        status(musicError);
+        try{registration?.unregister?.();}catch{}
+        if(player){player.pause();player.removeAttribute("src");player.load();}
+        if(url)URL.revokeObjectURL(url);
+        if(volume&&syncVolume)volume.removeEventListener("input",syncVolume);
+        if(ctx)try{void ctx.close().catch(()=>{});}catch{}
+      }
     }
   }
-  if(cleanups.length&&!$("#pulseLiveBeatsStatus")?.textContent)status("LiveBeats selected for this broadcast. Use End Live to stop everything.");
-  return ()=>{for(const cleanup of cleanups.reverse()){try{cleanup();}catch{}}status("LiveBeats stopped.");};
+  const cleanup=()=>{
+    for(const task of cleanups.reverse())try{task();}catch{}
+    status("LiveBeats stopped.");
+  };
+  cleanup.hasMusic=hasMusic;
+  cleanup.startMusic=()=>{
+    if(!hasMusic)return null;
+    if(musicError)return Promise.reject(Error(musicError));
+    if(!playerControl)return Promise.reject(Error("Selected music is unavailable."));
+    return playerControl.start();
+  };
+  cleanup.stopMusic=()=>playerControl?.stop();
+  return cleanup;
 }

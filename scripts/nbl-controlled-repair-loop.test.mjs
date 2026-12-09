@@ -80,7 +80,7 @@ function runDisposableSourceTest(pass){
     // and exit 0. Remove it so this is a real, independent Node test process.
     const childEnv={...process.env};
     delete childEnv.NODE_TEST_CONTEXT;
-    const child=spawnSync(process.execPath,["--test",file],{
+    const child=spawnSync(process.execPath,["--test","--test-reporter=tap",file],{
       cwd:folder,encoding:"utf8",timeout:8000,env:childEnv
     });
     assert.equal(child.error,undefined,"Isolated source runner must start");

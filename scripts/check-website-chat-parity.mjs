@@ -122,7 +122,9 @@ requireText(header,'meter:requestNblMeter',"Website membership meter bridge is m
 requireText(account,'id="membershipCard"',"Account membership status card is missing.");
 requireText(account,'school payments are closed',"University account notice must reject tuition.");
 requireText(header,'toolMode:beansToolMode',"Beans tool selection is not sent to the backend.");
-requireText(header,'attachments:beansAttachments.map',"Beans attachments are not sent to the backend.");
+requireText(header,'const submittedAttachments=beansAttachments.slice();',"Beans attachments must be captured before asynchronous send.");
+requireText(header,'attachments:submittedAttachments.map',"Captured Beans attachments are not sent to the backend.");
+requireText(header,'beansAttachments=submittedAttachments.slice();',"Failed send retry must restore the submitted attachments.");
 requireText(header,'data-nbl-tool="artifact"',"Beans downloadable file/PDF creation control is missing.");
 requireText(header,'appendBeansArtifacts(payload?.artifacts)',"Beans downloadable artifacts are not rendered.");
 requireText(header,'data-nbl-tool="knowledge-upload"',"Beans saved-knowledge upload control is missing.");

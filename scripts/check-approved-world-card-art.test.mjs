@@ -1,47 +1,52 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
+import { createHash } from "node:crypto";
 const source=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const approved=[
- ["NBL_Books.png","e7397f38","books.html"],
- ["NBL_Clothing_Co.png","f06b568f","clothing.html"],
+ ["NBL_Community_Affairs_World_Card_1448x1086.png","2c2fe76b","https://nblworld.com/#community-affairs"],
+ ["NBL_Books_World_Card_1448x1086.png","4f7c416a","books.html"],
+ ["NBL_Clothing_Co_World_Card_1448x1086.png","2779a453","clothing.html"],
  ["NBL_Music_Productions%20(1).png","32e2b3ba","studio/"],
- ["NBL_Studios.png","c342a8ee","studios.html"],
- ["NBL_University.png","5fa210ae","https://nblschool.com/"]
+ ["NBL_Studios_World_Card_1448x1086.png","d1bce7a9","studios.html"],
+ ["About_NBLWorld_Card.png","fcfba2cd","about.html"],
+ ["assets/site/homepage/nbl-bank-world-card.png","21514905","customer-bank.html"],
+ ["NBL_Kidz_Worldcard.png","c0964f97","kids-learn.html"],
+ ["NBL_University_World_Card_1448x1086.png","25b029c4","https://nblschool.com/"]
 ];
 test("exact uploaded assets survive and browser references are cache refreshed",()=>{
  for(const [name,tag,href] of approved){
   assert.ok(existsSync(new URL("../"+decodeURIComponent(name),import.meta.url)),name+" source asset missing");
-  assert.ok(source.includes('src="'+name+'?v='+tag+'"'),name+" production reference incorrect");
+  assert.ok(source.includes('src="'+(tag?name+'?v='+tag:'/'+name)+'"'),name+" production reference incorrect");
   assert.ok(source.includes('href="'+href+'"'),href+" was changed");
  }
 });
-test("all five World Cards have equal 4:3 frames and uncropped artwork",()=>{
+test("all nine World Cards have equal 4:3 frames and uncropped artwork",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
  const cards=[...grid.matchAll(/<a class="world-card official-art reveal" href="([^"]+)" style="--nbl-world-card-art:url\('([^']+)'\)"><div class="media"><img src="([^"]+)"/g)];
- assert.equal(cards.length,5,"all five active cards must use the same background-fill/foreground-art system");
+ assert.equal(cards.length,9,"all nine active cards must use the same background-fill/foreground-art system");
  for(const [,href,background,foreground] of cards){
   assert.equal(background,foreground,"soft backdrop must use the SAME Founder-approved image as the visible cover for "+href);
   assert.ok(href,"Each card must remain clickable");
  }
- assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All five cards must be equal 4:3 frames");
+ assert.match(source,/\.world-card\.official-art\{aspect-ratio:4\/3;/,"All nine cards must be equal 4:3 frames");
  assert.match(source,/grid-auto-rows:1fr;align-items:stretch/,"Grid must keep equal row heights");
  assert.match(source,/\.world-card\.official-art \.media::before\{/,"Letterbox fill must use a background layer");
  assert.match(source,/background-image:var\(--nbl-world-card-art\)/,"Letterbox fill must reuse original art, never a replacement image");
  assert.match(source,/object-fit:contain;object-position:center;background:transparent/,"Other World cards must preserve uncropped artwork");
- assert.match(source,/\.world-grid \.world-card\.official-art\[href="books\.html"\] \.media img\{\s*object-fit:cover;object-position:center center\s*\}/,"Books alone must fill and center its 4:3 World-card frame");
+ assert.doesNotMatch(source,/\.world-grid \.world-card\.official-art\[href="books\.html"\] \.media img\{/,"No card-specific crop");
  assert.match(source,/\.world-card\.official-art \.card-body\{/,"Original approved art includes its titles; duplicate overlays stay hidden");
  assert.match(source,/\.world-card\.official-art::after\{display:none\}/);
  assert.match(source,/\.world-card\.official-art:focus-visible\{/);
  assert.match(source,/@media\(max-width:520px\)\{\.world-card\.official-art\{width:100%;max-width:520px/,"Mobile cards should use the available width");
 });
-test("Founder's five homepage destinations preserve the approved order with University last",()=>{
+test("Founder's nine homepage destinations preserve the approved order with University last",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
- const names=["NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","New Beansland University"];
+ const names=["NBL Community Affairs","NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","Bank of New Beansland","NBL Kidz","New Beansland University"];
  const actual=grid.split('<h3>').slice(1).map(part=>part.split('</h3>')[0]);
  assert.deepEqual(actual,names,"no extra homepage destinations or reordered cards");
  assert.ok(!grid.includes("The City"),"The City belongs inside Stories, not as a homepage card");
- assert.ok(grid.includes('src="NBL_University.png?v=5fa210ae"'),"University existing art must remain");
+ assert.ok(grid.includes('src="NBL_University_World_Card_1448x1086.png?v=25b029c4"'),"University must use the approved size; its destination and hold stay unchanged");
  assert.match(grid,/class="world-card official-art reveal" href="https:\/\/nblschool\.com\/"/,"University full artwork must not be cropped");
  assert.ok(source.includes("object-fit:contain;object-position:center;background:transparent"),"Official art must scale without cropping");
  assert.ok(source.includes("@media(max-width:520px){.world-card.official-art{width:100%;max-width:520px"),"Mobile cards need full-width frames");
@@ -80,15 +85,46 @@ test("Founder-approved Pulse replaces homepage company spotlight while standalon
  assert.ok(!viewer.includes("NBL_Company_Profile_Page2_World_Team_Updated.pdf"));
 });
 
-test("Pulse and Messenger fit the screen without cropping artwork or touching the six original world cards",()=>{
+test("Pulse fits the screen without cropping artwork or touching the six original world cards",()=>{
  const door=source.slice(source.indexOf('<section class="pulse-world-door"'),source.indexOf('</section>',source.indexOf('<section class="pulse-world-door"'))+10);
  assert.match(door,/class="social-door-grid"/);
  assert.match(door,/href="\/pulse\/"/);
- assert.match(door,/href="\/messenger\/"/);
- assert.match(source,/\.pulse-world-door \.social-door-grid\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.doesNotMatch(door,/href="\/messenger\/"/);
+ assert.match(source,/\.pulse-world-door \.social-door-grid\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card\{[\s\S]*?min-width:0;width:100%;max-width:none/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.media\{[\s\S]*?aspect-ratio:4\/3/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.media img,[\s\S]*?object-fit:contain;object-position:center/);
  assert.match(source,/@media\(max-width:760px\)\{[\s\S]*?\.pulse-world-door \.social-door-grid\{grid-template-columns:1fr/);
  assert.match(source,/\.pulse-world-door \.social-door-grid \.world-card \.card-body\{[\s\S]*?min-height:0;height:auto/);
+});
+
+const replacementHashes = {
+  "NBL_Community_Affairs_World_Card_1448x1086.png": "2c2fe76be06975eeb92b3382faf0008324319624",
+  "NBL_Books_World_Card_1448x1086.png": "4f7c416a9e0d6926e5591430a5c46554d8c0ae47",
+  "NBL_Clothing_Co_World_Card_1448x1086.png": "2779a453bdb741351bcee21e7174ca5dd6a3d3e0",
+  "NBL_Studios_World_Card_1448x1086.png": "d1bce7a988237227d2d6b13b5af5b6ba18f6054f",
+  "NBL_University_World_Card_1448x1086.png": "25b029c480b93529a9ae881c2f78c90f27b8e537",
+};
+test("approved grid artwork is full 4:3; new files match Founder's exact uploads",()=>{
+ for (const [name,tag] of approved) {
+  const b=readFileSync(new URL("../"+decodeURIComponent(name),import.meta.url));
+  assert.equal(b.subarray(0,8).toString("hex"),"89504e470d0a1a0a",name);
+  assert.equal(b.subarray(12,16).toString(),"IHDR",name);
+  const width=b.readUInt32BE(16),height=b.readUInt32BE(20);
+  assert.equal(width*3,height*4,name+" must exactly fit the 4:3 card");
+  if (!Object.hasOwn(replacementHashes,name)) continue;
+  assert.deepEqual([width,height],[1448,1086]);
+  const sha=createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");
+  assert.equal(sha,replacementHashes[name],name+" must match the Founder upload");
+  assert.equal(tag,sha.slice(0,8));
+ }
+});
+
+test("Kidz uses Founder uploaded learning artwork, preserving original in repository",()=>{
+ assert.ok(existsSync(new URL("../NBL_Kidz_World_Card.png",import.meta.url)));
+ assert.ok(!source.includes("NBL_Kidz_World_Card.png"));
+ assert.match(source,/href="kids-learn\.html" style="--nbl-world-card-art:url\('NBL_Kidz_Worldcard\.png\?v=c0964f97'\)"><div class="media"><img src="NBL_Kidz_Worldcard\.png\?v=c0964f97"/);
+ const image=readFileSync(new URL("../NBL_Kidz_Worldcard.png",import.meta.url));
+ assert.equal(createHash("sha1").update("blob "+image.length+"\0").update(image).digest("hex"),"c0964f97acfc7eb2dc47db58f182ffadc08f6a83");
+ assert.equal(image.readUInt32BE(16)*3,image.readUInt32BE(20)*4);
 });

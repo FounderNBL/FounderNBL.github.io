@@ -10,6 +10,7 @@ function element(id){
    children:[],files:[],options:[],listeners:{},style:{},
    addEventListener(kind,handler){this.listeners[kind]=handler;},
    append(...children){this.children.push(...children);},
+   add(child){this.options.push(child);this.children.push(child);},
    replaceChildren(...children){this.children=[...children];if(id==="privacy")this.options=children;},
    removeAttribute(){},load(){},reset(){this.checked=false;},
    scrollIntoView(){},setAttribute(){},after(){}};
@@ -73,11 +74,13 @@ test("the existing controller checks connection, expands preparation, and NEVER 
  assert.equal($("historyShell").hidden,false,"Earlier submission is visible as history only");
  assert.equal($("recentList").children.length,1);
  await $("preflight").listeners.click();
- assert.match($("readiness").textContent,/TikTok verified your account/);
+ assert.match($("readiness").textContent,/Account verified/);
  assert.equal($("prepare").hidden,false);
  assert.equal($("post").hidden,true);
  $("prepare").listeners.click();
  assert.equal($("post").hidden,false);
+ assert.equal($("kind").value,"direct","Sandbox tests prefer real private Direct Post when authorized");
+ assert.equal($("privacy").value,"SELF_ONLY","Sandbox defaults to private-only video");
  assert.equal($("send").disabled,true,"No selected file means no send");
  let prevented=false;
  await $("post").listeners.submit({preventDefault(){prevented=true;}});
@@ -96,7 +99,7 @@ test("the existing controller checks connection, expands preparation, and NEVER 
 test("failed read-only TikTok verification blocks the video form without a send",async()=>{
  const {$,calls}=await setup({creatorFail:true});
  await $("preflight").listeners.click();
- assert.match($("readiness").textContent,/Connection check failed/);
+ assert.match($("readiness").textContent,/Could not verify account/);
  assert.equal($("prepare").hidden,true);
  assert.equal($("post").hidden,true);
  assert.equal($("send").disabled,true);

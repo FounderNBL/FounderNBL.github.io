@@ -4,8 +4,10 @@ import {getStillMedia,stillFile} from "/studio/still-media-library.mjs";
 import {fileToInput,STUDIO_LIMITS,IMAGE_TYPES,VIDEO_TYPES} from "/pulse/studios-core.mjs";
 import {openPulseStudios} from "/pulse/pulse-studios.mjs";
 const url=new URL(location.href),id=url.searchParams.get("still_media");
+const profileRequested=url.searchParams.get("still_target")==="profile";
 if(id){
   url.searchParams.delete("still_media");
+  url.searchParams.delete("still_target");
   history.replaceState(history.state,"",url.pathname+url.search+url.hash);
   const showError=text=>{
     const notice=document.createElement("p");
@@ -26,7 +28,8 @@ if(id){
     const kind=item.kind==="image"?"photo":"video";
     const input=document.getElementById(kind==="photo"?"psPhotoFile":"psVideoFile");
     if(!input)throw Error("The existing Pulse Studios editor is unavailable.");
-    await openPulseStudios("download",kind);
+    if(profileRequested&&kind!=="photo")throw Error("Choose a photo for your profile picture.");
+    await openPulseStudios(profileRequested?"profile":"download",kind);
     fileToInput(input,stillFile(item));
     const notice=document.getElementById(kind==="photo"?"psPhotoStatus":"psVideoStatus");
     if(notice)notice.textContent="Opening your Still file in "+(kind==="photo"?"PhotoBeats":"VideoBeats")+". Nothing is posted; edit and export when ready.";

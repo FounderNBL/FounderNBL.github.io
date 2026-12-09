@@ -24,7 +24,7 @@ async function videoClientConstructor() {
 }
 
 const ENDPOINT = "https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-live";
-import {setupLiveBeats} from "./studios-live.mjs";
+// Optional effects load only for a host; core Live controls must remain independent.
 const CALL_TYPE = "livestream";
 const CLERK_KEY = "pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
 const ACCOUNT = "https://accounts.newbeansland.org";
@@ -82,7 +82,7 @@ const REASON_TEXT = {
   live_expired: "This broadcast ended automatically after the time limit.",
   session_expired: "This broadcast ended automatically after the time limit.",
   live_rate_limited: "Daily start limit reached. Try again tomorrow.",
-  live_monthly_allowance_used: "Your 20 free Pulse Live minutes have been used for this UTC month. They reset next month.",
+  live_monthly_allowance_used: "Your 50 free Pulse Live minutes have been used for this UTC month. They reset next month.",
   live_budget_reached: "NBL Pulse Live has reached its monthly pilot limit. New broadcasts are paused to protect costs.",
   live_unavailable: "Pulse Live is unavailable right now. Try again in a moment.",
   live_stop_unconfirmed: "Broadcast shutdown was not confirmed. Press End Live again.",
@@ -175,6 +175,87 @@ async function liveApi(action, body = {}, auth = "required") {
     if (!c?.isSignedIn || !c.session) throw e;
     return send(await clerkToken());
   }
+}
+
+
+const LIVE_PUSH_ENDPOINT="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-messenger-push";
+let pulseLiveAlertsBusy=false;
+function liveAlertsUi(enabled,message){
+ const on=$("#pulseLiveAlertsEnable"),off=$("#pulseLiveAlertsDisable"),status=$("#pulseLiveAlertsStatus");
+ if(on){on.hidden=enabled;on.disabled=pulseLiveAlertsBusy;}
+ if(off){off.hidden=!enabled;off.disabled=pulseLiveAlertsBusy;}
+ if(status)status.textContent=message;
+}
+async function livePushApi(action,more={}){
+ const token=await clerkToken(),user=state.userId;
+ const response=await fetch(LIVE_PUSH_ENDPOINT,{method:"POST",headers:{
+  "content-type":"application/json",authorization:"Bearer "+token
+ },cache:"no-store",body:JSON.stringify({action,...more}),signal:AbortSignal.timeout(15000)});
+ const data=await response.json().catch(()=>({}));
+ if(user!==state.userId||state.clerk?.user?.id!==user)throw Error("NBL account changed. Reload Pulse.");
+ if(!response.ok||data.ok!==true)throw Error(data.reason||"Pulse Live alerts unavailable.");
+ return data;
+}
+function livePushPublicKey(input){
+ const raw=String(input||"").replace(/-/g,"+").replace(/_/g,"/");
+ const decoded=atob(raw.padEnd(Math.ceil(raw.length/4)*4,"="));
+ return Uint8Array.from(decoded,c=>c.charCodeAt(0));
+}
+async function livePushSubscription(create=false){
+ if(!("serviceWorker" in navigator)||!("Notification" in window)||!("PushManager" in window))
+  throw Error("Background notifications are not supported in this browser.");
+ const reg=create?await navigator.serviceWorker.register("/messenger/sw.js",{scope:"/messenger/"}):
+  await navigator.serviceWorker.getRegistration("/messenger/");
+ if(!reg)return {reg:null,sub:null};
+ const sub=await reg.pushManager.getSubscription();
+ return {reg,sub};
+}
+async function checkPulseLiveAlerts(){
+ try{
+  if(!("Notification" in window)||window.Notification.permission!=="granted"){
+   liveAlertsUi(false,"Live alerts are off. Enable them on this device if you want to know when someone goes live.");
+   return;
+  }
+  const {sub}=await livePushSubscription();
+  if(!sub){liveAlertsUi(false,"Live alerts are off on this device.");return;}
+  const result=await livePushApi("live_alert_status",{endpoint:sub.endpoint});
+  liveAlertsUi(result.enabled===true,result.enabled?"Live alerts are on for this device.":"Live alerts are off on this device.");
+ }catch{liveAlertsUi(false,"Sign in to NBL to check your Live alerts.");}
+}
+async function enablePulseLiveAlerts(){
+ if(pulseLiveAlertsBusy)return;
+ pulseLiveAlertsBusy=true;liveAlertsUi(false,"Checking this device's Live notification permission…");
+ try{
+  if(!("Notification" in window))throw Error("Your browser cannot show background notifications.");
+  // Request permission only from the actual user click. Never prompt on page load.
+  const permission=window.Notification.permission==="granted"?"granted":await window.Notification.requestPermission();
+  if(permission!=="granted")throw Error("Allow notifications in your browser settings to receive Live alerts.");
+  const config=await livePushApi("push_config");
+  const key=livePushPublicKey(config.publicKey);
+  const {reg,sub:existing}=await livePushSubscription(true);
+  if(!reg)throw Error("This browser cannot subscribe to Live alerts.");
+  let sub=existing;
+  if(sub?.options?.applicationServerKey){
+   const prior=new Uint8Array(sub.options.applicationServerKey);
+   if(prior.length!==key.length||prior.some((v,i)=>v!==key[i]))
+    throw Error("Notification key changed. Update your Pulse Connect phone alerts first.");
+  }
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+  await livePushApi("push_subscribe",{subscription:sub.toJSON()});
+  const result=await livePushApi("live_alert_set",{endpoint:sub.endpoint,enabled:true});
+  liveAlertsUi(result.enabled===true,"Live alerts enabled for this device. You can turn them off without disabling private messages.");
+ }catch(error){liveAlertsUi(false,error?.message||"Could not enable Live alerts.");}
+ finally{pulseLiveAlertsBusy=false;const on=$("#pulseLiveAlertsEnable"),off=$("#pulseLiveAlertsDisable");if(on)on.disabled=false;if(off)off.disabled=false;}
+}
+async function disablePulseLiveAlerts(){
+ if(pulseLiveAlertsBusy)return;
+ pulseLiveAlertsBusy=true;
+ try{
+  const {sub}=await livePushSubscription();
+  if(sub)await livePushApi("live_alert_set",{endpoint:sub.endpoint,enabled:false});
+  liveAlertsUi(false,"Live alerts disabled on this device. Private message notifications are unchanged.");
+ }catch(error){liveAlertsUi(true,error?.message||"Could not disable Live alerts.");}
+ finally{pulseLiveAlertsBusy=false;const on=$("#pulseLiveAlertsEnable"),off=$("#pulseLiveAlertsDisable");if(on)on.disabled=false;if(off)off.disabled=false;}
 }
 
 // --- Timers / polling ---
@@ -408,6 +489,7 @@ async function joinAsWebRtcViewer(callId) {
     show("#pulseLiveViewer", true); // Otherwise all WebRTC tracks are in a hidden parent.
     startSoundWatch();
     state.sub = state.call.state.participants$.subscribe(renderViewerParticipants);
+    showError(""); // A successful, visible viewer retry clears the previous join error.
   } catch (error) {
     await teardownStream(); // Clean up failed joins instead of holding an invisible paid slot.
     throw error;
@@ -633,7 +715,7 @@ async function onLiveReadiness() {
   }
   const seconds=Number(member.allowance?.remainingSeconds);
   if(member.isAdmin!==true&&Number.isFinite(seconds)&&seconds<=0){
-   note.textContent="Stream provider PASSED, but your 20 free monthly Live minutes are used. No broadcast started.";
+   note.textContent="Stream provider PASSED, but your 50 free monthly Live minutes are used. No broadcast started.";
    return;
   }
   note.textContent="Real Stream provider and this signed-in Pulse member PASSED: permissions safe, Live ON, hosting access verified. This does not test a camera or actual broadcast. Press Start Live when you choose.";
@@ -664,7 +746,9 @@ async function onToggleLive() {
 async function onStart() {
   if (state.busy) return;
   const title = ($("#pulseLiveTitleInput")?.value || "").trim().slice(0, 140) || DEFAULT_TITLE;
-  const recordRequested = $("#pulseLiveRecord")?.checked === true;
+  const rehearsal = $("#pulseLiveRehearsal")?.checked === true;
+  // Rehearsal is backstage-only preview: nothing is broadcast, posted, or saved.
+  const recordRequested = !rehearsal && $("#pulseLiveRecord")?.checked === true;
   // Use existing Stream Video only. No optional Meta/Google relays in this pilot.
   const destination = "pulse";
   // Never silently start another destination when Google was chosen; move
@@ -678,6 +762,10 @@ async function onStart() {
   if (destination === "facebook" && !state.facebookReady) { showError("Facebook relay is not ready. Choose Pulse only."); return; }
   if (!["pulse","facebook","google"].includes(destination)) return;
   const screenOnly = $("#pulseLiveScreenOnly")?.checked === true;
+  if (screenOnly && $("#pulseLiveBeatsMusic")?.files?.length) {
+    showError("Selected LiveBeats music needs the microphone. Turn off screen-only mode to include your song.");
+    return;
+  }
   const screenMic = screenOnly && $("#pulseLiveScreenMic")?.checked === true;
   setBusy(true); showError(""); setStatus("Starting your backstage…");
   let stage="requesting a verified NBL backstage session";
@@ -700,7 +788,7 @@ async function onStart() {
     // Browser-side LiveBeats attaches only to this existing Stream call.
     // Failure must never block ordinary camera/microphone broadcasting.
     if (!screenOnly) {
-      try { state.liveBeatsCleanup = await setupLiveBeats(state.call); }
+      try { state.liveBeatsCleanup = await (await import("./studios-live.mjs")).setupLiveBeats(state.call); }
       catch { state.liveBeatsCleanup = null; }
     }
     state.screenOnly = screenOnly; state.screenReady = !screenOnly;
@@ -753,10 +841,20 @@ async function onStart() {
 // picker is still mandatory. No camera/mic is enabled in Screen Only mode.
 async function onGoLive() {
   if (state.busy || !state.callId || state.mode !== "backstage") return;
+  // Rehearsal stays backstage-only: never call go-live while it is on.
+  if ($("#pulseLiveRehearsal")?.checked === true) {
+    setStatus("Rehearsal — backstage preview only. Nothing is broadcast, posted, or saved.");
+    document.dispatchEvent(new CustomEvent("pulse:toast", { detail: { message: "Rehearsal on — backstage preview only" } }));
+    return;
+  }
   if (!state.screenOnly && state.call?.camera.state.status !== "enabled" && state.call?.microphone.state.status !== "enabled") { showError("Turn on at least one device before broadcasting, or end and choose screen sharing."); return; }
+  if (state.liveBeatsCleanup?.hasMusic && state.call?.microphone.state.status !== "enabled") { showError("Turn on your microphone to send selected LiveBeats music to viewers."); return; }
+  // Begin audio in the Go Live gesture (mobile browsers block late autoplay).
+  const musicStart = state.liveBeatsCleanup?.startMusic?.();
   setBusy(true); showError("");
   let choosingScreen = false;
   try {
+    if (musicStart) await musicStart;
     if (state.screenOnly && !state.screenReady) {
       choosingScreen = true;
       setStatus("Choose a window or screen to broadcast. Camera stays OFF; microphone follows your setting.");
@@ -778,12 +876,13 @@ async function onGoLive() {
     setStatus("You are LIVE on Pulse" + (data.facebook?.status === "live" ? " and Facebook" : data.facebook?.status === "connecting" ? " · Facebook connecting" : data.google?.requested ? " · Google relay requested" : ""));
     startTimer();
   } catch (e) {
+    state.liveBeatsCleanup?.stopMusic?.();
     if (choosingScreen) {
       setStatus("Backstage — you are NOT live. Camera and microphone remain OFF.");
       showError("Choose a screen or window when Edge asks. Press Go Live again if you cancelled.");
     } else {
       setStatus("Backstage — you are NOT live. Press Go Live to retry.");
-      showError(plainError(e));
+      showError(state.liveBeatsCleanup?.hasMusic && /music|song|audio/i.test(String(e?.message||"")) ? String(e.message) : plainError(e));
     }
   } finally { setBusy(false); }
 }
@@ -813,6 +912,53 @@ async function onEnd() {
     : "Backstage ended. No broadcast or recording was made.");
 }
 
+// Prepare the existing saved provider recording as a NORMAL Pulse Beat draft.
+// No automatic posts, paid provider relays, or temporary recording URL embeds.
+async function prepareReplayBeat(item, button) {
+  const input = $("#postMedia");
+  if (!input) { showError("Pulse Beat composer is unavailable."); return; }
+  if (input.files?.length && !window.confirm("Replace the media already attached to your Beat draft with this Live replay?")) return;
+  button.disabled = true;
+  button.textContent = "Preparing replay…";
+  showError("");
+  try {
+    const url = String(item?.url || "");
+    if (!url.startsWith("https://")) throw Error("A saved replay link is unavailable.");
+    const response = await fetch(url, { credentials: "omit", cache: "no-store" });
+    if (!response.ok) throw Error("Your recording could not be loaded.");
+    const maxBytes = 40 * 1024 * 1024; // Existing Pulse Beat video upload limit.
+    const length = Number(response.headers.get("content-length") || 0);
+    if (length > maxBytes) throw Error("This replay exceeds Pulse's 40 MB video limit.");
+    const blob = await response.blob();
+    if (!blob.size || blob.size > maxBytes) throw Error("This replay is empty or exceeds Pulse's 40 MB video limit.");
+    const original = String(item.filename || "pulse-live.mp4");
+    const type = (blob.type || "").split(";")[0].toLowerCase();
+    const mime = ["video/mp4", "video/webm"].includes(type) ? type :
+      /\.webm$/i.test(original) ? "video/webm" : /\.mp4$/i.test(original) ? "video/mp4" : "";
+    if (!mime) throw Error("This recording is not an MP4 or WebM video supported by Pulse Beats.");
+    const name = original.replace(/[^a-z0-9._-]/gi, "-").slice(-110);
+    const filename = /\.(mp4|webm)$/i.test(name) ? name : "pulse-live-replay." + (mime === "video/webm" ? "webm" : "mp4");
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([blob], filename, { type: mime }));
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    const extra = $("#pulseComposerExtra");
+    if (extra) extra.hidden = false;
+    const caption = $("#postText");
+    if (caption && !caption.value.trim()) {
+      caption.value = "Replay from my NBL Pulse Live";
+      caption.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    $("#pulseComposerTriggerBtn")?.click(); // Opens the original, authenticated Beat composer.
+    setStatus("Replay attached to a Beat draft. Review it and press Publish Beat when ready.");
+  } catch (error) {
+    showError(plainError(error, "Could not prepare this recording as a Beat. Use Watch or download, then attach the video to a Beat manually."));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Add replay to Beat draft";
+  }
+}
+
 async function onFindRecording() {
   const result = $("#pulseLiveSavedResult");
   const button = $("#pulseLiveFindRecording");
@@ -836,6 +982,12 @@ async function onFindRecording() {
       link.rel = "noopener noreferrer";
       link.textContent = "Watch or download: " + (item.filename || "Pulse Live");
       row.append(link);
+      const postReplay = document.createElement("button");
+      postReplay.type = "button";
+      postReplay.className = "btn small";
+      postReplay.textContent = "Add replay to Beat draft";
+      postReplay.addEventListener("click", () => { void prepareReplayBeat(item, postReplay); });
+      row.append(postReplay);
       if (typeof data.callId === "string" && typeof item.sessionId === "string" && item.sessionId && item.filename) {
         const remove = document.createElement("button");
         remove.type = "button";
@@ -908,6 +1060,9 @@ export function initPulseLive() {
   syncScreenOption();
   option?.addEventListener("change", syncScreenOption);
   mobile.addEventListener("change", () => { placeLivePanel(); syncScreenOption(); });
+  $("#pulseLiveAlertsEnable")?.addEventListener("click", () => { void enablePulseLiveAlerts(); });
+  $("#pulseLiveAlertsDisable")?.addEventListener("click", () => { void disablePulseLiveAlerts(); });
+  void checkPulseLiveAlerts();
   $("#pulseLiveStart")?.addEventListener("click", () => { void onStart(); });
   $("#pulseLiveCameraToggle")?.addEventListener("click", () => { void toggleHostMedia("camera"); });
   $("#pulseLiveMicToggle")?.addEventListener("click", () => { void toggleHostMedia("microphone"); });
@@ -926,6 +1081,7 @@ export function initPulseLive() {
     }
   });
   window.addEventListener("pagehide", () => {
+    state.liveBeatsCleanup?.(); state.liveBeatsCleanup = null;
     stopPoll(); stopTimer();
     // Leave only — never POST end on unload (a refresh must not kill the stream).
     try { void state.call?.leave(); } catch {}

@@ -37,9 +37,8 @@ assert.match(oldHumanChat, /data-chat-send-form/); // old bookmarks still work
 assert.match(website, /href="\/pulse\//);
 assert.match(website, /class="nav-pulse-launch"/);
 assert.doesNotMatch(website, /people talking to people/i);
-assert.match(website,/class="world-card messenger-world-card/);
-assert.match(website,/href="\/messenger\/"/);
-assert.match(website, /class="world-card messenger-world-card reveal"[^>]*>[\s\S]*?<img src="\/NBL_Messenger_(?:Beans_)?Worldcard\.png"/);
+assert.doesNotMatch(website,/class="world-card messenger-world-card|class="nav-messenger-launch"/);
+assert.match(app, /href="\/pulse\/"/);
 assert.match(app, /data-chat-featured-founder hidden/);
 assert.match(js, /action:"find_users",q:"NBLFounderOfficial"/);
 assert.match(js, /user\.verified===true/); // discoverable without Beans
@@ -55,7 +54,7 @@ assert.match(app, /data-chat-founder-marker hidden/);
 assert.doesNotMatch(app, /Class Chat|Study Hall|Student rooms|University Social Chat|University enrollment|university-campus\.html/);
 assert.match(app, /data-chat-account-toggle/);
 assert.doesNotMatch(app, /pulse-embedded|iframe/);
-assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261120-sound-choice"/);
+assert.match(app,/href="\/messenger\/messenger-skin.css\?v=20261129-single-page-scroll"/);
 assert.match(app,/data-chat-app hidden/);
 assert.match(app, /data-chat-profile-form/);
 assert.match(app, /data-chat-open-clerk/);
@@ -64,7 +63,7 @@ assert.match(app, /data-chat-download-messages/);
 assert.ok(!js.includes("openUserProfile("), "The broken embedded Clerk profile action must not be used");
 assert.ok(js.includes('location.assign(ACCOUNT_PORTAL+"/user?redirect_url="+encodeURIComponent(returnUrl));'),
   "Manage connections must navigate to the hosted Clerk profile and back to Messenger");
-assert.ok(app.includes('/messenger/app.js?v=20261121-pulse-connect-v1'),
+assert.ok(app.includes('/messenger/app.js?v=20261129-gmail-delete-single-scroll'),
   "Pulse Messenger must load the current account and call handler");
 assert.match(js, /accountRequest\("profile"/);
 assert.match(js, /filter\(row=>row\.thread_type==="direct"\)/);
@@ -82,7 +81,7 @@ assert.match(js, /navigator\.clipboard\?\.writeText/);
 assert.ok(js.includes('$("[data-chat-invite]").hidden=true;'), "Account switch must hide prior account welcome");
 assert.match(js, /navigator\.contacts\?\.select/);
 assert.doesNotMatch(app, /type="file"/);
-assert.match(sw, /nbl-messenger-shell-20261109-live-ringing/);
+assert.match(sw, /nbl-messenger-shell-20261129-gmail-delete-single-scroll/);
 assert.match(sw,/messenger\/messenger-skin.css/);
 
 
@@ -175,12 +174,12 @@ assert.match(callPage,/call\.mjs\?v=20261117-call-sound/);
 assert.doesNotMatch(js,/STREAM_API_SECRET|VIDEO_SECRET/);
 console.log("PASS: Pulse Connect draft video invitation uses direct chats and secured call service.");
 
-// 10-5-5 Messenger safety extensions: iPhone install instructions and user-gesture sound recovery.
+// Messenger safety extensions: iPhone install instructions and user-gesture sound recovery.
 assert.match(js,/function needsIphoneHomeScreen\(\)/);
 assert.match(js,/navigator\.standalone===true/);
 assert.match(js,/Add to Home Screen/);
 assert.match(app,/apple-touch-icon/);
-assert.match(app,/app\.js\?v=20261121-pulse-connect-v1/);
+assert.match(app,/app\.js\?v=20261129-gmail-delete-single-scroll/);
 assert.match(callPage,/id="callSound"/);
 assert.match(callJs,/async function enableRemoteSound\(\)/);
 assert.match(callJs,/await audio\.play\(\)/);
@@ -220,3 +219,16 @@ assert.match(soundScript,/VALID_FILE/);
 assert.match(soundScript,/selected,muted/);
 assert.doesNotMatch(soundScript,/AudioContext\(\)|new Notification\(/);
 console.log("PASS: Per-account Messenger sound settings use NBL original files, no private data or background-audio claim.");
+
+// The actual gesture is exercised in the existing mobile Chromium browser suite.
+const mobileSkin=read("messenger/messenger-skin.css");
+assert.match(mobileSkin,/\.chat-app:not\(\.chat-open\) \.sidebar\{\s*height:auto;min-height:0;max-height:none;overflow:visible;\s*overscroll-behavior:auto;touch-action:auto/);
+assert.match(mobileSkin,/\.chat-app\.chat-open \.messages\{[\s\S]*?overflow:visible;overscroll-behavior:auto;touch-action:auto/);
+assert.match(mobileSkin,/\.chat-app\.chat-open \.composer\{\s*position:sticky;bottom:0/);
+assert.match(js,/nearPageBottom=mobilePage/);
+assert.doesNotMatch(app,/user-scalable=no|maximum-scale=1(?:[,"]|$)/);
+
+assert.match(js,/message\.sender\?\.userId===actor/,"Own-message controls use verified sender");
+assert.match(js,/action:"delete_message",messageId:message.id,threadId/);
+assert.match(js,/result\.deleted!==true/);
+assert.match(js,/removedOwnMessages\.clear\(\)/);

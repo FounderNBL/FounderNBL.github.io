@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {aspectFor,outputSize,coverGeometry,makeWav,validateLocalFile,IMAGE_TYPES,STUDIO_LIMITS} from "../pulse/studios-core.mjs";
+import {aspectFor,outputSize,coverGeometry,makeWav,validateLocalFile,IMAGE_TYPES,STUDIO_LIMITS,voiceTrackWindow} from "../pulse/studios-core.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const html=read("pulse/index.html"),photo=read("pulse/pulse-studios.mjs"),media=read("pulse/studios-media.mjs"),live=read("pulse/studios-live.mjs"),liveHost=read("pulse/live.mjs"),css=read("pulse/pulse-studios.css");
 test("PhotoBeats framing exports real square, portrait and landscape pixel dimensions",()=>{
@@ -42,12 +42,25 @@ test("Studio user interface is in the REAL Pulse profile, composer and live; uni
   for(const id of ["psOpenProfile","psOpenPost","psOpenMenu","pulseStudiosDialog","psPhotoCanvas","psPhotoFile","psFaceDetect","psDownloadPhoto","psUsePost","psUseProfile","psVideoPlayer","psVideoStage","psMusicPlayer","psMusicExport","pulseLiveBeatsControls","pulseLiveBeatsRights"]){
     assert.ok(ids.includes(id),"missing "+id);
   }
-  assert.match(html,/pulse-studios\.mjs\?v=20261123-free-beats-v1/);
-  assert.match(html,/studios-media\.mjs\?v=20261123-free-beats-v1/);
+  assert.match(html,/pulse-studios\.mjs\?v=20261129-free-profile/);
+  assert.match(html,/studios-media\.mjs\?v=20261129-voice-track-v1/);
   assert.match(html,/pulse-studios\.css\?v=20261123-free-beats-v2/);
   assert.match(css,/\.ps-dialog/);
   assert.ok(html.indexOf('id="pulseLiveBeatsControls"')<html.indexOf('id="pulseLiveStart"'),"Set live effects BEFORE starting Stream");
 });
+test("Still stays inside camera/editing tools, never floats around the site",()=>{
+  const header=read("nbl-world-header.js");
+  const stillPage=read("still.html");
+  const launcher=read("studio/still-launcher.js");
+  assert.doesNotMatch(header,/still-launcher\.js/, "Global NBL header must not inject a floating Still launcher");
+  assert.doesNotMatch(html,/still-launcher\.js/, "Pulse must not inject a floating Still launcher");
+  assert.match(stillPage,/href="\/studio\/still-camera\.html"/, "Still camera must remain available on its editing page");
+  assert.match(stillPage,/href="\/studio\/still-editor\.html"/, "Still editor must stay available");
+  assert.match(html,/id="psOpenPost"/, "Pulse photo-editor entry remains available");
+  assert.match(html,/id="psOpenMenu"/, "Pulse Studios editing entry remains available");
+  assert.match(launcher,/nbl-still-camera-launcher/, "Existing portable camera code remains preserved for authorized use");
+});
+
 test("Studio never publishes, calls AI, uploads files or accesses provider secrets",()=>{
   for(const src of [photo,media,live]){
     assert.doesNotMatch(src,/\bfetch\s*\(|\.uploadImage\s*\(|\.uploadFile\s*\(|requestSubmit\s*\(|addActivity\s*\(|openai\.com\/v1|generativelanguage\.googleapis\.com|service_role/i);
@@ -64,9 +77,38 @@ test("FaceBeats is opt-in and free Google MediaPipe tracking works locally",()=>
   assert.match(live,/FaceLandmarker\.createFromOptions/);
   assert.match(live,/typeof call\?\.camera\?\.registerFilter/);
   assert.match(live,/typeof call\?\.microphone\?\.registerFilter/);
-  assert.match(liveHost,/await setupLiveBeats\(state\.call\)/);
+  assert.match(liveHost,/await \(await import\("\.\/studios-live\.mjs"\)\)\.setupLiveBeats\(state\.call\)/);
   assert.match(liveHost,/state\.liveBeatsCleanup\?\.\(\)/);
   assert.match(liveHost,/await joinWithoutCapture\(state\.call\)/);
   assert.match(liveHost,/await state\.call\.camera\.enable\(\)/);
   assert.doesNotMatch(live,/getUserMedia\s*\(/,"Camera permissions are owned by original Stream call");
 });
+
+test("LiveBeats plays selected music at Go Live for any song duration and stops on teardown",()=>{
+  assert.match(live,/createMediaElementSource\(player\)/);
+  assert.match(live,/URL\.createObjectURL\(file\)/);
+  assert.match(live,/player\.loop=true/);
+  assert.match(live,/monitorGain\.connect\(ctx\.destination\)/);
+  assert.match(live,/monitor\?\.addEventListener\("change",syncVolume\)/);
+  assert.match(liveHost,/Selected LiveBeats music needs the microphone/);
+  assert.match(html,/id="pulseLiveBeatsMonitor" checked/);
+  assert.match(live,/player\.pause\(\)/);
+  assert.doesNotMatch(live,/decodeAudioData|STUDIO_LIMITS\.audioBytes/);
+  assert.match(live,/cleanup\.startMusic=/);
+  assert.match(live,/cleanup\.stopMusic=/);
+  assert.match(liveHost,/state\.liveBeatsCleanup\?\.startMusic\?\.\(\)/);
+  assert.match(liveHost,/state\.liveBeatsCleanup\?\.stopMusic\?\.\(\)/);
+  assert.match(liveHost,/state\.liveBeatsCleanup\?\.\(\)/);
+  assert.match(html,/20261205-exact-blue-v1/);
+});
+
+test("Profile editing remains free and optional Still creation uses its existing route",()=>{
+  assert.match(html,/id="psOpenProfile"[^>]*>Edit picture · Free/);
+  assert.match(html,/href="\/still\.html#image-production-title"/);
+  assert.match(html,/No plan, Beanies or AI credits required for basic editing/);
+  assert.match(read("studio/still-library-ui.mjs"),/still_target=profile&still_media=/);
+  assert.match(read("pulse/still-intake.mjs"),/openPulseStudios\(profileRequested\?"profile":"download",kind\)/);
+  assert.match(photo,/modal\.close\(\);\s*\$\("#saveProfileAvatar"\)\?\.focus\(\)/);
+});
+
+test("VoiceBeats uses local one-shot dialogue with trim-relative timing and explicit rights",()=>{assert.deepEqual(voiceTrackWindow(8,2,12),{offset:2,duration:6});assert.deepEqual(voiceTrackWindow(8,0,3),{offset:0,duration:3});for(const a of [[8,8,1],[8,-1,1],[61,0,2],[8,0,0]])assert.throws(()=>voiceTrackWindow(...a));assert.match(media,/voiceSource\.loop=false/);assert.match(media,/voiceSource\.start\(audioContext\.currentTime\+voiceWindow\.offset,0,voiceWindow\.duration\)/);assert.match(media,/psVideoVoiceRights/);assert.match(media,/psVideoOriginalVolume/);for(const id of ["psVideoVoiceFile","psVideoVoiceStart","psVideoVoiceVolume","psVideoVoiceRights","psVideoOriginalVolume"])assert.ok(html.includes('id="'+id+'"'));});

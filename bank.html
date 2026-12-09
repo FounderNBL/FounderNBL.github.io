@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>NBL · Private account</title><link rel="stylesheet" href="/nbl-world-header.css"><script defer src="/nbl-product-plans.js?v=20261109-live-memberships"></script><script defer src="/nbl-world-header.js"></script><style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#07131f;color:#f0ece5;font:16px/1.5 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:125px 20px 60px}h1,h2{color:#efc66f}h1{font-size:clamp(2rem,5vw,3.4rem);margin:0}section{border:1px solid #4b4539;border-radius:14px;background:#102237;padding:18px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.metric{padding:12px;background:#091a28;border-radius:8px;overflow-wrap:anywhere}.metric strong{display:block;font-size:1.4rem}a{color:#efc66f}button{font:inherit;background:#efc66f;color:#15202b;border:0;border-radius:9px;padding:10px 16px;cursor:pointer}button:disabled{opacity:.5}[hidden]{display:none!important}.muted{color:#b9c6cf}ul{padding-left:22px}li{padding:6px 0;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Private account</h1><p id="gate" role="status">Checking authorization…</p><a id="signin" hidden href="https://accounts.newbeansland.org/sign-in?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fbank.html">Sign in</a>
+<div id="company" hidden><h2>Bank of New Beansland · Founder Treasury</h2><p class="muted">Internal operating records. Service credits, provider allowances and cash are separate. No estimate is a verified balance.</p><button id="refresh" type="button">Refresh verified records</button><p id="asof" class="muted"></p>
+<section><h2>Company financial records</h2><div id="financials" class="grid"></div></section>
+<section><h2>Provider money and credits</h2><div id="resources" class="grid"></div><p class="muted">Unknown means no verified source yet. Amounts are never combined across providers or units.</p></section>
+<section><h2>Resident credit obligations</h2><div id="customers" class="grid"></div><p class="muted" id="page"></p><button type="button" id="prev">Previous page</button> <button type="button" id="next">Next page</button></section>
+<section><h2>Payment verification and LOCKE</h2><p>Stripe is the collection rail. Confirm each payment and recipient before recording an NBL obligation or authorizing access.</p><p><a href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener noreferrer">Review collected payments</a> · <a href="/account.html">Existing LOCKE account tools</a></p><p id="manualStatus" class="muted">Manual credit posting controls are not connected to this screen yet.</p></section></div>
+</main><script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-vault";
+const state={bridge:null,clerk:null,epoch:0,page:0,loading:false,identity:"",session:""};
+const identity=()=>state.clerk?.isSignedIn?String(state.clerk.user?.id||state.clerk.session?.user?.id||""):"";
+const session=()=>String(state.clerk?.session?.id||"");
+function current(epoch,id,sid){return epoch===state.epoch&&Boolean(id&&sid)&&id===identity()&&sid===session()&&id===state.identity&&sid===state.session;}
+function clear(){state.epoch++;state.loading=false;$("company").hidden=true;for(const id of ["financials","resources","customers"] )$(id).replaceChildren();$("asof").textContent="";$("page").textContent="";}
+function metric(container,label,value,detail=""){const d=document.createElement("div");d.className="metric";const strong=document.createElement("strong"),p=document.createElement("p"),small=document.createElement("small");strong.textContent=String(value);p.textContent=label;small.textContent=detail;d.append(strong,p,small);container.append(d);}
+const money=c=>Number.isSafeInteger(c)?new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100):"Unknown";
+const amount=n=>n===null||n===undefined?"Unknown":String(n);
+function render(data){
+ const f=data.founder; if(data.ok!==true||!f||!Array.isArray(f.resources)||!Array.isArray(f.accounts))throw Error("Unauthorized or unavailable");
+ const financials=$("financials"),resources=$("resources"),customers=$("customers");financials.replaceChildren();resources.replaceChildren();customers.replaceChildren();
+ metric(financials,"Verified net surplus",money(f.financials?.netSurplusCents));metric(financials,"NBL operating reserve",money(f.financials?.nblOperatingReserveCents));metric(financials,"Founder allocation",money(f.financials?.founderProfitCents));metric(financials,"External bank cash","Unknown","External bank statement not connected");
+ const treasury=f.treasury||{};
+ const snapshots=Array.isArray(treasury.merchantSnapshots)?treasury.merchantSnapshots:[];
+ for(const merchant of ["new_beansland","nblbooks"]){
+  const label=merchant==="new_beansland"?"New Beansland":"NBLBOOKS";
+  const row=snapshots.find(x=>x.merchant_key===merchant&&x.currency==="usd");
+  metric(financials,label+" · Stripe available",money(row?.available_cents),row?.observed_at?"Verified snapshot: "+String(row.observed_at):"No verified snapshot");
+  metric(financials,label+" · Stripe pending",money(row?.pending_cents));
+  metric(financials,label+" · Gross charges",money(row?.gross_charge_cents),row?.complete_export===true?"Complete USD transaction export":"Unknown or incomplete");
+  metric(financials,label+" · Fees",money(row?.payment_fee_cents));
+  metric(financials,label+" · Recorded payouts",money(row?.payout_cents),"Not external bank cash or an expense");
+ }
+ const playMoney=(currency,raw)=>{
+  if(typeof raw!=="string"||!/^[-]?\d+$/.test(raw))return "Unknown";
+  const n=BigInt(raw),absolute=n<0n?-n:n;
+  const whole=absolute/1000000000n,frac=(absolute%1000000000n).toString().padStart(9,"0").replace(/0+$/,"");
+  return (n<0n?"-":"")+currency+" "+whole.toLocaleString()+(frac?"."+frac:"");
+ };
+ const play=treasury.googlePlay;
+ if(!Array.isArray(play)||!play.length)metric(financials,"Google Play orders",Array.isArray(play)?"No recorded orders":"Unknown","Verified subscription receipts only");
+ else for(const row of play){
+  metric(financials,"Google Play · "+row.currency+" observed charges",playMoney(row.currency,row.observed_gross_nanos),row.order_count+" verified order records");
+  metric(financials,"Google Play · "+row.currency+" reported proceeds",playMoney(row.currency,row.reported_revenue_nanos),"After reported deductions; not confirmed cash");
+  metric(financials,"Google Play · refund review",amount(row.refund_review_count),"Orders with refund activity");
+  if(row.currency==="USD")metric(financials,"Internal Beanies value equivalent",amount(row.internalBeaniesEquivalent),"Accounting reference only; not issued credits or spending power");
+ }
+ metric(financials,"Bag wallets",amount(treasury.bagWalletCount));metric(financials,"Bag ledger entries",amount(treasury.bagLedgerCount));
+ metric(financials,"Provider auto-refill",f.providerAutoRefillEnabled?"On":"Off");metric(financials,"Founder payout",f.founderPayoutEnabled?"On":"Off");
+ const seen=new Set();for(const r of f.resources){seen.add(String(r.provider_key).toLowerCase());metric(resources,String(r.provider_key)+" · "+String(r.resource_key),amount(r.verified_available),String(r.resource_unit)+" · "+String(r.funding_kind)+" · "+(r.verified_at||"not verified"));}
+ for(const name of ["Google Cloud","Firebase","OpenAI","Stream","ElevenLabs","Runway","Canva","Adobe","GitHub","Cloudflare","Supabase","Mureka","Tavily"]){if(!seen.has(name.toLowerCase()))metric(resources,name,"Unknown","No verified resource snapshot");}
+ for(const a of f.accounts){metric(customers,"Account "+String(a.accountId), "Studios: "+amount(a.studios?.creditsRemaining), "Beans replies: "+(a.beans?.unlimitedByPrivilege?"Founder":amount(a.beans?.paidRepliesRemaining))+" · Get More: "+amount(a.beans?.purchasedTopupRepliesRemaining));}
+ $("page").textContent="Page "+(f.accountsPage+1)+" · "+f.accountCount+" account records";$("prev").disabled=f.accountsPage<=0;$("next").disabled=(f.accountsPage+1)*f.accountsPerPage>=f.accountCount;
+ $("asof").textContent="Retrieved "+new Date().toLocaleString()+". Provider verification times are shown separately.";
+ $("company").hidden=false;$("gate").textContent="Founder access verified by server.";
+}
+async function load(){if(state.loading||!state.bridge)return;clear();const id=identity(),sid=session(),epoch=state.epoch;if(!id||!sid){$("gate").textContent="Sign in to continue.";$("signin").hidden=false;return;}state.loading=true;$("signin").hidden=true;$("gate").textContent="Checking Founder authorization…";try{const token=await state.bridge.getToken();if(!token||!current(epoch,id,sid))return;const response=await fetch(API+"?view=founder&page="+encodeURIComponent(state.page),{method:"GET",headers:{Authorization:"Bearer "+token,Accept:"application/json"},cache:"no-store"});const data=await response.json().catch(()=>({}));if(!current(epoch,id,sid))return;if(!response.ok){$("gate").textContent=response.status===403?"Access denied.":response.status===401?"Sign in again.":"Private records unavailable.";return;}render(data);}catch{if(current(epoch,id,sid))$("gate").textContent="Private records unavailable.";}finally{if(epoch===state.epoch)state.loading=false;}}
+$("refresh").onclick=load;$("prev").onclick=()=>{state.page=Math.max(0,state.page-1);load();};$("next").onclick=()=>{state.page++;load();};window.addEventListener("pagehide",clear);window.addEventListener("pageshow",e=>{if(e.persisted)load();});
+(async()=>{for(let i=0;i<60&&!state.bridge;i++){state.bridge=window.NBLAccountBridge||null;if(!state.bridge)await new Promise(r=>setTimeout(r,100));}if(!state.bridge){$("gate").textContent="Account service unavailable.";return;}try{state.clerk=await state.bridge.getClerk();}catch{$("gate").textContent="Account service unavailable.";return;}state.identity=identity();state.session=session();state.clerk.addListener(()=>{const id=identity(),sid=session();if(id!==state.identity||sid!==state.session){clear();state.identity=id;state.session=sid;state.page=0;load();}});load();})();
+})();
+</script></body></html>
