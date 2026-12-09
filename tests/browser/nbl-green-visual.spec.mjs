@@ -90,3 +90,38 @@ test("Three live covers are static until activated; only one may load at a time"
  expect(await cards.nth(1).locator("video").getAttribute("src")).toBeNull();
  for(const route of held)await route.abort().catch(()=>{});
 });
+
+for(const shell of ["/pulse/","/pulse/home/"]){
+ test("Pulse incoming share loads and prefills without posting: "+shell,async({page,baseURL})=>{
+  // A synthetic account must never be sent to the live service.
+  const host=new URL(baseURL).hostname;
+  test.skip(host!=="127.0.0.1"&&host!=="localhost","Fixture test runs against the local source checkout only.");
+  const link="https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+  const title="QA incoming share, do not post";
+  const sent=[];
+  await page.addInitScript(()=>{
+   window.Clerk={isSignedIn:true,user:{id:"fixture"},session:{getToken:async()=>"fixture"},load:async()=>{},addListener(){}};
+  });
+  await page.route("https://esm.sh/@stream-io/feeds-client@**",route=>route.fulfill({
+   contentType:"application/javascript",
+   body:"export class FeedsClient {async connectUser(){} feed(){return {getOrCreate:async()=>({activities:[]})}}}"
+  }));
+  await page.route("**/functions/v1/**",route=>{
+   const action=route.request().postDataJSON()?.action;
+   sent.push(String(action||""));
+   return route.fulfill({json:{ok:true,me:{role:"member",handle:"fixture"},user:{id:"fixture"},key:"fixture",token:"fixture",
+    threads:[],conversations:[],connections:[],users:[],nextOffset:null}});
+  });
+  const moduleResponse=page.waitForResponse(response=>
+   new URL(response.url()).pathname==="/pulse/share-intake.54b3607f.mjs");
+  await page.goto(shell+"?"+new URLSearchParams({share_title:title,share_url:link}));
+  const intake=await moduleResponse;
+  expect(intake.status()).toBe(200);
+  expect(await intake.headerValue("content-type")).toContain("javascript");
+  await expect(page.locator("#pulseComposerSheet")).toBeVisible();
+  await expect(page.locator("#postText")).toHaveValue(title);
+  await expect(page.locator("#videoLink")).toHaveValue(link);
+  await expect(page.locator("#videoShareRights")).not.toBeChecked();
+  expect(sent.filter(action=>/(?:create|publish|add).*(?:post|beat)|^(?:post|publish)$/i.test(action))).toEqual([]);
+ });
+}
