@@ -83,3 +83,23 @@ test("Beans handles a direct navigation request locally without AI calls or loca
  await nav.getByRole("button",{name:"Close navigation"}).click();await expect(nav).toHaveCount(0);
  await input.fill("Take me home");await input.press("Enter");await expect(page.locator("[data-nav-destination]")).toHaveValue("");
 });
+
+
+test("All five outfits change the visible chat avatar after the welcome collapses",async({page})=>{
+ await page.goto("/",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Open Beans"}).click();
+ await page.locator("#nbl-beans-input").fill("Wardrobe test");
+ await expect(page.locator("[data-nbl-beans-presence]")).toBeHidden();
+ await page.locator("[data-nbl-customize-open]").click();
+ const avatar=page.locator("#nbl-beans-panel .nbl-beans-avatar");
+ for(const [name,file] of Object.entries({crossed:"Beans_Crossarmed.png",jersey:"Beans_Hi_Soccer.png",cargoWave:"Beans_Hi_Cargo.png",cargoPoint:"Beans_Peace_Sign.png",standard:"Beans_Hi_Basic.png"})){
+  const button=page.locator(`[data-nbl-look="${name}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed","true");
+  await expect(avatar).toBeVisible();
+  await expect(avatar).toHaveAttribute("src","/"+file);
+  await expect.poll(()=>avatar.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+ }
+ await page.locator("[data-nbl-customize-close]").click();
+ await expect(avatar).toBeVisible();
+});
