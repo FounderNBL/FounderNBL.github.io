@@ -17,7 +17,7 @@ const requireText=(s,needle)=>assert.ok(s.includes(needle),"Missing Beans hybrid
 const forbidText=(s,needle)=>assert.ok(!s.includes(needle),"Forbidden in Beans hybrid: "+needle);
 
 // Hybrid layer is loaded after the experience layer, by the experience script only.
-requireText(ui,"/nbl-beans-hybrid.css?v=20261210-figma-light");
+requireText(ui,"/nbl-beans-hybrid.css?v=20261210-figma-light-preferences");
 requireText(ui,'hybridStyle.dataset.nblBeansHybrid="true"');
 requireText(ui,"document.head.appendChild(hybridStyle)");
 assert.ok(ui.indexOf("/nbl-beans-hybrid.css")>ui.indexOf("/nbl-beans-experience.css"),"Hybrid stylesheet must load after the experience stylesheet");
@@ -47,6 +47,10 @@ requireText(hybrid,".nbl-beans-log");
 requireText(hybrid,".nbl-beans-message");
 requireText(hybrid,".nbl-beans-presence h2");
 requireText(hybrid,"#0b0e14");
+requireText(hybrid,".nbl-beans-log{background:transparent}");
+requireText(hybrid,"var(--nbl-beans-custom-sidebar,none)");
+requireText(hybrid,"var(--nbl-beans-custom-greeting,none)");
+requireText(ui,'const preset={look:"standard",color:"#e5e5e5"}');
 
 // Five official looks unchanged.
 for(const [key,file] of Object.entries({
