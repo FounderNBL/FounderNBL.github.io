@@ -26,7 +26,7 @@ const approved=Object.freeze({
 });
 // All five Founder-uploaded looks are free. Slot 3 is reserved for future paid NBL outfits; no checkout yet.
 // The character and each local background are independent preferences.
-const preset={look:"standard",color:"#fff8ee"};
+const preset={look:"standard",color:"#e5e5e5"};
 let preferences={...preset};
 let activeUser=null;
 let mountedUrls={};
@@ -41,7 +41,7 @@ style.rel="stylesheet";
 style.href="/nbl-beans-experience.css?v=20261210-avatar-door";
 style.dataset.nblBeansExperience="true";
 document.head.appendChild(style);
-const hybridStyle=document.createElement("link");hybridStyle.rel="stylesheet";hybridStyle.href="/nbl-beans-hybrid.css?v=20261210-figma-light";hybridStyle.dataset.nblBeansHybrid="true";document.head.appendChild(hybridStyle);
+const hybridStyle=document.createElement("link");hybridStyle.rel="stylesheet";hybridStyle.href="/nbl-beans-hybrid.css?v=20261210-figma-light-preferences";hybridStyle.dataset.nblBeansHybrid="true";document.head.appendChild(hybridStyle);
 
 const title=document.createElement("div");
 title.className="nbl-beans-hero-copy";
@@ -169,7 +169,7 @@ sheet.innerHTML=[
 '<button type="button" class="nbl-beans-look" data-nbl-premium-outfits disabled aria-disabled="true" title="Premium outfit purchases are not available yet"><span class="nbl-beans-look-placeholder" aria-hidden="true">✦</span><span><strong>3. Premium wardrobe</strong><small>Locked · Special outfits to purchase and unlock later</small></span><span aria-hidden="true">🔒</span></button>',
 '<p class="nbl-beans-lock-note">Premium NBL outfits are reserved for a later release. No prices, checkout or unlock are active. All five current looks remain free.</p></div>',
 '<div data-nbl-customize-section="appearance" hidden><p>Choose pictures from your own phone or device. Images remain on this device, not in Beans’ chat or NBL storage.</p>',
-'<label class="nbl-beans-color-choice">Chat background color <input type="color" data-nbl-customize-color value="#fff8ee"></label>',
+'<label class="nbl-beans-color-choice">Chat background color <input type="color" data-nbl-customize-color value="#e5e5e5"></label>',
 '<div class="nbl-beans-photo-choices">',
 '<div><label>Chat background <input type="file" data-nbl-customize-photo="chat" accept="image/png,image/jpeg,image/webp,image/gif"></label><button type="button" data-nbl-customize-clear="chat">Clear</button></div>',
 '<div><label>Sidebar background <input type="file" data-nbl-customize-photo="sidebar" accept="image/png,image/jpeg,image/webp,image/gif"></label><button type="button" data-nbl-customize-clear="sidebar">Clear</button></div>',
