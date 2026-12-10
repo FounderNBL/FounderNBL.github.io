@@ -44,7 +44,7 @@
 }
 .nbl-beans-customize-open:focus-visible{outline:3px solid #e8b64a;outline-offset:3px}
 .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence{
-  background:transparent;border:0;box-shadow:none;
+  background-color:transparent;background-image:var(--nbl-beans-custom-greeting,none);border:0;box-shadow:none;
 }
 .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence h2,
 .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence h3{color:#1a1a1a}
@@ -61,7 +61,7 @@
 .nbl-beans-shortcuts button:hover,.nbl-beans-shortcuts a:hover{
   background:#fdf6e0;border-color:#e8b64a;color:#1c1105;
 }
-.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-log{background:#E5E5E5}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-log{background:transparent}
 .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message{
   background:#fff;border:1px solid #d4d4d4;
   color:#1c1c1c;box-shadow:0 1px 4px rgba(0,0,0,.06);
@@ -107,7 +107,8 @@
   background:#fff;border:1px solid #cfcfcf;color:#1c1c1c;
 }
 .nbl-beans-panel .nbl-chat-drawer{
-  background:#0b0e14;
+  background-color:#0b0e14;
+  background-image:linear-gradient(180deg,rgba(11,14,20,.80),rgba(11,14,20,.80)),var(--nbl-beans-custom-sidebar,none);
   border-right:1px solid rgba(214,161,75,.45);
   box-shadow:inset -1px 0 0 rgba(232,182,74,.12);
 }
@@ -154,3 +155,7 @@
   .nbl-beans-customize-open::after{width:15px;height:15px;font-size:9px}
   .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer{border-radius:22px;padding:4px 4px 4px 12px}
 }
+
+/* Preserve legibility on chosen dark colors and greeting photos. */
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-presence h3{color:#fff5df}
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-presence p{color:#f0e6d4}
