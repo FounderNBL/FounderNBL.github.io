@@ -1,0 +1,149 @@
+/* Beans visual hybrid — "gold room" (Desk #120, Dec 10 2026).
+   Layered presentation override for the Beans website experience.
+   Loaded AFTER nbl-beans-experience.css by one line in
+   nbl-beans-experience.js. Presentation only: no logic, no hooks, no IDs,
+   no classes, no outfit data, no endpoints, no backend changes.
+   The top-left portrait stays the ONLY door to Wardrobe/Appearance
+   (PR #807); the small gold ✦ below is decorative only
+   (pointer-events:none) and is not a control.
+   Palette is black lacquer + gold only. No crowns, ever.
+   The resident's chosen chat color (--nbl-beans-chat-color) and custom
+   background images are never overridden here. */
+.nbl-beans-panel .nbl-beans-card{
+  border:1px solid rgba(232,182,74,.75);
+  box-shadow:0 26px 90px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6);
+}
+.nbl-beans-panel .nbl-beans-head{
+  background:linear-gradient(115deg,#000,#0a0e13 55%,#141005 85%,#000);
+  border-bottom:2px solid #d6a14b;
+  box-shadow:inset 0 1px 0 rgba(232,182,74,.35);
+}
+.nbl-beans-panel .nbl-beans-head h2{color:#ffe9a8}
+.nbl-beans-panel .nbl-beans-kicker{color:#d9a94f;letter-spacing:.16em;text-transform:uppercase}
+.nbl-beans-panel .nbl-beans-close{
+  background:#0a0d12;border:1px solid #d6a14b;color:#f3c776;
+}
+.nbl-beans-panel .nbl-beans-close:hover{background:#241a08;color:#ffe9a8}
+.nbl-beans-panel .nbl-beans-avatar{
+  border:2px solid #e8b64a;
+  box-shadow:0 0 0 2px #0a0d12,0 0 14px rgba(232,182,74,.55);
+}
+.nbl-beans-customize-open{position:relative}
+.nbl-beans-customize-open::after{
+  content:"✦";
+  position:absolute;right:-2px;bottom:-2px;
+  display:grid;place-items:center;
+  width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(180deg,#ffe9a8,#d99a26);
+  color:#1c1105;font-size:11px;line-height:1;
+  border:1px solid #0a0d12;
+  box-shadow:0 1px 6px rgba(0,0,0,.5);
+  pointer-events:none;
+}
+.nbl-beans-customize-open:focus-visible{outline:3px solid #e8b64a;outline-offset:3px}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence{
+  border:1px solid rgba(232,182,74,.75);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 10px 40px rgba(0,0,0,.55),inset 0 0 70px rgba(232,182,74,.14);
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence-art{
+  filter:drop-shadow(0 10px 26px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(232,182,74,.28));
+}
+.nbl-beans-hero-tag{border:1px solid rgba(28,17,5,.55);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.nbl-beans-shortcuts button,.nbl-beans-shortcuts a{
+  background:linear-gradient(180deg,#14100a,#0a0d12);
+  color:#f7ead0;border:1px solid #d6a14b;
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+.nbl-beans-shortcuts button:hover,.nbl-beans-shortcuts a:hover{
+  background:linear-gradient(180deg,#241a08,#120d05);border-color:#f3c776;color:#ffe9a8;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-log{background:transparent}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message{
+  background:rgba(10,13,18,.94);border:1px solid rgba(214,161,75,.55);
+  color:#f7ead0;box-shadow:0 4px 18px rgba(0,0,0,.35);
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message.is-user{
+  background:rgba(66,45,10,.96);border-color:#e8b64a;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message strong{color:#f3c776}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-body h4{color:#fbe4ba}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-body a{color:#f6c76d}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-form{background:transparent}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer{
+  background:linear-gradient(180deg,#10141b,#05070a);
+  border:1px solid rgba(214,161,75,.65);
+  border-radius:999px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(232,182,74,.25);
+  padding:6px 6px 6px 16px;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer textarea{color:#f7ead0}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer textarea::placeholder{color:#a98d5f}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer textarea:focus-visible{outline:2px solid #e8b64a}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-tool-toggle,
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-mic,
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-intelligence-toggle{
+  background:#0a0d12;color:#f3c776;border:1px solid rgba(214,161,75,.6);
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-send{
+  background:linear-gradient(180deg,#ffe9a8,#d99a26);
+  color:#1c1105;border:1px solid #f3c776;border-radius:999px;
+  font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.4);
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-send:hover{filter:brightness(1.07)}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-stop{
+  background:#0a0d12;color:#f3c776;border:1px solid rgba(214,161,75,.6);border-radius:999px;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-intelligence-menu{
+  background:#05070a;border:1px solid rgba(214,161,75,.7);
+}
+.nbl-beans-intelligence-menu button[aria-pressed="true"]{border-color:#e8b64a;background:#241a08}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-tools-menu{
+  background:#05070a;border:1px solid rgba(214,161,75,.7);color:#f7ead0;
+}
+.nbl-beans-panel .nbl-chat-drawer{
+  border-right:1px solid rgba(214,161,75,.45);
+  box-shadow:inset -1px 0 0 rgba(232,182,74,.12);
+}
+.nbl-beans-panel .nbl-chat-drawer-head{color:#f3c776}
+.nbl-beans-panel .nbl-chat-drawer-head button{color:#f3c776}
+.nbl-beans-panel .nbl-chat-drawer-item{
+  border:1px solid rgba(214,161,75,.28);border-radius:12px;
+  background:rgba(255,255,255,.03);color:#f3e0bc;
+}
+.nbl-beans-panel .nbl-chat-drawer-item:hover{background:rgba(232,182,74,.12);border-color:rgba(232,182,74,.6)}
+.nbl-beans-library-link,
+.nbl-beans-explore-worlds{
+  border-color:rgba(214,161,75,.55);background:rgba(5,7,10,.85);color:#f7ead0;
+}
+.nbl-beans-explore-worlds a{color:#f3e0bc}
+.nbl-beans-explore-worlds a:hover{color:#ffe9a8;background:rgba(232,182,74,.14)}
+.nbl-beans-customize-sheet{
+  background:rgba(5,7,10,.98);color:#f7ead0;
+  border-left:1px solid #d6a14b;border-top:1px solid #d6a14b;
+  box-shadow:-15px 5px 40px rgba(0,0,0,.6);
+}
+.nbl-beans-customize-head h3{color:#ffe8b2}
+.nbl-beans-customize-head p,.nbl-beans-customize-sheet [data-nbl-customize-section]>p{color:#cbb99f}
+.nbl-beans-customize-head button{color:#f3c776}
+.nbl-beans-customize-tabs{background:#0a0d12;border:1px solid rgba(214,161,75,.4)}
+.nbl-beans-customize-tabs button{color:#e5d6be}
+.nbl-beans-customize-tabs [aria-selected="true"]{
+  background:linear-gradient(180deg,#ffe9a8,#d99a26);color:#1c1105;
+}
+.nbl-beans-look{
+  background:#0d1117;border:1px solid rgba(214,161,75,.35);color:#f7ead0;
+}
+.nbl-beans-look[aria-pressed="true"]{border:2px solid #e8b64a;background:#241a08;box-shadow:0 0 16px rgba(232,182,74,.25)}
+.nbl-beans-look small{color:#cbb99f}
+.nbl-beans-look img,.nbl-beans-look-placeholder{background:linear-gradient(145deg,#241a08,#05070a)}
+.nbl-beans-lock-note,.nbl-beans-customize-status{color:#cbb99f}
+.nbl-beans-color-choice{color:#f7ead0}
+.nbl-beans-photo-choices>div{background:#0d1117;border:1px solid rgba(214,161,75,.35)}
+.nbl-beans-photo-choices button,.nbl-beans-reset{
+  background:#0a0d12;color:#f3c776;border:1px solid #d6a14b;
+}
+.nbl-beans-photo-choices button:hover,.nbl-beans-reset:hover{background:#241a08}
+@media(max-width:600px){
+  .nbl-beans-customize-open::after{width:15px;height:15px;font-size:9px}
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer{border-radius:22px;padding:4px 4px 4px 12px}
+}
