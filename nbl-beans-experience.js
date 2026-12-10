@@ -6,6 +6,7 @@ const panel=document.getElementById("nbl-beans-panel");
 if(!panel||panel.querySelector("[data-nbl-customize-open]"))return;
 const card=panel.querySelector(".nbl-beans-card");
 const art=panel.querySelector(".nbl-beans-presence-art");
+const avatar=panel.querySelector(".nbl-beans-avatar");
 const presence=panel.querySelector("[data-nbl-beans-presence]");
 const head=panel.querySelector(".nbl-beans-head");
 const drawer=panel.querySelector("[data-nbl-chat-drawer]");
@@ -27,7 +28,7 @@ const approved=Object.freeze({
 // The character and each local background are independent preferences.
 const preset={look:"standard",color:"#fff8ee"};
 let preferences={...preset};
-let activeUser="";
+let activeUser=null;
 let mountedUrls={};
 let generation=0;
 const slots=["chat","sidebar","greeting"];
@@ -223,6 +224,8 @@ const applyLook=look=>{
  preferences.look=approved[look]?look:"standard";
  art.src=selected.src;
  art.alt=selected.alt;
+ // Keep the selected character visible even after the welcome collapses.
+ if(avatar){avatar.src=selected.src;avatar.alt=selected.alt;}
  sheet.querySelectorAll("[data-nbl-look]").forEach(b=>{
   const chosen=b.dataset.nblLook===preferences.look;
   b.setAttribute("aria-pressed",chosen?"true":"false");
