@@ -1,8 +1,10 @@
-// Beans visual hybrid ("gold room") source checks — Desk #120, Dec 10 2026.
+// Beans visual hybrid ("Figma light") source checks — Desk #120, Dec 10 2026.
 // Verifies the must-keeps for the hybrid layer stacked on PR #807:
 // the portrait stays the only door, no separate Customize text button,
 // header/close/composer/drawer/sheet all present, the five official looks
 // unchanged, and the hybrid stylesheet loaded after the experience sheet.
+// Figma direction: light #E5E5E5 chat area, black header, dark sidebar,
+// gold as an accent only (Send button, "Tools & services" eyebrow).
 // Presentation only: no fetch, no Stripe, no remote assets, no crowns.
 // Run from the website repo root: node scripts/check-beans-hybrid.mjs
 import fs from "node:fs";
@@ -15,7 +17,7 @@ const requireText=(s,needle)=>assert.ok(s.includes(needle),"Missing Beans hybrid
 const forbidText=(s,needle)=>assert.ok(!s.includes(needle),"Forbidden in Beans hybrid: "+needle);
 
 // Hybrid layer is loaded after the experience layer, by the experience script only.
-requireText(ui,"/nbl-beans-hybrid.css?v=20261210-gold-room");
+requireText(ui,"/nbl-beans-hybrid.css?v=20261210-figma-light");
 requireText(ui,'hybridStyle.dataset.nblBeansHybrid="true"');
 requireText(ui,"document.head.appendChild(hybridStyle)");
 assert.ok(ui.indexOf("/nbl-beans-hybrid.css")>ui.indexOf("/nbl-beans-experience.css"),"Hybrid stylesheet must load after the experience stylesheet");
@@ -38,6 +40,13 @@ requireText(hybrid,".nbl-chat-drawer");
 requireText(hybrid,".nbl-beans-customize-sheet");
 requireText(hybrid,".nbl-beans-customize-open::after");
 requireText(hybrid,".nbl-beans-presence");
+
+// Figma direction: light chat area, dark sidebar, gold accent only.
+requireText(hybrid,"#E5E5E5");
+requireText(hybrid,".nbl-beans-log");
+requireText(hybrid,".nbl-beans-message");
+requireText(hybrid,".nbl-beans-presence h2");
+requireText(hybrid,"#0b0e14");
 
 // Five official looks unchanged.
 for(const [key,file] of Object.entries({
@@ -62,4 +71,4 @@ forbidText(hybrid,"purple");
 forbidText(hybrid,"fetch(");
 forbidText(hybrid,"Stripe");
 assert.ok(!/url\(/.test(hybrid),"Hybrid CSS must not load remote assets");
-console.log("Beans hybrid checks passed (gold-room layer, portrait door kept, five official looks unchanged).");
+console.log("Beans hybrid checks passed (Figma-light layer, portrait door kept, five official looks unchanged).");
