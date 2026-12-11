@@ -695,10 +695,9 @@
             <div class="nbl-beans-intelligence-wrap">
               <button class="nbl-beans-intelligence-toggle" type="button" data-nbl-intelligence-toggle aria-label="Beans intelligence settings: Instant" aria-haspopup="true" aria-expanded="false" aria-controls="nbl-beans-intelligence-menu" title="Beans intelligence: Instant"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4a4 4 0 0 0-7 2.6A4 4 0 0 0 4 14a4 4 0 0 0 4 5h1V5.2M12 4a4 4 0 0 1 7 2.6A4 4 0 0 1 20 14a4 4 0 0 1-4 5h-1V5.2M9 8c-2 0-3 1-3 3m12 0c0-2-1-3-3-3M9 15c-1 0-2 1-2 2m8-2c1 0 2 1 2 2"/></svg></button>
               <div id="nbl-beans-intelligence-menu" class="nbl-beans-intelligence-menu" data-nbl-intelligence-menu hidden role="group" aria-label="Beans intelligence preference">
-                <p>One Beans, three levels. NBL verifies access and selects the actual model.</p>
-                <button type="button" data-nbl-intelligence-level="instant" aria-pressed="true"><strong>Instant</strong><span>Fast, low-cost everyday chat</span></button>
-                <button type="button" data-nbl-intelligence-level="medium" aria-pressed="false"><strong>Medium</strong><span>Request more detailed reasoning; access is checked by NBL</span></button>
-                <button type="button" data-nbl-intelligence-level="high" aria-pressed="false"><strong>High</strong><span>Premium reasoning request; NBL/LOCKE approval required</span></button>
+                <button type="button" data-nbl-intelligence-level="instant" aria-pressed="true">Instant</button>
+                <button type="button" data-nbl-intelligence-level="medium" aria-pressed="false">Medium</button>
+                <button type="button" data-nbl-intelligence-level="high" aria-pressed="false">High</button>
               </div>
             </div>
             <button class="nbl-beans-mic" type="button" data-nbl-beans-mic aria-label="Dictate a message to Beans" title="Speak to Beans"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11v1a6.5 6.5 0 0 0 13 0v-1M12 18.5V22m-4 0h8"/></svg></button>
@@ -2518,13 +2517,7 @@
       beansToolMode=tool;
       setBeansToolMenu(false);
       renderBeansToolState();
-      beansStatus.textContent=tool==="web"
-        ?"Live web selected · verified membership."
-        :tool==="code"
-          ?"Code / data analysis selected · verified membership."
-          :tool==="artifact"
-            ?"PDF / file creation selected · verified membership."
-            :"Image creation selected · verified membership. Still is Beans’ visual tool.";
+      beansStatus.textContent=""; // The removable tool chip already shows the selection.
       beansInput.focus();
     }
   });
@@ -3061,7 +3054,7 @@
   // Independent presentation layer around the existing real Beans chat.
   // No screenshot-as-a-background, no generated wardrobe, no change to the AI runtime.
   const beansExperienceScript=document.createElement("script");
-  beansExperienceScript.src="/nbl-beans-experience.js?v=20261210-avatar-door";
+  beansExperienceScript.src="/nbl-beans-experience.js?v=20261211-compact-composer";
   beansExperienceScript.src += "&bag=20261118";
   beansExperienceScript.async=true;
   document.body.appendChild(beansExperienceScript);
@@ -3180,7 +3173,7 @@
   // shared NBL Core provider routing, signed-in chat, or paid API allowances.
   if(document.getElementById("nbl-beans-panel")){
     const researchScript=document.createElement("script");
-    researchScript.src="/nbl-beans-hf-panel.js?v=20261112";
+    researchScript.src="/nbl-beans-hf-panel.js?v=20261211-optional";
     researchScript.defer=true;
     document.head.appendChild(researchScript);
   }

@@ -8,11 +8,14 @@
   button.type="button";
   button.dataset.nblHfOpen="";
   const title=document.createElement("strong");
-  title.textContent="Beans · Local model research";
-  const subtitle=document.createElement("span");
-  subtitle.textContent="CodeGen + Pythia · runs on this device · no model API credits";
-  button.append(title,subtitle);
-  menu.appendChild(button);
+  title.textContent="Local model research";
+  button.append(title);
+  const advanced=document.createElement("details");
+  advanced.className="nbl-beans-research-options";
+  const summary=document.createElement("summary");
+  summary.textContent="Advanced";
+  advanced.append(summary,button);
+  menu.appendChild(advanced);
   const css=document.createElement("style");
   css.textContent=[
     ".nbl-hf-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:15px}",
@@ -29,7 +32,7 @@
     active=true;
     menu.hidden=true;
     document.querySelector("[data-nbl-tools-toggle]")?.setAttribute("aria-expanded","false");
-    const previous=document.activeElement;
+    const previous=document.querySelector("[data-nbl-tools-toggle]");
     const overlay=document.createElement("div");
     overlay.className="nbl-hf-overlay";
     const modal=document.createElement("section");
