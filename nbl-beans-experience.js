@@ -41,7 +41,7 @@ style.rel="stylesheet";
 style.href="/nbl-beans-experience.css?v=20261210-avatar-door";
 style.dataset.nblBeansExperience="true";
 document.head.appendChild(style);
-const hybridStyle=document.createElement("link");hybridStyle.rel="stylesheet";hybridStyle.href="/nbl-beans-hybrid.css?v=20261210-figma-light-preferences";hybridStyle.dataset.nblBeansHybrid="true";document.head.appendChild(hybridStyle);
+const hybridStyle=document.createElement("link");hybridStyle.rel="stylesheet";hybridStyle.href="/nbl-beans-hybrid.css?v=20261211-compact-composer";hybridStyle.dataset.nblBeansHybrid="true";document.head.appendChild(hybridStyle);
 
 const title=document.createElement("div");
 title.className="nbl-beans-hero-copy";

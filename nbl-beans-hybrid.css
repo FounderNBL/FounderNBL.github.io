@@ -159,3 +159,26 @@
 /* Preserve legibility on chosen dark colors and greeting photos. */
 .nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-presence h3{color:#fff5df}
 .nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-presence p{color:#f0e6d4}
+
+/* Desk #149: compact composer on the approved hybrid, not a redesign. */
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-intelligence-menu button{
+  color:#202020;font:700 .86rem/1.25 system-ui,sans-serif;min-height:38px;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-intelligence-menu button[aria-pressed="true"]{
+  color:#3c2707;background:#fdf6e0;border-color:#98701d;
+}
+.nbl-beans-research-options{padding:4px;color:#303030}
+.nbl-beans-research-options summary{cursor:pointer;padding:8px;min-height:30px}
+@media(max-width:600px){
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer{gap:4px;padding:4px}
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer :is(.nbl-beans-intelligence-wrap,.nbl-beans-tools-wrap){position:static}
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer :is(.nbl-beans-intelligence-menu,.nbl-beans-tools-menu){
+    bottom:calc(100% + 4px);box-sizing:border-box;max-height:min(42dvh,260px);overflow:auto;overscroll-behavior:contain;
+  }
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-intelligence-menu{
+    left:auto;right:0;width:min(208px,100%);
+  }
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-tools-menu{
+    left:0;right:auto;width:min(270px,100%);
+  }
+}

@@ -17,7 +17,7 @@ const requireText=(s,needle)=>assert.ok(s.includes(needle),"Missing Beans hybrid
 const forbidText=(s,needle)=>assert.ok(!s.includes(needle),"Forbidden in Beans hybrid: "+needle);
 
 // Hybrid layer is loaded after the experience layer, by the experience script only.
-requireText(ui,"/nbl-beans-hybrid.css?v=20261210-figma-light-preferences");
+requireText(ui,"/nbl-beans-hybrid.css?v=20261211-compact-composer");
 requireText(ui,'hybridStyle.dataset.nblBeansHybrid="true"');
 requireText(ui,"document.head.appendChild(hybridStyle)");
 assert.ok(ui.indexOf("/nbl-beans-hybrid.css")>ui.indexOf("/nbl-beans-experience.css"),"Hybrid stylesheet must load after the experience stylesheet");
@@ -65,9 +65,8 @@ for(const [key,file] of Object.entries({
  assert.ok(fs.existsSync(new URL("../"+file,import.meta.url)),"Missing official Beans asset: "+file);
 }
 
-// Host still loads the experience script at the #807 version pin
-// (verified actual value on the #807 branch head, 2026-12-10).
-requireText(host,'src="/nbl-beans-experience.js?v=20261210-avatar-door"');
+// Host and experience asset pins move with the compact composer.
+requireText(host,'src="/nbl-beans-experience.js?v=20261211-compact-composer"');
 
 // Hybrid is presentation only: black and gold, no crowns, no new endpoints.
 forbidText(hybrid,"crown");
