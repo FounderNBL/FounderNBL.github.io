@@ -73,10 +73,13 @@ requireText(js,'verified membership is required to send them.',"Account entitlem
 forbidText(js,'data-nbl-tool="grey"',"Professor Grey™ must not appear as a public Beans / ordinary Chat Plus tool.");
 forbidText(js,'mode:beansToolMode==="grey"?"grey_chat":"beans"',"Public Beans must not route ordinary Chat Plus into Grey mode.");
 requireText(js,'mode:"beans"',"Public Beans request must stay on the Beans rail.");
-requireText(js,'Live web selected · verified membership.',"Web-tool Plus-boundary status is missing.");
-requireText(js,'Code / data analysis selected · verified membership.',"Code-tool Plus-boundary status is missing.");
-requireText(js,'PDF / file creation selected · verified membership.',"Artifact-tool Plus-boundary status is missing.");
-requireText(js,'Image creation selected · verified membership.',"Image-tool Plus-boundary status is missing.");
+// Membership notice remains on each tool; the composer uses a compact selection chip.
+for(const tool of ["web","code","artifact","image"]){
+  const button=js.match(new RegExp('data-nbl-tool="'+tool+'"[^>]*>[\\s\\S]*?</button>'))?.[0]||"";
+  requireText(button,"eligible membership required",tool+" tool membership notice is missing.");
+}
+requireText(js,'beansToolModeLabel.textContent=labels[beansToolMode]||"Auto"',"Compact tool selection label is missing.");
+requireText(js,'toolMode:beansToolMode',"Selected tool is not forwarded to the server for authorization.");
 requireText(css,'.nbl-chat-modes',"Chat mode styling is missing.");
 requireText(css,'.nbl-plus-access',"Plus access styling is missing.");
 requireText(css,'.nbl-chat-drawer',"NBL Chat drawer styling is missing.");
