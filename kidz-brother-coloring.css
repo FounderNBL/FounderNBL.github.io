@@ -1,0 +1,39 @@
+:root{--ink:#24214a;--paper:#fcf8eb;--gold:#ffce4d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px max(14px,calc((100% - 1120px)/2));background:var(--ink);color:white}
+a{color:inherit}
+header a,.tiles a,.primary{text-decoration:none;font-weight:800}
+header nav{display:flex;gap:12px;font-size:14px}
+.brand strong,.hero em,.hero small{color:var(--gold)}
+main,footer{width:min(1120px,calc(100% - 24px));margin:auto}
+main{padding:24px 0}
+section{margin-bottom:36px}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;align-items:end;background:var(--ink);color:white;border-radius:20px;overflow:hidden;padding:20px;gap:8px}
+.hero h1{font-size:clamp(2.1rem,7vw,5rem);line-height:1;letter-spacing:-.05em;margin:12px 0}
+.hero em{font-style:normal}
+h2{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:8px 0 16px}
+h3{margin:0 0 8px}
+small{font-weight:800;letter-spacing:.1em}
+article{background:white;border:1px solid #e5dec9;border-radius:16px;padding:16px;margin:12px 0}
+.primary,button{background:var(--ink);color:white;padding:10px 14px;border:0;border-radius:10px;display:inline-block;min-height:44px}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles article{margin:0}
+.tiles article:nth-child(1){background:#fff3c8;border-color:#e3ca76}
+.tiles article:nth-child(2){background:#dcf7e6}
+.tiles article:nth-child(3){background:#dcf2ff}
+.tiles article:nth-child(4){background:#ffe6e8}
+.tiles article:nth-child(5){background:#efe7ff}
+.tiles article:nth-child(6){background:#fff3c8;border-color:#e3ca76}
+label{display:block;font-weight:700}
+select,textarea,input{font:inherit;color:var(--ink);background:white;border:1px solid #756b99;border-radius:8px;padding:8px;max-width:100%;min-height:44px}
+textarea{width:100%}
+button,summary,select{cursor:pointer}
+button{font:inherit}
+a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #a868e0;outline-offset:3px}
+.skip{position:absolute;top:-100px}
+.skip:focus{top:0;background:white;padding:8px;z-index:2}
+footer{padding-bottom:24px}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,1fr)}.hero{padding:16px;grid-template-columns:1.5fr 1fr}}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
+@media print{header,.skip,footer{display:none!important}body,article{background:white;border:0}}
