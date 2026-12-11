@@ -1,5 +1,27 @@
 import {createBankClient,count,labels,validConfirmation} from "./bank-client.mjs";
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
+const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
+const equivalent=units=>{
+ const racks=units/100,credit=(units*0.0025).toFixed(2);
+ const rackText=(Number.isInteger(racks)?String(racks):racks.toFixed(2).replace(/0+$/,"").replace(/\.$/,""))+(racks===1?" Rack":" Racks");
+ return rackText+" · $"+credit+" service credit (noncash)";
+};
+const usageText=(value,privileged)=>privileged===true?"Unlimited":Number.isSafeInteger(value)?count(value):"—";
+function showMembership(r){
+ const m=r.membership&&typeof r.membership==="object"?r.membership:null;
+ const v=r.vault&&typeof r.vault==="object"?r.vault:null;
+ const privileged=m?.privileged===true;
+ say("membership-plan",privileged?"Founder Reserve":typeof m?.planLabel==="string"&&m.planLabel?m.planLabel:"—");
+ const trialEnd=typeof m?.trialExpiresAt==="string"?Date.parse(m.trialExpiresAt):NaN;
+ el("membership-trial-row").hidden=!Number.isFinite(trialEnd);
+ if(Number.isFinite(trialEnd))say("membership-trial",new Date(trialEnd).toLocaleString());
+ const replies=Number.isSafeInteger(m?.repliesRemaining)?m.repliesRemaining:v?.beansRepliesRemaining;
+ say("membership-replies",usageText(replies,privileged));
+ const credits=v?.studiosCreditsRemaining;
+ el("membership-credits-row").hidden=!Number.isSafeInteger(credits);
+ if(Number.isSafeInteger(credits))say("membership-credits",count(credits));
+ say("membership-note",m?"":"Plan, trial and usage details live in Membership & billing.");
+}
 const fm=el("move-form"), sf=el("statement-form");
 let clerk,bridge,scope,prepared,listed,busy=false,sequence=0,receiptSequence=0;
 const account=()=>clerk?.isSignedIn&&clerk.user?.id&&clerk.session?.id?JSON.stringify([clerk.user.id,clerk.session.id]):"";
@@ -18,8 +40,10 @@ function resetConfirm(){
 }
 function clear(){
  scope?.ab.abort();scope=null;busy=false;listed=null;sequence++;receiptSequence++;resetConfirm();
- for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","bank-nav-moves"])el(id).hidden=true;
- for(const id of ["available","pending","savings","purchased","promotional","receiving","activity-status","move-status","bank-activity","bank-receipt","vault-balances"])say(id,"");
+ for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","membership-trial-row","membership-credits-row"])el(id).hidden=true;
+ for(const id of ["available","pending","savings","purchased","promotional","receiving","activity-status","move-status","bank-activity","bank-receipt","vault-balances","balance-equivalent","membership-trial","membership-credits"])say(id,"");
+ say("membership-plan","—");say("membership-replies","—");
+ el("action-save").disabled=true;el("action-transfer").disabled=true;
  fm.reset();sf.reset();el("transfer-option").disabled=true;setFormLocked(false);el("bank-more").disabled=false;
 }
 const date=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleString():"Date unavailable";
@@ -50,24 +74,29 @@ function setList(q,next){
  el("bank-more").hidden=!listed.cursor;el("bank-more").disabled=false;
 }
 async function load(s){
- if(!live(s))return;el("bank-business").hidden=true;const run=++sequence;say("bank-status","Loading your account…");
+ if(!live(s))return;el("bank-business").hidden=true;const run=++sequence;sayStatus("Loading your account…","loading");
  try{
   const r=await api(s).status(s.ab.signal);if(!live(s)||run!==sequence)return;
   const b=r.bank;if(!b||!Number.isSafeInteger(b.availableUnits)||!Number.isSafeInteger(b.savingsUnits))throw Error("Balances unavailable.");
   for(const k of ["available","pending","savings","purchased","promotional"])say(k,count(b[k+"Units"]));
+  say("balance-equivalent",equivalent(b.availableUnits));
+  el("action-save").disabled=b.movesEnabled!==true;
+  el("action-transfer").disabled=b.movesEnabled!==true||b.transfersEnabled!==true;
+  showMembership(r);
+  void api(s).company(s.ab.signal).then(c=>{
+   if(live(s)&&run===sequence&&c?.scope==="company"&&c.reportingOnly===true)el("bank-business").hidden=false;
+  }).catch(()=>{});
   const canReceive=typeof b.recipientCode==="string"&&!!b.recipientCode;
   say("receiving",canReceive?b.recipientCode:"");el("receive-panel").hidden=!canReceive;el("bank-data").hidden=false;
-  el("moves").hidden=b.movesEnabled!==true;el("bank-nav-moves").hidden=el("moves").hidden;el("transfer-option").disabled=b.transfersEnabled!==true;
+  el("moves").hidden=b.movesEnabled!==true;el("transfer-option").disabled=b.transfersEnabled!==true;
   if(el("transfer-option").disabled&&fm.elements.kind.value==="transfer")fm.elements.kind.value="deposit";
   const v=r.vault;
   el("vault-view").hidden=!v||!(Number.isSafeInteger(v.beansRepliesRemaining)||Number.isSafeInteger(v.studiosCreditsRemaining));
   say("vault-balances",v?"Beans replies: "+count(v.beansRepliesRemaining)+" · Studios credits: "+count(v.studiosCreditsRemaining):"");
   showRecipient();showRows(r.transactions);setList({from:"",to:""},r.nextCursor);
-  void api(s).company(s.ab.signal).then(c=>{
-   if(live(s)&&run===sequence&&c?.scope==="company"&&c.reportingOnly===true)el("bank-business").hidden=false;
-  }).catch(()=>{});
-  say("bank-status",b.movesEnabled===true?"":"Balance and activity are available. Moves are not enabled.");
- }catch(e){if(live(s)&&run===sequence){clear();say("bank-status",e.message||"Bank unavailable.");}}
+  sayStatus(b.movesEnabled===true?"":"Balance and activity are available. Moves are not enabled.",b.movesEnabled===true?"":"closed");
+ }catch(e){if(live(s)&&run===sequence){clear();const msg=e.message||"Bank unavailable.";
+   sayStatus(msg,/not open|does not have Bank access/.test(msg)?"closed":"unavailable");}}
 }
 async function statement(q,append){
  const s=scope;if(!live(s))return;
@@ -80,6 +109,10 @@ async function statement(q,append){
  }catch(e){if(live(s)&&run===sequence)say("activity-status",e.message||"Activity unavailable.");}
  finally{if(live(s)&&run===sequence)el("bank-more").disabled=false;}
 }
+const goMove=kind=>{if(el("moves").hidden)return;fm.elements.kind.value=kind;showRecipient();
+ el("moves").scrollIntoView({behavior:"smooth",block:"start"});fm.elements.units.focus({preventScroll:true});};
+el("action-save").addEventListener("click",()=>goMove("deposit"));
+el("action-transfer").addEventListener("click",()=>goMove("transfer"));
 sf.addEventListener("submit",e=>{e.preventDefault();const d=new FormData(sf);void statement({from:d.get("from"),to:d.get("to")},false);});
 el("bank-more").addEventListener("click",()=>{if(listed?.cursor)void statement(listed,true);});
 el("bank-refresh").addEventListener("click",()=>{if(!busy&&!prepared?.ambiguous)void load(scope);});
@@ -119,7 +152,7 @@ el("bank-confirm").addEventListener("click",async()=>{
 });
 function sync(force=false){
  const key=account();if(!force&&scope?.key===key)return;
- clear();if(!key){say("bank-status","Sign in to see your Bank records.");return;}
+ clear();if(!key){sayStatus("Sign in to see your Bank records.","signed-out");return;}
  scope={key,ab:new AbortController()};void load(scope);
 }
 addEventListener("pagehide",clear);addEventListener("pageshow",e=>{if(e.persisted&&clerk)sync(true);});
@@ -129,5 +162,5 @@ addEventListener("pagehide",clear);addEventListener("pageshow",e=>{if(e.persiste
   bridge=window.NBLAccountBridge;if(typeof bridge?.getClerk!=="function"||typeof bridge.getToken!=="function")throw Error();
   clerk=await bridge.getClerk();if(typeof clerk?.addListener!=="function")throw Error();
   clerk.addListener(()=>sync());sync();
- }catch{clear();say("bank-status","NBL sign-in is unavailable. Open your account to continue.");}
+ }catch{clear();sayStatus("NBL sign-in is unavailable. Open your account to continue.","unavailable");}
 })();

@@ -17,8 +17,8 @@
 <main id="bank-main" class="bank">
   <header class="bank-hero">
     <div class="intro">
-      <p class="eyebrow"><span aria-hidden="true" class="seal">NBL</span> New Beansland · Resident services</p>
-      <h1>Bank of<br class="title-break"> New Beansland</h1>
+      <p class="eyebrow"><span aria-hidden="true" class="seal">NBL</span> Bank of New Beansland</p>
+      <h1>My NBL Bank</h1>
       <p class="hero-sub">Your Beanies, savings, and activity.</p>
       <a id="bank-business" class="account-link" href="/bank.html" hidden>Business</a>
       <a class="account-link" href="/account.html">My NBL account <span aria-hidden="true">↗</span></a>
@@ -27,18 +27,31 @@
   </header>
   <p id="bank-status" class="bank-status" role="status" aria-live="polite">Checking NBL sign-in…</p>
   <section id="bank-data" hidden aria-labelledby="balance-heading">
-    <nav class="bank-nav" aria-label="Bank sections">
-      <a href="#balances">Overview</a>
-      <a href="#activity">Activity &amp; statements</a>
-      <a id="bank-nav-moves" href="#moves" hidden>Move Beanies</a>
-    </nav>
-    <section class="bank-section" id="balances" aria-labelledby="balance-heading">
-      <div class="section-heading">
-        <div><p class="eyebrow">Account overview</p><h2 id="balance-heading">Beanies balances</h2></div>
-        <button id="bank-refresh" type="button" class="secondary">Refresh balances</button>
+    <section class="balance-card" id="balances" aria-labelledby="balance-heading">
+      <div class="balance-top">
+        <div>
+          <p class="balance-label" id="balance-heading">Available balance</p>
+          <p class="balance-amount"><span id="available"></span> <small>Beanies</small></p>
+          <p class="balance-equivalent" id="balance-equivalent"></p>
+        </div>
+        <button id="bank-refresh" type="button" class="refresh" aria-label="Refresh balances">Refresh</button>
       </div>
+      <div class="quick-actions" role="group" aria-label="Bank actions">
+        <button type="button" class="quick" id="action-add" disabled aria-describedby="action-add-note">
+          <span class="quick-icon" aria-hidden="true">+</span><span>Add</span>
+        </button>
+        <button type="button" class="quick" id="action-transfer" disabled>
+          <span class="quick-icon" aria-hidden="true">⇄</span><span>Transfer</span>
+        </button>
+        <button type="button" class="quick" id="action-save" disabled>
+          <span class="quick-icon" aria-hidden="true">◉</span><span>Save</span>
+        </button>
+        <a class="quick" id="action-activity" href="#activity">
+          <span class="quick-icon" aria-hidden="true">▤</span><span>Activity</span>
+        </a>
+      </div>
+      <p class="held-note" id="action-add-note">Adding Beanies is not open yet.</p>
       <dl class="balances">
-        <div class="primary-balance"><dt>Available</dt><dd><span id="available"></span><small>Beanies</small></dd></div>
         <div><dt>Savings</dt><dd><span id="savings"></span><small>Beanies</small></dd></div>
         <div><dt>Pending</dt><dd id="pending"></dd></div>
         <div><dt>Purchased</dt><dd><span id="purchased"></span><small>Beanies</small></dd></div>
@@ -46,9 +59,24 @@
       </dl>
       <p id="receive-panel" class="receive" hidden><span>Receiving code</span> <code id="receiving"></code></p>
     </section>
+
+    <section class="bank-section membership" id="membership-card" aria-labelledby="membership-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Membership</p><h2 id="membership-heading">My membership</h2></div>
+        <a class="section-link" href="/account.html#membershipCard">Membership &amp; billing</a>
+      </div>
+      <dl class="membership-rows">
+        <div><dt>Membership</dt><dd id="membership-plan">—</dd></div>
+        <div id="membership-trial-row" hidden><dt>Trial ends</dt><dd id="membership-trial"></dd></div>
+        <div><dt>Beans replies remaining</dt><dd id="membership-replies">—</dd></div>
+        <div id="membership-credits-row" hidden><dt>Studios credits</dt><dd id="membership-credits"></dd></div>
+      </dl>
+      <p class="membership-note" id="membership-note">Plan, trial and usage details live in Membership &amp; billing.</p>
+    </section>
+
     <div class="workspace">
       <section id="activity" class="bank-section" aria-labelledby="activity-heading">
-        <div class="section-heading"><div><p class="eyebrow">Account records</p><h2 id="activity-heading">Activity &amp; statements</h2></div></div>
+        <div class="section-heading"><div><p class="eyebrow">Account records</p><h2 id="activity-heading">Recent activity</h2></div></div>
         <form id="statement-form">
           <label>From <input name="from" type="date"></label>
           <label>Through <input name="to" type="date"></label>
@@ -72,14 +100,61 @@
       </section>
     </div>
     <section id="vault-view" class="bank-section vault" hidden aria-labelledby="vault-summary">
-      <div class="section-heading"><div><p class="eyebrow">Separate from Beanies</p><h2 id="vault-summary">My Vault usage</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">Separate from Beanies</p><h2 id="vault-summary">My Vault usage</h2></div>
+      <a class="section-link" href="/vault.html#my-usage">Open My Vault</a></div>
       <p id="vault-balances"></p>
     </section>
   </section>
-  <p id="family" class="note">Family management is not available yet.</p>
-  <p class="note-gallery-foot">1 Rack = 100 Beanies.</p>
-  <nav class="bank-links" aria-label="Account links"><a href="/account.html#nblBagCard">My Bag</a><a href="/vault.html#my-usage">My Vault</a><a href="/account.html#membershipCard">Membership &amp; billing</a><a href="/pricing.html">Pricing</a><a href="/kids-learn.html">NBL Kids learning</a></nav>
-  <p class="note">Beanies are NBL service credits, not cash or insured deposits. Savings does not earn interest.</p>
+
+  <details class="currency-art"><summary>Beanies artwork</summary>
+    <div class="note-gallery">
+      <figure>
+        <a href="/assets/bank/beanies-series/05-10.png" aria-label="Open full-size artwork: 5 &amp; 10 Beanies">
+          <img src="/assets/bank/beanies-series/05-10.png" alt="Green five-Beanie note with Beans tossing a coin; cobalt ten-Beanie note with Virgo holding an orbit" width="1536" height="1024" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>5 &amp; 10 Beanies</strong><span>Beans flips a Beanie. Virgo holds a cobalt orbit.</span></figcaption>
+      </figure>
+      <figure>
+        <a href="/assets/bank/beanies-series/20-50.png" aria-label="Open full-size artwork: 20 &amp; 50 Beanies">
+          <img src="/assets/bank/beanies-series/20-50.png" alt="Plum twenty-Beanie note featuring the Still by NBL camera; copper fifty-Beanie note with Professor Grey at an open book" width="1536" height="1024" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>20 &amp; 50 Beanies</strong><span>Still on the 20. Professor Grey on the 50.</span></figcaption>
+      </figure>
+      <figure>
+        <a href="/assets/bank/beanies-series/100-500.png" aria-label="Open full-size artwork: 1 &amp; 5 Racks">
+          <img src="/assets/bank/beanies-series/100-500.png" alt="Green hundred-Beanie note featuring Nova; gold five-hundred-Beanie note with Beans counting stacks" width="1536" height="1024" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>1 &amp; 5 Racks</strong><span>Nova on the 100. Beans counts racks on the 500.</span></figcaption>
+      </figure>
+      <figure>
+        <a href="/assets/bank/beanies-series/1000-family.png" aria-label="Open full-size artwork: 10 Racks · 1,000 Beanies">
+          <img src="/assets/bank/beanies-series/1000-family.png" alt="Platinum 1,000-Beanie note featuring the four NBL family members together" width="1920" height="819" loading="lazy" decoding="async">
+        </a>
+        <figcaption><strong>10 Racks · 1,000 Beanies</strong><span>Beans, Nova, Grey, and Virgo together.</span></figcaption>
+      </figure>
+    </div>
+    <p class="note-gallery-foot">1 Rack = 100 Beanies. NBL service credits, not legal tender.</p>
+  </details>
+
+  <section class="bank-section profile-links" aria-labelledby="profile-heading">
+    <div class="section-heading"><div><p class="eyebrow">Your account</p><h2 id="profile-heading">Profile</h2></div></div>
+    <nav class="profile-nav" aria-label="Profile and account">
+      <a href="/account.html">Profile &amp; username</a>
+      <a href="/account.html">Sign-in &amp; security</a>
+      <a href="/account.html#nblConnectCard">Connected apps</a>
+      <a href="/account.html">Beans history</a>
+      <a href="/account.html#membershipCard">Membership options</a>
+      <a href="/pricing.html">Pricing</a>
+    </nav>
+  </section>
+
+  <p class="note">Beanies are NBL service credits, not cash or insured deposits. Savings does not earn interest. Service-credit equivalents are shown for NBL services only and are not redeemable for cash.</p>
 </main>
+<nav class="bank-tabbar" aria-label="Bank">
+  <a href="#balances" aria-current="page"><span aria-hidden="true">⌂</span>Bank</a>
+  <a href="/account.html#nblBagCard"><span aria-hidden="true">▣</span>My Bag</a>
+  <a href="/vault.html#my-usage"><span aria-hidden="true">⛨</span>My Vault</a>
+  <a href="/account.html"><span aria-hidden="true">◯</span>Profile</a>
+</nav>
 </body>
 </html>
