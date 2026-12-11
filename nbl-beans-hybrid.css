@@ -1,0 +1,161 @@
+/* Beans visual hybrid — "Figma light" (Desk #120, Dec 10 2026).
+   Layered presentation override for the Beans website experience.
+   Loaded AFTER nbl-beans-experience.css by one line in
+   nbl-beans-experience.js. Presentation only: no logic, no hooks, no IDs,
+   no classes, no outfit data, no endpoints, no backend changes.
+   Direction follows the Founder's Figma: a LIGHT chat area (#E5E5E5),
+   a black header, a dark collapsible sidebar, and gold as an accent only
+   (the Send button, the "Tools & services" eyebrow, small touches).
+   The top-left portrait stays the ONLY door to Wardrobe/Appearance
+   (PR #807); the small gold ✦ below is decorative only
+   (pointer-events:none) and is not a control.
+   The resident's chosen chat color (--nbl-beans-chat-color) and custom
+   background images are never overridden here. */
+.nbl-beans-panel .nbl-beans-card{
+  background:#E5E5E5;
+  border:1px solid #c9c9c9;
+  box-shadow:0 18px 60px rgba(0,0,0,.25);
+}
+.nbl-beans-panel .nbl-beans-head{
+  background:#000;
+  border-bottom:1px solid #000;
+}
+.nbl-beans-panel .nbl-beans-head h2{color:#fff}
+.nbl-beans-panel .nbl-beans-kicker{color:#b3b3b3;letter-spacing:.16em;text-transform:uppercase}
+.nbl-beans-panel .nbl-beans-close{
+  background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;
+}
+.nbl-beans-panel .nbl-beans-close:hover{background:#1a1a1a;color:#ffe9a8}
+.nbl-beans-panel .nbl-beans-avatar{
+  border:2px solid #e8b64a;
+  box-shadow:0 0 0 2px #000,0 2px 8px rgba(0,0,0,.4);
+}
+.nbl-beans-customize-open{position:relative}
+.nbl-beans-customize-open::after{
+  content:"✦";
+  position:absolute;right:-2px;bottom:-2px;
+  display:grid;place-items:center;
+  width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(180deg,#ffe9a8,#d99a26);
+  color:#1c1105;font-size:11px;line-height:1;
+  border:1px solid #000;
+  box-shadow:0 1px 6px rgba(0,0,0,.4);
+  pointer-events:none;
+}
+.nbl-beans-customize-open:focus-visible{outline:3px solid #e8b64a;outline-offset:3px}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence{
+  background-color:transparent;background-image:var(--nbl-beans-custom-greeting,none);border:0;box-shadow:none;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence h2,
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence h3{color:#1a1a1a}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence p{color:#5f5f5f}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence-art{
+  filter:drop-shadow(0 8px 20px rgba(0,0,0,.25));
+}
+.nbl-beans-hero-tag{color:#a67c1a;border:0;box-shadow:none}
+.nbl-beans-shortcuts button,.nbl-beans-shortcuts a{
+  background:#fff;
+  color:#1c1c1c;border:1px solid #cfcfcf;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+}
+.nbl-beans-shortcuts button:hover,.nbl-beans-shortcuts a:hover{
+  background:#fdf6e0;border-color:#e8b64a;color:#1c1105;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-log{background:transparent}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message{
+  background:#fff;border:1px solid #d4d4d4;
+  color:#1c1c1c;box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message.is-user{
+  background:#fdf6e0;border-color:#e8c97a;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message strong{color:#8a6d1f}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-body h4{color:#1a1a1a}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-body a{color:#8a6d1f}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-form{background:transparent}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer{
+  background:#fff;
+  border:1px solid #cfcfcf;
+  border-radius:999px;
+  box-shadow:0 4px 16px rgba(0,0,0,.08);
+  padding:6px 6px 6px 16px;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer textarea{color:#1c1c1c}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer textarea::placeholder{color:#8a8a8a}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer textarea:focus-visible{outline:2px solid #e8b64a}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-tool-toggle{
+  background:#111;color:#fff;border:1px solid #111;border-radius:50%;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-mic,
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer .nbl-beans-intelligence-toggle{
+  background:#f0f0f0;color:#1c1c1c;border:1px solid #d4d4d4;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-send{
+  background:linear-gradient(180deg,#ffe9a8,#d99a26);
+  color:#1c1105;border:1px solid #f3c776;border-radius:999px;
+  font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.15);
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-send:hover{filter:brightness(1.05)}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-stop{
+  background:#f0f0f0;color:#1c1c1c;border:1px solid #d4d4d4;border-radius:999px;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-intelligence-menu{
+  background:#fff;border:1px solid #cfcfcf;color:#1c1c1c;
+}
+.nbl-beans-intelligence-menu button[aria-pressed="true"]{border-color:#e8b64a;background:#fdf6e0}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-tools-menu{
+  background:#fff;border:1px solid #cfcfcf;color:#1c1c1c;
+}
+.nbl-beans-panel .nbl-chat-drawer{
+  background-color:#0b0e14;
+  background-image:linear-gradient(180deg,rgba(11,14,20,.80),rgba(11,14,20,.80)),var(--nbl-beans-custom-sidebar,none);
+  border-right:1px solid rgba(214,161,75,.45);
+  box-shadow:inset -1px 0 0 rgba(232,182,74,.12);
+}
+.nbl-beans-panel .nbl-chat-drawer-head{color:#f3c776}
+.nbl-beans-panel .nbl-chat-drawer-head button{color:#f3c776}
+.nbl-beans-panel .nbl-chat-drawer-item{
+  border:1px solid rgba(214,161,75,.28);border-radius:12px;
+  background:rgba(255,255,255,.03);color:#f3e0bc;
+}
+.nbl-beans-panel .nbl-chat-drawer-item:hover{background:rgba(232,182,74,.12);border-color:rgba(232,182,74,.6)}
+.nbl-beans-library-link,
+.nbl-beans-explore-worlds{
+  border-color:rgba(214,161,75,.55);background:rgba(5,7,10,.85);color:#f7ead0;
+}
+.nbl-beans-explore-worlds a{color:#f3e0bc}
+.nbl-beans-explore-worlds a:hover{color:#ffe9a8;background:rgba(232,182,74,.14)}
+.nbl-beans-customize-sheet{
+  background:rgba(5,7,10,.98);color:#f7ead0;
+  border-left:1px solid #d6a14b;border-top:1px solid #d6a14b;
+  box-shadow:-15px 5px 40px rgba(0,0,0,.6);
+}
+.nbl-beans-customize-head h3{color:#ffe8b2}
+.nbl-beans-customize-head p,.nbl-beans-customize-sheet [data-nbl-customize-section]>p{color:#cbb99f}
+.nbl-beans-customize-head button{color:#f3c776}
+.nbl-beans-customize-tabs{background:#0a0d12;border:1px solid rgba(214,161,75,.4)}
+.nbl-beans-customize-tabs button{color:#e5d6be}
+.nbl-beans-customize-tabs [aria-selected="true"]{
+  background:linear-gradient(180deg,#ffe9a8,#d99a26);color:#1c1105;
+}
+.nbl-beans-look{
+  background:#0d1117;border:1px solid rgba(214,161,75,.35);color:#f7ead0;
+}
+.nbl-beans-look[aria-pressed="true"]{border:2px solid #e8b64a;background:#241a08;box-shadow:0 0 16px rgba(232,182,74,.25)}
+.nbl-beans-look small{color:#cbb99f}
+.nbl-beans-look img,.nbl-beans-look-placeholder{background:linear-gradient(145deg,#241a08,#05070a)}
+.nbl-beans-lock-note,.nbl-beans-customize-status{color:#cbb99f}
+.nbl-beans-color-choice{color:#f7ead0}
+.nbl-beans-photo-choices>div{background:#0d1117;border:1px solid rgba(214,161,75,.35)}
+.nbl-beans-photo-choices button,.nbl-beans-reset{
+  background:#0a0d12;color:#f3c776;border:1px solid #d6a14b;
+}
+.nbl-beans-photo-choices button:hover,.nbl-beans-reset:hover{background:#241a08}
+@media(max-width:600px){
+  .nbl-beans-customize-open::after{width:15px;height:15px;font-size:9px}
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-composer{border-radius:22px;padding:4px 4px 4px 12px}
+}
+
+/* Preserve legibility on chosen dark colors and greeting photos. */
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-presence h3{color:#fff5df}
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-presence p{color:#f0e6d4}
