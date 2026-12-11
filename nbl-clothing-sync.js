@@ -130,5 +130,5 @@
   if(heroCopy) heroCopy.textContent="New Beansland™ isn’t just a brand. It’s a world. The adult collection, full shirt lineup, Pride feature, hats and footwear live here. NBL Kids now has its own dedicated department.";
 
   const firstSectionCopy=document.querySelector("main > .section .section-head p:last-child");
-  if(firstSectionCopy) firstSectionCopy.textContent="The current NBL Clothing Co.™ collection is gathered here so the full lineup is visible instead of split across old product art and runtime replacements.";
+  if(firstSectionCopy) firstSectionCopy.textContent="Shop the current collection.";
 })();
