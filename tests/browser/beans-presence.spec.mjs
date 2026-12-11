@@ -8,8 +8,11 @@ test("Beans welcome appears briefly then clears space for chat", async ({page}) 
   await expect(stage).toBeVisible();
   await expect(artwork).toHaveAttribute("src","/Beans_Hi_Basic.png");
   await expect.poll(async()=>artwork.evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
-  const style=await stage.evaluate(el=>getComputedStyle(el).backgroundImage);
-  expect(style).toContain("gradient");
+  // Wait for the approved hybrid stylesheet before checking the default.
+  await expect.poll(()=>page.locator('link[data-nbl-beans-hybrid]').evaluate(el=>Boolean(el.sheet))).toBe(true);
+  // A greeting photo is opt-in; the separate wardrobe test verifies that it remains independent.
+  await expect(stage).toHaveCSS("background-image","none");
+  await expect(stage).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
   const log=page.locator("#nbl-chat-panel-beans [data-nbl-beans-log]");
   await log.evaluate(el=>{
     for(let i=0;i<30;i++){
