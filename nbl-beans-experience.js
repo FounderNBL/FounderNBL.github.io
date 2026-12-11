@@ -15,7 +15,7 @@ const history=panel.querySelector(".nbl-chat-drawer-history");
 const regular=panel.querySelector("[data-nbl-beans-regular]");
 const log=panel.querySelector("[data-nbl-beans-log]");
 const input=panel.querySelector("#nbl-beans-input");
-if(!card||!art||!presence||!head||!drawer||!regular||!log||!input)return;
+if(!card||!art||!avatar||!presence||!head||!drawer||!regular||!log||!input)return;
 
 const approved=Object.freeze({
  standard:Object.freeze({src:"/Beans_Hi_Basic.png",title:"Standard Beans",alt:"Official standard Beans waving in his NBL outfit"}),
@@ -38,7 +38,7 @@ const assetKey=(id,slot)=>"nbl.beans.local-image.v1."+id+"."+slot;
 
 const style=document.createElement("link");
 style.rel="stylesheet";
-style.href="/nbl-beans-experience.css?v=20261124-still-fit";
+style.href="/nbl-beans-experience.css?v=20261210-avatar-door";
 style.dataset.nblBeansExperience="true";
 document.head.appendChild(style);
 
@@ -143,10 +143,12 @@ const open=document.createElement("button");
 open.type="button";
 open.className="nbl-beans-customize-open";
 open.dataset.nblCustomizeOpen="";
-open.textContent="✦ Customize Beans";
+open.setAttribute("aria-label","Customize Beans");
+open.title="Customize Beans";
 open.setAttribute("aria-haspopup","dialog");
 open.setAttribute("aria-expanded","false");
-head.insertBefore(open,head.querySelector("[data-nbl-beans-close]"));
+avatar.before(open);
+open.appendChild(avatar);
 
 const sheet=document.createElement("section");
 sheet.className="nbl-beans-customize-sheet";

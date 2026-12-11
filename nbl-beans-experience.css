@@ -29,11 +29,11 @@
 .nbl-beans-panel .nbl-beans-kicker{font-size:.63rem;letter-spacing:.11em}
 .nbl-beans-panel .nbl-beans-close{height:40px;width:40px;background:#252017}
 .nbl-beans-customize-open{
-  flex:none;border:1px solid #e2ab47;border-radius:999px;
-  padding:11px 16px;font:700 .82rem Arial,Helvetica,sans-serif;
-  background:linear-gradient(145deg,#e8bb65,#a66617);color:#1f1209;
-  cursor:pointer;box-shadow:0 1px 10px rgba(235,180,60,.25);
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  padding:0;border:0;border-radius:50%;background:transparent;
+  color:inherit;cursor:pointer;line-height:0;
 }
+.nbl-beans-customize-open .nbl-beans-avatar{display:block;flex:none;margin:0}
 .nbl-beans-customize-open:hover{filter:brightness(1.09)}
 .nbl-beans-customize-open:focus-visible,
 .nbl-beans-customize-sheet button:focus-visible,
@@ -239,7 +239,7 @@
   .nbl-beans-panel .nbl-beans-head{min-height:65px}
   .nbl-beans-panel .nbl-beans-avatar{width:37px;height:37px;flex-basis:37px}
   .nbl-beans-panel .nbl-beans-head h2{font-size:1.4rem}
-  .nbl-beans-customize-open{padding:9px;font-size:.67rem}
+  .nbl-beans-customize-open{min-width:44px;min-height:44px}
   .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-presence{
     margin:8px 8px 0;padding:8px 12px;min-height:138px;gap:9px;
   }

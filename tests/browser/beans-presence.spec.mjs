@@ -103,3 +103,28 @@ test("All five outfits change the visible chat avatar after the welcome collapse
  await page.locator("[data-nbl-customize-close]").click();
  await expect(avatar).toBeVisible();
 });
+
+
+test("Only the top-left changing portrait opens customization, on desktop and mobile",async({page})=>{
+ for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  await page.goto("/",{waitUntil:"domcontentloaded"});
+  await page.getByRole("button",{name:"Open Beans"}).click();
+  const head=page.locator("#nbl-beans-panel .nbl-beans-head");
+  const trigger=head.getByRole("button",{name:"Customize Beans",exact:true});
+  await expect(trigger).toHaveCount(1);
+  await expect(trigger.locator("img.nbl-beans-avatar")).toBeVisible();
+  await expect(trigger).toHaveText("");
+  await expect(head.locator(".nbl-beans-title-wrap [data-nbl-customize-open]")).toHaveCount(1);
+  await expect(trigger).toHaveAttribute("aria-expanded","false");
+  await trigger.focus();await page.keyboard.press("Enter");
+  const sheet=page.locator(".nbl-beans-customize-sheet");
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-nbl-look="crossed"]').click();
+  await expect(trigger.locator("img")).toHaveAttribute("src","/Beans_Crossarmed.png");
+  await sheet.getByRole("button",{name:"Close customization"}).click();
+  await expect(sheet).toBeHidden();await expect(trigger).toBeFocused();
+  await trigger.click();await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");await expect(sheet).toBeHidden();
+ }
+});
