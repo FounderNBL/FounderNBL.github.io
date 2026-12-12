@@ -1,3 +1,13 @@
+## Current repository operating rules — December 12, 2026
+
+- Follow GitHub access controls, branch protections, required reviews and checks, licensing, and secret-handling rules.
+- Follow current authorized project direction and repository instructions. Preserve working features, historical source and unrelated release holds.
+- Compare current source, open changes, dependent repositories and deployed revisions before repair or merge. Resolve genuine conflicts without overwriting newer work.
+- Complete authorized work where tooling permits; report actual execution evidence and remaining blockers, not promises or repeated approval requests.
+- Keep customer interfaces simple and free of unnecessary internal terminology and decorative status symbols. Respect individual presentation preferences.
+- Repository flow: the owning repository maintains implementation and tests; deployment hosts serve released revisions; authorized coordination records hold decisions, task ownership, dependencies and receipts, not executable product code. Verify downstream integrations after changes.
+- Preserve authentication, account isolation, cost controls and protected content. Signing, spending and separately held releases require their own authorization.
+
 # New Beansland
 
 **Gold · Current Founder direction.** This repository owns the public [New Beansland website](https://newbeansland.org/), the World Cards, and the website entry points for Beans, accounts, and Pulse. [NBL World](https://nblworld.com/) is the independent public discovery and commerce site. Beans owns the canonical AI, Foundation, shared backend, and dedicated Android app. Pulse owns social infrastructure and Pulse Connect. Desk records Founder decisions.
