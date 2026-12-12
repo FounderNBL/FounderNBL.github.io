@@ -18,13 +18,17 @@ const meterPlanLabel=meter=>{
 function showMembership(r,meter=null){
  const m=r.membership&&typeof r.membership==="object"?r.membership:null;
  const v=r.vault&&typeof r.vault==="object"?r.vault:null;
- const privileged=m?.privileged===true||meter?.privileged===true;
- say("membership-plan",privileged?"Founder Reserve":typeof m?.planLabel==="string"&&m.planLabel?m.planLabel:meter?meterPlanLabel(meter):"—");
  const trialRaw=typeof m?.trialExpiresAt==="string"?m.trialExpiresAt
   :typeof meter?.existingFreeTrial?.expiresAt==="string"?meter.existingFreeTrial.expiresAt:null;
  const trialEnd=trialRaw?Date.parse(trialRaw):NaN;
- el("membership-trial-row").hidden=!Number.isFinite(trialEnd);
- if(Number.isFinite(trialEnd))say("membership-trial",new Date(trialEnd).toLocaleString());
+ const trialActive=Number.isFinite(trialEnd)&&trialEnd>Date.now();
+ // Founder Reserve is private and post-trial only: a server membership object
+ // is authoritative over the meter, and an active trial suppresses Reserve /
+ // Unlimited even if an identity-based privileged flag is still present.
+ const privileged=!trialActive&&(m?m.privileged===true:meter?.privileged===true);
+ say("membership-plan",privileged?"Founder Reserve":typeof m?.planLabel==="string"&&m.planLabel?m.planLabel:meter?meterPlanLabel(meter):"—");
+ el("membership-trial-row").hidden=!trialActive;
+ if(trialActive)say("membership-trial",new Date(trialEnd).toLocaleString());
  const meterReplies=meter?(meter.totalReplyRemaining??meter.paidRemaining??meter.freeRemaining):null;
  const replies=Number.isSafeInteger(m?.repliesRemaining)?m.repliesRemaining
   :Number.isSafeInteger(meterReplies)?meterReplies:v?.beansRepliesRemaining;
@@ -63,7 +67,7 @@ function clear(){
  scope?.ab.abort();scope=null;busy=false;listed=null;sequence++;receiptSequence++;resetConfirm();
  for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","membership-trial-row","membership-credits-row"])el(id).hidden=true;
  for(const id of ["available","pending","savings","purchased","promotional","receiving","activity-status","move-status","bank-activity","bank-receipt","vault-balances","balance-equivalent","membership-trial","membership-credits"])say(id,"");
- say("membership-plan","—");say("membership-replies","—");
+ say("membership-plan","—");say("membership-replies","—");say("membership-note","");
  el("action-save").disabled=true;el("action-transfer").disabled=true;
  fm.reset();sf.reset();el("transfer-option").disabled=true;setFormLocked(false);el("bank-more").disabled=false;
 }
