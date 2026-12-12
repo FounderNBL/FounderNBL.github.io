@@ -696,7 +696,7 @@
       membershipPlan.textContent=plan;
       const repliesLeft=meter.totalReplyRemaining??meter.paidRemaining??meter.freeRemaining;
       replyRemaining.textContent=meter.privileged?"Unlimited":repliesLeft==null?"—":String(repliesLeft);
-      topUpRemaining.textContent=meter.privileged?"Unlimited":meter.topUpRemaining==null?"—":String(meter.topUpRemaining);
+      topUpRemaining.textContent=meter.topUpRemaining==null?"—":String(meter.topUpRemaining);
       const end=meter.paidPeriodEnd?new Date(meter.paidPeriodEnd):null;
       const endText=end&&!Number.isNaN(end.getTime())?" · current period through "+end.toLocaleDateString():"";
       membershipStatus.textContent=(meter.privileged?"Founder reserve":String(meter.membershipStatus||"free").replaceAll("_"," "))+endText;

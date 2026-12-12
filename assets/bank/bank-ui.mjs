@@ -7,20 +7,41 @@ const equivalent=units=>{
  return rackText+" · $"+credit+" service credit (noncash)";
 };
 const usageText=(value,privileged)=>privileged===true?"Unlimited":Number.isSafeInteger(value)?count(value):"—";
-function showMembership(r){
+// Membership card reads real backend data only: a server membership object on
+// bank_status when CTO ships it, otherwise the existing billing meter bridge
+// (same source as account.html), plus Vault credits from bank_status. Trial
+// expiry shows only from a server timestamp; nothing is hardcoded.
+const meterPlanLabel=meter=>{
+ const key=String(meter?.planKey||"").toLowerCase();
+ return key==="chat_plus"?"Legacy Beans membership":key==="beans"?"Beans":"Free";
+};
+function showMembership(r,meter=null){
  const m=r.membership&&typeof r.membership==="object"?r.membership:null;
  const v=r.vault&&typeof r.vault==="object"?r.vault:null;
- const privileged=m?.privileged===true;
- say("membership-plan",privileged?"Founder Reserve":typeof m?.planLabel==="string"&&m.planLabel?m.planLabel:"—");
- const trialEnd=typeof m?.trialExpiresAt==="string"?Date.parse(m.trialExpiresAt):NaN;
+ const privileged=m?.privileged===true||meter?.privileged===true;
+ say("membership-plan",privileged?"Founder Reserve":typeof m?.planLabel==="string"&&m.planLabel?m.planLabel:meter?meterPlanLabel(meter):"—");
+ const trialRaw=typeof m?.trialExpiresAt==="string"?m.trialExpiresAt
+  :typeof meter?.existingFreeTrial?.expiresAt==="string"?meter.existingFreeTrial.expiresAt:null;
+ const trialEnd=trialRaw?Date.parse(trialRaw):NaN;
  el("membership-trial-row").hidden=!Number.isFinite(trialEnd);
  if(Number.isFinite(trialEnd))say("membership-trial",new Date(trialEnd).toLocaleString());
- const replies=Number.isSafeInteger(m?.repliesRemaining)?m.repliesRemaining:v?.beansRepliesRemaining;
+ const meterReplies=meter?(meter.totalReplyRemaining??meter.paidRemaining??meter.freeRemaining):null;
+ const replies=Number.isSafeInteger(m?.repliesRemaining)?m.repliesRemaining
+  :Number.isSafeInteger(meterReplies)?meterReplies:v?.beansRepliesRemaining;
  say("membership-replies",usageText(replies,privileged));
  const credits=v?.studiosCreditsRemaining;
  el("membership-credits-row").hidden=!Number.isSafeInteger(credits);
  if(Number.isSafeInteger(credits))say("membership-credits",count(credits));
- say("membership-note",m?"":"Plan, trial and usage details live in Membership & billing.");
+ say("membership-note",m||meter?"":"Plan, trial and usage details live in Membership & billing.");
+}
+async function loadMeter(s,run){
+ try{
+  const billing=window.NBLBillingBridge;
+  if(typeof billing?.meter!=="function")return null;
+  const result=await billing.meter();
+  if(!live(s)||run!==sequence||result?.signInRequired)return null;
+  return result?.meter&&typeof result.meter==="object"?result.meter:null;
+ }catch{return null;}
 }
 const fm=el("move-form"), sf=el("statement-form");
 let clerk,bridge,scope,prepared,listed,busy=false,sequence=0,receiptSequence=0;
@@ -83,6 +104,7 @@ async function load(s){
   el("action-save").disabled=b.movesEnabled!==true;
   el("action-transfer").disabled=b.movesEnabled!==true||b.transfersEnabled!==true;
   showMembership(r);
+  void loadMeter(s,run).then(meter=>{if(meter&&live(s)&&run===sequence)showMembership(r,meter);});
   void api(s).company(s.ab.signal).then(c=>{
    if(live(s)&&run===sequence&&c?.scope==="company"&&c.reportingOnly===true)el("bank-business").hidden=false;
   }).catch(()=>{});
