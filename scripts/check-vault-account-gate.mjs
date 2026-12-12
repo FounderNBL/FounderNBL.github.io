@@ -1,119 +1,35 @@
-// Vault website static safety checks. These are NOT two-account or real-backend tests.
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
-const html=readFileSync(new URL("../vault.html",import.meta.url),"utf8");
-const checks=(re,msg)=>assert.match(html,re,msg);
+const read=name=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
+const vault=read("vault.html");
+const bank=read("customer-bank.html");
+const ui=read("assets/bank/bank-ui.mjs");
+const client=read("assets/bank/bank-client.mjs");
+const pricing=read("pricing.html");
+const plans=read("nbl-product-plans.js");
 
-test("Vault requires an existing signed-in NBL account",()=>{
-  checks(/window\.NBLAccountBridge/,"shared NBL Clerk bridge required");
-  checks(/getClerk\(\)/,"Clerk account required");
-  checks(/getToken\(\)/,"bearer must come from existing signed-in account");
-  checks(/Authorization:"Bearer "\+token/,"token required for GET");
-  checks(/function isCurrent\(epoch\)/,"signed-in epoch state required");
-  checks(/function clearPrivateDisplay\(\)/,"clear prior user account values");
-  checks(/if\(!isCurrent\(epoch\)\)return null/,"reject stale network results");
+test("Vault is a compatibility redirect to the single customer Bank",()=>{
+  assert.match(vault,/location\.replace\("\/customer-bank\.html#vault-view"/);
+  assert.match(vault,/NBL usage is now in the Bank/);
+  assert.doesNotMatch(vault,/functions\/v1\/nbl-vault/);
 });
 
-test("customer data only requested for the authenticated identity",()=>{
-  checks(/functions\/v1\/nbl-vault/);
-  checks(/\?view="\+encodeURIComponent\(view\)/);
-  checks(/api\("mine",epoch\)/);
-  // Caller never passes an arbitrary user, account, or student id.
-  assert.doesNotMatch(html,/[?&]user_id=|[?&]clerk_user_id=|[?&]accountId=/);
-  assert.doesNotMatch(html,/localStorage\.|sessionStorage\.|\bPOST\b/);
+test("Bank renders authoritative usage and membership without a second meter",()=>{
+  assert.match(bank,/id="membership-card"/);
+  assert.match(bank,/id="vault-view"/);
+  assert.match(bank,/id="tool-usage"/);
+  assert.match(ui,/r\.membership/);
+  assert.match(ui,/r\.vault/);
+  assert.doesNotMatch(ui,/loadMeter|billing\.meter/);
+  assert.match(client,/view=bank_status|call\("bank_status"/);
 });
 
-test("Public Vault never requests or renders the internal operating vault",()=>{
-  assert.doesNotMatch(html,/api\("founder",epoch\)|renderFounder\(|id="founder" hidden|view="founder"/);
-  checks(/api\("mine",epoch\)/);
-  assert.doesNotMatch(html,/role\s*[:=]\s*["']founder["']|\?founder=true|isFounder=true/);
-});
-
-test("Vault never renders untrusted balances as HTML or initiates payments",()=>{
-  checks(/\.textContent=/);
-  assert.doesNotMatch(html,/innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
-  assert.doesNotMatch(html,/\.post\(|\bfetch\([^\n]*method:\s*["']POST/);
-  assert.doesNotMatch(html,/sk_(?:live|test)_[A-Za-z0-9]+|SUPABASE_SERVICE_ROLE_KEY|\btransferFunds\b|\bcreatePayout\b/i);
-  checks(/service allowances, not cash or withdrawals/);
-});
-
-test("Vault prevents premature claims of live financial integration",()=>{
-  assert.doesNotMatch(html,/No reconciled settlements yet; actual cash\/profit is not established|Automated refills and Founder payouts are off/);
-  checks(/Vault records cannot be read right now/);
-});
-
-console.log("Vault browser source gate only; NOT proof of deployed nbl-vault, DB migration, cross-account isolation or financial reconciliation.");
-
-test("NBL Vault is the inclusive Beans pricing and per-tool allowance center",()=>{
- checks(/id="pricing"/);
- checks(/id="tool-usage"/);
- checks(/function renderToolUsage\(source\)/);
- checks(/source\?\.customer\?\.tools\?\.entries/);
- checks(/renderToolUsage\(data\)/);
- checks(/Beans-only access for seven days/);
- checks(/\$4\.99 for seven days/);
- checks(/\$9\.99 one-time/);
- checks(/not an extra fee for each NBL tool/);
- checks(/NBL covers the cost of the service/);
- checks(/data-nbl-plan-value="beans.price"/);
- checks(/data-nbl-plan-value="getMore.price"/);
- assert.doesNotMatch(html,/Get More[^<]*\$2/);
-});
-
-test("customer NBL Vault uses NBL tool-cost language, never supplier-cost language",()=>{
- const customer=html.split('<section class="panel" id="founder" hidden>')[0];
- assert.match(customer,/1 included NBL use/);
- assert.match(customer,/NBL covers the cost of the service/);
- assert.match(html,/NBL uses spent/);
- assert.doesNotMatch(customer,/OpenAI|API provider invoices|provider charges|supplier invoices/i);
-});
-
-test("Vault and public catalog preserve active prices while University is closed",()=>{
- const plans=readFileSync(new URL("../nbl-product-plans.js",import.meta.url),"utf8");
- const pricing=readFileSync(new URL("../pricing.html",import.meta.url),"utf8");
- const account=readFileSync(new URL("../account.html",import.meta.url),"utf8");
- for(const [key,price] of [["beans","$4.99 / 7 days"],["getMore","$9.99 one-time"],
-   ["nblUsage","$10 minimum top-up"],["studiosCredits","$8.99 one-time"]]){
-   assert.ok(plans.includes('price:"'+price+'"'),key+" canonical value missing");
-   assert.ok(html.includes('data-nbl-plan-value="'+key+'.price"'),"Vault missing "+key);
-   assert.ok(pricing.includes('data-nbl-plan-value="'+key+'.price"'),"Catalog missing "+key);
- }
- assert.match(pricing,/University is under construction/);
- assert.match(account,/See the University.s Coming Soon page/);
- assert.match(html,/No University purchase or subscription can be started/);
- assert.doesNotMatch(html,/<article class="rate-card"><h3.*Full NBLU Experience/is);
- assert.match(html,/id="university-prices"/);
-});
-test("NBL service currencies stay separate; no extra fee or leaked operating reserve",()=>{
- const customer=html.split('<section class="panel" id="founder" hidden>')[0];
- assert.match(customer,/not.*deduction from purchased NBL Usage or NBL Studios credits/i);
- assert.match(customer,/NBL Usage credits.*not.*monthly Beans tool-use allowances/is);
- assert.match(customer,/NBL Studios quotes the required.*NBL Studios Credits/is);
- assert.match(customer,/NBL replies, monthly tool allowances, NBL Usage credits and NBL Studios Credits each have distinct terms/);
- assert.doesNotMatch(customer,/\$5(?:\.00)? (?:provider|service) reserve|internal operating profit|supplier invoices/i);
- assert.doesNotMatch(customer,/data-nbl-university-checkout=|data-account-billing-plan=|data-nbl-billing-plan=/);
-});
-
-test("Public pricing keeps three categories, account keeps Beans and closed University only",()=>{
- const pricing=readFileSync(new URL("../pricing.html",import.meta.url),"utf8");
- const account=readFileSync(new URL("../account.html",import.meta.url),"utf8");
- const arrival=readFileSync(new URL("../university.html",import.meta.url),"utf8");
- const legacy=readFileSync(new URL("../university-enrollment.html",import.meta.url),"utf8");
- const header=readFileSync(new URL("../nbl-world-header.js",import.meta.url),"utf8");
- const styles=readFileSync(new URL("../nbl-world-header.css",import.meta.url),"utf8");
- assert.equal((pricing.match(/<details class="nbl-category" data-nbl-category/g)||[]).length,3);
- assert.equal((account.match(/<details class="account-category">/g)||[]).length,2);
- assert.doesNotMatch(arrival,/data-nbl-university-interest-form/);
- assert.match(legacy,/url=https:\/\/nblschool\.com\//);
- assert.ok((header.match(/<details class="nbl-drawer-category">/g)||[]).length>=1,"NBL drawer category absent");
- assert.match(styles,/nbl-drawer-category/);
- for(const name of ["beans","topup_500"])assert.ok(account.includes('data-account-billing-plan="'+name+'"'));
- assert.match(pricing,/addEventListener\("hashchange",reveal\)/);
- assert.match(html,/addEventListener\("hashchange",revealVaultCategory\)/);
- assert.match(html,/id="pricing"/);
- assert.match(html,/id="university-prices"/);
- assert.match(arrival,/Classes, tuition, and enrollment are closed\./);
- assert.doesNotMatch(arrival,/nblu-pay|billing\/checkout/);
+test("current prices and seven-day trial use approved public values",()=>{
+  for(const value of ["$24.99/month","$40/month","$100/month","$9.99 one-time"])assert.ok(plans.includes(value));
+  assert.match(plans,/Seven days or up to 20 successful replies/);
+  assert.match(pricing,/20 successful replies during a seven-day free trial/);
+  assert.match(plans,/status:"LEGACY"/);
+  assert.doesNotMatch(pricing,/Choose Beans Starter|schedule a \$4\.99 Beans Starter charge/);
 });

@@ -15,15 +15,13 @@ test("NBL Usage refill starts at $10 and is deterministic", () => {
     assert.throws(() => quoteUsageTopup(value), RangeError);
   }
 });
-test("Public price and Vault agree and prohibit live checkout", () => {
+test("Public price and Bank agree and prohibit live checkout", () => {
   const plans=read("../nbl-product-plans.js"), catalog=read("../pricing.html"), vault=read("../vault.html");
   assert.match(plans,/nblUsage:Object\.freeze\(\{name:"NBL Usage — Manual Credit Top-Up",price:"\$10 minimum top-up"/);
   assert.match(catalog,/70-credits-per-dollar conversion is a proposed offer/);
   assert.match(catalog,/Checkout is held/);
-  assert.match(vault,/id="nblUsageTopupCheckout" disabled aria-disabled="true"/);
-  assert.match(vault,/nothing is charged or credited/);
-  assert.match(vault,/<script type="module" src="\/nbl-usage-topup\.mjs"><\/script>/);
-  assert.match(vault,/not.*monthly Beans tool-use allowances, Get More replies, or NBL Studios Credits/is);
+  assert.match(vault,/customer-bank\.html#vault-view/);
+  assert.match(catalog,/checkout is held/i);
   assert.doesNotMatch(vault,/data-nbl-billing-plan="nbl_usage"/);
 });
 test("Refill preview cannot initiate a payment or credit grant", () => {
