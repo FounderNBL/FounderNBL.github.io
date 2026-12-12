@@ -149,7 +149,8 @@ requireText(header,'event.key!=="Escape"',"Escape handling for overlays is missi
 requireText(header,'aria-controls="nbl-chat-panel-beans"',"Beans tab does not control its tabpanel.");
 requireText(header,'aria-controls="nbl-chat-panel-plus"',"Preserved University tabpanel relationship is missing.");
 requireText(header,'data-nbl-tools-toggle',"Beans + tools control is missing.");
-requireText(header,'data-nbl-drawer-tools',"Beans tools drawer control is missing.");
+forbidText(header,'data-nbl-drawer-tools',"The drawer must not duplicate the Beans composer tools control.");
+requireText(header,'data-nbl-tools-toggle aria-expanded="false" aria-controls="nbl-beans-tools-menu"',"Beans composer tools must start collapsed and control their menu.");
 requireText(header,'event.key==="ArrowRight"',"Arrow-key tab navigation is missing.");
 requireText(header,'if(event.target===beansPanel) closeBeans();',"Outer Chat backdrop does not close the dialog.");
 requireText(popstate,"setChatDrawerOpen(false);","Back does not close the drawer first.");

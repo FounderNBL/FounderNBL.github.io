@@ -523,7 +523,7 @@
         <div>
           <p class="nbl-search-kicker">New Beansland · Public search</p>
           <h2 id="nbl-search-title">Search New Beansland</h2>
-          <p class="nbl-search-note">This searches New Beansland only. No OpenAI. No web search.</p>
+          <p class="nbl-search-note">Searches New Beansland only.</p>
         </div>
         <button class="nbl-search-close" type="button" data-nbl-search-close aria-label="Close NBL Search">✕</button>
       </div>
@@ -616,11 +616,6 @@
             <p class="nbl-billing-status" data-nbl-billing-status role="status">Foundation and University checkouts are held pending verified renewal consent, fulfillment, payment and LOCKE identity binding.</p>
           </div>
 
-          <button class="nbl-chat-drawer-item" type="button" data-nbl-drawer-tools>
-            <span class="nbl-chat-drawer-fallback" aria-hidden="true">+</span>
-            <span><strong>Beans tools</strong><small>Photos, saved knowledge, web, code/data, downloadable files, images, and voice</small></span>
-          </button>
-
           <a class="nbl-chat-drawer-item" href="/privacy.html">
             <span class="nbl-chat-drawer-fallback" aria-hidden="true">i</span>
             <span><strong>Privacy & AI notice</strong><small>Read NBL data-use and AI limitations at any time</small></span>
@@ -659,8 +654,8 @@
           <div class="nbl-beans-message is-beans"><strong>Beans</strong><p>I'm Beans. What's up?</p></div>
         </div>
           <section class="nbl-still-tools" data-nbl-still-tools hidden tabindex="-1" role="region" aria-label="Still visual tools within Beans">
-            <div class="nbl-still-tools-head"><strong>Beans · Still visual tools</strong><button type="button" data-nbl-still-close aria-label="Close Still visual tools">×</button></div>
-            <p class="nbl-still-note">Same Beans conversation. Use your own Canva account for designs; NBL image generation is a separate, metered tool.</p>
+            <div class="nbl-still-tools-head"><strong>Canva designs</strong><button type="button" data-nbl-still-close aria-label="Close Canva designs">×</button></div>
+            <p class="nbl-still-note">Your Canva designs, in this Beans chat.</p>
             <p class="nbl-still-status" data-nbl-still-status role="status" aria-live="polite">Loading Canva connection…</p>
             <div class="nbl-still-controls" data-nbl-still-controls></div>
             <div class="nbl-still-designs" data-nbl-still-designs hidden></div>
@@ -672,9 +667,9 @@
           </div>
           <fieldset data-nbl-voice-settings hidden style="margin:6px 0;padding:8px;border:1px solid #796438;border-radius:8px">
             <legend>Voice settings</legend><label>Speaking voice <select data-nbl-voice-choice><option value="official">Beans (official)</option><option value="device">Device voice (optional)</option></select></label>
-            <p>Official Beans is the default. If unavailable, replies stay in text. Choices apply to this session.</p><button type="button" data-nbl-voice-settings-close>Done</button>
+            <p>Beans is the default voice.</p><button type="button" data-nbl-voice-settings-close>Done</button>
           </fieldset>
-          <label for="nbl-beans-input">Message Beans</label>
+          <label class="nbl-beans-sr-only" for="nbl-beans-input">Message Beans</label>
           <div class="nbl-beans-tool-state" data-nbl-tool-state hidden>
             <span data-nbl-tool-mode-label>Auto</span>
             <button type="button" data-nbl-tool-reset aria-label="Clear selected Beans tool">×</button>
@@ -684,21 +679,25 @@
           <div class="nbl-beans-composer">
             <div class="nbl-beans-tools-wrap">
               <button class="nbl-beans-tool-toggle" type="button" data-nbl-tools-toggle aria-expanded="false" aria-controls="nbl-beans-tools-menu" aria-label="Open Beans tools">+</button>
-              <div class="nbl-beans-tools-menu" id="nbl-beans-tools-menu" data-nbl-tools-menu hidden>
-                <button type="button" data-nbl-tool="navigation"><strong>Beans · Navigation</strong><span>Find places and open directions in Google Maps or Waze · free handoff</span></button>
-                <button type="button" data-nbl-tool="pdf-local"><strong>NBL PDF Reader · Free</strong><span>Open and scan your PDF on this device; no upload or AI credits</span></button>
-                <button type="button" data-nbl-tool="still-camera"><strong>Beans · Camera</strong><span>Take a picture to show Beans · device permission on demand</span></button>
-                 <button type="button" data-nbl-tool="still-canva"><strong>Beans · Canva designs</strong><span>Use designs from your own authorized Canva account · no shared NBL seat</span></button>
-                <button type="button" data-nbl-tool="attach"><strong>Beans · Photo / file</strong><span>Choose a picture, PDF or document to share with Beans</span></button>
-                <button type="button" data-nbl-tool="knowledge-upload"><strong>Save knowledge file</strong><span>Keep a supported file searchable across chats · eligible membership required</span></button>
-                <button type="button" data-nbl-tool="knowledge"><strong>Search saved knowledge</strong><span>Ask Beans about files saved to your NBL account · eligible membership required</span></button>
-                <button type="button" data-nbl-tool="web"><strong>Search the live web</strong><span>Force a current web search · eligible membership required</span></button>
-                <button type="button" data-nbl-tool="code"><strong>Code / data analysis</strong><span>Run Python in a secure OpenAI container · eligible membership required</span></button>
-                <button type="button" data-nbl-tool="artifact"><strong>Create a PDF / file</strong><span>Build a downloadable PDF, document, spreadsheet, CSV, or presentation · eligible membership required</span></button>
-                <button type="button" data-nbl-tool="image"><strong>Beans · Create an image</strong><span>Ask Beans to create an image with NBL’s existing OpenAI tool · eligible membership required</span></button>
-                <button type="button" data-nbl-tool="voice-mode"><strong>Beans voice mode</strong><span>Speak with Beans and hear his official voice · eligible membership required</span></button>
-                <button type="button" data-nbl-tool="voice-settings"><strong>Voice settings</strong><span>Choose the speaking voice and automatic speech</span></button>
-                <button type="button" data-nbl-tool="read"><strong>Read last reply</strong><span>Use your selected voice · official Beans by default</span></button>
+              <div class="nbl-beans-tools-menu" id="nbl-beans-tools-menu" data-nbl-tools-menu role="group" aria-label="Add to your message" hidden>
+                <p class="nbl-beans-tools-head">Add</p>
+                <button type="button" data-nbl-tool="still-camera"><strong>Camera</strong></button>
+                <button type="button" data-nbl-tool="attach"><strong>Photos &amp; files</strong></button>
+                <button type="button" data-nbl-tool="knowledge-upload"><strong>Save a file for Beans</strong></button>
+                <button type="button" data-nbl-tool="knowledge"><strong>Ask about saved files</strong></button>
+                <p class="nbl-beans-tools-head">Create &amp; search</p>
+                <button type="button" data-nbl-tool="image"><strong>Create an image</strong></button>
+                <button type="button" data-nbl-tool="artifact"><strong>Create a file</strong></button>
+                <button type="button" data-nbl-tool="web"><strong>Search the web</strong></button>
+                <button type="button" data-nbl-tool="code"><strong>Code &amp; data</strong></button>
+                <p class="nbl-beans-tools-head">Connected</p>
+                <button type="button" data-nbl-tool="still-canva"><strong>Canva designs</strong></button>
+                <button type="button" data-nbl-tool="navigation"><strong>Directions</strong></button>
+                <button type="button" data-nbl-tool="pdf-local"><strong>PDF reader</strong></button>
+                <p class="nbl-beans-tools-head">Voice</p>
+                <button type="button" data-nbl-tool="voice-mode"><strong>Voice mode</strong></button>
+                <button type="button" data-nbl-tool="voice-settings"><strong>Voice settings</strong></button>
+                <p class="nbl-beans-tools-note">Some tools need an eligible membership. Beans checks before anything is charged.</p>
               </div>
               <input data-nbl-beans-file type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,text/plain,text/markdown,text/csv,application/json" multiple hidden>
               <input data-nbl-still-camera type="file" accept="image/*" capture="environment" hidden>
@@ -720,9 +719,9 @@
           </div>
         </form>
         <p class="nbl-beans-note" data-nbl-beans-disclaimer style="margin-top:10px">
-          Signed-in chats may be stored with your NBL account and processed by service providers to provide Beans. Beans can make mistakes, so verify important information and do not rely on Beans alone for legal, medical, financial, or safety decisions. <a href="/privacy.html" style="color:inherit;text-decoration:underline">Privacy</a>
+          Beans can make mistakes — check important information. Signed-in chats may be saved to your account. <a href="/privacy.html" style="color:inherit;text-decoration:underline">Privacy</a>
         </p>
-        <p class="nbl-beans-status" data-nbl-beans-status role="status">Free Beans: 20 replies for up to seven days from account start. Basic intelligence only, no card required, and no daily reset.</p>
+        <p class="nbl-beans-status" data-nbl-beans-status role="status">Free Beans: 20 replies in your first seven days. No card required.</p>
         <p class="nbl-beans-note" data-nbl-beans-auth-note hidden>Free Beans requires a free NBL account. Want to talk to Beans? <a href="https://accounts.newbeansland.org/sign-in" data-nbl-beans-signin>Sign in</a> or <a href="https://accounts.newbeansland.org/sign-up" data-nbl-beans-signup>create a free account</a>. Public NBL pages stay open.</p>
       </section>
 
@@ -838,8 +837,8 @@
     intelligenceToggle.title=title;
     closeIntelligenceMenu();
     beansStatus.textContent=intelligenceMode==="instant"
-      ?"Instant preferred. Beans handles ordinary conversation with the lowest-cost eligible model."
-      :"Requested "+intelligenceMode+". NBL determines actual model and entitlement; selecting this does not unlock paid access.";
+      ?"Instant selected."
+      :intelligenceMode[0].toUpperCase()+intelligenceMode.slice(1)+" requested — your membership decides what is available.";
     beansInput.focus();
   });
   intelligenceMenu.addEventListener("keydown",event=>{
@@ -849,7 +848,6 @@
     if(!event.target.closest(".nbl-beans-intelligence-wrap"))closeIntelligenceMenu();
   });
   const beansStop=beansPanel.querySelector("[data-nbl-beans-stop]");
-  const chatDrawerTools=beansPanel.querySelector("[data-nbl-drawer-tools]");
   const beansLog=beansPanel.querySelector("[data-nbl-beans-log]");
   const beansStatus=beansPanel.querySelector("[data-nbl-beans-status]");
   const beansAuthNote=beansPanel.querySelector("[data-nbl-beans-auth-note]");
@@ -1688,7 +1686,7 @@
           const payload=await callBeansUtility("/voice/transcribe",{audio:{name:`beans-voice.${ext}`,mime,data}});
           const text=String(payload?.text||"").trim();
           if(text) beansInput.value=(beansInput.value.trim()?beansInput.value.trim()+" ":"")+text;
-          beansStatus.textContent=text?"OpenAI voice transcription added. Send when ready.":"I couldn't hear that clearly.";
+          beansStatus.textContent=text?"Dictation added. Send when ready.":"I couldn't hear that clearly.";
         }catch(error){
           beansStatus.textContent=error?.message||"Beans could not transcribe that recording.";
         }finally{
@@ -1759,7 +1757,6 @@
     }finally{window.clearTimeout(timeout);}
   };
 
-  const lastBeansReply=()=>[...beansHistory].reverse().find(item=>item.role==="assistant"&&String(item.content||"").trim())?.content||"";
 
   const startBeansDictation=()=>{ void toggleBeansVoiceRecording(); };
 
@@ -2226,7 +2223,7 @@
     beansDisclaimerTimer=window.setTimeout(()=>{
       beansDisclaimer.hidden=true;
       beansDisclaimerTimer=null;
-      const intro="Free Beans: 20 replies for up to seven days from account start. Basic intelligence only, no card required, and no daily reset.";
+      const intro="Free Beans: 20 replies in your first seven days. No card required.";
       if(beansStatus.textContent===intro) beansStatus.textContent="";
     },2000);
     setModalIsolation(beansPanel,true);
@@ -2492,12 +2489,12 @@
       try{
         const state=await loadBeansKnowledge();
         if(!Number(state?.fileCount||0)){
-          beansStatus.textContent="Save a knowledge file first.";
+          beansStatus.textContent="Save a file for Beans first.";
           return;
         }
         beansToolMode="knowledge";
         renderBeansToolState();
-        beansStatus.textContent="Saved knowledge selected · ask Beans about your files.";
+        beansStatus.textContent="Ask about your saved files.";
         beansInput.focus();
       }catch(error){beansStatus.textContent=error?.message||"Saved knowledge is temporarily unavailable.";}
       return;
@@ -2508,23 +2505,15 @@
     if(tool==="voice-mode"){
       setBeansToolMenu(false);
       if(!(await plusVoiceEligible())){
-        beansStatus.textContent="Beans voice mode requires verified membership. The mic still supports browser dictation.";
+        beansStatus.textContent="Voice mode needs an eligible membership. The mic still works for dictation.";
         return;
       }
       beansVoiceMode=!beansVoiceMode;
       if(!beansVoiceMode)stopBeansSpeech();
       syncSpeechMute();
       beansStatus.textContent=beansVoiceMode
-        ?"Beans voice mode is on. Tap the mic to talk; Beans will speak with his official voice."
-        :"Beans voice mode is off.";
-      return;
-    }
-    if(tool==="read"){
-      setBeansToolMenu(false);
-      const reply=lastBeansReply();
-      if(!reply){beansStatus.textContent="Beans has not replied yet.";return;}
-      beansStatus.textContent="Reading Beans' last reply aloud.";
-      void speakBeansReply(reply);
+        ?"Voice mode is on. Tap the mic to talk."
+        :"Voice mode is off.";
       return;
     }
     if(["web","code","artifact","image"].includes(tool)){
@@ -2535,13 +2524,6 @@
       beansInput.focus();
     }
   });
-  chatDrawerTools?.addEventListener("click",event=>{
-    event.stopPropagation(); // This is an opener, not an outside click.
-    setChatDrawerOpen(false);
-    setBeansToolMenu(true);
-    beansToolsToggle.focus();
-  });
-
   plusForm.addEventListener("submit",async event=>{
     event.preventDefault();
     const text=plusInput.value.trim();
@@ -2855,7 +2837,7 @@
   beansClose.addEventListener("click",closeBeans);
   beansPanel.addEventListener("click",event=>{
     if(event.target===beansPanel) closeBeans();
-    else if(!beansToolsMenu.hidden&&!event.target.closest("[data-nbl-tools-menu],[data-nbl-tools-toggle],[data-nbl-drawer-tools]")){
+    else if(!beansToolsMenu.hidden&&!event.target.closest("[data-nbl-tools-menu],[data-nbl-tools-toggle]")){
       setBeansToolMenu(false);
     }
   });
@@ -3068,7 +3050,7 @@
   // Independent presentation layer around the existing real Beans chat.
   // No screenshot-as-a-background, no generated wardrobe, no change to the AI runtime.
   const beansExperienceScript=document.createElement("script");
-  beansExperienceScript.src="/nbl-beans-experience.js?v=20261211-compact-composer";
+  beansExperienceScript.src="/nbl-beans-experience.js?v=20261212-simple-composer";
   beansExperienceScript.src += "&bag=20261118";
   beansExperienceScript.async=true;
   document.body.appendChild(beansExperienceScript);
@@ -3183,9 +3165,9 @@
       beansToolsMenu.querySelector('[data-nbl-tool="pdf-local"]')?.click();
     },0);
   }
-  // Optional website-only local model research: no impact on the Android AAB,
-  // shared NBL Core provider routing, signed-in chat, or paid API allowances.
-  if(document.getElementById("nbl-beans-panel")){
+  // Local model research is an internal tool: it loads only on an explicit
+  // ?nblresearch=1 URL and never appears in the customer composer.
+  if(document.getElementById("nbl-beans-panel")&&new URLSearchParams(window.location.search).get("nblresearch")==="1"){
     const researchScript=document.createElement("script");
     researchScript.src="/nbl-beans-hf-panel.js?v=20261211-optional";
     researchScript.defer=true;

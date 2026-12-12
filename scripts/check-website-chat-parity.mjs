@@ -95,7 +95,7 @@ requireText(header,'powered by OpenAI',"OpenAI provider brand line is missing.")
 requireText(header,'data-nbl-drawer-new',"Website-standard New Chat action is missing.");
 requireText(header,'?action=conversations',"Website-standard recent Chat history is missing.");
 requireText(header,'data-nbl-drawer-grey hidden',"Preserved Professor Grey entry must stay hidden from public Chat.");
-requireText(header,'data-nbl-drawer-tools',"Website-standard Beans tools entry is missing.");
+forbidText(header,'data-nbl-drawer-tools',"Duplicate drawer tool selector returned; composer + is the single entry.");
 requireText(header,'data-nbl-drawer-plans',"Website-standard Membership & Plans entry is missing.");
 requireText(header,'Seven-day free trial · Basic · Plus · Deluxe · Get More',"Beans assistant menu must show the current membership catalog.");
 requireText(plans,'beans:Object.freeze({name:"Legacy Beans Starter"',"Legacy Starter designation is missing.");

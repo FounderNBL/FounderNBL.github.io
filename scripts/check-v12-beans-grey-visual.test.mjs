@@ -12,7 +12,7 @@ test("Beans keeps approved character artwork in its working conversation hero",(
  assert.match(css,/#nbl-chat-panel-beans \.nbl-beans-log\s*\{[^}]*background:rgba/s);
 });
 test("Beans + menu is initially hidden and stays near the composer until tapped",()=>{
- assert.match(js,/data-nbl-tools-menu hidden/);
+ assert.match(js,/<div\b(?=[^>]*\bdata-nbl-tools-menu(?:\s|>))(?=[^>]*\shidden(?:\s|>))[^>]*>/);
  assert.match(js,/beansToolsToggle\.addEventListener\("click",\(\)=>setBeansToolMenu\(beansToolsMenu.hidden\)\)/);
  assert.match(css,/#nbl-chat-panel-beans \.nbl-beans-tools-menu\s*\{[^}]*position:absolute;[^}]*bottom:calc\(100% \+ 9px\)/s);
  assert.match(js,/setBeansToolMenu\(false\); \/\/ Reopening Beans/);
