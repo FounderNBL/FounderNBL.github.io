@@ -97,12 +97,12 @@ requireText(header,'?action=conversations',"Website-standard recent Chat history
 requireText(header,'data-nbl-drawer-grey hidden',"Preserved Professor Grey entry must stay hidden from public Chat.");
 requireText(header,'data-nbl-drawer-tools',"Website-standard Beans tools entry is missing.");
 requireText(header,'data-nbl-drawer-plans',"Website-standard Membership & Plans entry is missing.");
-requireText(header,'${NBL_PRODUCT_PLANS.beans.price} Beans · Get More · NBL Usage credits',"Beans assistant menu must show only Beans-specific membership.");
-requireText(plans,'beans:Object.freeze({name:"Beans Starter"',"Beans seven-day Starter name is missing.");
-requireText(plans,'price:"$4.99 / 7 days"',"Canonical Beans plan price is missing.");
+requireText(header,'Seven-day free trial · Basic · Plus · Deluxe · Get More',"Beans assistant menu must show the current membership catalog.");
+requireText(plans,'beans:Object.freeze({name:"Legacy Beans Starter"',"Legacy Starter designation is missing.");
+requireText(plans,'status:"LEGACY"',"Legacy Starter must not remain a live offer.");
 requireText(plans,'price:"$29.99 one-time"',"Correct one-time Foundation Materials price is missing.");
 requireText(plans,'beansUniversity:Object.freeze',"Combined Beans + University plan is missing.");
-requireText(account,'href="https://nblschool.com/">See the University\'s Coming Soon page',"School account link must point to the independent paused University.");
+requireText(account,'href="/customer-bank.html#membership-card"',"Account membership must hand off to the Bank.");
 for(const blocked of ["beans_university","foundation","full_foundation","full_nblu","nblu_continuation","foundation_student_continuation"]) {
   forbidText(account,'data-account-billing-plan="'+blocked+'"',"School must not expose its old paid checkout option: "+blocked);
 }
@@ -120,7 +120,7 @@ requireText(header,'Your NBL account is still signed in, but its secure session 
 forbidText(header,'functions/v1/beans-public',"Website client still hardcodes the internal public Beans runtime.");
 requireText(header,'meter:requestNblMeter',"Website membership meter bridge is missing.");
 requireText(account,'id="membershipCard"',"Account membership status card is missing.");
-requireText(account,'school payments are closed',"University account notice must reject tuition.");
+requireText(account,'My Account focused on profile, security, history, and connected apps',"Account page must remain a profile and security destination.");
 requireText(header,'toolMode:beansToolMode',"Beans tool selection is not sent to the backend.");
 requireText(header,'const submittedAttachments=beansAttachments.slice();',"Beans attachments must be captured before asynchronous send.");
 requireText(header,'attachments:submittedAttachments.map',"Captured Beans attachments are not sent to the backend.");

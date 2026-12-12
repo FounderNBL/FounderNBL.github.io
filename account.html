@@ -79,73 +79,21 @@
         <p id="profileStatus" class="status"></p>
         <div class="row">
           <button id="securityButton" type="button">Manage sign-in & security</button>
-          <button id="billingButton" type="button">Manage billing</button>
+          <button id="billingButton" type="button">Open Bank &amp; billing</button>
           <button id="signOutButton" type="button">Sign out</button>
         </div>
       </section>
 
       <section class="card" id="membershipCard">
         <h2>Membership &amp; billing</h2>
-        <p class="status">View your usage and balances.</p>
-        <p><a class="button" href="/vault.html">Open NBL Vault · Usage & credits</a></p>
-        <p id="membershipStatus" class="status">Checking your Beans membership…</p>
-        <div class="grid" aria-label="Membership usage">
-          <div class="card metric"><strong id="membershipPlan">—</strong><span>current plan</span></div>
-          <div class="card metric"><strong id="replyRemaining">—</strong><span>successful replies remaining</span></div>
-          <div class="card metric"><strong id="topUpRemaining">—</strong><span>Get More replies remaining</span></div>
-        </div>
-        <p class="status"><strong>Free Beans:</strong> 20 successful replies over 48 hours from free account start; basic intelligence only. No card required, no daily reset. After the first limit is reached, select a paid membership to continue. Existing paid choices: $4.99 Starter checkout or $24.99/month Basic.</p>
-        <section id="beansAutoStarter" class="card" aria-labelledby="beansAutoStarterTitle" hidden>
-          <h3 id="beansAutoStarterTitle">Continue after your 48-hour free Beans access</h3>
-          <p class="status">Free Beans includes 20 successful replies over 48 hours. No card is required to start. You may stop there, buy NBL Basic for $24.99/month now, or choose an optional automatic Starter transition.</p>
-          <p class="status"><strong>If you authorize card billing:</strong> No charge today. At the end of your 48 free hours, Stripe charges $4.99 for seven days of Beans Starter. Unless you cancel or upgrade, NBL Basic starts at $24.99/month after those seven days. Cancel before the first charge to pay nothing.</p>
-          <div id="beansAutoStarterOptin">
-            <label for="beansAutoStarterConsent"><input type="checkbox" id="beansAutoStarterConsent" autocomplete="off"> I authorize NBL to save my card and automatically charge $4.99 after my free 48 hours, followed by $24.99/month after seven Starter days unless I cancel or upgrade.</label>
-            <div class="row"><button type="button" id="beansAutoStarterSave">Save card &amp; schedule Starter · $0 today</button></div>
-          </div>
-          <div class="row"><button type="button" id="beansAutoStarterCancel" hidden>Cancel scheduled Starter charge</button></div>
-          <p id="beansAutoStarterStatus" class="status" role="status" aria-live="polite">Checking automatic Starter status…</p>
-        </section>
-        <div class="account-categories" aria-label="Membership categories">
-<details class="account-category"><summary><strong>Beans & add-ons</strong><small>Chat plans and additional replies</small></summary><div class="row"><button type="button" data-account-billing-plan="beans">Beans Starter · $4.99 / 7 days</button>
-<button type="button" data-account-billing-plan="nbl_plus">NBL Plus · $40/month (not University)</button>
-<button type="button" data-account-billing-plan="nbl_basic">NBL Basic · $24.99/month</button>
-<button type="button" data-account-billing-plan="founders_deluxe">Founder’s Deluxe · $100/month</button>
-<button type="button" data-account-billing-plan="topup_500">Get More · $9.99</button></div></details>
-<details class="account-category"><summary><strong>University &amp; Teachers</strong><small>School under construction · Coming Soon</small></summary>
-<div class="row"><p class="status">New Beansland University is under construction and will be opening soon. No University tuition or Foundation program payments are being accepted. <a href="https://nblschool.com/">See the University's Coming Soon page</a>.</p></div></details>
-</div>
-<p class="status">Beans Starter is $4.99 for 7 days; NBL Basic $24.99/month, NBL Plus $40/month, Founder’s Deluxe $100/month. Starter converts to Basic on Day 7 unless cancelled or upgraded during days 1–6; eligible upgrades credit the $4.99 Starter payment. University pricing is under review; school payments are closed. <a href="https://nblschool.com/">Explore the free University campus</a>.</p>
-        <details class="account-fine-print"><summary>Plan terms and school closure</summary><p class="status">Beans Starter is $4.99 for seven days, then $24.99/month for NBL Basic if not cancelled or upgraded during the first six days. Basic is $24.99/month, Plus $40/month, and Founder’s Deluxe $100/month. Monthly memberships renew until cancelled. The University is under construction and will be opening soon. No University or Foundation program checkout, pre-enrollment payment or tuition is being accepted. Free public school tours do not grant coursework, Grey/Virgo access, or any paid entitlement. University prices will be announced when approved.</p></details>
+        <p class="status">Your seven-day free trial, approved reply allowance, membership, Stripe subscription, and existing purchase credits are shown together in the Bank.</p>
+        <p><a class="button" href="/customer-bank.html#membership-card">Open membership in NBL Bank</a></p>
       </section>
 
       <section class="card" id="nblBagCard" aria-labelledby="nblBagTitle">
         <h2 id="nblBagTitle">Your Bag · Beanies &amp; Racks</h2>
-        <p class="status">One NBL Bag for eligible purchases across New Beansland. Your existing Beans membership and Studios Credits remain separate until a verified conversion is approved.</p>
-        <div class="grid" aria-label="Your Bag">
-          <div class="card metric"><strong id="nblBagBalance">Not active</strong><span>Beanies available</span></div>
-          <div class="card metric"><strong id="nblBagPaid">—</strong><span>Purchased Beanies</span></div>
-          <div class="card metric"><strong id="nblBagPromo">—</strong><span>Reward Beanies</span></div>
-        </div>
-        <p id="nblBagStatus" class="status" role="status" aria-live="polite">Checking your Bag…</p>
-        <p class="status">The Bag uses one NBL credit system: $1 paid issues 300 Beanies, worth $0.75 in NBL service credit. One Rack = 100 Beanies = $0.25 credit value. The planned $5 minimum pack would provide 1,500 Beanies (15 Racks, $3.75 credit value). Paid Bag top-ups and spending are not available yet; Beans membership checkout above remains separate.</p>
-        <div class="row">
-          <a class="button" href="/?beans_guide=bag">Ask Beans to help me shop</a>
-          <a class="button" href="/pricing.html">See current NBL prices</a>
-          <a class="button" href="/pulse/">Visit Pulse</a>
-        </div>
-        <p class="status">Manage subscriptions under Membership &amp; billing.</p>
-        <details id="nblBankStatement"><summary>Your Beanies statement</summary>
-          <p class="status">Private account activity. Beanies are NBL service credits, not cash deposits.</p>
-          <button type="button" id="nblBankLoadStatement">Load my statement</button>
-          <p id="nblBankStatementStatus" class="status" role="status"></p>
-          <ul id="nblBankStatementRows"></ul>
-          <button type="button" id="nblBankNextStatement" hidden>More entries</button>
-        </details>
-        <details id="nblBankCompany" hidden><summary>NBL company reporting · Founder only</summary>
-          <p class="status" id="nblBankCompanyStatus" role="status"></p>
-          <button type="button" id="nblBankRefreshCompany">Refresh company summary</button>
-        </details>
+        <p class="status">Balances, savings, Beanies transactions, statements, and receipts now live in the Bank. This keeps My Account focused on profile, security, history, and connected apps.</p>
+        <p><a class="button" href="/customer-bank.html#balances">Open balances and transactions in NBL Bank</a></p>
       </section>
 
       <section class="card" id="nblConnectCard">
@@ -158,8 +106,8 @@
 
       <section class="card" id="stillImagePack" aria-labelledby="stillImagePackTitle">
         <h2 id="stillImagePackTitle">Beans tools · Included with membership</h2>
-        <details class="account-fine-print"><summary>How NBL tool allowances work</summary><p class="status">Web search, file understanding, code/data work, PDF/file creation, images, and Beans voice use NBL's included monthly tool allowances—not six separate fees. Every tool request costs one included NBL use; NBL covers the service expense. See the exact used-and-left totals and all Beans prices in your NBL Vault.</p></details>
-        <p><a class="button" href="/vault.html#pricing">Open NBL Vault pricing &amp; tool usage</a></p>
+        <details class="account-fine-print"><summary>How NBL tool allowances work</summary><p class="status">Web search, file understanding, code/data work, PDF/file creation, images, and Beans voice use NBL's included monthly tool allowances—not six separate fees. Every tool request costs one included NBL use; NBL covers the service expense. NBL Bank shows the authoritative used-and-left totals.</p></details>
+        <p><a class="button" href="/customer-bank.html#vault-view">Open tool usage in NBL Bank</a></p>
       </section>
 
       <section class="card hidden" id="deliveryCard">
@@ -212,11 +160,6 @@
     const deleteDataButton=document.getElementById("deleteDataButton");
     const deleteAccountButton=document.getElementById("deleteAccountButton");
     const deleteStatus=document.getElementById("deleteStatus");
-    const membershipStatus=document.getElementById("membershipStatus");
-    const membershipPlan=document.getElementById("membershipPlan");
-    const replyRemaining=document.getElementById("replyRemaining");
-    const topUpRemaining=document.getElementById("topUpRemaining");
-    const membershipButtons=[...document.querySelectorAll("[data-account-billing-plan]")];
     const deliveryCard=document.getElementById("deliveryCard");
     const deliveryStatus=document.getElementById("deliveryStatus");
     const deliveries=document.getElementById("deliveries");
@@ -561,109 +504,6 @@
       }catch(error){nblConnectStatus.textContent=error.message||"NBL Connect is not ready yet."}
     };
 
-    const bankStatement=document.getElementById("nblBankStatement");
-    const bankRows=document.getElementById("nblBankStatementRows");
-    const bankStatus=document.getElementById("nblBankStatementStatus");
-    const bankNext=document.getElementById("nblBankNextStatement");
-    const bankCompany=document.getElementById("nblBankCompany");
-    const bankCompanyStatus=document.getElementById("nblBankCompanyStatus");
-    let bankCursor=null,bankEpoch=0,bankBusy=false;
-    const bankIdentity=()=>String(clerk.user?.id||clerk.session?.user?.id||"");
-    const bankSession=()=>String(clerk.session?.id||"");
-    const clearBank=()=>{
-      bankEpoch++;bankBusy=false;bankCursor=null;bankRows.replaceChildren();
-      bankStatus.textContent="";bankNext.hidden=true;
-      bankCompany.hidden=true;bankCompanyStatus.textContent="";
-    };
-    const bankStillCurrent=(id,sid,epoch)=>Boolean(clerk.isSignedIn&&id&&sid&&bankIdentity()===id&&bankSession()===sid&&id===initializedAccountId&&bankEpoch===epoch);
-    let bankLastSession=bankSession();
-    clerk.addListener?.(()=>{
-      const sid=bankSession();
-      if(!clerk.isSignedIn||bankIdentity()!==initializedAccountId||sid!==bankLastSession)clearBank();
-      bankLastSession=sid;
-    });
-    window.addEventListener("pagehide",clearBank);
-    const bankRead=async(view,cursor=null)=>{
-      const id=bankIdentity(),sid=bankSession(),epoch=bankEpoch;
-      const t=await token();
-      if(!t||!bankStillCurrent(id,sid,epoch))throw Error("Account changed.");
-      const url=new URL("https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-bag");
-      url.searchParams.set("view",view);
-      if(view==="bank_statement"&&cursor)url.searchParams.set("cursor",cursor);
-      const response=await fetch(url,{method:"GET",cache:"no-store",headers:{Accept:"application/json",Authorization:"Bearer "+t}});
-      const data=await response.json().catch(()=>({}));
-      if(!bankStillCurrent(id,sid,epoch))throw Error("Account changed.");
-      if(!response.ok||data.ok!==true||(view==="company"&&data.scope!=="company"))throw Error("Report is unavailable.");
-      return data;
-    };
-    const loadBankStatement=async(reset)=>{
-      if(bankBusy)return;
-      const epoch=bankEpoch;
-      bankBusy=true;bankNext.hidden=true;
-      if(reset){bankCursor=null;bankRows.replaceChildren();}
-      bankStatus.textContent="Loading your statement…";
-      try{
-        const data=await bankRead("bank_statement",bankCursor);
-        if(epoch!==bankEpoch)return;
-        if(!Array.isArray(data.transactions))throw Error("Statement unavailable.");
-        const next=data.nextCursor;
-        if(next!==null&&(typeof next!=="string"||!(/^[A-Za-z0-9_-]{1,100}$/).test(next)||next===bankCursor))throw Error("Statement unavailable.");
-        if(data.transactions.some(entry=>!entry||!Number.isSafeInteger(entry.units)||!Number.isSafeInteger(entry.balanceAfterUnits)))throw Error("Statement unavailable.");
-        for(const entry of data.transactions){
-          const li=document.createElement("li");
-          li.textContent=[String(entry.createdAt||"").slice(0,10),String(entry.kind||"").replaceAll("_"," "),String(entry.bucket||""),String(entry.units)+" Beanies","balance "+String(entry.balanceAfterUnits)].join(" · ");
-          bankRows.append(li);
-        }
-        bankStatus.textContent=bankRows.children.length?"Your recorded Beanies activity.":"No Beanies transactions recorded.";
-        bankCursor=next;
-        bankNext.hidden=!bankCursor;
-      }catch{if(epoch===bankEpoch){bankStatus.textContent="Your statement is not available yet.";bankNext.hidden=!bankCursor;}}
-      finally{if(epoch===bankEpoch)bankBusy=false;}
-    };
-    const loadBankCompany=async()=>{
-      const epoch=bankEpoch;
-      bankCompany.hidden=true;bankCompanyStatus.textContent="";
-      try{
-        const data=await bankRead("company");
-        if(epoch!==bankEpoch)return;
-        const b=data.bag;
-        if(!b||!Number.isSafeInteger(b.walletCount)||!Number.isSafeInteger(b.ledgerEntryCount))return;
-        bankCompanyStatus.textContent=b.walletCount+" wallets · "+b.ledgerEntryCount+" Beanies ledger entries. Treasury: "+(data.treasury?.status==="not_reconciled"?"not yet reconciled":"report unavailable")+". No cash balance is estimated.";
-        bankCompany.hidden=false;
-      }catch{ /* Denied or unavailable: no private details displayed. */ }
-    };
-    document.getElementById("nblBankLoadStatement").addEventListener("click",()=>loadBankStatement(true));
-    bankNext.addEventListener("click",()=>loadBankStatement(false));
-    document.getElementById("nblBankRefreshCompany").addEventListener("click",loadBankCompany);
-    bankStatement.addEventListener("toggle",()=>{if(!bankStatement.open){bankEpoch++;bankBusy=false;bankCursor=null;bankRows.replaceChildren();bankNext.hidden=true;bankStatus.textContent="";}});
-    const renderBag=async()=>{
-      const status=document.getElementById("nblBagStatus");
-      const balance=document.getElementById("nblBagBalance");
-      const paid=document.getElementById("nblBagPaid");
-      const rewards=document.getElementById("nblBagPromo");
-      balance.textContent="Not active";paid.textContent="—";rewards.textContent="—";
-      try{
-        const t=await token();
-        if(!t)throw new Error("Sign in to view your Bag.");
-        const response=await fetch("https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-bag?view=mine",{
-          method:"GET",cache:"no-store",headers:{Accept:"application/json",Authorization:"Bearer "+t}
-        });
-        const data=await response.json().catch(()=>({}));
-        if(!response.ok||data.ok!==true)throw new Error("Bag information is temporarily unavailable.");
-        const bag=data.bag||{};
-        if(bag.enabled&&Number.isSafeInteger(bag.totalUnits)){
-          balance.textContent=String(bag.totalUnits);
-          paid.textContent=String(bag.purchasedUnits??0);
-          rewards.textContent=String(bag.promotionalUnits??0);
-          status.textContent=bag.spendingEnabled
-            ?"Your Bag is available. Every product sets its own price; Beans subscriptions are managed separately."
-            :"Your Bag is visible, but Bag checkout is not accepting purchases yet.";
-        }else{
-          status.textContent="The universal Bag is securely connected to your NBL account but is not accepting payments or issuing Beanies. Existing Beans subscriptions still work through Membership & billing.";
-        }
-      }catch(e){status.textContent=e?.message||"Could not check your Bag."; }
-    };
-
     const renderSummary=async()=>{
       const payload=await accountFetch("?action=summary");
       usernameInput.value=payload?.profile?.username||"";
@@ -672,134 +512,6 @@
       document.getElementById("messageCount").textContent=String(payload?.usage?.messages||0);
       document.getElementById("modelCount").textContent=String(payload?.usage?.modelResponses||0);
     };
-
-    const renderMembership=async()=>{
-      const billing=window.NBLBillingBridge;
-      if(!billing?.meter){
-        membershipStatus.textContent="Membership status is temporarily unavailable.";
-        return null;
-      }
-      const result=await billing.meter();
-      if(result?.signInRequired){
-        membershipStatus.textContent="Sign in to see membership status.";
-        return null;
-      }
-      const meter=result?.meter||{};
-      const planKey=String(meter.planKey||"").toLowerCase();
-      const plan=meter.privileged
-        ?"Founder"
-        :planKey==="chat_plus"
-          ?"Legacy Beans membership"
-          :planKey==="beans"
-            ?"Beans"
-            :"Free";
-      membershipPlan.textContent=plan;
-      const repliesLeft=meter.totalReplyRemaining??meter.paidRemaining??meter.freeRemaining;
-      replyRemaining.textContent=meter.privileged?"Unlimited":repliesLeft==null?"—":String(repliesLeft);
-      topUpRemaining.textContent=meter.topUpRemaining==null?"—":String(meter.topUpRemaining);
-      const end=meter.paidPeriodEnd?new Date(meter.paidPeriodEnd):null;
-      const endText=end&&!Number.isNaN(end.getTime())?" · current period through "+end.toLocaleDateString():"";
-      membershipStatus.textContent=(meter.privileged?"Founder reserve":String(meter.membershipStatus||"free").replaceAll("_"," "))+endText;
-      const introCard=document.getElementById("beansAutoStarter");
-      if(introCard)introCard.hidden=Boolean(meter.privileged)||String(meter.membershipStatus||"none")!=="none";
-      return meter;
-    };
-
-    const openCheckout=async(plan,button)=>{
-      // Plan availability is set by the verified release gate, not by a
-      // failed checkout's cleanup handler or manual DOM changes.
-      if(button.disabled||!["beans","nbl_basic","nbl_plus","founders_deluxe","topup_500"].includes(plan)) return;
-      if(["nbl_basic","nbl_plus","founders_deluxe"].includes(plan)){
-        const label={nbl_basic:"NBL Basic at $24.99/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month"}[plan];
-        if(!window.confirm(`Continue with ${label}? If upgrading Beans Starter during Days 1–6, your $4.99 Starter payment is credited against the first month.`))return;
-      }
-      button.disabled=true;
-      membershipStatus.textContent="Preparing secure Stripe checkout…";
-      try{
-        const result=await window.NBLBillingBridge?.checkout?.(plan);
-        if(result?.signInRequired){location.href=result.signInUrl;return;}
-        if(!result?.destination)throw new Error("Secure checkout is temporarily unavailable.");
-        membershipStatus.textContent=result?.payload?.route==="manage_existing_subscription"
-          ?(result.payload.message||"Opening billing management…")
-          :"Opening Stripe secure checkout…";
-        location.href=result.destination;
-      }catch(error){
-        membershipStatus.textContent=error?.message||"Secure checkout is temporarily unavailable.";
-        button.disabled=false;
-      }
-    };
-    membershipButtons.forEach(button=>button.addEventListener("click",()=>openCheckout(button.dataset.accountBillingPlan||"",button)));
-
-    // Separate, optional future-billing consent. Never auto-enroll when a free
-    // user signs up: only this explicit checkbox + Stripe Setup Checkout may
-    // authorize a future charge, and the signed webhook schedules it.
-    const starterBox=document.getElementById("beansAutoStarter");
-    const starterOptin=document.getElementById("beansAutoStarterOptin");
-    const starterConsent=document.getElementById("beansAutoStarterConsent");
-    const starterSave=document.getElementById("beansAutoStarterSave");
-    const starterCancel=document.getElementById("beansAutoStarterCancel");
-    const starterStatus=document.getElementById("beansAutoStarterStatus");
-    const STARTER_API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-billing-link";
-    const starterRequest=async(action,extra={})=>{
-      const t=await token();
-      if(!t)throw new Error("Sign in before managing future Beans billing.");
-      const response=await fetch(STARTER_API,{
-        method:"POST",cache:"no-store",
-        headers:{"Content-Type":"application/json",Accept:"application/json",Authorization:"Bearer "+t},
-        body:JSON.stringify({action,...extra})
-      });
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(payload.message||"Could not verify future billing. No new charge was authorized.");
-      return payload;
-    };
-    const renderStarterAuto=async()=>{
-      if(!starterBox)return;
-      try{
-        const state=await starterRequest("starter_auto_status");
-        const enrolled=String(state.state||"not_enrolled");
-        starterOptin.hidden=enrolled!=="not_enrolled";
-        starterCancel.hidden=!["scheduled","pending"].includes(enrolled);
-        const when=state.freeExpiresAt?new Date(state.freeExpiresAt):null;
-        const date=when&&!Number.isNaN(when.getTime())?when.toLocaleString():"after the 48-hour free period";
-        starterStatus.textContent=enrolled==="scheduled"
-          ?"Your card is authorized. $4.99 Starter is scheduled for "+date+". You may cancel before the first charge."
-          :enrolled==="pending"
-            ?"Card authorization is pending. No charge has been made. You may cancel the pending setup."
-            :enrolled==="canceled"
-              ?"Automatic Starter canceled. No scheduled $4.99 charge from this enrollment."
-              :"Free Beans: "+String(state.freeUsed||0)+" of 20 replies used. Access ends "+date+" or after the twentieth reply. No card is required.";
-      }catch(e){starterStatus.textContent=e?.message||"Starter status unavailable.";}
-    };
-    starterSave?.addEventListener("click",async()=>{
-      if(!starterConsent?.checked){
-        starterStatus.textContent="Please check the authorization box to schedule the $4.99 Starter charge.";
-        return;
-      }
-      starterSave.disabled=true;
-      starterStatus.textContent="Opening Stripe to save your card. Nothing is charged today…";
-      try{
-        const response=await starterRequest("starter_auto_enroll",{
-          consent:true,consentVersion:"beans-intro-2026-12-04"
-        });
-        const url=new URL(response.checkoutUrl||"");
-        if(url.protocol!=="https:"||url.hostname!=="checkout.stripe.com")
-          throw new Error("Secure Stripe card setup is not available.");
-        location.assign(url.href);
-      }catch(e){starterStatus.textContent=e?.message||"Could not start card setup.";starterSave.disabled=false;}
-    });
-    starterCancel?.addEventListener("click",async()=>{
-      starterCancel.disabled=true;
-      starterStatus.textContent="Canceling the scheduled Starter charge…";
-      try{
-        const result=await starterRequest("starter_auto_cancel");
-        starterStatus.textContent=result.state==="canceled"
-          ?"Scheduled Starter charge canceled. No $4.99 charge will be made for this enrollment."
-          :"No automatic Starter is scheduled.";
-        await renderStarterAuto();
-      }catch(e){starterStatus.textContent=e?.message||"Could not confirm cancellation."; }
-      finally{starterCancel.disabled=false;}
-    });
-    
 
     const renderDeliveries=async()=>{
       deliveries.replaceChildren();
@@ -901,16 +613,7 @@
       authNavigationInProgress=true;
       location.assign(accountPortalUrl("/user"));
     };
-    billingButton.onclick=async()=>{
-      billingButton.disabled=true;profileStatus.textContent="Opening secure billing…";
-      try{
-        const result=await window.NBLBillingBridge?.portal?.();
-        if(result?.signInRequired){location.href=result.signInUrl;return;}
-        if(!result?.destination)throw new Error("Secure billing is temporarily unavailable.");
-        location.href=result.destination;
-      }catch(error){profileStatus.textContent=error?.message||"Secure billing is temporarily unavailable."}
-      finally{billingButton.disabled=false}
-    };
+    billingButton.onclick=()=>{location.href="/customer-bank.html#membership-card";};
     signOutButton.onclick=async()=>{
       authNavigationInProgress=true;
       await clerk.signOut();
@@ -940,14 +643,7 @@
     };
 
     try{
-      await Promise.all([renderSummary(),renderHistory(),renderMembership(),renderDeliveries(),renderConnect(),renderStarterAuto(),renderBag(),loadBankCompany()]);
-      if(checkoutParams.get("checkout")==="success"){
-        for(let attempt=0;attempt<3;attempt++){
-          await new Promise(resolve=>setTimeout(resolve,1500));
-          const meter=await renderMembership();
-          if(meter&&String(meter.membershipStatus||"").toLowerCase()!=="none")break;
-        }
-      }
+      await Promise.all([renderSummary(),renderHistory(),renderDeliveries(),renderConnect()]);
     }
     catch(error){profileStatus.textContent=error.message;history.innerHTML='<p class="status">'+error.message.replace(/[<>&]/g,"")+'</p>'}
     }

@@ -19,7 +19,7 @@
     <div class="intro">
       <p class="eyebrow"><span aria-hidden="true" class="seal">NBL</span> Bank of New Beansland</p>
       <h1>My NBL Bank</h1>
-      <p class="hero-sub">Your Beanies, savings, and activity.</p>
+      <p class="hero-sub">Your Beanies, balances, usage, memberships, subscriptions, and activity.</p>
       <a id="bank-business" class="account-link" href="/bank.html" hidden>Business</a>
       <a class="account-link" href="/account.html">My NBL account <span aria-hidden="true">↗</span></a>
     </div>
@@ -63,7 +63,7 @@
     <section class="bank-section membership" id="membership-card" aria-labelledby="membership-heading">
       <div class="section-heading">
         <div><p class="eyebrow">Membership</p><h2 id="membership-heading">My membership</h2></div>
-        <a class="section-link" href="/account.html#membershipCard">Membership &amp; billing</a>
+        <a class="section-link" href="/pricing.html">View prices</a>
       </div>
       <dl class="membership-rows">
         <div><dt>Membership</dt><dd id="membership-plan">—</dd></div>
@@ -71,7 +71,21 @@
         <div><dt>Beans replies remaining</dt><dd id="membership-replies">—</dd></div>
         <div id="membership-credits-row" hidden><dt>Studios credits</dt><dd id="membership-credits"></dd></div>
       </dl>
-      <p class="membership-note" id="membership-note">Plan, trial and usage details live in Membership &amp; billing.</p>
+      <div class="membership-actions" aria-label="Membership and subscription actions">
+        <button type="button" data-bank-billing-plan="nbl_basic">NBL Basic · $24.99/month</button>
+        <button type="button" data-bank-billing-plan="nbl_plus">NBL Plus · $40/month</button>
+        <button type="button" data-bank-billing-plan="founders_deluxe">Founder’s Deluxe · $100/month</button>
+        <button type="button" data-bank-billing-plan="topup_500">Get More replies · $9.99</button>
+        <button type="button" class="secondary" id="membership-manage-billing">Manage billing</button>
+        <button type="button" class="secondary" id="founder-customer-exit" hidden>Exit Founder customer mode</button>
+      </div>
+      <p class="membership-note" id="membership-note"></p>
+      <p class="membership-note" id="membership-action-status" role="status"></p>
+      <section id="legacy-starter" class="legacy-starter" hidden aria-labelledby="legacy-starter-title">
+        <h3 id="legacy-starter-title">Legacy Starter authorization</h3>
+        <p id="legacy-starter-status"></p>
+        <button type="button" class="secondary" id="legacy-starter-cancel">Cancel scheduled Starter charge</button>
+      </section>
     </section>
 
     <div class="workspace">
@@ -100,9 +114,9 @@
       </section>
     </div>
     <section id="vault-view" class="bank-section vault" hidden aria-labelledby="vault-summary">
-      <div class="section-heading"><div><p class="eyebrow">Separate from Beanies</p><h2 id="vault-summary">My Vault usage</h2></div>
-      <a class="section-link" href="/vault.html#my-usage">Open My Vault</a></div>
+      <div class="section-heading"><div><p class="eyebrow">Usage allowances</p><h2 id="vault-summary">My usage</h2></div></div>
       <p id="vault-balances"></p>
+      <ul id="tool-usage" class="usage-list"></ul>
     </section>
   </section>
 
@@ -143,7 +157,7 @@
       <a href="/account.html">Sign-in &amp; security</a>
       <a href="/account.html#nblConnectCard">Connected apps</a>
       <a href="/account.html">Beans history</a>
-      <a href="/account.html#membershipCard">Membership options</a>
+      <a href="#membership-card">Membership options</a>
       <a href="/pricing.html">Pricing</a>
     </nav>
     <p id="family" class="note">Family management is not available yet.</p>
@@ -153,8 +167,9 @@
 </main>
 <nav class="bank-tabbar" aria-label="Bank">
   <a href="#balances" aria-current="page"><span aria-hidden="true">⌂</span>Bank</a>
-  <a href="/account.html#nblBagCard"><span aria-hidden="true">▣</span>My Bag</a>
-  <a href="/vault.html#my-usage"><span aria-hidden="true">⛨</span>My Vault</a>
+  <a href="#membership-card"><span aria-hidden="true">▣</span>Membership</a>
+  <a href="#vault-view"><span aria-hidden="true">⛨</span>Usage</a>
+  <a href="#activity"><span aria-hidden="true">▤</span>Activity</a>
   <a href="/account.html"><span aria-hidden="true">◯</span>Profile</a>
 </nav>
 </body>

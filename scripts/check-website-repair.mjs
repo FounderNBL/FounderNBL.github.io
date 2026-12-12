@@ -19,6 +19,7 @@ const deletion=read("account-deletion.html");
 const university=read("university.html");
 const universityArrival=read("university.html");
 const account=read("account.html");
+const bank=read("customer-bank.html");
 const universityCheckout=read("university-storefront.js");
 const portal=read("nbl-portal.js");
 const home=read("index.html");
@@ -205,7 +206,7 @@ for(const field of planFields){
 }
 requireText(header,"NBL_PRODUCT_PLANS.getMore.expiry","Drawer does not use the canonical non-expiring reply-balance wording.");
 requireText(header,"NBL_PRODUCT_PLANS.foundationProgram.price","Public search does not use the canonical Foundation Program price.");
-requireText(terms,"Beans Starter costs $4.99 for seven days","Terms must describe the Starter price.");
+requireText(terms,"receive one seven-day free Beans trial","Terms must describe the approved free trial.");
 requireText(terms,"NBL Basic costs $24.99/month","Terms must describe NBL Basic.");
 requireText(terms,"NBL Plus costs $40/month","Terms must describe NBL Plus.");
 requireText(terms,"Deluxe costs $100/month","Terms must describe Founder’s Deluxe.");
@@ -224,12 +225,12 @@ forbidText(university,'university-campus.html',"No alternate local campus naviga
 forbidText(university,"https://buy.stripe.com/","Public New Beansland University page contains a raw Stripe checkout.");
 requireText(header,"window.NBLBillingBridge","Shared authenticated billing bridge is missing.");
 requireText(header,"meter:requestNblMeter","Shared membership meter bridge is missing.");
-requireText(account,'id="membershipCard"',"Account membership card is missing.");
-requireText(account,'data-account-billing-plan="beans"',"Account Beans checkout control is missing.");
-requireText(account,'href="https://nblschool.com/">See the University\'s Coming Soon page',"Account must link to the paused University.");
+requireText(account,'id="membershipCard"',"Account membership handoff is missing.");
+requireText(account,'href="/customer-bank.html#membership-card"',"Account must hand membership to NBL Bank.");
+requireText(bank,'data-bank-billing-plan="nbl_basic"',"Bank Basic checkout control is missing.");
 forbidText(account,'data-account-billing-plan="foundation_student_continuation"',"Account must not show University continuation checkout.");
-requireText(account,'data-account-billing-plan="topup_500"',"Account Get More checkout control is missing.");
-requireText(account,"renderMembership","Account membership meter rendering is missing.");
+requireText(bank,'data-bank-billing-plan="topup_500"',"Bank Get More checkout control is missing.");
+requireText(bank,"id=\"vault-view\"","Bank usage view is missing.");
 for(const staleUniversityAccountCopy of [
   "Optional connected account",
   "using the normal checkout do not require an account",
@@ -238,17 +239,18 @@ for(const staleUniversityAccountCopy of [
 ]){
   forbidText(header,staleUniversityAccountCopy,"University account panel still describes enrollment identity as optional.");
 }
-requireText(header,'data-nbl-billing-plan="beans"',"Beans checkout control is missing.");
+forbidText(header,'data-nbl-billing-plan="beans"',"Legacy Starter checkout returned to the public header.");
 requireText(header,'data-nbl-billing-plan="foundation_student_continuation" disabled',"Qualified student continuation checkout must remain held.");
 requireText(header,'button.disabled=initialDisabled.get(button)??true',"Billing failure must not enable held University checkouts.");
-requireText(header,'data-nbl-billing-plan="topup_500"',"Get More checkout control is missing.");
+requireText(header,'href="/customer-bank.html#membership-card">Choose in Bank</a>',"Membership checkout must route to NBL Bank.");
+forbidText(header,'data-nbl-billing-plan="topup_500"',"Get More checkout bypasses NBL Bank.");
 requireText(header,'/billing/checkout',"Chat checkout is not routed through the server gateway.");
-requireText(header,'/billing/portal',"Billing management is not routed through the server gateway.");
-requireText(support,"Beans Starter costs $4.99 for seven days","Support must show Starter terms.");
+requireText(header,'Manage billing in Bank',"Billing management must route through NBL Bank.");
+requireText(support,"free Beans trial lasts seven days or 20 successful replies","Support must show the approved trial.");
 forbidText(support,'href="/university.html#enroll"',"Support must not suggest paid University enrollment is open.");
 requireText(support,'href="https://nblschool.com/"',"Support must link directly to independent NBL University school.");
 forbidText(support,"and Full Foundation at","Chat support still markets the retired Full Foundation name.");
-requireText(support,"Signed-in website checkout is available from Membership &amp; plans in your NBL account for verified products","Support does not document verified signed-in Beans checkout.");
+requireText(support,"checkout and billing management are available in NBL Bank","Support does not document verified signed-in Beans checkout.");
 requireText(terms,"Stripe processes card payments through NBL","Terms must explain Stripe card processing.");
 requireText(privacy,"signed-in website checkout is handed off to Stripe","Privacy does not document Stripe checkout handling.");
 requireText(deletion,"Deleting NBL application data does not cancel an active Stripe subscription","Account deletion does not explain active subscription cancellation.");
@@ -258,7 +260,7 @@ for(const staleBillingCopy of ["website checkout/payment rails for the Chat plan
   forbidText(privacy,staleBillingCopy,"Privacy still says checkout is unavailable.");
   forbidText(deletion,staleBillingCopy,"Account deletion still says checkout is unavailable.");
 }
-requireText(terms,"Beans Starter costs $4.99 for seven days","Terms omit current Starter terms.");
+requireText(terms,"seven-day free Beans trial","Terms omit the current free trial.");
 requireText(privacy,'data-nbl-plan-value="getMore.replies"',"Privacy does not use canonical reply allowances.");
 requireText(deletion,'data-nbl-plan-value="getMore.price"',"Account deletion information omits the canonical Get More catalog.");
 requireText(privacy,"Sign-in and password/security controls are handled by Clerk.","Privacy does not preserve Clerk-owned security.");

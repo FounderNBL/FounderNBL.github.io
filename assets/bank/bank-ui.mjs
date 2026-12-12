@@ -7,45 +7,25 @@ const equivalent=units=>{
  return rackText+" · $"+credit+" service credit (noncash)";
 };
 const usageText=(value,privileged)=>privileged===true?"Unlimited":Number.isSafeInteger(value)?count(value):"—";
-// Membership card reads real backend data only: a server membership object on
-// bank_status when CTO ships it, otherwise the existing billing meter bridge
-// (same source as account.html), plus Vault credits from bank_status. Trial
-// expiry shows only from a server timestamp; nothing is hardcoded.
-const meterPlanLabel=meter=>{
- const key=String(meter?.planKey||"").toLowerCase();
- return key==="chat_plus"?"Legacy Beans membership":key==="beans"?"Beans":"Free";
-};
-function showMembership(r,meter=null){
+function showMembership(r){
  const m=r.membership&&typeof r.membership==="object"?r.membership:null;
  const v=r.vault&&typeof r.vault==="object"?r.vault:null;
- const trialRaw=typeof m?.trialExpiresAt==="string"?m.trialExpiresAt
-  :typeof meter?.existingFreeTrial?.expiresAt==="string"?meter.existingFreeTrial.expiresAt:null;
+ const trialRaw=m?.trialActive===true&&typeof m?.trialExpiresAt==="string"?m.trialExpiresAt:null;
  const trialEnd=trialRaw?Date.parse(trialRaw):NaN;
  const trialActive=Number.isFinite(trialEnd)&&trialEnd>Date.now();
- // Founder Reserve is private and post-trial only: a server membership object
- // is authoritative over the meter, and an active trial suppresses Reserve /
- // Unlimited even if an identity-based privileged flag is still present.
- const privileged=!trialActive&&(m?m.privileged===true:meter?.privileged===true);
- say("membership-plan",privileged?"Founder Reserve":typeof m?.planLabel==="string"&&m.planLabel?m.planLabel:meter?meterPlanLabel(meter):"—");
+ const privileged=m?.privileged===true&&!trialActive;
+ say("membership-plan",privileged?"Founder Reserve":typeof m?.planLabel==="string"&&m.planLabel?m.planLabel:"—");
  el("membership-trial-row").hidden=!trialActive;
  if(trialActive)say("membership-trial",new Date(trialEnd).toLocaleString());
- const meterReplies=meter?(meter.totalReplyRemaining??meter.paidRemaining??meter.freeRemaining):null;
- const replies=Number.isSafeInteger(m?.repliesRemaining)?m.repliesRemaining
-  :Number.isSafeInteger(meterReplies)?meterReplies:v?.beansRepliesRemaining;
+ else say("membership-trial","");
+ const replies=m?(Number.isSafeInteger(m.repliesRemaining)?m.repliesRemaining:null):
+   Number.isSafeInteger(v?.beansRepliesRemaining)?v.beansRepliesRemaining:null;
  say("membership-replies",usageText(replies,privileged));
  const credits=v?.studiosCreditsRemaining;
  el("membership-credits-row").hidden=!Number.isSafeInteger(credits);
  if(Number.isSafeInteger(credits))say("membership-credits",count(credits));
- say("membership-note",m||meter?"":"Plan, trial and usage details live in Membership & billing.");
-}
-async function loadMeter(s,run){
- try{
-  const billing=window.NBLBillingBridge;
-  if(typeof billing?.meter!=="function")return null;
-  const result=await billing.meter();
-  if(!live(s)||run!==sequence||result?.signInRequired)return null;
-  return result?.meter&&typeof result.meter==="object"?result.meter:null;
- }catch{return null;}
+ say("membership-note",m?"Balances and entitlements come from your signed-in NBL account.":"Membership details are unavailable.");
+ el("founder-customer-exit").hidden=m?.canExitCustomerMode!==true;
 }
 const fm=el("move-form"), sf=el("statement-form");
 let clerk,bridge,scope,prepared,listed,busy=false,sequence=0,receiptSequence=0;
@@ -65,9 +45,9 @@ function resetConfirm(){
 }
 function clear(){
  scope?.ab.abort();scope=null;busy=false;listed=null;sequence++;receiptSequence++;resetConfirm();
- for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","membership-trial-row","membership-credits-row"])el(id).hidden=true;
+ for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","membership-trial-row","membership-credits-row","founder-customer-exit","legacy-starter"])el(id).hidden=true;
  for(const id of ["available","pending","savings","purchased","promotional","receiving","activity-status","move-status","bank-activity","bank-receipt","vault-balances","balance-equivalent","membership-trial","membership-credits"])say(id,"");
- say("membership-plan","—");say("membership-replies","—");say("membership-note","");
+ say("membership-plan","—");say("membership-replies","—");say("membership-note","");say("membership-action-status","");
  el("action-save").disabled=true;el("action-transfer").disabled=true;
  fm.reset();sf.reset();el("transfer-option").disabled=true;setFormLocked(false);el("bank-more").disabled=false;
 }
@@ -108,7 +88,10 @@ async function load(s){
   el("action-save").disabled=b.movesEnabled!==true;
   el("action-transfer").disabled=b.movesEnabled!==true||b.transfersEnabled!==true;
   showMembership(r);
-  void loadMeter(s,run).then(meter=>{if(meter&&live(s)&&run===sequence)showMembership(r,meter);});
+  for(const button of document.querySelectorAll("[data-bank-billing-plan]"))
+   button.disabled=typeof window.NBLBillingBridge?.checkout!=="function";
+  el("membership-manage-billing").disabled=typeof window.NBLBillingBridge?.portal!=="function";
+  void showLegacyStarter(s,run);
   void api(s).company(s.ab.signal).then(c=>{
    if(live(s)&&run===sequence&&c?.scope==="company"&&c.reportingOnly===true)el("bank-business").hidden=false;
   }).catch(()=>{});
@@ -118,12 +101,49 @@ async function load(s){
   if(el("transfer-option").disabled&&fm.elements.kind.value==="transfer")fm.elements.kind.value="deposit";
   const v=r.vault;
   el("vault-view").hidden=!v||!(Number.isSafeInteger(v.beansRepliesRemaining)||Number.isSafeInteger(v.studiosCreditsRemaining));
-  say("vault-balances",v?"Beans replies: "+count(v.beansRepliesRemaining)+" · Studios credits: "+count(v.studiosCreditsRemaining):"");
+  say("vault-balances",v?"Beans replies: "+count(v.beansRepliesRemaining)+" · Get More replies: "+count(v.beansTopUpRepliesRemaining)+" · Studios credits: "+count(v.studiosCreditsRemaining):"");
+  const tools=el("tool-usage");tools.replaceChildren();
+  for(const item of Array.isArray(v?.tools)?v.tools:[]){
+   const li=document.createElement("li"),remaining=item.remaining===null?"Unlimited":count(item.remaining);
+   li.textContent=item.label+": "+count(item.used)+" used · "+remaining+" remaining";tools.append(li);
+  }
   showRecipient();showRows(r.transactions);setList({from:"",to:""},r.nextCursor);
   sayStatus(b.movesEnabled===true?"":"Balance and activity are available. Moves are not enabled.",b.movesEnabled===true?"":"closed");
  }catch(e){if(live(s)&&run===sequence){clear();const msg=e.message||"Bank unavailable.";
    sayStatus(msg,/not open|does not have Bank access/.test(msg)?"closed":"unavailable");}}
 }
+async function signedPost(url,body,s){
+ const token=await bridge.getToken();
+ if(!live(s)||typeof token!=="string"||!token)throw Error();
+ const response=await fetch(url,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json",Accept:"application/json",Authorization:"Bearer "+token},body:JSON.stringify(body),credentials:"omit"});
+ const result=await response.json().catch(()=>null);
+ if(!response.ok)throw Error(result?.message||"Request unavailable.");
+ return result;
+}
+async function showLegacyStarter(s,run){
+ const box=el("legacy-starter"),button=el("legacy-starter-cancel");
+ box.hidden=true;
+ try{
+  const state=await signedPost("https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-billing-link",{action:"starter_auto_status"},s);
+  if(!live(s)||run!==sequence||!["pending","scheduled"].includes(state?.state))return;
+  box.hidden=false;button.disabled=false;
+  say("legacy-starter-status",state.state==="pending"
+   ?"A legacy Starter card authorization is still pending. No charge has been made."
+   :"A legacy Starter charge is scheduled. You can cancel it before the first charge.");
+ }catch{if(live(s)&&run===sequence){box.hidden=true;say("legacy-starter-status","");}}
+}
+const checkout=async(plan,button)=>{
+ const labels={nbl_basic:"NBL Basic at $24.99/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month",topup_500:"Get More replies at $9.99"};
+ if(!labels[plan]||typeof window.NBLBillingBridge?.checkout!=="function")return;
+ if(!confirm("Continue with "+labels[plan]+"?"))return;
+ button.disabled=true;say("membership-action-status","Preparing secure Stripe checkout…");
+ try{
+  const result=await window.NBLBillingBridge.checkout(plan);
+  if(result?.signInRequired){location.href=result.signInUrl;return;}
+  if(!result?.destination)throw Error("Secure checkout is temporarily unavailable.");
+  say("membership-action-status","Opening Stripe secure checkout…");location.href=result.destination;
+ }catch(e){say("membership-action-status",e.message||"Secure checkout is temporarily unavailable.");button.disabled=false;}
+};
 async function statement(q,append){
  const s=scope;if(!live(s))return;
  if(q.from&&q.to&&q.from>q.to){say("activity-status","Choose a Through date on or after From.");return;}
@@ -142,6 +162,35 @@ el("action-transfer").addEventListener("click",()=>goMove("transfer"));
 sf.addEventListener("submit",e=>{e.preventDefault();const d=new FormData(sf);void statement({from:d.get("from"),to:d.get("to")},false);});
 el("bank-more").addEventListener("click",()=>{if(listed?.cursor)void statement(listed,true);});
 el("bank-refresh").addEventListener("click",()=>{if(!busy&&!prepared?.ambiguous)void load(scope);});
+for(const button of document.querySelectorAll("[data-bank-billing-plan]"))
+ button.addEventListener("click",()=>void checkout(button.dataset.bankBillingPlan,button));
+el("membership-manage-billing").addEventListener("click",async()=>{
+ const button=el("membership-manage-billing");button.disabled=true;
+ try{
+  const result=await window.NBLBillingBridge?.portal?.();
+  if(!result?.destination)throw Error("Secure billing is temporarily unavailable.");
+  location.href=result.destination;
+ }catch(e){say("membership-action-status",e.message||"Secure billing is temporarily unavailable.");button.disabled=false;}
+});
+el("founder-customer-exit").addEventListener("click",async()=>{
+ const s=scope,button=el("founder-customer-exit");if(!live(s))return;
+ button.disabled=true;
+ try{
+  if(typeof window.NBLBillingBridge?.exitFounderCustomerMode!=="function")throw Error("Founder customer mode cannot be changed.");
+  await window.NBLBillingBridge.exitFounderCustomerMode();await load(s);
+ }catch(e){say("membership-action-status",e.message||"Founder customer mode could not be changed.");button.disabled=false;}
+});
+el("legacy-starter-cancel").addEventListener("click",async()=>{
+ const s=scope,button=el("legacy-starter-cancel");if(!live(s))return;
+ button.disabled=true;say("legacy-starter-status","Canceling the scheduled legacy Starter charge…");
+ try{
+  const result=await signedPost("https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-billing-link",{action:"starter_auto_cancel"},s);
+  say("legacy-starter-status",result?.state==="canceled"
+   ?"The scheduled Starter charge was canceled. No charge will be made for that enrollment."
+   :"No scheduled Starter charge remains.");
+ }catch(e){say("legacy-starter-status",e.message||"The scheduled charge could not be canceled.");}
+ finally{button.disabled=false;}
+});
 fm.addEventListener("input",()=>{if(!busy&&!prepared?.ambiguous){resetConfirm();showRecipient();}});
 fm.addEventListener("submit",async e=>{
  e.preventDefault();const s=scope;if(!live(s)||busy||prepared?.ambiguous||el("moves").hidden)return;

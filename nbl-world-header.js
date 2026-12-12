@@ -41,7 +41,7 @@
     ["studio","NBL Music Productions","/studio/",false],
     ["studios","NBL Studios","/studios.html",false],
     ["bank","NBL Bank","/customer-bank.html",false],
-    ["pricing","Vault & Pricing","/vault.html#pricing",false],
+    ["pricing","Bank & Pricing","/customer-bank.html",false],
     ["office","Founder’s Office","/founder-office.html",false],
     ["search","Search","#nbl-search",false]
   ];
@@ -234,10 +234,24 @@
     return {signInRequired:false,meter:payload?.meter||null};
   };
 
+  const exitFounderCustomerMode=async()=>{
+    const token=await getNblBillingSessionToken();
+    if(!token) return {signInRequired:true,signInUrl:accountPortalUrl("/sign-in"),meter:null};
+    const response=await fetch(`${NBL_CHAT_GATEWAY_API}/chat/meter/exit-founder`,{
+      method:"POST",
+      headers:{Accept:"application/json",Authorization:`Bearer ${token}`},
+      cache:"no-store"
+    });
+    const payload=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(payload?.message||"Founder customer mode could not be changed.");
+    return {signInRequired:false,meter:payload?.meter||null};
+  };
+
   window.NBLBillingBridge={
     checkout:plan=>requestNblBilling({plan}),
     portal:()=>requestNblBilling({portal:true}),
-    meter:requestNblMeter
+    meter:requestNblMeter,
+    exitFounderCustomerMode
   };
 
   window.NBLAccountBridge={
@@ -579,16 +593,16 @@
 
           <button class="nbl-chat-drawer-item" type="button" data-nbl-drawer-plans aria-expanded="false">
             <img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="" aria-hidden="true">
-            <span><strong>Beans membership &amp; usage</strong><small>${NBL_PRODUCT_PLANS.beans.price} Beans · Get More · NBL Usage credits</small></span>
+            <span><strong>Beans membership &amp; usage</strong><small>Seven-day free trial · Basic · Plus · Deluxe · Get More</small></span>
           </button>
           <div class="nbl-chat-drawer-plans" data-nbl-drawer-plan-card hidden>
-<details class="nbl-drawer-category"><summary><strong>Beans &amp; add-ons</strong><small>Starter · Basic · Plus · Deluxe · replies</small></summary><div class="nbl-drawer-category-content">
-<article><strong>${NBL_PRODUCT_PLANS.beans.name} · ${NBL_PRODUCT_PLANS.beans.price}</strong><span>Beans only for seven days, followed by NBL Basic at $24.99/month unless cancelled or upgraded during days 1–6. Eligible upgrades credit $4.99.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans">Beans Starter</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.allInOne.name} · ${NBL_PRODUCT_PLANS.allInOne.price}</strong><span>Beans and eligible NBL services.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nbl_basic">NBL Basic</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.nblPlus.name} · ${NBL_PRODUCT_PLANS.nblPlus.price}</strong><span>Higher included NBL service allowances; University separate.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nbl_plus">NBL Plus</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.foundersDeluxe.name} · ${NBL_PRODUCT_PLANS.foundersDeluxe.price}</strong><span>Highest NBL membership tier.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="founders_deluxe">Founder's Deluxe</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.getMore.name} · ${NBL_PRODUCT_PLANS.getMore.price}</strong><span>${NBL_PRODUCT_PLANS.getMore.replies}. ${NBL_PRODUCT_PLANS.getMore.expiry}</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="topup_500">Get +500 replies</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.nblUsage.name} · ${NBL_PRODUCT_PLANS.nblUsage.price}</strong><span>Manual refills start at $10. Checkout held until wallet and payment verification.</span><a href="/vault.html#credits">Preview NBL refills</a></article></div></details>
+<details class="nbl-drawer-category"><summary><strong>Beans &amp; add-ons</strong><small>Free trial · Basic · Plus · Deluxe · replies</small></summary><div class="nbl-drawer-category-content">
+<article><strong>${NBL_PRODUCT_PLANS.free.name} · ${NBL_PRODUCT_PLANS.free.price}</strong><span>Seven days or 20 successful replies, whichever comes first. No card is required.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">View in Bank</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.allInOne.name} · ${NBL_PRODUCT_PLANS.allInOne.price}</strong><span>Beans and eligible NBL services.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.nblPlus.name} · ${NBL_PRODUCT_PLANS.nblPlus.price}</strong><span>Higher included NBL service allowances; University separate.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.foundersDeluxe.name} · ${NBL_PRODUCT_PLANS.foundersDeluxe.price}</strong><span>Highest NBL membership tier.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.getMore.name} · ${NBL_PRODUCT_PLANS.getMore.price}</strong><span>${NBL_PRODUCT_PLANS.getMore.replies}. ${NBL_PRODUCT_PLANS.getMore.expiry}</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.nblUsage.name} · ${NBL_PRODUCT_PLANS.nblUsage.price}</strong><span>Manual refills start at $10. Checkout held until wallet and payment verification.</span><a href="/customer-bank.html#vault-view">Preview NBL usage</a></article></div></details>
 <details class="nbl-drawer-category" hidden style="display:none!important"><summary><strong>University & teachers</strong><small>Campus packages · Professor Grey · continuation</small></summary><div class="nbl-drawer-category-content"><article><strong>${NBL_PRODUCT_PLANS.beansUniversity.name} · ${NBL_PRODUCT_PLANS.beansUniversity.price}</strong><span>Combined Beans + University membership. Renews at $14.99/month until cancelled or changed.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans_university" disabled aria-disabled="true" title="University checkout verification pending">University membership checkout pending</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.foundationStudentContinuation.name} · ${NBL_PRODUCT_PLANS.foundationStudentContinuation.price}</strong><span>Only for verified $34.99 purchasers, beginning after their included first month. Renews at $9.99/month until cancelled or changed.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation_student_continuation" disabled aria-disabled="true" title="Eligibility and checkout pending">Student continuation checkout pending</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.foundationUniversity.name} · ${NBL_PRODUCT_PLANS.foundationUniversity.price}</strong><span>Foundation materials and the first month of Beans + University. Qualifying continuation: $9.99/month. Enrollment held.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation_university" disabled aria-disabled="true" title="University checkout verification pending">Foundation + University pending</button></article>
@@ -598,7 +612,7 @@
 <article><strong>${NBL_PRODUCT_PLANS.nbluContinuation.name} · ${NBL_PRODUCT_PLANS.nbluContinuation.price}</strong><span>Owner-only continuation after the included six-month Full NBLU guided period.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nblu_continuation" disabled aria-disabled="true" title="University checkout verification pending">Full NBLU continuation checkout pending</button></article></div></details>
 <details class="nbl-drawer-category" hidden style="display:none!important"><summary><strong>NBL Services</strong><small>Books, Studios and separate creator credits</small></summary><div class="nbl-drawer-category-content"><article><strong>${NBL_PRODUCT_PLANS.studiosCredits?.name||"NBL Studios Credits"} · ${NBL_PRODUCT_PLANS.studiosCredits?.price||"$8.99 one-time"}</strong><span>500 NBL Studios Credits for separately quoted creative generations. New credit checkout held; see the quote before creating.</span><a href="/studio/creator.html">View creator pricing</a></article>
 <article><strong>${NBL_PRODUCT_PLANS.foundationProgram.name} · ${NBL_PRODUCT_PLANS.foundationProgram.price}</strong><span>Two physical books and one month of Beans; no ebooks or University materials included. The University is under construction; school payments are closed. No University enrollment.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation" disabled aria-disabled="true" title="Fulfillment and recurring-billing verification pending">Foundation checkout pending</button></article></div></details>
-<button class="nbl-billing-manage" type="button" data-nbl-billing-portal>Manage billing</button>
+<a class="nbl-billing-manage" href="/customer-bank.html#membership-card">Manage billing in Bank</a>
             <p class="nbl-billing-status" data-nbl-billing-status role="status">Foundation and University checkouts are held pending verified renewal consent, fulfillment, payment and LOCKE identity binding.</p>
           </div>
 
@@ -708,7 +722,7 @@
         <p class="nbl-beans-note" data-nbl-beans-disclaimer style="margin-top:10px">
           Signed-in chats may be stored with your NBL account and processed by service providers to provide Beans. Beans can make mistakes, so verify important information and do not rely on Beans alone for legal, medical, financial, or safety decisions. <a href="/privacy.html" style="color:inherit;text-decoration:underline">Privacy</a>
         </p>
-        <p class="nbl-beans-status" data-nbl-beans-status role="status">Free Beans: 20 replies for up to 48 hours from account start. Basic intelligence only, no card required, and no daily reset.</p>
+        <p class="nbl-beans-status" data-nbl-beans-status role="status">Free Beans: 20 replies for up to seven days from account start. Basic intelligence only, no card required, and no daily reset.</p>
         <p class="nbl-beans-note" data-nbl-beans-auth-note hidden>Free Beans requires a free NBL account. Want to talk to Beans? <a href="https://accounts.newbeansland.org/sign-in" data-nbl-beans-signin>Sign in</a> or <a href="https://accounts.newbeansland.org/sign-up" data-nbl-beans-signup>create a free account</a>. Public NBL pages stay open.</p>
       </section>
 
@@ -2212,7 +2226,7 @@
     beansDisclaimerTimer=window.setTimeout(()=>{
       beansDisclaimer.hidden=true;
       beansDisclaimerTimer=null;
-      const intro="Free Beans: 20 replies for up to 48 hours from account start. Basic intelligence only, no card required, and no daily reset.";
+      const intro="Free Beans: 20 replies for up to seven days from account start. Basic intelligence only, no card required, and no daily reset.";
       if(beansStatus.textContent===intro) beansStatus.textContent="";
     },2000);
     setModalIsolation(beansPanel,true);
@@ -2693,7 +2707,7 @@
   const runBillingAction=async({plan=null,portal=false}={})=>{
     if(!portal&&["nbl_basic","nbl_plus","founders_deluxe"].includes(plan)){
       const label={nbl_basic:"NBL Basic $24.99/month",nbl_plus:"NBL Plus $40/month",founders_deluxe:"Founder’s Deluxe $100/month"}[plan];
-      if(!window.confirm(`Continue with ${label}? Your $4.99 Starter payment counts toward your upgrade during Days 1–6.`))return;
+      if(!window.confirm(`Continue with ${label}?`))return;
     }
     // Restore each control to its original status; held University/Foundation
     // checkout must never become clickable after an unrelated failed checkout.
@@ -2963,7 +2977,7 @@
       }
       if(/\b(price|pricing|prices|cost|costs|plan|plans|membership|how much)\b/i.test(query)&&["results","not_found"].includes(payload?.status)){
         const catalogText=[
-          `${NBL_PRODUCT_PLANS.beans.name}: ${NBL_PRODUCT_PLANS.beans.price}, Beans only for seven days; then Basic at $24.99/month unless cancelled or upgraded during days 1–6; eligible upgrade credit $4.99.`,
+          `${NBL_PRODUCT_PLANS.free.name}: ${NBL_PRODUCT_PLANS.free.price}, 20 replies for up to seven days; then choose ${NBL_PRODUCT_PLANS.allInOne.name} at ${NBL_PRODUCT_PLANS.allInOne.price}.`,
           `${NBL_PRODUCT_PLANS.allInOne.name}: ${NBL_PRODUCT_PLANS.allInOne.price}, eligible NBL services included.`,
           `${NBL_PRODUCT_PLANS.nblPlus.name}: ${NBL_PRODUCT_PLANS.nblPlus.price}.`,
           `${NBL_PRODUCT_PLANS.foundersDeluxe.name}: ${NBL_PRODUCT_PLANS.foundersDeluxe.price}.`,

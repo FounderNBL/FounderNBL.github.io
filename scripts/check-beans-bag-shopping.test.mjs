@@ -6,20 +6,19 @@ const account=read("account.html");
 const beans=read("nbl-beans-experience.js");
 const shopping=read("nbl-beans-shopping.js");
 const header=read("nbl-world-header.js");
-test("Bag lives beside Beans billing, not instead of it",()=>{
+const bank=read("customer-bank.html");
+test("Bag, Beans membership and billing live together in the Bank",()=>{
   assert.ok(account.includes('id="membershipCard"'));
   assert.ok(account.includes('id="nblBagCard"'));
-  assert.ok(account.includes('data-account-billing-plan="beans"'));
-  assert.ok(account.includes('data-account-billing-plan="nbl_basic"'));
-  assert.ok(account.indexOf('id="membershipCard"')<account.indexOf('id="nblBagCard"'));
-  assert.ok(account.includes('renderBag()'));
-  assert.ok(account.includes('getToken()'));
-  assert.ok(account.includes('/functions/v1/nbl-bag?view=mine'));
-  assert.ok(account.includes('Authorization:"Bearer "+t'));
+  assert.ok(account.includes('href="/customer-bank.html#membership-card"'));
+  assert.ok(account.includes('href="/customer-bank.html#balances"'));
+  assert.ok(bank.includes('data-bank-billing-plan="nbl_basic"'));
+  assert.doesNotMatch(bank,/data-bank-billing-plan="beans"/);
+  assert.ok(bank.includes('id="balances"'));
+  assert.ok(bank.includes('id="bank-activity"'));
 });
 test("No fictional Bag spending or charge without a verified entitlement",()=>{
-  assert.ok(account.includes('if(bag.enabled&&Number.isSafeInteger(bag.totalUnits))'));
-  assert.ok(account.includes('bag.spendingEnabled'));
+  assert.ok(bank.includes('Adding Beanies is not open yet'));
   assert.ok(!account.includes('data-account-billing-plan="bag"'));
   assert.ok(!account.includes("Bag checkout completed"));
   assert.ok(beans.includes('input.value="Help me navigate New Beansland'));
@@ -27,17 +26,18 @@ test("No fictional Bag spending or charge without a verified entitlement",()=>{
   assert.ok(!beans.includes("Bag charged"));
 });
 test("Beans has real site destinations to help customers shop",()=>{
-  for(const page of ["/account.html#nblBagCard","/account.html#membershipCard","/pricing.html","/pulse/","/books.html"]){
+  for(const page of ["/customer-bank.html#balances","/customer-bank.html#membership-card","/pricing.html","/pulse/","/books.html"]){
     assert.ok(beans.includes(page),"missing "+page);
   }
   assert.ok(beans.includes('data-nbl-beans-prompt="Help me explore New Beansland'));
 });
 
-test("network-bound Bag panel is separate from Beans offline personalization",()=>{
+test("Beans routes private balances to Bank without duplicating them",()=>{
   assert.ok(!beans.includes("fetch("));
-  assert.ok(shopping.includes("nbl-bag?view=mine"));
-  assert.ok(shopping.includes('getToken'));
-  assert.ok(shopping.includes("currentUser!==originalUser"));
+  assert.ok(!shopping.includes("nbl-bag?view=mine"));
+  assert.ok(!shopping.includes("getToken"));
+  assert.ok(shopping.includes("customer-bank.html#balances"));
+  assert.ok(shopping.includes("does not duplicate private account records"));
   assert.ok(shopping.includes('if(!bagDetails.open)'));
   assert.ok(header.includes('nbl-beans-shopping.js?v=20261118-live-bag-guide'));
 });

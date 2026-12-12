@@ -59,7 +59,7 @@ requireText(js,'data-nbl-drawer-new',"New Chat drawer action is missing.");
 requireText(js,'data-nbl-drawer-grey hidden',"Internal Grey handler retained but not exposed in Beans menu.");
 requireText(js,'data-nbl-drawer-plans',"Membership & plans drawer action is missing.");
 requireText(js,'?action=conversations',"Recent saved conversations are not loaded into the NBL drawer.");
-requireText(js,'${NBL_PRODUCT_PLANS.beans.price} Beans · Get More · NBL Usage credits',"Beans drawer pricing must be limited to Beans and usage.");
+requireText(js,'Seven-day free trial · Basic · Plus · Deluxe · Get More',"Beans drawer must use the current free and paid offers.");
 requireText(js,'${NBL_PRODUCT_PLANS.beansUniversity.name} · ${NBL_PRODUCT_PLANS.beansUniversity.price}',"Combined Beans + University price is missing.");
 requireText(js,'data-nbl-billing-plan="beans_university" disabled',"University checkout must remain held.");
 requireText(js,'data-nbl-billing-plan="foundation_student_continuation" disabled',"Student continuation checkout must remain held.");

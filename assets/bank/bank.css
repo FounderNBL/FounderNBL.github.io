@@ -73,6 +73,11 @@ h2{font-size:clamp(1.35rem,2.6vw,1.7rem);margin:.2rem 0;color:var(--emerald)}
 .membership-rows dd{margin:0;font-weight:760;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .membership-note{margin:.7rem 0 0;font-size:.88rem;color:var(--muted)}
 .membership-note:empty{display:none}
+.membership-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
+.membership-actions button{font-size:.86rem}
+.legacy-starter{margin-top:1rem;padding:.8rem;border:1px solid var(--line);border-radius:.6rem;background:#f8f5e9}
+.legacy-starter h3{margin:0 0 .4rem;font-size:1rem;color:var(--emerald)}
+.legacy-starter p{margin:.25rem 0 .65rem;color:var(--muted)}
 
 /* Forms + activity */
 .bank form{display:flex;gap:.65rem;flex-wrap:wrap;align-items:flex-end}
@@ -92,6 +97,9 @@ h2{font-size:clamp(1.35rem,2.6vw,1.7rem);margin:.2rem 0;color:var(--emerald)}
 #bank-receipt,#confirm-panel{margin-top:1rem;padding:.9rem;background:#eef1e4;border:1px solid #c2cfbc;border-radius:.5rem;overflow-wrap:anywhere}
 #confirm-summary{margin-top:0}
 .vault p:last-child{margin:0}
+.usage-list{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.4rem}
+.usage-list:empty{display:none}
+.usage-list li{padding:.55rem 0;border-top:1px solid var(--line);color:var(--muted)}
 
 /* Artwork gallery */
 .currency-art{margin:1.35rem 0;border-block:1px solid var(--line);padding:.6rem 0}
@@ -112,8 +120,8 @@ h2{font-size:clamp(1.35rem,2.6vw,1.7rem);margin:.2rem 0;color:var(--emerald)}
 .profile-nav a:hover{text-decoration:underline}
 .note{font-size:.86rem;color:var(--muted);max-width:64ch;margin-top:1.2rem}
 
-/* Bottom tab bar (Bank / Bag / Vault / Profile) */
-.bank-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
+/* Bottom tab bar */
+.bank-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
 .bank-tabbar a{display:grid;justify-items:center;gap:.1rem;padding:.55rem .2rem .5rem;min-height:56px;color:#dfe8dc;text-decoration:none;font-size:.8rem;font-weight:650}
 .bank-tabbar a span{font-size:1.15rem;line-height:1;color:var(--pale-gold)}
 .bank-tabbar a[aria-current="page"]{color:#f0d488}
