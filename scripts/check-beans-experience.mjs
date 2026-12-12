@@ -120,7 +120,9 @@ requireText(host,'speechNeedsPlay=false');
 requireText(host,'speechNeedsPlay=true');
 requireText(host,'speechStop.hidden=Array.from(beansLog.querySelectorAll("[data-nbl-read-reply]")).some(button=>button.beansReplyText===value)');
 
-requireText(host,'event.stopPropagation(); // This is an opener, not an outside click.');
+requireText(host,'beansToolsToggle.addEventListener("click",()=>setBeansToolMenu(beansToolsMenu.hidden));');
+requireText(host,'event.target.closest("[data-nbl-tools-menu],[data-nbl-tools-toggle]")');
+requireText(host,'if(open&&!stillTools.hidden)setStillVisualTools(false);');
 requireText(host,'const stillResumeKey="nbl.still.oauth-return.v1"');
 requireText(host,'if(currentClerkUserId()!==resume.userId)return;');
 requireText(host,'operation:"canva_disconnect"');
