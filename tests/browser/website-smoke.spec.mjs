@@ -19,7 +19,7 @@ test.describe("New Beansland web app browser smoke", () => {
     await expect(page.locator('.world-card[href="studios.html"]')).toBeVisible();
     await expect(page.locator('.world-card[href="games.html"]')).toHaveCount(0);
     await expect(page.locator('.world-card[href="clothing.html"]')).toBeVisible();
-    await expect(page.locator('.world-card[href="kids-learn.html"]')).toBeVisible();
+    await expect(page.locator('.world-card[href="https://kidz.newbeansland.org/"]')).toBeVisible();
     await expect(page.locator('.world-grid .world-card')).toHaveCount(9);
     await expect(page.locator('.world-grid .world-card').last()).toHaveAttribute('href','https://nblschool.com/');
   });
@@ -35,7 +35,7 @@ test.describe("New Beansland web app browser smoke", () => {
       ["studios.html","NBL_Studios_World_Card_1448x1086.png"],
       ["about.html","About_NBLWorld_Card.png"],
       ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
-      ["kids-learn.html","NBL_Kidz_Worldcard.png"],
+      ["https://kidz.newbeansland.org/","NBL_Kidz_Worldcard.png"],
       ["https://nblschool.com/","NBL_University_World_Card_1448x1086.png"]
     ];
     await expect(page.locator(".world-card.official-art")).toHaveCount(9);

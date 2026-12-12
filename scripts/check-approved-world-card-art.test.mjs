@@ -11,7 +11,7 @@ const approved=[
  ["NBL_Studios_World_Card_1448x1086.png","d1bce7a9","studios.html"],
  ["About_NBLWorld_Card.png","fcfba2cd","about.html"],
  ["assets/site/homepage/nbl-bank-world-card.png","21514905","customer-bank.html"],
- ["NBL_Kidz_Worldcard.png","c0964f97","kids-learn.html"],
+ ["NBL_Kidz_Worldcard.png","c0964f97","https://kidz.newbeansland.org/"],
  ["NBL_University_World_Card_1448x1086.png","25b029c4","https://nblschool.com/"]
 ];
 test("exact uploaded assets survive and browser references are cache refreshed",()=>{
@@ -123,7 +123,7 @@ test("approved grid artwork is full 4:3; new files match Founder's exact uploads
 test("Kidz uses Founder uploaded learning artwork, preserving original in repository",()=>{
  assert.ok(existsSync(new URL("../NBL_Kidz_World_Card.png",import.meta.url)));
  assert.ok(!source.includes("NBL_Kidz_World_Card.png"));
- assert.match(source,/href="kids-learn\.html" style="--nbl-world-card-art:url\('NBL_Kidz_Worldcard\.png\?v=c0964f97'\)"><div class="media"><img src="NBL_Kidz_Worldcard\.png\?v=c0964f97"/);
+ assert.match(source,/href="https:\/\/kidz\.newbeansland\.org\/" style="--nbl-world-card-art:url\('NBL_Kidz_Worldcard\.png\?v=c0964f97'\)"><div class="media"><img src="NBL_Kidz_Worldcard\.png\?v=c0964f97"/);
  const image=readFileSync(new URL("../NBL_Kidz_Worldcard.png",import.meta.url));
  assert.equal(createHash("sha1").update("blob "+image.length+"\0").update(image).digest("hex"),"c0964f97acfc7eb2dc47db58f182ffadc08f6a83");
  assert.equal(image.readUInt32BE(16)*3,image.readUInt32BE(20)*4);
