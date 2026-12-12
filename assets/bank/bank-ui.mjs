@@ -26,9 +26,54 @@ function showMembership(r){
  if(Number.isSafeInteger(credits))say("membership-credits",count(credits));
  say("membership-note",m?"Balances and entitlements come from your signed-in NBL account.":"Membership details are unavailable.");
  el("founder-customer-exit").hidden=m?.canExitCustomerMode!==true;
+ return m?.privileged===true||m?.canExitCustomerMode===true;
+}
+const validCompanyReport=c=>c?.ok===true&&c.scope==="company"&&c.reportingOnly===true&&
+ Number.isSafeInteger(c.bag?.walletCount)&&c.bag.walletCount>=0&&
+ Number.isSafeInteger(c.bag?.ledgerEntryCount)&&c.bag.ledgerEntryCount>=0&&
+ c.treasury?.status==="not_reconciled"&&c.treasury?.cashBalanceCents===null;
+function setAccountView(view){
+ accountView=view==="business"&&founderContext?"business":"personal";
+ el("personal-view").hidden=accountView!=="personal";
+ el("business-view").hidden=accountView!=="business";
+ el("account-personal").setAttribute("aria-pressed",String(accountView==="personal"));
+ el("account-business").setAttribute("aria-pressed",String(accountView==="business"));
+}
+function showCompanyReport(c,state=""){
+ const valid=validCompanyReport(c);
+ say("business-wallets",valid?count(c.bag.walletCount):"—");
+ say("business-ledger",valid?count(c.bag.ledgerEntryCount):"—");
+ say("business-treasury",valid?"Not reconciled":"—");
+ say("business-cash","—");
+ say("business-status",valid?"Reporting only. Treasury cash is not reconciled.":
+  state==="loading"?"Loading company records…":"Company records are unavailable.");
+ return valid;
+}
+function showAccountContext(founder){
+ founderContext=founder===true;
+ el("account-selector").hidden=!founderContext;
+ el("bank-business").hidden=!founderContext;
+ if(!founderContext){showCompanyReport(null);setAccountView("personal");}
+}
+async function loadCompany(s,run,founderSignal){
+ const companyRun=++companySequence;
+ try{
+  const c=await api(s).company(s.ab.signal);
+  if(live(s)&&run===sequence&&companyRun===companySequence&&c?.scope==="company"&&c.reportingOnly===true&&validCompanyReport(c)){
+   showAccountContext(true);showCompanyReport(c);
+  }else if(live(s)&&run===sequence&&companyRun===companySequence){
+   showAccountContext(founderSignal);
+   if(founderSignal)showCompanyReport(null);
+  }
+ }catch{
+  if(live(s)&&run===sequence&&companyRun===companySequence){
+   showAccountContext(founderSignal);
+   if(founderSignal)showCompanyReport(null);
+  }
+ }
 }
 const fm=el("move-form"), sf=el("statement-form");
-let clerk,bridge,scope,prepared,listed,busy=false,sequence=0,receiptSequence=0;
+let clerk,bridge,scope,prepared,listed,busy=false,sequence=0,receiptSequence=0,companySequence=0,founderContext=false,accountView="personal";
 const account=()=>clerk?.isSignedIn&&clerk.user?.id&&clerk.session?.id?JSON.stringify([clerk.user.id,clerk.session.id]):"";
 const live=s=>scope===s&&!!s?.key&&s.key===account()&&!s.ab.signal.aborted;
 const api=s=>createBankClient({url:bridge.api,token:async()=>{if(!live(s))return null;const t=await bridge.getToken();return live(s)?t:null;}});
@@ -44,7 +89,7 @@ function resetConfirm(){
  say("confirm-summary","");
 }
 function clear(){
- scope?.ab.abort();scope=null;busy=false;listed=null;sequence++;receiptSequence++;resetConfirm();
+ scope?.ab.abort();scope=null;busy=false;listed=null;sequence++;receiptSequence++;companySequence++;resetConfirm();showAccountContext(false);
  for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","membership-trial-row","membership-credits-row","founder-customer-exit","legacy-starter"])el(id).hidden=true;
  for(const id of ["available","pending","savings","purchased","promotional","receiving","activity-status","move-status","bank-activity","bank-receipt","vault-balances","balance-equivalent","membership-trial","membership-credits"])say(id,"");
  say("membership-plan","—");say("membership-replies","—");say("membership-note","");say("membership-action-status","");
@@ -79,7 +124,7 @@ function setList(q,next){
  el("bank-more").hidden=!listed.cursor;el("bank-more").disabled=false;
 }
 async function load(s){
- if(!live(s))return;el("bank-business").hidden=true;const run=++sequence;sayStatus("Loading your account…","loading");
+ if(!live(s))return;const run=++sequence;sayStatus("Loading your account…","loading");
  try{
   const r=await api(s).status(s.ab.signal);if(!live(s)||run!==sequence)return;
   const b=r.bank;if(!b||!Number.isSafeInteger(b.availableUnits)||!Number.isSafeInteger(b.savingsUnits))throw Error("Balances unavailable.");
@@ -87,14 +132,14 @@ async function load(s){
   say("balance-equivalent",equivalent(b.availableUnits));
   el("action-save").disabled=b.movesEnabled!==true;
   el("action-transfer").disabled=b.movesEnabled!==true||b.transfersEnabled!==true;
-  showMembership(r);
+  const founderSignal=showMembership(r);
+  showAccountContext(founderSignal);
+  if(founderSignal)showCompanyReport(null,"loading");
+  void loadCompany(s,run,founderSignal);
   for(const button of document.querySelectorAll("[data-bank-billing-plan]"))
    button.disabled=typeof window.NBLBillingBridge?.checkout!=="function";
   el("membership-manage-billing").disabled=typeof window.NBLBillingBridge?.portal!=="function";
   void showLegacyStarter(s,run);
-  void api(s).company(s.ab.signal).then(c=>{
-   if(live(s)&&run===sequence&&c?.scope==="company"&&c.reportingOnly===true)el("bank-business").hidden=false;
-  }).catch(()=>{});
   const canReceive=typeof b.recipientCode==="string"&&!!b.recipientCode;
   say("receiving",canReceive?b.recipientCode:"");el("receive-panel").hidden=!canReceive;el("bank-data").hidden=false;
   el("moves").hidden=b.movesEnabled!==true;el("transfer-option").disabled=b.transfersEnabled!==true;
@@ -157,6 +202,8 @@ async function statement(q,append){
 }
 const goMove=kind=>{if(el("moves").hidden)return;fm.elements.kind.value=kind;showRecipient();
  el("moves").scrollIntoView({behavior:"smooth",block:"start"});fm.elements.units.focus({preventScroll:true});};
+el("account-personal").addEventListener("click",()=>setAccountView("personal"));
+el("account-business").addEventListener("click",()=>setAccountView("business"));
 el("action-save").addEventListener("click",()=>goMove("deposit"));
 el("action-transfer").addEventListener("click",()=>goMove("transfer"));
 sf.addEventListener("submit",e=>{e.preventDefault();const d=new FormData(sf);void statement({from:d.get("from"),to:d.get("to")},false);});

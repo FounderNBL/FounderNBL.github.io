@@ -20,13 +20,20 @@
       <p class="eyebrow"><span aria-hidden="true" class="seal">NBL</span> Bank of New Beansland</p>
       <h1>My NBL Bank</h1>
       <p class="hero-sub">Your Beanies, balances, usage, memberships, subscriptions, and activity.</p>
-      <a id="bank-business" class="account-link" href="/bank.html" hidden>Business</a>
+      <a id="bank-business" class="account-link" href="/bank.html" hidden>Manage accounts</a>
       <a class="account-link" href="/account.html">My NBL account <span aria-hidden="true">↗</span></a>
     </div>
     <img class="hero-art" src="/assets/site/homepage/nbl-bank-world-card.png" width="1792" height="1344" alt="" fetchpriority="high">
   </header>
   <p id="bank-status" class="bank-status" role="status" aria-live="polite">Checking NBL sign-in…</p>
   <section id="bank-data" hidden aria-labelledby="balance-heading">
+    <section id="account-selector" class="account-selector" hidden aria-label="Account view">
+      <div class="account-switch" role="group" aria-label="Choose account view">
+        <button id="account-personal" type="button" aria-pressed="true">Personal</button>
+        <button id="account-business" type="button" aria-pressed="false">Business</button>
+      </div>
+    </section>
+    <div id="personal-view">
     <section class="balance-card" id="balances" aria-labelledby="balance-heading">
       <div class="balance-top">
         <div>
@@ -117,6 +124,19 @@
       <div class="section-heading"><div><p class="eyebrow">Usage allowances</p><h2 id="vault-summary">My usage</h2></div></div>
       <p id="vault-balances"></p>
       <ul id="tool-usage" class="usage-list"></ul>
+    </section>
+    </div>
+    <section id="business-view" class="bank-section business-view" hidden aria-labelledby="business-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">Business</p><h2 id="business-heading">Company records</h2></div>
+      </div>
+      <p id="business-status" class="business-status" role="status"></p>
+      <dl class="membership-rows">
+        <div><dt>Bag wallets</dt><dd id="business-wallets">—</dd></div>
+        <div><dt>Bag ledger entries</dt><dd id="business-ledger">—</dd></div>
+        <div><dt>Treasury</dt><dd id="business-treasury">—</dd></div>
+        <div><dt>Cash balance</dt><dd id="business-cash">—</dd></div>
+      </dl>
     </section>
   </section>
 
