@@ -2380,7 +2380,9 @@
               :payload?.authenticated
                 ?(payload?.username?`Saved to ${payload.username}'s NBL account.`:"Saved to your NBL account.")
                 :"Beans replied.";
-      if(!ephemeral&&beansVoiceMode&&!beansSpeechMuted) void speakBeansReply(reply,{automatic:true});
+      if(!ephemeral){
+        if(beansVoiceMode&&!beansSpeechMuted) void speakBeansReply(reply,{automatic:true});
+      }
       clearBeansTools();
     }catch(error){
       if(accountGeneration!==beansAccountGeneration||conversationGeneration!==beansConversationGeneration||currentClerkUserId()!==requestedUserId||error?.name==="AbortError") return;
