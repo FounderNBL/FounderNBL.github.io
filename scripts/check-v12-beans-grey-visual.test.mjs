@@ -68,6 +68,7 @@ test("ephemeral Beans turns stay visible without entering history or voice",()=>
  const reply=js.slice(start,js.indexOf("clearBeansTools();",start));
  assert.match(js,/privateResponseProtocol:"ephemeral-v1"/);
  assert.match(reply,/if\(ephemeral\)\{[\s\S]+beansHistory\.pop\(\);[\s\S]+\}else\{[\s\S]+beansHistory\.push\(\{role:"assistant",content:reply\}\);/);
- assert.match(reply,/appendBeansMessage\("assistant",reply/);
+ assert.match(reply,/appendBeansMessage\("assistant",reply,[^\n]+payload\?\.actions,ephemeral\)/);
+ assert.match(js,/if\(!privateReply\) actions\.append\(read\)/);
  assert.match(reply,/if\(!ephemeral\)\{\s*if\(beansVoiceMode&&!beansSpeechMuted\) void speakBeansReply/);
 });

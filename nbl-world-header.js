@@ -1135,7 +1135,7 @@
     if(group.childElementCount) host.append(group);
   };
 
-  const appendBeansMessage=(role,content,speaker="Beans",serviceActions=[])=>{
+  const appendBeansMessage=(role,content,speaker="Beans",serviceActions=[],privateReply=false)=>{
     const wrap=document.createElement("div");
     wrap.className=`nbl-beans-message ${role==="assistant"?"is-beans":"is-user"}`;
     const who=document.createElement("strong");
@@ -1171,7 +1171,8 @@
       read.dataset.nblReadReply="true";read.beansReplyText=String(content||"").trim();
       read.setAttribute("aria-pressed","false");
       read.addEventListener("click",()=>{if(activeSpeechText===read.beansReplyText){if(speechNeedsPlay&&beansVoicePlayer){void playPreparedBeansAudio(beansVoicePlayer,beansSpeechGeneration);return;}stopBeansSpeech({announce:true});return;}void speakBeansReply(content);});
-      actions.append(copy,read);
+      actions.append(copy);
+      if(!privateReply) actions.append(read);
       wrap.append(actions);
     }
     beansLog.appendChild(wrap);
@@ -2356,7 +2357,7 @@
         if(payload?.conversationId) beansConversationId=String(payload.conversationId);
         beansHistory.push({role:"assistant",content:reply});
       }
-      appendBeansMessage("assistant",reply,String(payload?.speaker||"Beans"),payload?.actions);
+      appendBeansMessage("assistant",reply,String(payload?.speaker||"Beans"),payload?.actions,ephemeral);
       window.NBLInfinitySound?.play("beans");
       appendBeansSources(payload?.sources);
       appendBeansFileSources(payload?.fileSources);
