@@ -1135,7 +1135,7 @@
     if(group.childElementCount) host.append(group);
   };
 
-  const appendBeansMessage=(role,content,speaker="Beans",serviceActions=[])=>{
+  const appendBeansMessage=(role,content,speaker="Beans",serviceActions=[],privateReply=false)=>{
     const wrap=document.createElement("div");
     wrap.className=`nbl-beans-message ${role==="assistant"?"is-beans":"is-user"}`;
     const who=document.createElement("strong");
@@ -1171,7 +1171,8 @@
       read.dataset.nblReadReply="true";read.beansReplyText=String(content||"").trim();
       read.setAttribute("aria-pressed","false");
       read.addEventListener("click",()=>{if(activeSpeechText===read.beansReplyText){if(speechNeedsPlay&&beansVoicePlayer){void playPreparedBeansAudio(beansVoicePlayer,beansSpeechGeneration);return;}stopBeansSpeech({announce:true});return;}void speakBeansReply(content);});
-      actions.append(copy,read);
+      actions.append(copy);
+      if(!privateReply) actions.append(read);
       wrap.append(actions);
     }
     beansLog.appendChild(wrap);
@@ -2332,7 +2333,7 @@
       if(currentClerkUserId()!==requestedUserId) throw new Error("Your NBL account changed while Beans was preparing the reply. Please send again.");
       if(accountToken) headers.Authorization=`Bearer ${String(accountToken).trim()}`;
       const requestId=(globalThis.crypto?.randomUUID?.()||`web-${Date.now()}-${Math.random().toString(36).slice(2)}`);
-      const requestBody={action:"chat",mode:"beans",clientChannel:"website",requestId,conversationId:beansConversationId,timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"),messages:beansHistory.slice(-12),toolMode:beansToolMode,intelligenceMode,attachments:submittedAttachments.map(({name,mime,data})=>({name,mime,data}))};
+      const requestBody={action:"chat",mode:"beans",clientChannel:"website",requestId,conversationId:beansConversationId,timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"),messages:beansHistory.slice(-12),privateResponseProtocol:"ephemeral-v1",toolMode:beansToolMode,intelligenceMode,attachments:submittedAttachments.map(({name,mime,data})=>({name,mime,data}))};
       const endpoint=NBL_BEANS_WEB_API;
       const response=await fetch(endpoint,{
         method:"POST",
@@ -2346,16 +2347,24 @@
       if(!response.ok) throw new Error(payload.message||"Beans could not answer just now.");
       const reply=String(payload.message||payload.reply||"").trim();
       if(!reply) throw new Error("Beans returned no text.");
-      if(payload?.conversationId) beansConversationId=String(payload.conversationId);
-      beansHistory.push({role:"assistant",content:reply});
-      appendBeansMessage("assistant",reply,String(payload?.speaker||"Beans"),payload?.actions);
+      const ephemeral=payload?.ephemeral===true;
+      if(ephemeral){
+        // The reply can be displayed, but this private exchange must not be
+        // resent in ordinary chat context, account history or voice synthesis.
+        const last=beansHistory.at(-1);
+        if(last?.role==="user"&&last?.content===text) beansHistory.pop();
+      }else{
+        if(payload?.conversationId) beansConversationId=String(payload.conversationId);
+        beansHistory.push({role:"assistant",content:reply});
+      }
+      appendBeansMessage("assistant",reply,String(payload?.speaker||"Beans"),payload?.actions,ephemeral);
       window.NBLInfinitySound?.play("beans");
       appendBeansSources(payload?.sources);
       appendBeansFileSources(payload?.fileSources);
       appendBeansImages(payload?.generatedImages);
       appendBeansArtifacts(payload?.artifacts);
       const used=Array.isArray(payload?.toolsUsed)?payload.toolsUsed:[];
-      beansStatus.textContent=payload?.speaker==="Professor Grey™"
+      beansStatus.textContent=ephemeral?"Private reply · not saved.":payload?.speaker==="Professor Grey™"
         ?"Professor Grey™ answered through the Virgo System™."
         :used.includes("nbl_services")
           ?(payload?.serviceVerified===true?"Beans checked the NBL service.":"Open the NBL service from Beans' reply.")
@@ -2372,7 +2381,9 @@
               :payload?.authenticated
                 ?(payload?.username?`Saved to ${payload.username}'s NBL account.`:"Saved to your NBL account.")
                 :"Beans replied.";
-      if(beansVoiceMode&&!beansSpeechMuted) void speakBeansReply(reply,{automatic:true});
+      if(!ephemeral){
+        if(beansVoiceMode&&!beansSpeechMuted) void speakBeansReply(reply,{automatic:true});
+      }
       clearBeansTools();
     }catch(error){
       if(accountGeneration!==beansAccountGeneration||conversationGeneration!==beansConversationGeneration||currentClerkUserId()!==requestedUserId||error?.name==="AbortError") return;
