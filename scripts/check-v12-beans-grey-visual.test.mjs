@@ -30,7 +30,7 @@ test("fresh cache keys load new styles and scripts on real entry pages",()=>{
  assert.match(read("account.html"),/nbl-world-header\.js\?v=20261127-beans-nav-menu/);
  assert.match(read("account.html"),/nbl-world-header\.css\?v=20261127-beans-nav-menu/);
  assert.match(read("index.html"),/nbl-world-header\.css\?v=20261127-beans-nav-menu/);
- assert.match(read("index.html"),/nbl-world-header\.js\?v=20261213-private-replies/);
+ assert.match(read("index.html"),/nbl-world-header\.js\?v=20261213-no-history-3672/);
  assert.match(read("university-campus.html"),/url=https:\/\/nblschool\.com\//);
 });
 
