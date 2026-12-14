@@ -47,6 +47,9 @@ function showCompanyReport(c,state=""){
  say("business-cash","—");
  say("business-status",valid?"Reporting only. Treasury cash is not reconciled.":
   state==="loading"?"Loading company records…":"Company records are unavailable.");
+ say("business-checked",valid?"Checked on this device "+new Date().toLocaleString()+".":"");
+ el("business-view").setAttribute("aria-busy",String(state==="loading"));
+ el("business-refresh").disabled=state==="loading";
  return valid;
 }
 function showAccountContext(founder){
@@ -72,6 +75,10 @@ async function loadCompany(s,run,founderSignal){
   }
  }
 }
+function refreshCompany(){
+ if(!live(scope)||!founderContext)return;
+ showCompanyReport(null,"loading");void loadCompany(scope,sequence,true);
+}
 const fm=el("move-form"), sf=el("statement-form");
 let clerk,bridge,scope,prepared,listed,busy=false,sequence=0,receiptSequence=0,companySequence=0,founderContext=false,accountView="personal";
 const account=()=>clerk?.isSignedIn&&clerk.user?.id&&clerk.session?.id?JSON.stringify([clerk.user.id,clerk.session.id]):"";
@@ -90,25 +97,45 @@ function resetConfirm(){
 }
 function clear(){
  scope?.ab.abort();scope=null;busy=false;listed=null;sequence++;receiptSequence++;companySequence++;resetConfirm();showAccountContext(false);
- for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","membership-trial-row","membership-credits-row","founder-customer-exit","legacy-starter"])el(id).hidden=true;
+ for(const id of ["bank-business","bank-data","moves","bank-more","bank-receipt","receive-panel","vault-view","membership-trial-row","membership-credits-row","founder-customer-exit","legacy-starter","tab-vault"])el(id).hidden=true;
  for(const id of ["available","pending","savings","purchased","promotional","receiving","activity-status","move-status","bank-activity","bank-receipt","vault-balances","balance-equivalent","membership-trial","membership-credits"])say(id,"");
  say("membership-plan","—");say("membership-replies","—");say("membership-note","");say("membership-action-status","");
  el("action-save").disabled=true;el("action-transfer").disabled=true;
  fm.reset();sf.reset();el("transfer-option").disabled=true;setFormLocked(false);el("bank-more").disabled=false;
 }
 const date=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleString():"Date unavailable";
-const caption=r=>[Object.hasOwn(labels,r.kind)?labels[r.kind]:String(r.kind??"").replaceAll("_"," "),r.bucket,date(r.createdAt),
- count(r.units)+" Beanies","Balance after: "+count(r.balanceAfterUnits)].join(" · ");
-function showRows(rows,append=false){
+function caption(r){
+ const kind=Object.hasOwn(labels,r.kind)?labels[r.kind]:
+  typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Bank transaction";
+ const parts=[kind];
+ if(typeof r.bucket==="string"&&r.bucket)parts.push(r.bucket.replaceAll("_"," "));
+ parts.push(date(r.createdAt),count(r.units)+" Beanies","Balance after: "+count(r.balanceAfterUnits));
+ return parts.join(" · ");
+}
+function showRows(rows,append=false,filtered=false){
  const list=el("bank-activity");if(!append)list.replaceChildren();
  for(const r of Array.isArray(rows)?rows:[]){
   if(typeof r?.reference!=="string")continue;
-  const li=document.createElement("li"),span=document.createElement("span"),button=document.createElement("button");
-  span.textContent=caption(r);button.type="button";button.textContent="View receipt";
+  const li=document.createElement("li"),main=document.createElement("div"),
+   title=document.createElement("strong"),meta=document.createElement("span"),
+   amount=document.createElement("div"),balance=document.createElement("small"),
+   button=document.createElement("button");
+  main.className="activity-main";amount.className="activity-amount";meta.className="activity-meta";
+  title.textContent=Object.hasOwn(labels,r.kind)?labels[r.kind]:
+   typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Bank transaction";
+  meta.textContent=[typeof r.bucket==="string"&&r.bucket?r.bucket.replaceAll("_"," "):null,
+   date(r.createdAt)].filter(Boolean).join(" · ");
+  amount.textContent=count(r.units)+" Beanies";
+  balance.textContent="Balance after: "+count(r.balanceAfterUnits);
+  amount.append(balance);main.append(title,meta);
+  button.type="button";button.textContent="View receipt";
   button.setAttribute("aria-label","View receipt "+r.reference);
-  button.addEventListener("click",()=>void showReceipt(r.reference));li.append(span,button);list.append(li);
+  button.addEventListener("click",()=>void showReceipt(r.reference));
+  li.append(main,amount,button);list.append(li);
  }
- say("activity-status",list.children.length?"":"No matching transactions.");
+ say("activity-status",list.children.length?"":filtered?
+  "No transactions in this statement period.":
+  "No transactions yet. Activity will appear here after your first Beanies move.");
 }
 async function showReceipt(id){
  const s=scope;if(!live(s))return;const run=++receiptSequence;
@@ -116,7 +143,10 @@ async function showReceipt(id){
  try{
   const r=await api(s).receipt(id,s.ab.signal);if(!live(s)||run!==receiptSequence)return;
   if(r.transaction?.reference!==id)throw Error();
-  say("bank-receipt","Receipt "+id+" · "+caption(r.transaction));
+  const box=el("bank-receipt"),head=document.createElement("strong"),
+   detail=document.createElement("p"),ref=document.createElement("code");
+  head.textContent="Receipt";detail.textContent=caption(r.transaction);ref.textContent=id;
+  box.replaceChildren(head,detail,ref);
  }catch{if(live(s)&&run===receiptSequence)say("bank-receipt","Receipt unavailable.");}
 }
 function setList(q,next){
@@ -132,6 +162,8 @@ async function load(s){
   say("balance-equivalent",equivalent(b.availableUnits));
   el("action-save").disabled=b.movesEnabled!==true;
   el("action-transfer").disabled=b.movesEnabled!==true||b.transfersEnabled!==true;
+  say("action-held-note",b.movesEnabled!==true?"Save and Transfer are not enabled yet.":
+   b.transfersEnabled!==true?"Transfers are not enabled yet.":"");
   const founderSignal=showMembership(r);
   showAccountContext(founderSignal);
   if(founderSignal)showCompanyReport(null,"loading");
@@ -146,9 +178,11 @@ async function load(s){
   if(el("transfer-option").disabled&&fm.elements.kind.value==="transfer")fm.elements.kind.value="deposit";
   const v=r.vault;
   el("vault-view").hidden=!v||!(Number.isSafeInteger(v.beansRepliesRemaining)||Number.isSafeInteger(v.studiosCreditsRemaining));
+  el("tab-vault").hidden=el("vault-view").hidden;
   say("vault-balances",v?"Beans replies: "+count(v.beansRepliesRemaining)+" · Get More replies: "+count(v.beansTopUpRepliesRemaining)+" · Studios credits: "+count(v.studiosCreditsRemaining):"");
   const tools=el("tool-usage");tools.replaceChildren();
   for(const item of Array.isArray(v?.tools)?v.tools:[]){
+   if(typeof item?.label!=="string"||!item.label)continue;
    const li=document.createElement("li"),remaining=item.remaining===null?"Unlimited":count(item.remaining);
    li.textContent=item.label+": "+count(item.used)+" used · "+remaining+" remaining";tools.append(li);
   }
@@ -196,14 +230,15 @@ async function statement(q,append){
  el("bank-more").disabled=true;say("activity-status","Loading activity…");
  try{
   const r=await api(s).statement(q,s.ab.signal);if(!live(s)||run!==sequence)return;
-  showRows(r.transactions,append);setList({from:q.from,to:q.to},r.nextCursor);
+  showRows(r.transactions,append,!!(q.from||q.to));setList({from:q.from,to:q.to},r.nextCursor);
  }catch(e){if(live(s)&&run===sequence)say("activity-status",e.message||"Activity unavailable.");}
  finally{if(live(s)&&run===sequence)el("bank-more").disabled=false;}
 }
 const goMove=kind=>{if(el("moves").hidden)return;fm.elements.kind.value=kind;showRecipient();
- el("moves").scrollIntoView({behavior:"smooth",block:"start"});fm.elements.units.focus({preventScroll:true});};
+ el("moves").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});fm.elements.units.focus({preventScroll:true});};
 el("account-personal").addEventListener("click",()=>setAccountView("personal"));
 el("account-business").addEventListener("click",()=>setAccountView("business"));
+el("business-refresh").addEventListener("click",refreshCompany);
 el("action-save").addEventListener("click",()=>goMove("deposit"));
 el("action-transfer").addEventListener("click",()=>goMove("transfer"));
 sf.addEventListener("submit",e=>{e.preventDefault();const d=new FormData(sf);void statement({from:d.get("from"),to:d.get("to")},false);});

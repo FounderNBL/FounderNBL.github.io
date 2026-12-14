@@ -121,7 +121,7 @@ h2{font-size:clamp(1.35rem,2.6vw,1.7rem);margin:.2rem 0;color:var(--emerald)}
 .note{font-size:.86rem;color:var(--muted);max-width:64ch;margin-top:1.2rem}
 
 /* Bottom tab bar */
-.bank-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
+.bank-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--deep);border-top:1px solid var(--gold);padding-bottom:env(safe-area-inset-bottom)}
 .bank-tabbar a{display:grid;justify-items:center;gap:.1rem;padding:.55rem .2rem .5rem;min-height:56px;color:#dfe8dc;text-decoration:none;font-size:.8rem;font-weight:650}
 .bank-tabbar a span{font-size:1.15rem;line-height:1;color:var(--pale-gold)}
 .bank-tabbar a[aria-current="page"]{color:#f0d488}
@@ -145,3 +145,21 @@ h2{font-size:clamp(1.35rem,2.6vw,1.7rem);margin:.2rem 0;color:var(--emerald)}
 .business-view{border-color:var(--gold)}
 .business-status{color:var(--muted);margin:.2rem 0 1rem}
 .business-status:empty{display:none}
+
+/* Activity / statement presentation */
+.statement-note{margin:.55rem 0 0;font-size:.86rem;color:var(--muted)}
+.activity-main{flex:1;min-width:min(12rem,100%)}
+.activity-main strong{display:block;color:var(--emerald)}
+.activity-meta{display:block;margin-top:.15rem;font-size:.86rem;color:var(--muted)}
+.activity-amount{text-align:right;font-weight:760;font-variant-numeric:tabular-nums;color:var(--emerald)}
+.activity-amount small{display:block;margin-top:.15rem;font-size:.8rem;font-weight:500;color:var(--muted)}
+#bank-receipt strong{color:var(--emerald)}
+#bank-receipt p{margin:.35rem 0}
+.membership-rows dt small{display:block;margin-top:.15rem;font-size:.82rem;color:var(--muted)}
+.business-note{margin:.9rem 0 0;color:var(--muted);font-size:.9rem}
+.business-checked{margin:.45rem 0 0;color:var(--muted);font-size:.85rem}
+.business-checked:empty{display:none}
+.business-actions{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin-top:1rem}
+@media(prefers-reduced-motion:reduce){
+ .bank *,.bank-tabbar *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
