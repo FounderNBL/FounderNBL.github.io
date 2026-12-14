@@ -58,18 +58,19 @@ function showAccountContext(founder){
  el("bank-business").hidden=!founderContext;
  if(!founderContext){showCompanyReport(null);setAccountView("personal");}
 }
-async function loadCompany(s,run,founderSignal){
+// Company refreshes are scoped to the session and their own request sequence.
+async function loadCompany(s,founderSignal){
  const companyRun=++companySequence;
  try{
   const c=await api(s).company(s.ab.signal);
-  if(live(s)&&run===sequence&&companyRun===companySequence&&c?.scope==="company"&&c.reportingOnly===true&&validCompanyReport(c)){
+  if(live(s)&&companyRun===companySequence&&c?.scope==="company"&&c.reportingOnly===true&&validCompanyReport(c)){
    showAccountContext(true);showCompanyReport(c);
-  }else if(live(s)&&run===sequence&&companyRun===companySequence){
+  }else if(live(s)&&companyRun===companySequence){
    showAccountContext(founderSignal);
    if(founderSignal)showCompanyReport(null);
   }
  }catch{
-  if(live(s)&&run===sequence&&companyRun===companySequence){
+  if(live(s)&&companyRun===companySequence){
    showAccountContext(founderSignal);
    if(founderSignal)showCompanyReport(null);
   }
@@ -77,7 +78,7 @@ async function loadCompany(s,run,founderSignal){
 }
 function refreshCompany(){
  if(!live(scope)||!founderContext)return;
- showCompanyReport(null,"loading");void loadCompany(scope,sequence,true);
+ showCompanyReport(null,"loading");void loadCompany(scope,true);
 }
 const fm=el("move-form"), sf=el("statement-form");
 let clerk,bridge,scope,prepared,listed,busy=false,sequence=0,receiptSequence=0,companySequence=0,founderContext=false,accountView="personal";
@@ -167,7 +168,7 @@ async function load(s){
   const founderSignal=showMembership(r);
   showAccountContext(founderSignal);
   if(founderSignal)showCompanyReport(null,"loading");
-  void loadCompany(s,run,founderSignal);
+  void loadCompany(s,founderSignal);
   for(const button of document.querySelectorAll("[data-bank-billing-plan]"))
    button.disabled=typeof window.NBLBillingBridge?.checkout!=="function";
   el("membership-manage-billing").disabled=typeof window.NBLBillingBridge?.portal!=="function";
