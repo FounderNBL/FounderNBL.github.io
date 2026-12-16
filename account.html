@@ -460,6 +460,43 @@
           gmailCard.append(connect);
         }
         nblConnectApps.append(gmailCard);
+        // Zoho Mail is a separate, optional OAuth grant. Read-only; no sending.
+        const zohoProvider=(data.providers||[]).find(x=>x.id==="zoho");
+        const zohoConnected=(data.connections||[]).find(x=>x.provider==="zoho");
+        const zohoCard=document.createElement("article");zohoCard.className="fulfillment-item";
+        const zohoTitle=document.createElement("h3");zohoTitle.textContent="Zoho Mail · Optional inbox access";
+        const zohoInfo=document.createElement("p");zohoInfo.className="fulfillment-meta";
+        zohoInfo.textContent=zohoConnected
+          ?"Connected: "+zohoConnected.label+" · read and search only; no sending, deleting or drafting in Zoho Mail"
+          :zohoProvider?.configured
+            ?"Not connected. Beans can read your messages only after you choose to approve Zoho Mail access."
+            :"Zoho Mail connection is not enabled yet.";
+        zohoCard.append(zohoTitle,zohoInfo);
+        if(zohoConnected){
+          const disconnect=document.createElement("button");disconnect.type="button";disconnect.className="danger";disconnect.textContent="Disconnect Zoho Mail";
+          disconnect.onclick=async()=>{
+            if(!confirm("Disconnect Zoho Mail from Beans? NBL will delete its stored access tokens."))return;
+            disconnect.disabled=true;
+            try{await connectFetch({operation:"zoho_disconnect"});await renderConnect();}
+            catch(error){nblConnectStatus.textContent=error.message||"Could not disconnect Zoho Mail.";disconnect.disabled=false}
+          };
+          zohoCard.append(disconnect);
+        }else if(zohoProvider?.configured){
+          const connect=document.createElement("button");connect.type="button";connect.textContent="Connect my Zoho Mail · Read only";
+          connect.onclick=async()=>{
+            connect.disabled=true;
+            try{
+              const result=await connectFetch({operation:"zoho_begin"});
+              const url=new URL(result.authorizationUrl);
+              if(url.protocol!=="https:"||!/^accounts\.zoho\.(com|eu|in|com\.au|jp|sa|com\.cn)$|^accounts\.zohocloud\.ca$/.test(url.hostname))
+                throw Error("Invalid Zoho authorization destination.");
+              location.assign(url.href);
+            }catch(error){nblConnectStatus.textContent=error.message;connect.disabled=false}
+          };
+          zohoCard.append(connect);
+        }
+        nblConnectApps.append(zohoCard);
+
 
         // Canva belongs to the NBL account. Still is an independent Studios workspace.
         // The account page does not initiate provider OAuth or create a design.
@@ -485,7 +522,11 @@
           const details=document.createElement("p");details.className="fulfillment-meta";details.textContent="Connect your own account in Still when Canva access is available. No Beans membership is required.";
           const link=document.createElement("a");link.className="button";link.href="/still.html";link.textContent="Manage Canva in Still";card.append(title,details,link);nblConnectApps.append(card);
         }
-        nblConnectStatus.textContent=connectParam==="gmail_connected"
+        nblConnectStatus.textContent=connectParam==="zoho_connected"
+          ?"Your Zoho Mail is connected read-only."
+          :connectParam==="zoho_failed"||connectParam==="zoho_expired"||connectParam==="zoho_cancelled"||connectParam==="zoho_not_configured"
+            ?"Zoho Mail authorization did not finish. No inbox permission was granted."
+          :connectParam==="gmail_connected"
           ?"Your Gmail is connected read-only. You may review your authorized email above."
           :connectParam==="gmail_failed"||connectParam==="gmail_expired"||connectParam==="gmail_cancelled"
             ?"Gmail authorization did not finish. No inbox permission was granted."
