@@ -329,6 +329,7 @@ function renderActivity(activity){
   const authorLabel=signedActor?"NBL member":activity.user?.name||"NBL member";
   const head=element("div","social-author-row");
   const avatar=element("img","social-avatar");avatar.src="/messenger/icon.svg";avatar.alt=authorLabel+" profile picture";avatar.loading="lazy";
+  avatar.addEventListener("error",()=>{if(!avatar.src.endsWith("/messenger/icon.svg"))avatar.src="/messenger/icon.svg";},{once:true});
   const authorName=element("div","social-author",authorLabel);
   head.append(avatar,authorName);
   const time=element("div","social-time",activity.created_at?new Date(activity.created_at).toLocaleString():"");
@@ -683,7 +684,10 @@ function renderActivity(activity){
     if(!address)continue;
     if(attachment.type==="image"){
       const image=element("img");image.src=address;image.alt="Photo shared by "+authorLabel;
-      image.loading="lazy";image.decoding="async";media.append(image);
+      image.loading="lazy";image.decoding="async";
+      // A dead Stream CDN object must not leave a broken-image tile on the card.
+      image.addEventListener("error",()=>image.remove(),{once:true});
+      media.append(image);
     }else{
       const video=element("video");video.src=address;video.controls=true;
       video.preload="metadata";video.playsInline=true;video.setAttribute("aria-label","Video shared by "+authorLabel);

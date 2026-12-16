@@ -34,3 +34,28 @@
   border-color: var(--line);
 }
 #feedPanel h2, #feedPanel .social-empty, #feedPanel .social-feedback { color: var(--text); }
+
+/* Feed cards use the Home stage tokens. social-v1.css hard-codes a dark
+   navy card (#04111e) and the redesign overrides target body.pulse-body,
+   which this page does not carry — so in light mode cards rendered black
+   with dark-on-dark text (Founder screenshot, Dec 16 2026). */
+#feedItems .social-card, #sharedPostContent .social-card {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+#feedItems .social-author, #sharedPostContent .social-author { color: var(--text); }
+#feedItems .social-body, #sharedPostContent .social-body { color: var(--text); opacity: 1; }
+#feedItems .social-time, #feedItems .social-meta, #feedItems .social-feedback,
+#sharedPostContent .social-time, #sharedPostContent .social-meta { color: var(--text-2); }
+#feedItems .social-actions button, #feedItems .social-actions a,
+#sharedPostContent .social-actions button, #sharedPostContent .social-actions a {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line);
+}
+#feedItems .social-media img, #feedItems .social-media video,
+#sharedPostContent .social-media img, #sharedPostContent .social-media video {
+  background: var(--surface-2);
+}
+#feedItems .social-comments, #sharedPostContent .social-comments { border-left-color: var(--line); }
