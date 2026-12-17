@@ -6,7 +6,7 @@ import {parsePublicVideo,resolvePublicVideo,mountPublicVideo} from "./social-vid
 import {createNewBeatTracker,pulseHandle} from "./pulse-new-beat.mjs";
 import {recentHomeBeats} from "./pulse-home-recent.mjs";
 import {ownPost,mediaCaption,displayedCaption,mutateOwnPost} from "./pulse-post-controls.mjs?v=20261120-own-post";
-import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261122-live-ui-v3";
+import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261216-fb-media";
 import {mountInstagramInbox} from "../pulse/instagram-inbox.mjs?v=20261205-exact-blue-v1";
 import {mountMemberInbox,showPulseMemberInbox} from "../pulse/member-inbox.mjs?v=20261205-exact-blue-v1";
 import {mountUnifiedInbox} from "../pulse/unified-inbox.mjs?v=20261209-layout-details";
@@ -255,8 +255,8 @@ async function session(){
   if(!api.user?.id||!api.key||!api.token)throw new Error("Stream identity was not verified.");
   state.user=api.user;
   state.me=identity.me;
-  $("#identityAvatar").src=trustedMediaLink(identity.me?.avatarUrl)||"/messenger/icon.svg";
-  document.querySelector("#composerAvatar")?.setAttribute("src",trustedMediaLink(identity.me?.avatarUrl)||"/messenger/icon.svg");
+  $("#identityAvatar").src=trustedMediaLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png";
+  document.querySelector("#composerAvatar")?.setAttribute("src",trustedMediaLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png");
   const composerHandle=document.querySelector("#composerHandle");
   if(composerHandle)composerHandle.textContent=identity.me?.handle?"@"+identity.me.handle:"Your NBL account";
   const handle=String(identity.me?.handle||"").replace(/^@/,"");
@@ -328,8 +328,8 @@ function renderActivity(activity){
   // Stream's cached/display name (which may be a generated member ID).
   const authorLabel=signedActor?"NBL member":activity.user?.name||"NBL member";
   const head=element("div","social-author-row");
-  const avatar=element("img","social-avatar");avatar.src="/messenger/icon.svg";avatar.alt=authorLabel+" profile picture";avatar.loading="lazy";
-  avatar.addEventListener("error",()=>{if(!avatar.src.endsWith("/messenger/icon.svg"))avatar.src="/messenger/icon.svg";},{once:true});
+  const avatar=element("img","social-avatar");avatar.src="/NBL%20Pulse_Icon.png";avatar.alt=authorLabel+" profile picture";avatar.loading="lazy";
+  avatar.addEventListener("error",()=>{if(!avatar.src.endsWith("/NBL%20Pulse_Icon.png"))avatar.src="/NBL%20Pulse_Icon.png";},{once:true});
   const authorName=element("div","social-author",authorLabel);
   head.append(avatar,authorName);
   const time=element("div","social-time",activity.created_at?new Date(activity.created_at).toLocaleString():"");
@@ -772,7 +772,7 @@ function friendListItem(item){
     });
     controls.append(btn);
   }
-  const picture=element("img","social-avatar");picture.src=trustedMediaLink(item.avatarUrl)||"/messenger/icon.svg";
+  const picture=element("img","social-avatar");picture.src=trustedMediaLink(item.avatarUrl)||"/NBL%20Pulse_Icon.png";
   picture.alt="@"+item.handle+" profile picture";picture.loading="lazy";line.prepend(picture);
   line.append(who,current,controls);
   return line;
@@ -782,7 +782,7 @@ function friendListItem(item){
 function memberListItem(item){
   const line=element("div","friend-entry");
   const picture=element("img","social-avatar");
-  picture.src=trustedMediaLink(item.avatarUrl)||"/messenger/icon.svg";
+  picture.src=trustedMediaLink(item.avatarUrl)||"/NBL%20Pulse_Icon.png";
   picture.alt="Public profile photo for @"+item.handle;
   picture.loading="lazy";
   const who=element("strong",null,"@"+item.handle+(item.verified?" · Verified":""));
@@ -1096,8 +1096,8 @@ async function saveProfileAvatar(){
     const updated=await secured(SOCIAL_API,{action:"profile_photo",avatarUrl:upload});
     assertCurrentAccount(actorId);
     state.me.avatarUrl=updated.avatarUrl;
-    $("#identityAvatar").src=updated.avatarUrl||"/messenger/icon.svg";
-    document.querySelector("#composerAvatar")?.setAttribute("src",updated.avatarUrl||"/messenger/icon.svg");
+    $("#identityAvatar").src=updated.avatarUrl||"/NBL%20Pulse_Icon.png";
+    document.querySelector("#composerAvatar")?.setAttribute("src",updated.avatarUrl||"/NBL%20Pulse_Icon.png");
     avatarCache.delete(actorId);
     $("#profileAvatarFile").value="";
     notice.textContent="Profile picture saved for your NBL account.";
