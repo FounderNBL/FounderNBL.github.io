@@ -7,8 +7,8 @@ const escape=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 function imageURL(raw){
  try{const u=new URL(raw);if(u.protocol==="https:"&&!u.username&&!u.password&&u.href.length<=1600&&
  (u.hostname.endsWith(".stream-io-cdn.com")||
-  (u.hostname==="newbeansland.org"&&/^\/(?:assets\/|studio\/|[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$)/i.test(u.pathname)&&/\.(?:png|jpe?g|webp)$/i.test(u.pathname))))return u.href;}catch{}
- return base+"/NBL-Brand.png";
+  (u.hostname==="newbeansland.org"&&/^\/(?:assets\/|studio\/|[A-Za-z0-9_%-]+\.(?:png|jpe?g|webp)$)/i.test(u.pathname)&&/\.(?:png|jpe?g|webp)$/i.test(u.pathname))))return u.href;}catch{}
+ return base+"/NBL%20Pulse_Icon.png";
 }
 export function render(meta,id){
  const canonical=base+path+"?post="+encodeURIComponent(id);
