@@ -471,27 +471,29 @@
           :zohoProvider?.configured
             ?"Not connected. Beans can read your messages only after you choose to approve Zoho Mail access."
             :"Zoho Mail connection is not enabled yet.";
-        zohoCard.append(zohoTitle,zohoInfo);
+        const zohoStatus=document.createElement("p");zohoStatus.className="fulfillment-meta";
+        zohoStatus.setAttribute("role","status");
+        zohoCard.append(zohoTitle,zohoInfo,zohoStatus);
         if(zohoConnected){
           const disconnect=document.createElement("button");disconnect.type="button";disconnect.className="danger";disconnect.textContent="Disconnect Zoho Mail";
           disconnect.onclick=async()=>{
             if(!confirm("Disconnect Zoho Mail from Beans? NBL will delete its stored access tokens."))return;
-            disconnect.disabled=true;
+            disconnect.disabled=true;zohoStatus.textContent="";
             try{await connectFetch({operation:"zoho_disconnect"});await renderConnect();}
-            catch(error){nblConnectStatus.textContent=error.message||"Could not disconnect Zoho Mail.";disconnect.disabled=false}
+            catch(error){zohoStatus.textContent=error.message||"Could not disconnect Zoho Mail.";disconnect.disabled=false}
           };
           zohoCard.append(disconnect);
         }else if(zohoProvider?.configured){
           const connect=document.createElement("button");connect.type="button";connect.textContent="Connect my Zoho Mail · Read only";
           connect.onclick=async()=>{
-            connect.disabled=true;
+            connect.disabled=true;zohoStatus.textContent="";
             try{
               const result=await connectFetch({operation:"zoho_begin"});
               const url=new URL(result.authorizationUrl);
               if(url.protocol!=="https:"||!/^accounts\.zoho\.(com|eu|in|com\.au|jp|sa|com\.cn)$|^accounts\.zohocloud\.ca$/.test(url.hostname))
                 throw Error("Invalid Zoho authorization destination.");
               location.assign(url.href);
-            }catch(error){nblConnectStatus.textContent=error.message;connect.disabled=false}
+            }catch(error){zohoStatus.textContent=error.message||"Could not connect Zoho Mail.";connect.disabled=false}
           };
           zohoCard.append(connect);
         }
