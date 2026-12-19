@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import {selectorEnabled,validChildUsername,createChildPayload,nextMode,FAMILY_API_PATHS} from "../family-selector.mjs";
+import {selectorEnabled,validChildUsername,createChildPayload,nextMode,selectorView,FAMILY_API_PATHS} from "../family-selector.mjs";
 assert.equal(selectorEnabled("?family_selector=dev"),true);
 assert.equal(selectorEnabled(""),false);
 assert.equal(validChildUsername("kid_one"),true);
@@ -19,4 +19,8 @@ assert.equal(nextMode("adult","enter_child"),"child");
 assert.throws(()=>nextMode("child","return_adult"),/Reauthentication/);
 assert.equal(nextMode("child","return_adult_reauthenticated"),"adult");
 assert.ok(Object.values(FAMILY_API_PATHS).every(p=>p.startsWith("/family/")));
+// Counsel #151: chooser open / failed exchange stays adult; success alone flips mode
+assert.deepEqual(selectorView("adult",true),{adultPressed:true,childPressed:false,childPanelHidden:false,returnAdultHidden:true});
+assert.deepEqual(selectorView("adult",false),{adultPressed:true,childPressed:false,childPanelHidden:true,returnAdultHidden:true});
+assert.deepEqual(selectorView("child",true),{adultPressed:false,childPressed:true,childPanelHidden:false,returnAdultHidden:false});
 console.log("family-selector checks PASS");

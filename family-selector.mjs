@@ -23,6 +23,13 @@ export function nextMode(mode,action){
   if(mode==="child"&&action==="return_adult") throw new Error("Reauthentication required before returning to the adult account.");
   return mode;
 }
+// Chooser visibility is NOT authenticated mode: opening the child chooser
+// (or a failed child-session exchange) must leave the adult session active;
+// only a successful server exchange changes mode (Counsel Desk #151).
+export function selectorView(mode,chooserOpen){
+  return {adultPressed:mode==="adult",childPressed:mode==="child",
+    childPanelHidden:!(chooserOpen||mode==="child"),returnAdultHidden:mode!=="child"};
+}
 export async function familyFetch(fetchImpl,apiBase,token,path,options={}){
   const t=await token(); if(!t) throw new Error("Your sign-in session is not available.");
   const r=await fetchImpl(apiBase+path,{...options,cache:"no-store",
@@ -33,7 +40,7 @@ export async function familyFetch(fetchImpl,apiBase,token,path,options={}){
 }
 export function mountFamilySelector({root,fetchImpl=fetch,apiBase,token,reauthenticate}){
   if(!root) return null;
-  let mode="adult";
+  let mode="adult"; let chooserOpen=false;
   root.innerHTML=`
    <h2>Family profiles <span aria-label="development preview">(DEV preview)</span></h2>
    <p class="status" data-role="status">Adult account. Child profiles have separate allowances and history, and never use the adult allowance.</p>
@@ -53,10 +60,12 @@ export function mountFamilySelector({root,fetchImpl=fetch,apiBase,token,reauthen
    </div>`;
   const q=s=>root.querySelector(`[data-role="${s}"]`);
   const status=q("status");
-  const setMode=m=>{mode=m;q("adult").setAttribute("aria-pressed",String(m==="adult"));
-    q("child").setAttribute("aria-pressed",String(m==="child"));
-    q("childPanel").hidden=m!=="child";q("returnAdult").hidden=m!=="child";};
-  q("adult").onclick=async()=>{ if(mode==="child"){ await returnAdult(); } else setMode("adult"); };
+  const render=()=>{const v=selectorView(mode,chooserOpen);
+    q("adult").setAttribute("aria-pressed",String(v.adultPressed));
+    q("child").setAttribute("aria-pressed",String(v.childPressed));
+    q("childPanel").hidden=v.childPanelHidden;q("returnAdult").hidden=v.returnAdultHidden;};
+  const setMode=m=>{mode=m; if(m==="adult") chooserOpen=false; render();};
+  q("adult").onclick=async()=>{ if(mode==="child"){ await returnAdult(); } else { chooserOpen=false; render(); } };
   async function refreshProfiles(){
     const box=q("profiles"); box.textContent="";
     try{ const data=await familyFetch(fetchImpl,apiBase,token,FAMILY_API_PATHS.profiles);
@@ -70,7 +79,7 @@ export function mountFamilySelector({root,fetchImpl=fetch,apiBase,token,reauthen
           }catch(e){ status.textContent="That child profile could not be opened. Nothing was changed."; } };
         box.appendChild(b); }
     }catch(e){ box.textContent="Child profiles are not available yet — the family service is still being connected. Nothing was created or charged."; } }
-  q("child").onclick=async()=>{ setMode("child"); await refreshProfiles(); };
+  q("child").onclick=async()=>{ chooserOpen=true; render(); await refreshProfiles(); };
   q("createForm").onsubmit=async(ev)=>{ev.preventDefault();
     const fd=new FormData(ev.target);
     try{ const payload=createChildPayload(fd.get("username"),fd.get("consent")==="on");
@@ -83,5 +92,6 @@ export function mountFamilySelector({root,fetchImpl=fetch,apiBase,token,reauthen
       setMode(nextMode(mode,"return_adult_reauthenticated")); status.textContent="Adult account.";
     }catch(e){ status.textContent="Reauthentication is required before returning to the adult account."; } }
   q("returnAdult").onclick=returnAdult;
-  return {getMode:()=>mode,setMode};
+  render();
+  return {getMode:()=>mode,isChooserOpen:()=>chooserOpen,setMode};
 }
