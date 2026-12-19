@@ -695,6 +695,8 @@
   </script>
   <script type="module">
     // DEV only (Desk #151): adult/child selector, no live exposure without flag.
+    // Wrapped in async IIFE so inline-script checks compiling as classic scripts pass (no top-level await).
+    (async()=>{
     if(new URLSearchParams(location.search).get("family_selector")==="dev"){
       const {mountFamilySelector}=await import("/family-selector.mjs?v=20261219-dev");
       const card=document.getElementById("familySelectorCard");
@@ -705,6 +707,7 @@
           reauthenticate:async()=>{location.assign("https://accounts.newbeansland.org/sign-in?redirect_url="+encodeURIComponent(location.href));throw new Error("reauth");}});
       }
     }
+    })();
   </script>
 </body>
 </html>
