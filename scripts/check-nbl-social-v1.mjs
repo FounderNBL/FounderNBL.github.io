@@ -39,7 +39,14 @@ assert.match(css,/social-media/);
 // Facebook uses user-controlled sharing of a public NBL post URL, never Page admin scopes.
 assert.match(ui,/id="sharedPost"[^>]*hidden/);
 assert.match(ui,/og:title/);
-assert.match(ui,/social-v1\.mjs\?v=20261120-public-author-handles/);
+// All three entry points must load the same version of the shared social module.
+const socialModulePins=[ui,read("pulse/index.html"),read("pulse/home/index.html")].map(html=>{
+  const matches=[...html.matchAll(/<script\b[^>]*\bsrc="\/messenger\/social-v1\.mjs\?v=([^"]+)"[^>]*>/g)];
+  assert.equal(matches.length,1,"Each social entry point must load exactly one version-pinned social module");
+  return matches[0][1];
+});
+assert.equal(socialModulePins[0],"20261209-feed-connect","Standalone Social must load the reviewed feed/Connect module");
+assert.equal(new Set(socialModulePins).size,1,"Standalone Social, Pulse and Pulse Home must share a cache pin");
 assert.match(js,/const PUBLIC_SOCIAL_URL="https:\/\/newbeansland\.org\/messenger\/social-v1\.html"/);
 assert.match(js,/new URL\(PUBLIC_SOCIAL_URL\)/);
 assert.match(js,/dest\.searchParams\.set\("post",id\)/);
