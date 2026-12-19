@@ -84,6 +84,7 @@
         </div>
       </section>
 
+      <section class="card hidden" id="familySelectorCard" aria-label="Family profiles"></section>
       <section class="card" id="membershipCard">
         <h2>Membership &amp; billing</h2>
         <p class="status">Your seven-day free trial, approved reply allowance, membership, Stripe subscription, and existing purchase credits are shown together in the Bank.</p>
@@ -691,6 +692,19 @@
     catch(error){profileStatus.textContent=error.message;history.innerHTML='<p class="status">'+error.message.replace(/[<>&]/g,"")+'</p>'}
     }
   });
+  </script>
+  <script type="module">
+    // DEV only (Desk #151): adult/child selector, no live exposure without flag.
+    if(new URLSearchParams(location.search).get("family_selector")==="dev"){
+      const {mountFamilySelector}=await import("/family-selector.mjs?v=20261219-dev");
+      const card=document.getElementById("familySelectorCard");
+      const wait=async()=>{for(let i=0;i<60;i++){if(window.NBLAccountBridge)return window.NBLAccountBridge;await new Promise(r=>setTimeout(r,100));}return null;};
+      const bridge=await wait();
+      if(card&&bridge){card.classList.remove("hidden");
+        mountFamilySelector({root:card,apiBase:bridge.api,token:()=>bridge.getToken(),
+          reauthenticate:async()=>{location.assign("https://accounts.newbeansland.org/sign-in?redirect_url="+encodeURIComponent(location.href));throw new Error("reauth");}});
+      }
+    }
   </script>
 </body>
 </html>

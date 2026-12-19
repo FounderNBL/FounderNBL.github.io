@@ -1,0 +1,13 @@
+import assert from "node:assert";
+import {selectorEnabled,validChildUsername,createChildPayload,nextMode,FAMILY_API_PATHS} from "../family-selector.mjs";
+assert.equal(selectorEnabled("?family_selector=dev"),true);
+assert.equal(selectorEnabled(""),false);
+assert.equal(validChildUsername("kid_one"),true);
+assert.equal(validChildUsername("kid@example.com"),false);
+assert.deepEqual(createChildPayload("kid_one",true),{username:"kid_one",consent:true});
+assert.throws(()=>createChildPayload("kid_one",false),/consent/);
+assert.equal(nextMode("adult","enter_child"),"child");
+assert.throws(()=>nextMode("child","return_adult"),/Reauthentication/);
+assert.equal(nextMode("child","return_adult_reauthenticated"),"adult");
+assert.ok(Object.values(FAMILY_API_PATHS).every(p=>p.startsWith("/family/")));
+console.log("family-selector checks PASS");
