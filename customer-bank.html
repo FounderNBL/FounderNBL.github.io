@@ -47,10 +47,10 @@
         <button type="button" class="quick" id="action-add" disabled aria-describedby="action-add-note">
           <span class="quick-icon" aria-hidden="true">+</span><span>Add</span>
         </button>
-        <button type="button" class="quick" id="action-transfer" disabled>
+        <button type="button" class="quick" id="action-transfer" disabled aria-describedby="action-held-note">
           <span class="quick-icon" aria-hidden="true">⇄</span><span>Transfer</span>
         </button>
-        <button type="button" class="quick" id="action-save" disabled>
+        <button type="button" class="quick" id="action-save" disabled aria-describedby="action-held-note">
           <span class="quick-icon" aria-hidden="true">◉</span><span>Save</span>
         </button>
         <a class="quick" id="action-activity" href="#activity">
@@ -58,6 +58,7 @@
         </a>
       </div>
       <p class="held-note" id="action-add-note">Adding Beanies is not open yet.</p>
+      <p class="held-note" id="action-held-note">Save and Transfer open only when the server enables moves.</p>
       <dl class="balances">
         <div><dt>Savings</dt><dd><span id="savings"></span><small>Beanies</small></dd></div>
         <div><dt>Pending</dt><dd id="pending"></dd></div>
@@ -98,15 +99,16 @@
     <div class="workspace">
       <section id="activity" class="bank-section" aria-labelledby="activity-heading">
         <div class="section-heading"><div><p class="eyebrow">Account records</p><h2 id="activity-heading">Recent activity</h2></div></div>
-        <form id="statement-form">
+        <form id="statement-form" aria-describedby="statement-note">
           <label>From <input name="from" type="date"></label>
           <label>Through <input name="to" type="date"></label>
           <button class="secondary">Show statement</button>
         </form>
+        <p class="statement-note" id="statement-note">Leave both dates blank for recent activity, or choose a period for a statement.</p>
         <p id="activity-status" role="status"></p>
         <ol id="bank-activity" class="activity"></ol>
         <button id="bank-more" type="button" class="secondary" hidden>Load more</button>
-        <section id="bank-receipt" aria-live="polite" hidden></section>
+        <section id="bank-receipt" aria-live="polite" aria-label="Transaction receipt" hidden></section>
       </section>
       <section id="moves" class="bank-section" aria-labelledby="moves-heading" hidden>
         <div class="section-heading"><div><p class="eyebrow">Beanies only</p><h2 id="moves-heading">Move Beanies</h2></div></div>
@@ -132,11 +134,17 @@
       </div>
       <p id="business-status" class="business-status" role="status"></p>
       <dl class="membership-rows">
-        <div><dt>Bag wallets</dt><dd id="business-wallets">—</dd></div>
-        <div><dt>Bag ledger entries</dt><dd id="business-ledger">—</dd></div>
-        <div><dt>Treasury</dt><dd id="business-treasury">—</dd></div>
-        <div><dt>Cash balance</dt><dd id="business-cash">—</dd></div>
+        <div><dt>Bag wallets<small>Resident Bag wallets on record</small></dt><dd id="business-wallets">—</dd></div>
+        <div><dt>Bag ledger entries<small>Entries recorded in the Bag ledger</small></dt><dd id="business-ledger">—</dd></div>
+        <div><dt>Treasury<small>Cash has not been reconciled to the ledger</small></dt><dd id="business-treasury">—</dd></div>
+        <div><dt>Cash balance<small>No verified cash figure is reported</small></dt><dd id="business-cash">—</dd></div>
       </dl>
+      <p class="business-note">Counts come from the server company report. This view is reporting only: it does not move Beanies or change accounts.</p>
+      <p class="business-checked" id="business-checked"></p>
+      <div class="business-actions">
+        <button type="button" class="secondary" id="business-refresh">Refresh company records</button>
+        <a class="section-link" href="/bank.html">Manage accounts</a>
+      </div>
     </section>
   </section>
 
@@ -188,7 +196,7 @@
 <nav class="bank-tabbar" aria-label="Bank">
   <a href="#balances" aria-current="page"><span aria-hidden="true">⌂</span>Bank</a>
   <a href="#membership-card"><span aria-hidden="true">▣</span>Membership</a>
-  <a href="#vault-view"><span aria-hidden="true">⛨</span>Usage</a>
+  <a href="#vault-view" id="tab-vault" hidden><span aria-hidden="true">⛨</span>Usage</a>
   <a href="#activity"><span aria-hidden="true">▤</span>Activity</a>
   <a href="/account.html"><span aria-hidden="true">◯</span>Profile</a>
 </nav>
