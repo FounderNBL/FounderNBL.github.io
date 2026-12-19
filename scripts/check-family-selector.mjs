@@ -23,4 +23,14 @@ assert.ok(Object.values(FAMILY_API_PATHS).every(p=>p.startsWith("/family/")));
 assert.deepEqual(selectorView("adult",true),{adultPressed:true,childPressed:false,childPanelHidden:false,returnAdultHidden:true});
 assert.deepEqual(selectorView("adult",false),{adultPressed:true,childPressed:false,childPanelHidden:true,returnAdultHidden:true});
 assert.deepEqual(selectorView("child",true),{adultPressed:false,childPressed:true,childPanelHidden:false,returnAdultHidden:false});
+// Integrated host contract (Beans #642 family-host.mjs): exact routes the
+// selector calls, and no pay/checkout action in the selector — public
+// billing stays closed, test checkout-ref binding is server-side only.
+assert.deepEqual(FAMILY_API_PATHS,{
+  profiles:"/family/profiles",createChild:"/family/children",
+  childSession:"/family/session/child",adultSession:"/family/session/adult"});
+import {readFileSync} from "node:fs";
+const src=readFileSync(new URL("../family-selector.mjs",import.meta.url),"utf8");
+assert.ok(!/checkout|stripe|price_|\$4\.99|\$9\.99|\$19\.99/i.test(src),
+  "selector must not carry a pay action or price binding");
 console.log("family-selector checks PASS");
