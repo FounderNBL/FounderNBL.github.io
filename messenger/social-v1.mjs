@@ -816,6 +816,62 @@ function memberListItem(item){
   line.append(picture,who,controls);
   return line;
 }
+// Public profile deep link (e.g. /pulse/?profile=ShiaNBL, linked from the
+// SHIA Facebook Page action button): opens the real member profile card
+// after sign-in using the protected social_profile lookup. No DM is opened
+// and no friend request is sent until the visitor taps the button.
+async function openLinkedProfile(rawHandle){
+  const handle=String(rawHandle||"").replace(/^@/,"");
+  if(!/^[A-Za-z0-9_-]{3,30}$/.test(handle))return false;
+  try{
+    const actorId=state.user.id;
+    const result=await secured(SOCIAL_API,{action:"social_profile",handle});
+    assertCurrentAccount(actorId);
+    const profile=result.profile||{};
+    if(!/^[A-Za-z0-9_-]{3,30}$/.test(String(profile.handle||"")))throw new Error("Profile unavailable.");
+    state.selected="friends";selectTab();
+    await Promise.all([loadFriends(),loadMembers()]);
+    assertCurrentAccount(actorId);
+    const out=$("#pulseMemberItems");if(!out)return false;
+    document.querySelector("#pulseLinkedProfile")?.remove();
+    const card=element("article","friend-entry");card.id="pulseLinkedProfile";
+    const picture=element("img","social-avatar");
+    picture.src=trustedMediaLink(profile.avatarUrl)||"/NBL%20Pulse_Icon.png";
+    picture.alt="Public profile photo for @"+profile.handle;picture.loading="lazy";
+    const copy=element("div");
+    copy.append(element("strong",null,(profile.displayName?profile.displayName+" ":"")+"@"+profile.handle+(profile.verified?" ✓":"")));
+    if(profile.bio)copy.append(element("p","social-meta",profile.bio));
+    const controls=element("div","social-actions");
+    if(profile.friendState==="friends"){
+      controls.append(element("span","social-meta","Friends"));
+      const message=element("button","btn small","Message");message.type="button";
+      message.addEventListener("click",()=>showPulseMemberInbox(profile.handle));
+      controls.append(message);
+    }else if(profile.friendState==="outgoing"){
+      controls.append(element("span","social-meta","Friend request sent"));
+    }else if(profile.friendState==="incoming"){
+      controls.append(element("span","social-meta","They sent you a friend request — accept in Friends below."));
+    }else{
+      const add=element("button","btn small","Add friend");add.type="button";
+      add.addEventListener("click",async()=>{
+        add.disabled=true;
+        try{
+          const sent=await secured(SOCIAL_API,{action:"friend_request",handle:profile.handle});
+          status(sent.state==="friends"?"You're already friends.":"Friend request sent. The other member decides.");
+          add.textContent="Request sent";await loadFriends();
+        }catch(error){status("Friend request failed: "+safeError(error));add.disabled=false;}
+      });
+      controls.append(add);
+    }
+    copy.append(controls);card.append(picture,copy);out.prepend(card);
+    card.scrollIntoView({block:"center"});
+    status("Viewing @"+profile.handle+" on Pulse.");
+    return true;
+  }catch(error){
+    if(!accountChanged)status("That Pulse profile is unavailable: "+safeError(error));
+    return false;
+  }
+}
 export async function loadMembers(offset=0){
   const out=$("#pulseMemberItems");
   if(offset===0)out.replaceChildren(element("p","social-meta","Finding NBL members…"));
@@ -1226,7 +1282,7 @@ async function boot(){
     const c=await clerk();
     initialNBLUserId=c.isSignedIn&&c.session?c.user?.id:null;
     c.addListener?.(handleNBLAccountChange);
-    if(!initialNBLUserId){status("Sign in to connect your NBL profile.");return;}
+    if(!initialNBLUserId){const linked=new URL(location.href).searchParams.get("profile");status(/^@?[A-Za-z0-9_-]{3,30}$/.test(linked||"")?"Sign in to view @"+linked.replace(/^@/,"")+" on Pulse.":"Sign in to connect your NBL profile.");return;}
     await session();
     assertCurrentAccount(initialNBLUserId);
     $("#guest").hidden=true;$("#identity").hidden=false;$("#socialApp").hidden=false;
@@ -1246,7 +1302,8 @@ async function boot(){
     if(location.pathname.startsWith("/pulse")){
       const parameters=new URL(location.href).searchParams;
       const target=parameters.get("dm")||"";
-      if(parameters.get("instagram_dm")==="1"&&state.me?.role==="founder")
+      if(parameters.get("profile"))await openLinkedProfile(parameters.get("profile"));
+      else if(parameters.get("instagram_dm")==="1"&&state.me?.role==="founder")
         document.querySelector('[data-pulse-inbox="instagram"]')?.click();
       else if(parameters.get("messages")==="1"||/^@?[A-Za-z0-9_-]{2,64}$/.test(target))
         showPulseMemberInbox(/^@?[A-Za-z0-9_-]{2,64}$/.test(target)?target:"");
