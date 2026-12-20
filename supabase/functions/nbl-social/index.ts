@@ -612,9 +612,9 @@ Deno.serve(async(req:Request)=>{
       if(recent.error)throw new Error("pulse_member_directory_unavailable");
       const profiles=(recent.data||[]).filter((p:any)=>clean(p.username,30).length>0);
       const ids=profiles.map((p:any)=>String(p.clerk_user_id));
-      if(!ids.length)return json(req,{ok:true,users:offset===0?
-        [{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",self:false,
-          displayName:"SHIA",officialRole:"artist"}]:[],nextOffset:null});
+      if(!ids.length)return json(req,{ok:true,users:offset===0&&!await pulseBlocked(me.userId,SHIA_ID)?
+        [{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",self:false,displayName:"SHIA",
+          officialRole:"artist"}]:[],nextOffset:null});
       const [roles,outgoing,incoming]=await Promise.all([
         roleMap(ids),
         db.from("nbl_social_blocks").select("blocked_user_id")
