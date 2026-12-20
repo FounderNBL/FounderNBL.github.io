@@ -588,7 +588,7 @@ Deno.serve(async(req:Request)=>{
       // Pulse profiles are public for every NBL member, including members who
       // also happen to use University. Never reveal enrollment status.
       const roles=await roleMap(ids);
-      const users=(profiles.data||[]).map((x:any)=>{
+      const users: Array<{handle:string|null;verified:boolean;verifiedKind?:"official";avatarUrl?:string|null;displayName?:"SHIA"}>=(profiles.data||[]).map((x:any)=>{
         const id=String(x.clerk_user_id),role=roles.get(id)||"ordinary";
         return {handle:publicHandle(clean(x.username,30)||null,role,false),verified:role==="founder"};
       }).filter((x:any)=>x.handle&&x.handle.toLowerCase().includes(q));
@@ -619,9 +619,9 @@ Deno.serve(async(req:Request)=>{
       if(recent.error)throw new Error("pulse_member_directory_unavailable");
       const profiles=(recent.data||[]).filter((p:any)=>clean(p.username,30).length>0);
       const ids=profiles.map((p:any)=>String(p.clerk_user_id));
-      if(!ids.length)return json(req,{ok:true,users:offset===0?
-        [{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",self:false,
-          displayName:"SHIA",officialRole:"artist"}]:[],nextOffset:null});
+      if(!ids.length)return json(req,{ok:true,users:offset===0&&!await pulseBlocked(me.userId,SHIA_ID)?
+        [{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",self:false,displayName:"SHIA",
+          officialRole:"artist"}]:[],nextOffset:null});
       const [roles,outgoing,incoming]=await Promise.all([
         roleMap(ids),
         db.from("nbl_social_blocks").select("blocked_user_id")
@@ -634,7 +634,7 @@ Deno.serve(async(req:Request)=>{
         ...(outgoing.data||[]).map((x:any)=>String(x.blocked_user_id)),
         ...(incoming.data||[]).map((x:any)=>String(x.blocker_user_id))
       ]);
-      const users=profiles.filter((p:any)=>!blocked.has(String(p.clerk_user_id))).map((p:any)=>{
+      const users: Array<{handle:string|null;avatarUrl:string|null;verified:boolean;self:boolean;verifiedKind?:"official";displayName?:"SHIA";officialRole?:"artist"}>=profiles.filter((p:any)=>!blocked.has(String(p.clerk_user_id))).map((p:any)=>{
         const id=String(p.clerk_user_id),role=roles.get(id)||"ordinary";
         return {handle:publicHandle(clean(p.username,30)||null,role,false),
           avatarUrl:publicAvatar(p.avatar_url),verified:role==="founder",

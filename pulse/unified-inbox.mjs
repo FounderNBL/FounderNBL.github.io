@@ -3,7 +3,7 @@
 // access tokens, or message identifiers are copied to analytics or storage.
 import * as pulseStatus from "./my-pulse-status.mjs";
 import {showPulseMemberThread} from "./member-inbox.mjs?v=20261205-exact-blue-v1";
-import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261205-exact-blue-v1";
+import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261220-diagnostics";
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
   if (host) host.textContent = fallback;

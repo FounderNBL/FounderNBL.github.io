@@ -138,7 +138,7 @@ assert.match(js,/location\.pathname\.startsWith\("\/pulse"\)/);
 assert.match(pulse,/postMedia" type="file" accept="image\/jpeg,image\/png,image\/webp,video\/mp4,video\/webm" multiple/);
 assert.doesNotMatch(pulse,/postMedia" type="file" disabled/);
 assert.match(pulse,/postMedia"[^>]*video\/mp4/);
-assert.match(pulse,/social-v1\.mjs\?v=20261216-pulse-logo-share/);
+assert.match(pulse,/social-v1\.mjs\?v=20261220-inbox-parity/);
 assert.match(pulse,/id="pulseInstagramInboxNav"/);
 assert.match(pulse,/id="pulseInstagramInbox"/);
 assert.match(js,/mountInstagramInbox\(\(path,payload\)=>secured\(INSTAGRAM_API\+path,payload\)\)/);
@@ -242,7 +242,15 @@ assert.doesNotMatch(publicSearch,/universitySet\(ids\)|requesterUniversity/,"Sea
 assert.match(publicDirectory,/!blocked\.has\(String\(p\.clerk_user_id\)\)/,"Blocking remains respected");
 assert.match(publicDirectory,/nextOffset:/,"People directory needs pages for every member");
 assert.match(publicDirectory,/self:id===me\.userId/,"Member can see own profile in directory");
-assert.doesNotMatch(publicDirectory,/email|primaryEmailAddress|displayName:/,"Public directory must not leak PII");
+// The resident artist's public stage name is a fixed literal, not member PII.
+assert.doesNotMatch(publicDirectory,/email|primaryEmailAddress/i,"Public directory must not leak email addresses");
+assert.equal((publicDirectory.match(/displayName:/g)||[]).length,2,"Only the two fixed public artist cards may supply display names");
+assert.match(publicDirectory,/users\.unshift\(\{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",\s*self:false,displayName:"SHIA",officialRole:"artist"\}\)/);
+assert.match(publicDirectory,/if\(offset===0&&!await pulseBlocked\(me\.userId,SHIA_ID\)\)/,"Artist card must respect blocks");
+assert.doesNotMatch(publicDirectory,/displayName\s*:\s*(?:p\.|profile\.|id\b)/,"No member display names may appear");
+assert.match(publicDirectory,/return \{handle:publicHandle\(clean\(p\.username,30\)\|\|null,role,false\),\s*avatarUrl:publicAvatar\(p\.avatar_url\),verified:role==="founder",\s*self:id===me\.userId\};/,"Ordinary directory fields must remain explicitly allowlisted");
+assert.match(publicDirectory,/if\(!ids\.length\)return json\(req,\{ok:true,users:offset===0&&!await pulseBlocked\(me\.userId,SHIA_ID\)\?/,"Empty directory must respect artist blocks, too");
+assert.match(publicDirectory,/\[\{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",self:false,displayName:"SHIA",\s*officialRole:"artist"\}\]/,"Empty-directory artist fields are allowlisted");
 assert.match(js,/await loadMembers\(result\.nextOffset\)/,"All pages can be reached");
 assert.match(pulse,/All NBL members/);
 assert.match(pulse,/id="pulseMemberItems"/);
