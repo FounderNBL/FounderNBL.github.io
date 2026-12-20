@@ -581,7 +581,7 @@ Deno.serve(async(req:Request)=>{
       // Pulse profiles are public for every NBL member, including members who
       // also happen to use University. Never reveal enrollment status.
       const roles=await roleMap(ids);
-      const users=(profiles.data||[]).map((x:any)=>{
+      const users: Array<{handle:string|null;verified:boolean;verifiedKind?:"official";avatarUrl?:string|null;displayName?:"SHIA"}>=(profiles.data||[]).map((x:any)=>{
         const id=String(x.clerk_user_id),role=roles.get(id)||"ordinary";
         return {handle:publicHandle(clean(x.username,30)||null,role,false),verified:role==="founder"};
       }).filter((x:any)=>x.handle&&x.handle.toLowerCase().includes(q));
@@ -627,7 +627,7 @@ Deno.serve(async(req:Request)=>{
         ...(outgoing.data||[]).map((x:any)=>String(x.blocked_user_id)),
         ...(incoming.data||[]).map((x:any)=>String(x.blocker_user_id))
       ]);
-      const users=profiles.filter((p:any)=>!blocked.has(String(p.clerk_user_id))).map((p:any)=>{
+      const users: Array<{handle:string|null;avatarUrl:string|null;verified:boolean;self:boolean;verifiedKind?:"official";displayName?:"SHIA";officialRole?:"artist"}>=profiles.filter((p:any)=>!blocked.has(String(p.clerk_user_id))).map((p:any)=>{
         const id=String(p.clerk_user_id),role=roles.get(id)||"ordinary";
         return {handle:publicHandle(clean(p.username,30)||null,role,false),
           avatarUrl:publicAvatar(p.avatar_url),verified:role==="founder",
