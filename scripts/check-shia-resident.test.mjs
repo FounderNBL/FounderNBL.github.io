@@ -15,6 +15,14 @@ assert.match(social, /if\(isShiaAlias\(wanted\)\)return SHIA_ID/);
 assert.match(social, /action==="shia_friend_requests"/);
 assert.match(social, /action==="shia_friend_accept"\|\|action==="shia_friend_decline"/);
 assert.match(social, /me\.role!=="founder"/);
+// Friend rows store Shia under a user_-shaped alias: the table CHECK
+// rejects nbl:shia, which silently ate inbound requests before this fix.
+assert.match(social, /const SHIA_FRIEND_ID="user_nbl_shia"/);
+assert.match(social, /recipient_id:friendRowId\(target\)/);
+assert.match(social, /shiaFriend:"pending"/);
+assert.match(social, /metadata->>shiaFriend/);
+assert.match(social, /async function shiaAccept/);
+assert.match(social, /friendResidentId\(pair\.requester_id/);
 // DMs only after an accepted friendship.
 assert.match(social, /reason:"shia_friend_first"/);
 assert.match(social, /pair\?\.status!=="accepted"/);
