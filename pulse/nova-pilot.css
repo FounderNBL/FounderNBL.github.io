@@ -1,0 +1,12 @@
+/* Nova pilot — Pulse orange identity, purple accent only. */
+.nova-hero{display:flex;gap:16px;align-items:flex-start;padding:20px;margin-bottom:16px}
+.nova-face{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:24px;color:#fff;background:linear-gradient(135deg,#E8480C,#7C3AED);box-shadow:0 0 0 3px rgba(124,58,237,.25)}
+.nova-hero h2{font-size:19px;margin:0}
+.nova-hero p{color:var(--ink-2,#555);font-size:14px;line-height:1.55;margin-top:5px}
+.nova-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.nova-card{padding:16px}
+.nova-card h3{margin:0 0 6px;font-size:16px}
+.nova-card p{color:var(--ink-2,#555);font-size:14px;line-height:1.55;margin:0 0 10px}
+.nova-copy{border:1px solid #E8480C;color:#E8480C;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.nova-copy:hover{background:#E8480C;color:#fff}
+.nova-note{color:var(--ink-2,#555);font-size:13px;line-height:1.6}
