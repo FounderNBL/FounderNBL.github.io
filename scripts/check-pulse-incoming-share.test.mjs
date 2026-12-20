@@ -35,12 +35,27 @@ test("ordinary valid native share text strips only the accepted embedded link",(
 test("Pulse share uses the existing video module with no new required asset",()=>{
  const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
  for(const path of ["pulse/index.html","pulse/home/index.html"]){
-  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261209-share-served-module"));
+  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261220-explicit-share"));
  }
  const entry=read("pulse/redesign.mjs");
- assert.ok(entry.includes('import("../messenger/social-video-connect.mjs?v=20261209-share-compat-v2")'));
+ assert.ok(entry.includes('import("../messenger/social-video-connect.mjs?v=20261220-explicit-share")'));
  assert.ok(read("messenger/social-video-connect.mjs").includes('export function readSharedBeat'));
  assert.ok(read("pulse/share-intake.mjs").includes('../messenger/social-video-connect.mjs'));
  assert.ok(entry.includes('if(!app||app.hidden||!text||!link)return false;'));
  assert.ok(entry.includes('$("#videoShareRights").checked=false;'));
+});
+
+
+test("the explicit shared URL wins over an unrelated embed link in the caption",()=>{
+ const original="https://www.tiktok.com/@example/video/123456789";
+ const caption="Compare with https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+ const result=readSharedBeat(new URLSearchParams({share_url:original,share_text:caption}));
+ assert.deepEqual(result,{video:"",text:caption+"\n"+original});
+});
+test("supported explicit and text-only mobile shares still select the right video",()=>{
+ const selected="https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+ const other="https://www.threads.com/share/FQ88FtqTF";
+ assert.deepEqual(readSharedBeat(new URLSearchParams({share_url:selected,share_text:other})),{video:selected,text:other});
+ assert.equal(readSharedBeat(new URLSearchParams({share_text:"Watch "+selected})).video,selected);
+ assert.equal(readSharedBeat(new URLSearchParams({share_url:"javascript:alert(1)",share_text:"Watch "+selected})).video,selected);
 });
