@@ -50,7 +50,9 @@ const destinations=[
   ["Pulse","Open NBL Pulse","https://newbeansland.org/pulse/"],
   ["Messenger","Open NBL Messenger","https://newbeansland.org/messenger/"],
   ["account","Open NBL account","https://newbeansland.org/account.html"],
-  ["clothing","Open NBL clothing","https://newbeansland.org/clothing.html"]
+  ["clothing","Open NBL clothing","https://newbeansland.org/clothing.html"],
+  ["Kidz","Open NBL Kidz","https://kidz.newbeansland.org/"],
+  ["World","Open NBL World","https://nblworld.com/"]
 ];
 
 for(const [department,label,url] of destinations){
