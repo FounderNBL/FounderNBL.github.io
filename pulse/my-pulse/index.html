@@ -326,7 +326,7 @@
         *{ transition:none !important; }
       }
     </style>
-  <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"></head>
+  <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><link rel="stylesheet" href="/pulse/nova-pilot.css?v=20261220-nova-pilot"></head>
   <body data-visual-page="my">
     <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
   <div class="app">
@@ -352,9 +352,9 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
           Create
         </button>
-        <button class="rail-btn" data-nav="beans" aria-selected="false">
+        <button class="rail-btn" data-nav="nova" aria-selected="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"></path><path d="M9 21h6"></path></svg>
-          Beans
+          Nova
         </button>
         <button class="rail-btn" data-nav="profile" aria-selected="false">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path></svg>
@@ -522,8 +522,8 @@
           <div class="section">
             <div class="section-head"><h2>Your drafts</h2></div>
             <div class="card pad"><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Open drafts</a></div></div><div class="section"><div class="section-head"><h2>Publishing</h2></div><div class="card pad"><a class="stage-link" href="/pulse/publish.html">Social publishing</a></div></div></section>
-<!-- ============ BEANS ============ -->
-        <section class="view" id="view-beans" aria-label="Beans permissions"><div class="view-head"><h1>Beans, your assistant</h1></div><div class="card beans-hero"><h2>Account permissions</h2><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Manage permissions</a></div></section>
+<!-- ============ NOVA ============ -->
+        <section class="view" id="view-nova" aria-label="Nova on Pulse"><div class="view-head"><h1>Nova 💜</h1></div><div id="novaPilot"></div><div class="card beans-hero"><h2>Account permissions</h2><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Manage permissions</a></div></section>
 <!-- ============ PROFILE ============ -->
         <section class="view" id="view-profile" aria-label="Profiles and connections">
           <div class="view-head">
@@ -581,9 +581,9 @@
           <div class="section">
             <div class="section-head"><h2>Your controls</h2></div>
             <div class="card">
-              <button class="row" data-nav="beans">
+              <button class="row" data-nav="nova">
                 <span class="plat-ic" style="background:var(--gold-soft); color:#9A6E00"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"></path><path d="M9 21h6"></path></svg></span>
-                <span class="grow"><span class="t">Beans permissions</span></span>
+                <span class="grow"><span class="t">Nova &amp; permissions</span></span>
                 <svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"></path></svg>
               </button>
               <button class="row" data-nav="inbox">
@@ -613,9 +613,9 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
         Create
       </button>
-      <button class="tab-btn" data-nav="beans" aria-selected="false">
+      <button class="tab-btn" data-nav="nova" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 1 7 7c0 2.4-1.2 4.2-2.6 5.4-.9.8-1.4 1.6-1.4 2.6H9c0-1-.5-1.8-1.4-2.6C6.2 14.2 5 12.4 5 10a7 7 0 0 1 7-7z"></path><path d="M9 21h6"></path></svg>
-        Beans
+        Nova
       </button>
       <button class="tab-btn" data-nav="profile" aria-selected="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"></path></svg>
@@ -625,6 +625,6 @@
 
     
 
-<script type="module" src="/pulse/stage-nav.mjs"></script><script type="module" src="/pulse/my-pulse-status-adapter.mjs"></script></body>
+<script type="module" src="/pulse/stage-nav.mjs"></script><script type="module" src="/pulse/my-pulse-status-adapter.mjs"></script><script type="module" src="/pulse/nova-pilot.mjs?v=20261220-nova-pilot"></script></body>
 
 </html>
