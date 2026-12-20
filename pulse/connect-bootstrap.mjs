@@ -1,8 +1,8 @@
 import { stageAccount } from "./stage-account.mjs";
 import { authedPost, SOCIAL_API, INSTAGRAM_API } from "./my-pulse-status.mjs";
-import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261205-exact-blue-v1";
+import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261220-connect-technical";
 import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261220-diagnostics";
-import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261220-inbox-parity";
+import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261220-connect-technical";
 
 async function openConnect() {
   const actor = await stageAccount();
@@ -16,12 +16,18 @@ async function openConnect() {
   }
   const social = payload => invoke(SOCIAL_API, payload);
   const instagram = (path, payload) => invoke(INSTAGRAM_API + path, payload);
-  const identity = await social({action:"me"});
-  const founder = identity.me?.role === "founder";
+  // A failed identity read must not kill the whole inbox: mount as a
+  // regular resident (no Founder-only IG panel) and let each panel
+  // surface its own real error.
+  let founder = false;
+  try {
+    const identity = await social({action:"me"});
+    founder = identity.me?.role === "founder";
+  } catch { /* panels report their own load errors */ }
   mountMemberInbox(social, actor);
   if (founder) mountInstagramInbox(instagram);
   mountUnifiedInbox({social, instagram, founder});
-  document.querySelector("#pulseConnectBell").onclick = () => location.assign("/pulse/home/?view=notifications");
+  // Bell is wired once in unified-inbox (global notifications view).
   document.querySelector("#socialApp").hidden = false;
   status.hidden = true;
   const params = new URLSearchParams(location.search);
