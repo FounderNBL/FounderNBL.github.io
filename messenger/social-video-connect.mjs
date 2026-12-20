@@ -145,7 +145,7 @@ export function readSharedBeat(search){
  const url=(p.get("share_url")||"").slice(0,2048);
  const candidates=[url,...text.match(/https:\/\/[^\s<>"']+/g)||[]];
  let fallback="",supported=null;
- for(const candidate of candidates){
+ for(const [index,candidate] of candidates.entries()){
   const raw=candidate.replace(/[),.!]+$/,"");
   try{
    const u=new URL(raw);
@@ -153,6 +153,8 @@ export function readSharedBeat(search){
    // Validate the original shared URL before URL normalization.
    if(parsePublicVideo(raw)){supported={raw,href:u.href};break;}
    if(!fallback)fallback=raw;
+   // A valid URL supplied by the share target is authoritative, even without an embed.
+   if(index===0)break;
   }catch{}
  }
  const caption=[title,text].filter(Boolean).join("\n").replace(supported?.raw||"\u0000","").trim();
