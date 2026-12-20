@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(p,"utf8");
+assert.match(read("messenger/icon.svg"),/NBL Messenger/);
+assert.match(read("messenger/icon.svg"),/data:image\/webp;base64,/);
+assert.match(read("messenger/social-v1.mjs"),/pulse-verified-badge/);
+assert.doesNotMatch(read("messenger/social-v1.mjs"),/#0866ff/);
+assert.match(read("supabase/functions/nbl-social/index.ts"),/verifiedKind:"official"/);
+assert.match(read("pulse/home-stage.css"),/overflow-x:clip/);
+console.log("PASS NBL messenger symbol + verified badge + scaling");

@@ -81,3 +81,8 @@ body[data-visual-page="pulse"] .pulse-meta-community .social-actions .btn{flex:1
 @media(max-width:1320px){body[data-visual-page="pulse"] .layout{grid-template-columns:210px minmax(0,1fr) 280px;gap:16px;padding-inline:12px}}
 @media(max-width:1180px){body[data-visual-page="pulse"] .layout{grid-template-columns:84px minmax(0,1fr)}body[data-visual-page="pulse"] .rail-right{display:none}body[data-visual-page="pulse"] .rail-left :is(.rl-label,h3,.divider,.shortcuts){display:none}body[data-visual-page="pulse"] .rail-left .rail-item{justify-content:center;padding-inline:0}}
 @media(max-width:760px){body[data-visual-page="pulse"] .layout{grid-template-columns:minmax(0,1fr);padding-inline:0}body[data-visual-page="pulse"] .rail-left{display:none}}
+
+/* NBL verified badge (paid/official) + scaling guard 2026-12-20 */
+.pulse-verified-badge{display:inline-flex;vertical-align:-2px;margin-left:5px;color:#d4a017}
+.pulse-verified-badge svg{display:block}
+img[src$="/messenger/icon.svg"]{object-fit:cover;border-radius:22%}

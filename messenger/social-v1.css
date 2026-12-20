@@ -63,3 +63,8 @@
 .pulse-meta-reply{display:grid;gap:7px}
 .pulse-meta-reply textarea{display:block;width:100%;min-height:60px;padding:10px;border-radius:10px;background:#21172d;color:white;border:1px solid #66498a;resize:vertical}
 .pulse-meta-reply button{justify-self:start}
+
+/* NBL verified badge (paid/official) + scaling guard 2026-12-20 */
+.pulse-verified-badge{display:inline-flex;vertical-align:-2px;margin-left:5px;color:#d4a017}
+.pulse-verified-badge svg{display:block}
+img[src$="/messenger/icon.svg"]{object-fit:cover;border-radius:22%}
