@@ -7,7 +7,7 @@ import {createNewBeatTracker,pulseHandle} from "./pulse-new-beat.mjs";
 import {recentHomeBeats} from "./pulse-home-recent.mjs";
 import {ownPost,mediaCaption,displayedCaption,mutateOwnPost} from "./pulse-post-controls.mjs?v=20261120-own-post";
 import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261216-fb-media";
-import {mountInstagramInbox} from "../pulse/instagram-inbox.mjs?v=20261205-exact-blue-v1";
+import {mountInstagramInbox} from "../pulse/instagram-inbox.mjs?v=20261220-diagnostics";
 import {mountMemberInbox,showPulseMemberInbox} from "../pulse/member-inbox.mjs?v=20261205-exact-blue-v1";
 import {mountUnifiedInbox} from "../pulse/unified-inbox.mjs?v=20261209-layout-details";
 
