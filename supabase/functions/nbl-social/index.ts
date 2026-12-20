@@ -42,6 +42,19 @@ function handleInput(v:unknown){return clean(v,80).replace(/^@/,"").replace(/[^A
 const FOUNDER_PUBLIC_HANDLE="NBLFounderOfficial";
 const FOUNDER_ALIASES=new Set(["nblfounderofficial","foundernbl","nblfounder"]);
 function isFounderAlias(v:unknown){return FOUNDER_ALIASES.has(handleInput(v));}
+// SHIA (She-ah): official NBL artist resident, provisioned internally like
+// Professor Grey (nbl:grey). No Clerk login, no external account. She never
+// sends the first friend request: there is no actor that can act as her.
+// Residents may request her; only the Founder operator may accept/decline
+// on her behalf after review. Avatar is a resized copy of the locked
+// Dec 18 profile (SHA-256 c09edb9c...dd82); the locked original is unchanged.
+const SHIA_ID="nbl:shia";
+const SHIA_HANDLE="shia";
+const SHIA_BIO="SHIA (She-ah) \u{1F499}\nSOFT & HOOD \u00B7 R&B / Drill&NB\nFirst Featured Artist \u00B7 NBL Music Productions\nShit Happens, It's Alright.";
+const SHIA_AVATAR="data:image/webp;base64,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";
+const SHIA_ALIASES=new Set(["shia","shianbl","sheahshia"]);
+function isShiaAlias(v:unknown){return SHIA_ALIASES.has(handleInput(v));}
+function shiaCard(){return {userId:SHIA_ID,handle:SHIA_HANDLE,displayName:"SHIA",bio:SHIA_BIO,avatarUrl:SHIA_AVATAR,verified:true,officialRole:"artist"};}
 function course(v:unknown){return clean(v,40).toUpperCase().replace(/[^A-Z0-9 &/.-]/g,"").slice(0,40);}
 function directKey(a:string,b:string){return [a,b].sort().join(":");}
 
@@ -103,6 +116,7 @@ function publicHandle(username:string|null,role:string,_isUniversity:boolean){
 }
 async function userCard(userId:string){
   if(userId==="nbl:grey")return {userId:null,handle:"greyhart",displayName:"Professor Grey",verified:true,officialRole:"grey"};
+  if(userId===SHIA_ID)return shiaCard();
   const [p,r,u]=await Promise.all([
     db.from("nbl_account_profiles").select("username,avatar_url").eq("clerk_user_id",userId).maybeSingle(),
     db.from("nbl_chat_usage_accounts").select("role").eq("clerk_user_id",userId).maybeSingle(),
@@ -114,6 +128,7 @@ async function userCard(userId:string){
 async function resolveHandle(raw:unknown){
   const wanted=handleInput(raw);
   if(!wanted)return null;
+  if(isShiaAlias(wanted))return SHIA_ID;
   if(isFounderAlias(wanted)){
     const r=await db.from("nbl_chat_usage_accounts").select("clerk_user_id").eq("role","founder").limit(1).maybeSingle();
     return r.data?.clerk_user_id?String(r.data.clerk_user_id):null;
@@ -148,6 +163,10 @@ async function pulsePair(a:string,b:string){
   return ab.data||ba.data||null;
 }
 async function pulseTarget(me:{userId:string;role:string},target:string){
+  if(target===SHIA_ID){
+    if(await pulseBlocked(me.userId,target))throw new Error("blocked");
+    return;
+  }
   if(!/^user_[A-Za-z0-9_-]+$/.test(target)||target===me.userId)throw new Error("invalid_friend_target");
   if(await pulseBlocked(me.userId,target))throw new Error("blocked");
   const [tu,mu,r]=await Promise.all([
@@ -365,13 +384,59 @@ Deno.serve(async(req:Request)=>{
     }
     // NBL Pulse public author lookup: no private profile fields.
     if(action==="social_profile"){
-      const id=clean(body?.userId,90);
-      if(!/^user_[A-Za-z0-9_-]+$/.test(id)||await pulseBlocked(me.userId,id))
+      let id=clean(body?.userId,90);
+      if(!id&&body?.handle)id=await resolveHandle(body.handle)||"";
+      if(id!==SHIA_ID&&!/^user_[A-Za-z0-9_-]+$/.test(id))
+        return json(req,{ok:false,reason:"profile_not_found"},404);
+      if(await pulseBlocked(me.userId,id))
         return json(req,{ok:false,reason:"profile_not_found"},404);
       try{await pulseTarget(me,id);}catch{return json(req,{ok:false,reason:"profile_not_found"},404);}
-      const card=await userCard(id);
+      const card:any=await userCard(id);
       if(!card?.handle)return json(req,{ok:false,reason:"profile_not_found"},404);
-      return json(req,{ok:true,profile:{handle:card.handle,avatarUrl:card.avatarUrl,verified:Boolean(card.verified)}});
+      const pair=id===SHIA_ID?await pulsePair(me.userId,SHIA_ID):null;
+      return json(req,{ok:true,profile:{handle:card.handle,displayName:card.displayName||null,
+        bio:card.bio||null,avatarUrl:card.avatarUrl,verified:Boolean(card.verified),
+        officialRole:card.officialRole||null,
+        friendState:pair?(pair.status==="accepted"?"friends":
+          pair.recipient_id===me.userId?"incoming":"outgoing"):null}});
+    }
+    // Founder operator queue for Shia's inbound requests. Shia has no login
+    // and never initiates; acceptance is the Founder's reviewed decision.
+    if(action==="shia_friend_requests"){
+      if(me.role!=="founder")return json(req,{ok:false,reason:"founder_only"},403);
+      const incoming=await db.from(PULSE_FRIENDS)
+        .select("requester_id,recipient_id,status,created_at")
+        .eq("recipient_id",SHIA_ID).eq("status","pending").limit(100);
+      if(incoming.error)throw new Error("pulse_friends_unavailable");
+      const requests=[];
+      for(const pair of incoming.data||[]){
+        if(await pulseBlocked(String(pair.requester_id),SHIA_ID))continue;
+        const card=await userCard(String(pair.requester_id));
+        if(card?.handle)requests.push({handle:card.handle,verified:Boolean(card.verified),
+          avatarUrl:card.avatarUrl,createdAt:pair.created_at||null});
+      }
+      return json(req,{ok:true,requests});
+    }
+    if(action==="shia_friend_accept"||action==="shia_friend_decline"){
+      if(me.role!=="founder")return json(req,{ok:false,reason:"founder_only"},403);
+      const requester=await resolveHandle(body?.handle);
+      if(!requester||requester===SHIA_ID)return json(req,{ok:false,reason:"user_not_found"},404);
+      if(await pulseBlocked(requester,SHIA_ID))return json(req,{ok:false,reason:"blocked"},403);
+      if(action==="shia_friend_accept"){
+        const changed=await db.from(PULSE_FRIENDS)
+          .update({status:"accepted",updated_at:new Date().toISOString()})
+          .eq("requester_id",requester).eq("recipient_id",SHIA_ID).eq("status","pending")
+          .select("status").maybeSingle();
+        if(changed.error||!changed.data)
+          return json(req,{ok:false,reason:"friend_not_pending"},403);
+        return json(req,{ok:true,state:"friends"});
+      }
+      const removed=await db.from(PULSE_FRIENDS).delete()
+        .eq("requester_id",requester).eq("recipient_id",SHIA_ID).eq("status","pending")
+        .select("status").maybeSingle();
+      if(removed.error||!removed.data)
+        return json(req,{ok:false,reason:"friend_not_pending"},403);
+      return json(req,{ok:true,state:"declined"});
     }
     if(action==="friends_list")return json(req,{ok:true,connections:await pulseFriendList(me)});
     if(["friend_request","friend_accept","friend_decline","friend_remove"].includes(action)){
@@ -443,6 +508,9 @@ Deno.serve(async(req:Request)=>{
         const id=String(x.clerk_user_id),role=roles.get(id)||"ordinary";
         return {handle:publicHandle(clean(x.username,30)||null,role,false),verified:role==="founder"};
       }).filter((x:any)=>x.handle&&x.handle.toLowerCase().includes(q));
+      for(let i=users.length-1;i>=0;i--)if(isShiaAlias(users[i].handle))users.splice(i,1);
+      if(SHIA_HANDLE.includes(q)||"sheahshia".includes(q))
+        users.unshift({handle:SHIA_HANDLE,verified:true,avatarUrl:SHIA_AVATAR,displayName:"SHIA"});
       if("nblfounderofficial".includes(q)||"foundernbl".includes(q)||"nblfounder".includes(q)){
         const f=await db.from("nbl_chat_usage_accounts").select("clerk_user_id").eq("role","founder").limit(1).maybeSingle();
         if(f.data?.clerk_user_id&&!users.some((x:any)=>x.handle===FOUNDER_PUBLIC_HANDLE))
@@ -467,7 +535,9 @@ Deno.serve(async(req:Request)=>{
       if(recent.error)throw new Error("pulse_member_directory_unavailable");
       const profiles=(recent.data||[]).filter((p:any)=>clean(p.username,30).length>0);
       const ids=profiles.map((p:any)=>String(p.clerk_user_id));
-      if(!ids.length)return json(req,{ok:true,users:[],nextOffset:null});
+      if(!ids.length)return json(req,{ok:true,users:offset===0?
+        [{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,self:false,
+          displayName:"SHIA",officialRole:"artist"}]:[],nextOffset:null});
       const [roles,outgoing,incoming]=await Promise.all([
         roleMap(ids),
         db.from("nbl_social_blocks").select("blocked_user_id")
@@ -485,7 +555,10 @@ Deno.serve(async(req:Request)=>{
         return {handle:publicHandle(clean(p.username,30)||null,role,false),
           avatarUrl:publicAvatar(p.avatar_url),verified:role==="founder",
           self:id===me.userId};
-      }).filter((p:any)=>p.handle);
+      }).filter((p:any)=>p.handle&&!isShiaAlias(p.handle));
+      if(offset===0&&!await pulseBlocked(me.userId,SHIA_ID))
+        users.unshift({handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,
+          self:false,displayName:"SHIA",officialRole:"artist"});
       return json(req,{ok:true,users,
         nextOffset:(recent.data||[]).length===size?offset+size:null});
     }
@@ -493,6 +566,12 @@ Deno.serve(async(req:Request)=>{
     if(action==="direct"){
       const target=await resolveHandle(body?.handle);
       if(!target)return json(req,{ok:false,reason:"user_not_found"},404);
+      if(target===SHIA_ID){
+        const pair=await pulsePair(me.userId,SHIA_ID);
+        if(pair?.status!=="accepted")
+          return json(req,{ok:false,reason:"shia_friend_first",
+            message:"Send Shia a friend request first. She only talks with accepted friends."},403);
+      }
       const id=await ensureDirect(me,target);
       return json(req,{ok:true,threadId:id,target:await userCard(target)});
     }
@@ -751,7 +830,7 @@ Deno.serve(async(req:Request)=>{
     }
 
     return json(req,{ok:false,reason:"unknown_action",allowed:[
-      "social_profile","friends_list","friend_request","friend_accept","friend_decline","friend_remove","me","find_users","members_recent","direct","room","list_threads","list_messages","send","ask_help",
+      "social_profile","shia_friend_requests","shia_friend_accept","shia_friend_decline","friends_list","friend_request","friend_accept","friend_decline","friend_remove","me","find_users","members_recent","direct","room","list_threads","list_messages","send","ask_help",
       "list_help_cases","solve_help","ask_grey","helper_board","mute","block","unblock","report","safety_queue","review_report","delete_message","broadcast"
     ]},400);
   }catch(error:any){
