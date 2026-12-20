@@ -2,7 +2,7 @@
 // Direct messages stay at their existing NBL/Meta providers. No DM content,
 // access tokens, or message identifiers are copied to analytics or storage.
 import * as pulseStatus from "./my-pulse-status.mjs";
-import {showPulseMemberThread} from "./member-inbox.mjs?v=20261205-exact-blue-v1";
+import {showPulseMemberThread} from "./member-inbox.mjs?v=20261220-connect-technical";
 import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261220-diagnostics";
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
@@ -241,6 +241,11 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     else if (name === "instagram" && founder) $("#pulseInstagramInboxNav")?.click();
   }
 
+  // "All" overview refreshes like the panels do: poll while visible.
+  const overviewPoll = window.setInterval(() => {
+    if (!hub.isConnected) { window.clearInterval(overviewPoll); return; }
+    if (!hub.hidden && current === "all" && document.visibilityState === "visible") void loadOverview();
+  }, 25000);
   nav.addEventListener("click", () => open("pulse"));
   refresh.addEventListener("click", () => { void loadOverview(); });
   for (const tab of tabs) tab.addEventListener("click", () => open(tab.dataset.pulseInbox));
