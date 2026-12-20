@@ -185,7 +185,9 @@ export function mountInstagramInbox(invoke){
   }
   const flag=v=>v===true?"yes":v===false?"no":"unknown";
   const kind=["text","sticker","share","attachment","unknown","none"].includes(data.last_inbound_kind)?data.last_inbound_kind:"unknown";
-  thread.append(el("p","social-meta","Diagnostics · App owns thread: "+flag(data.is_owner)+" · Last inbound: "+kind+" · Recipient identity matches: "+flag(data.recipient_identity_matches)+" · Token identity matches: "+flag(data.token_identity_matches)));
+  const details=el("details","pulse-ig-diagnostics");
+  details.append(el("summary",null,"Connection details"),el("p","social-meta","App owns thread: "+flag(data.is_owner)+" · Last inbound: "+kind+" · Recipient identity matches: "+flag(data.recipient_identity_matches)+" · Token identity matches: "+flag(data.token_identity_matches)));
+  thread.append(details);
   // Mark the open conversation in the list so it tints in the network color.
   for(const item of conversations.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===selected));
   updateReply(data.reply_window_open===true&&data.is_owner!==false);
@@ -199,7 +201,7 @@ export function mountInstagramInbox(invoke){
    "Reply available":
    rawKind!=="text"?
    "Reply unavailable: "+kindLabel+". Ask for a text message.":
-   "Reply window closed.";
+   "Reply window closed — Meta allows replies for 24 hours after their last text. Ask them to message @nbl_world again to reopen it.";
   say("");
   // The same window state drives the bar above the thread.
   if(windowBar){
