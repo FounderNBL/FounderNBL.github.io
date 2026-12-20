@@ -33,4 +33,10 @@ assert.match(social, /officialRole:"artist"/);
 assert.match(social, /handleInput\(username\|\|""\)==="shianbl"/);
 assert.match(social, /userId:isShia\?SHIA_ID:userId,canonicalUserId:userId/);
 assert.match(social, /reason:"shia_inbound_only"/);
+// Public deep link for the SHIA Facebook Page action button.
+const socialJs = readFileSync("messenger/social-v1.mjs", "utf8");
+assert.match(socialJs, /openLinkedProfile/);
+assert.match(socialJs, /Sign in to view @/);
+const shiaLink = readFileSync("pulse/@ShiaNBL/index.html", "utf8");
+assert.match(shiaLink, /\/pulse\/\?profile=ShiaNBL/);
 console.log("PASS Shia resident: canonical ShiaNBL mapping, inbound-only, founder-operated");
