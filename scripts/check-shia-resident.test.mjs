@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+// SHIA official artist resident: internal identity, inbound-only friends.
+const social = readFileSync("supabase/functions/nbl-social/index.ts", "utf8");
+
+assert.match(social, /const SHIA_ID="nbl:shia"/);
+assert.match(social, /const SHIA_HANDLE="shia"/);
+assert.match(social, /SOFT & HOOD/);
+assert.match(social, /Drill&NB/);
+assert.match(social, /SHIA_AVATAR="data:image\/webp;base64,/);
+assert.match(social, /if\(userId===SHIA_ID\)return shiaCard\(\)/);
+assert.match(social, /if\(isShiaAlias\(wanted\)\)return SHIA_ID/);
+// Inbound requests reach her; she has no actor and cannot initiate.
+assert.match(social, /action==="shia_friend_requests"/);
+assert.match(social, /action==="shia_friend_accept"\|\|action==="shia_friend_decline"/);
+assert.match(social, /me\.role!=="founder"/);
+// DMs only after an accepted friendship.
+assert.match(social, /reason:"shia_friend_first"/);
+assert.match(social, /pair\?\.status!=="accepted"/);
+// Discoverable as a resident, squatters on her handle are not shown.
+assert.match(social, /isShiaAlias\(users\[i\]\.handle\)/);
+assert.match(social, /officialRole:"artist"/);
+
+console.log("PASS Shia resident: internal identity, inbound-only, founder-operated");
