@@ -1116,7 +1116,9 @@
       if(!label||label.length>90) continue;
       let url;
       try{url=new URL(item.url);}catch{continue;}
-      if(url.origin!=="https://newbeansland.org"||url.username||url.password||url.hash||!destinations.has(url.pathname)) continue;
+      if(url.username||url.password||url.hash) continue;
+      const officialExternalGuide=url.href==="https://kidz.newbeansland.org/"||url.href==="https://nblworld.com/";
+      if(!officialExternalGuide&&(url.origin!=="https://newbeansland.org"||!destinations.has(url.pathname))) continue;
       // The music player accepts only its published-track selector. Other
       // department doors cannot carry checkout, auth or command parameters.
       if(url.search&&(url.pathname!=="/studio/"||url.searchParams.size!==1||!/^[a-z0-9-]{1,64}$/.test(url.searchParams.get("track")||""))) continue;
