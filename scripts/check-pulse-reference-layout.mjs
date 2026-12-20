@@ -88,8 +88,8 @@ assert.match(html,/class="pulse-feature-brand"/);
 assert.match(founderCss,/#socialApp \.pulse-grid/);
 assert.match(founderCss,/grid-template-columns:minmax\(219px,255px\) minmax\(0,1fr\) minmax\(235px,294px\)/);
 assert.match(founderCss,/@media\(max-width:760px\)/);
-assert.doesNotMatch(html+founderCss,/Shia|Montana|24\.7K|12\.4K|1\.2K\s*likes|\bwatching\b/i,
- "No invented members, engagement counts, or fake livestreams");
+assert.doesNotMatch(html+founderCss,/Montana|24\.7K|12\.4K|1\.2K\s*likes|\bwatching\b/i,
+ "No invented members, engagement counts, or fake livestreams"); // SHIA is a real resident (@ShiaNBL, Dec 20) — allowed; fake counts still banned.
 console.log("PASS NBL Pulse: real website layout, live feed hooks, independent Messenger, mobile navigation; no fabricated or excluded content.");
 
 assert.match(html,/id="pulseLiveDestination"/);
