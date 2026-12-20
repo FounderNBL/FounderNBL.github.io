@@ -68,11 +68,11 @@ function hydrateAuthorName(userId,label,avatar){
    if(profile?.verified&&!label.querySelector(".pulse-verified-badge")){
      const badge=document.createElement("span");
      badge.className="pulse-verified-badge";
-     badge.title="Verified NBL account";
+     badge.title=profile?.verifiedKind==="paid"?"Verified paid NBL account":"Verified official NBL account";
      badge.setAttribute("aria-label","Verified NBL account");
      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
      for(const [key,value] of Object.entries({viewBox:"0 0 24 24",width:"14",height:"14","aria-hidden":"true"}))svg.setAttribute(key,value);
-     for(const [d,fill] of [["M12 1.8 14.6 4l3.2-.3 1 3.1 2.9 1.5-1.2 3 1.2 3-2.9 1.5-1 3.1-3.2-.3L12 22.2 9.4 20l-3.2.3-1-3.1-2.9-1.5 1.2-3-1.2-3 2.9-1.5 1-3.1 3.2.3z","#0866ff"],["m10.6 15.6-3-3 1.2-1.2 1.8 1.8 3.6-3.6 1.2 1.2z","white"]]){const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",d);path.setAttribute("fill",fill);svg.append(path)}
+     for(const [d,fill] of [["M12 1.8 14.6 4l3.2-.3 1 3.1 2.9 1.5-1.2 3 1.2 3-2.9 1.5-1 3.1-3.2-.3L12 22.2 9.4 20l-3.2.3-1-3.1-2.9-1.5 1.2-3-1.2-3 2.9-1.5 1-3.1 3.2.3z","#d4a017"],["m10.6 15.6-3-3 1.2-1.2 1.8 1.8 3.6-3.6 1.2 1.2z","white"]]){const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d",d);path.setAttribute("fill",fill);svg.append(path)}
      badge.append(svg);
      label.append(badge);
    }
@@ -754,7 +754,7 @@ async function loadLinkedPost(){
 }
 function friendListItem(item){
   const line=element("div","friend-entry");
-  const who=element("strong",null,"@"+item.handle+(item.verified?" · Verified":""));
+  const who=element("strong",null,"@"+item.handle+(item.verified?" ✓":""));
   const current=element("span","social-meta",item.direction==="friends"?"Friends":item.direction==="incoming"?"Wants to be friends":"Request sent");
   const controls=element("div","social-actions");
   const choices=item.direction==="incoming"?[["friend_accept","Accept"],["friend_decline","Decline"]]:
@@ -785,7 +785,7 @@ function memberListItem(item){
   picture.src=trustedMediaLink(item.avatarUrl)||"/NBL%20Pulse_Icon.png";
   picture.alt="Public profile photo for @"+item.handle;
   picture.loading="lazy";
-  const who=element("strong",null,"@"+item.handle+(item.verified?" · Verified":""));
+  const who=element("strong",null,"@"+item.handle+(item.verified?" ✓":""));
   const controls=element("div","social-actions");
   if(item.self===true){
     controls.append(element("span","social-meta","You"));
