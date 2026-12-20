@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const stages = [
   ["home", "--blue:#0866ff", "/messenger/social-v1.mjs?v=20261220-profile-link", "feedItems"],
-  ["connect", "--pulse:#E8480C", "/pulse/connect-bootstrap.mjs?v=20261220-inbox-parity", "pulseInboxThreadHost"],
+  ["connect", "--pulse:#E8480C", "/pulse/connect-bootstrap.mjs?v=20261220-connect-technical", "pulseInboxThreadHost"],
   ["my-pulse", "--pulse:#E8480C", "/pulse/my-pulse-status-adapter.mjs", "checkedAt"]
 ];
 for (const [page, color, entry, target] of stages) {

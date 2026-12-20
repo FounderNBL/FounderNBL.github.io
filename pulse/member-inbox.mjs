@@ -69,6 +69,8 @@ export function mountMemberInbox(invoke,getActor=()=>null){
  async function readThread(id){
   if(!/^[0-9a-f-]{36}$/i.test(id))return;
   const active=current=id,actor=getActor(),version=++readVersion;
+  const nearBottom=transcript.scrollHeight-transcript.scrollTop-transcript.clientHeight<120;
+  const prevScroll=transcript.scrollTop;
   const data=await service({action:"list_messages",threadId:id,limit:100});
   if(current!==active||panel.hidden||getActor()!==actor||version!==readVersion)return;
   transcript.replaceChildren();
@@ -138,7 +140,8 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   // color. The thread pane itself is shown by the click/open path, never
   // by a background poll re-read, so Back on a phone stays Back.
   for(const item of list.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===active));
-  transcript.scrollTop=transcript.scrollHeight;
+  // Poll re-reads must not yank a resident reading history to the bottom.
+  transcript.scrollTop=nearBottom?transcript.scrollHeight:prevScroll;
   say("");
  }
  async function loadThreads(){
@@ -199,9 +202,10 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   e.preventDefault();
   const message=input.value.trim();
   if(sending||!current||!message)return;
+  if(message.length>8000){say("Message too long: 8,000 characters max. Nothing was sent.");return;}
   sending=true;send.disabled=true;
   try{
-   await service({action:"send",threadId:current,message:message.slice(0,8000)});
+   await service({action:"send",threadId:current,message});
    input.value="";await readThread(current);await loadThreads();
    say("");
   }catch(error){say("Message not sent: "+String(error.message||"Unavailable").slice(0,120));}
