@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// SHIA official artist resident: internal identity, inbound-only friends.
+// SHIA official artist resident: canonical ShiaNBL, inbound-only friends.
 const social = readFileSync("supabase/functions/nbl-social/index.ts", "utf8");
 
 assert.match(social, /const SHIA_ID="nbl:shia"/);
-assert.match(social, /const SHIA_HANDLE="shia"/);
+assert.match(social, /const SHIA_HANDLE="ShiaNBL"/);
 assert.match(social, /SOFT & HOOD/);
 assert.match(social, /Drill&NB/);
 assert.match(social, /SHIA_AVATAR="data:image\/webp;base64,/);
@@ -30,4 +30,7 @@ assert.match(social, /pair\?\.status!=="accepted"/);
 assert.match(social, /isShiaAlias\(users\[i\]\.handle\)/);
 assert.match(social, /officialRole:"artist"/);
 
-console.log("PASS Shia resident: internal identity, inbound-only, founder-operated");
+assert.match(social, /handleInput\(username\|\|""\)==="shianbl"/);
+assert.match(social, /userId:isShia\?SHIA_ID:userId,canonicalUserId:userId/);
+assert.match(social, /reason:"shia_inbound_only"/);
+console.log("PASS Shia resident: canonical ShiaNBL mapping, inbound-only, founder-operated");
