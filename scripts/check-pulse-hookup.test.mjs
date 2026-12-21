@@ -17,3 +17,7 @@ const nova = readFileSync("pulse/nova-pilot.mjs", "utf8");
 assert.match(nova, /Go Live/);
 assert.match(nova, /Post a Beat/);
 console.log("PASS Pulse hookup: friends/messages/profile/polling/Nova guides wired");
+assert.match(nova, /\/pulse\/home\/#composeTitle/);
+assert.doesNotMatch(nova, /publish\.html/);
+assert.match(nova, /do not send your words to an AI/);
+assert.doesNotMatch(nova, /fetch\(|XMLHttpRequest|WebSocket/);
