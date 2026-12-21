@@ -37,3 +37,17 @@ operator reviews the inbound queue (`shia_friend_requests`), and accepts
 or declines (`shia_friend_accept` / `shia_friend_decline`). The operator
 queue and accept path only act on requests sent to Shia, never on her
 outbound requests; residents accept those themselves with `friend_accept`.
+
+## Approved welcome DM
+
+A candidate record may carry an exact Jamel-approved welcome DM
+(`welcome: {approvalRef, text}`). It is sent by Shia verbatim, exactly
+once, only when the resident accepts her friend request — acceptance is
+the trigger (`maybeSendShiaWelcome` in `nbl-social`), never while pending
+and never a second copy: an existing exact message or a sent/sending
+claim in the thread metadata blocks duplicates, and a failed send is
+recorded (`shiaWelcome.status: "failed"`) for the Founder-only idempotent
+retry action `shia_welcome_send`, also surfaced in the My Pulse control.
+First approved welcome: Shanique, approved by Jamel Dec 21, 2026
+(approvalRef `jamel-chat-20261221-1652-shanique-welcome`); her request
+was pending at approval time, so nothing was sent then.

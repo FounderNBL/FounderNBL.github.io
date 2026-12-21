@@ -8,10 +8,20 @@
 // approved list — nothing here can invent an approval. Sending calls
 // "shia_friend_request" with that exact record, then re-reads the
 // approved list to verify the new state. A pending request opens no DM:
-// the resident joins the thread only if they accept.
+// the resident joins the thread only if they accept. Acceptance triggers
+// Shia's exact Jamel-approved welcome DM server-side, exactly once; this
+// card only reports its state and offers the idempotent Founder retry
+// ("shia_welcome_send") if that send ever failed.
 import { stageAccount } from "./stage-account.mjs";
 import { authedPost, SOCIAL_API } from "./my-pulse-status.mjs";
 
+const WELCOME_LABELS = {
+  approved_pending_acceptance: "Approved welcome DM ready — sends only if they accept",
+  approved_not_sent: "Accepted — approved welcome DM not sent yet",
+  sending: "Approved welcome DM sending…",
+  sent: "Approved welcome DM sent",
+  failed: "Approved welcome DM failed — retry available",
+};
 const STATE_LABELS = {
   not_requested: "Not requested yet",
   outgoing: "Request sent — waiting for them to accept",
@@ -54,8 +64,32 @@ function render(root, candidates, statusText) {
       el("div", "shia-friend-who", "@" + c.handle),
       el("div", "shia-friend-meta", "Lane: " + c.lane + " · " + c.reason)
     );
+    if (c.welcomeState && c.welcomeState !== "none") {
+      who.append(el("div", "shia-friend-meta", WELCOME_LABELS[c.welcomeState] || c.welcomeState));
+    }
     row.append(who);
-    if (c.state === "not_requested") {
+    if (c.state === "friends" && ["approved_not_sent", "failed"].includes(c.welcomeState)) {
+      const btn = el("button", "shia-friend-send", "Send Shia's approved welcome to @" + c.handle);
+      btn.type = "button";
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        btn.textContent = "Sending…";
+        const sent = await authedPost(SOCIAL_API, {
+          action: "shia_welcome_send",
+          handle: c.handle,
+        });
+        const fresh = await loadCandidates();
+        if (fresh) {
+          const now = fresh.find((x) => x.handle === c.handle);
+          render(root, fresh, sent.ok && now?.welcomeState === "sent"
+            ? "Verified: Shia's approved welcome DM to @" + c.handle + " is sent."
+            : "Welcome state for @" + c.handle + ": " + (WELCOME_LABELS[now?.welcomeState] || now?.welcomeState || "unknown") + ".");
+        } else {
+          render(root, candidates, "Could not verify with the server — nothing assumed. Reopen My Pulse to check.");
+        }
+      });
+      row.append(btn);
+    } else if (c.state === "not_requested") {
       const btn = el("button", "shia-friend-send", "Send Shia's request to @" + c.handle);
       btn.type = "button";
       btn.addEventListener("click", async () => {
