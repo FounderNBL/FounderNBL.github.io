@@ -9,8 +9,10 @@ friend request only when all of these are true:
    residents, commenters, followers, or artists/creators, each with who,
    why, and the existing connection stated before approval.
 2. The exact handle is added to `SHIA_FRIEND_POLICY.approvedHandles` in
-   `supabase/functions/nbl-social/index.ts`. The list starts empty, so
-   nothing can be sent before that approval lands.
+   `supabase/functions/nbl-social/index.ts`. First approved handle:
+   `shanique` — Jamel named Shanique as Shia's first friend-request circle
+   on Dec 21, 2026 (lane `engaged_resident`; her Pulse username `Shanique`
+   was uniquely verified in the backend before adding).
 3. The Founder-operator action `shia_friend_request` is used with the
    approved lane (`engaged_resident`, `commenter`, `follower`, `artist`),
    the reason, and an approval reference. Shia's own account cannot use
