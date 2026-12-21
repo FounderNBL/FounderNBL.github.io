@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// SHIA official artist resident: canonical ShiaNBL, inbound-only friends.
+// SHIA official artist resident: canonical ShiaNBL, approved-list outbound friends.
 const social = readFileSync("supabase/functions/nbl-social/index.ts", "utf8");
 
 assert.match(social, /const SHIA_ID="nbl:shia"/);
@@ -11,8 +11,16 @@ assert.match(social, /Drill&NB/);
 assert.match(social, /SHIA_AVATAR="data:image\/webp;base64,/);
 assert.match(social, /if\(userId===SHIA_ID\)return shiaCard\(\)/);
 assert.match(social, /if\(isShiaAlias\(wanted\)\)return SHIA_ID/);
-// Inbound requests reach her; she has no actor and cannot initiate.
+// Inbound requests reach her. Outbound is Founder-operator only, exact
+// approved handles only, capped/logged, and the approved list starts empty.
 assert.match(social, /action==="shia_friend_requests"/);
+assert.match(social, /action==="shia_friend_request"/);
+assert.match(social, /approvedHandles:\[\] as string\[\]/);
+assert.match(social, /dailyCap:5/);
+assert.match(social, /shia_candidate_not_approved/);
+assert.match(social, /shiaFriendLog/);
+assert.match(social, /shiaFriendDoNotRequest/);
+assert.match(social, /requesterId===SHIA_ID/);
 assert.match(social, /action==="shia_friend_accept"\|\|action==="shia_friend_decline"/);
 assert.match(social, /me\.role!=="founder"/);
 // Friend rows store Shia under a user_-shaped alias: the table CHECK
@@ -34,11 +42,11 @@ assert.match(social, /officialRole:"artist"/);
 
 assert.match(social, /handleInput\(username\|\|""\)==="shianbl"/);
 assert.match(social, /userId:isShia\?SHIA_ID:userId,canonicalUserId:userId/);
-assert.match(social, /reason:"shia_inbound_only"/);
+assert.match(social, /reason:"shia_approved_list_only"/);
 // Public deep link for the SHIA Facebook Page action button.
 const socialJs = readFileSync("messenger/social-v1.mjs", "utf8");
 assert.match(socialJs, /openLinkedProfile/);
 assert.match(socialJs, /Sign in to view @/);
 const shiaLink = readFileSync("pulse/@ShiaNBL/index.html", "utf8");
 assert.match(shiaLink, /\/pulse\/\?profile=ShiaNBL/);
-console.log("PASS Shia resident: canonical ShiaNBL mapping, inbound-only, founder-operated");
+console.log("PASS Shia resident: canonical ShiaNBL mapping, approved-list outbound, founder-operated");
