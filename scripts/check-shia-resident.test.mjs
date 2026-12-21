@@ -12,10 +12,11 @@ assert.match(social, /SHIA_AVATAR="data:image\/webp;base64,/);
 assert.match(social, /if\(userId===SHIA_ID\)return shiaCard\(\)/);
 assert.match(social, /if\(isShiaAlias\(wanted\)\)return SHIA_ID/);
 // Inbound requests reach her. Outbound is Founder-operator only, exact
-// approved handles only, capped/logged, and the approved list starts empty.
+// approved handles only, capped/logged. Shanique is the first approved
+// handle (Jamel named her first circle, Dec 21 2026).
 assert.match(social, /action==="shia_friend_requests"/);
 assert.match(social, /action==="shia_friend_request"/);
-assert.match(social, /approvedHandles:\[\] as string\[\]/);
+assert.match(social, /approvedHandles:\["shanique"\] as string\[\]/);
 assert.match(social, /dailyCap:5/);
 assert.match(social, /shia_candidate_not_approved/);
 assert.match(social, /shiaFriendLog/);
