@@ -647,7 +647,7 @@ function renderMessages(messages){
     const verified=message.sender?.verified||Boolean(message.officialRole);
     const photo=safeAvatar(message.sender?.avatarUrl);
     if(photo){const image=node("img","chat-avatar");image.src=photo;image.alt=displayFrom+" profile picture";image.loading="lazy";bubble.append(image);}
-    bubble.append(node("div","byline",displayFrom+(verified?" · Verified":"")+(message.createdAt?" · "+new Date(message.createdAt).toLocaleString():"")));
+    bubble.append(node("div","byline",displayFrom+(verified?" ✓":"")+(message.createdAt?" · "+new Date(message.createdAt).toLocaleString():"")));
     const deleted=message.deleted||removedOwnMessages.has(actor+":"+message.id);
     bubble.append(node("p",null,deleted?"[Message removed]":message.body||""));
     const invite=VIDEO_INVITE_RE.exec(String(message.body||""));
@@ -829,7 +829,7 @@ async function searchMembers(event){
     const users=payload.users||[];
     if(!users.length){area.append(node("p","hint","No matching NBL handles found."));return;}
     for(const user of users){
-      const line=node("div","search-result"),label=node("strong",null,"@"+user.handle+(user.verified?" · Verified":""));
+      const line=node("div","search-result"),label=node("strong",null,"@"+user.handle+(user.verified?" ✓":""));
       const button=node("button","btn small","Message");button.type="button";
       button.addEventListener("click",()=>{void openDM(user.handle);});
       line.append(label,button);area.append(line);

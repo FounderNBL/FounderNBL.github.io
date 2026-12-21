@@ -1,0 +1,31 @@
+/* NBL Pulse universal purple — Founder direction Dec 20, 2026.
+   Purple is Pulse's own identity across Pulse, Connect and My Pulse.
+   Other platforms keep their colors ONLY as small source labels/dots
+   (Instagram pink, Facebook blue, TikTok black, Gmail red) — those
+   variables are deliberately not touched here. No layout changes. */
+:root{
+  --pulse-purple:#7c3aed; --pulse-purple-deep:#5b21b6; --pulse-purple-soft:#ede9fe;
+  --nbl-gold:#d4af37; --nbl-ink:#17111f;
+  /* Connect + redesign tokens */
+  --pulse:#7c3aed; --pulse2:#8b5cf6; --pulse-soft:#ede9fe;
+  --bubble-out:#7c3aed;
+  --pulse-accent:#7c3aed; --pulse-accent-2:#5b21b6;
+  --pulse-accent-soft:rgba(124,58,237,.12); --pulse-focus:#7c3aed;
+  --net-pulse:#7c3aed; --net-pulse-soft:#ede9fe; --net-pulse-ink:#5b21b6;
+  --blue:#7c3aed;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --pulse-soft:#2a1a4a; --net-pulse-soft:#2a1a4a; --net-pulse-ink:#c4b5fd;
+    --pulse-accent-soft:rgba(139,92,246,.22); }
+}
+/* Pulse speaking for itself: purple primary, gold trim */
+.btn.primary,.new-btn,.send-btn{
+  background:linear-gradient(135deg,var(--pulse-purple),var(--pulse-purple-deep))!important;
+  border-color:var(--pulse-purple-deep)!important;color:#fff!important}
+.new-btn{box-shadow:0 8px 20px rgba(124,58,237,.35)!important}
+.brand h1 span,.pulse-connect-brand h1 span{color:var(--pulse-purple)!important}
+.pulse-connect-topbar{border-bottom:3px solid transparent;
+  border-image:linear-gradient(90deg,var(--pulse-purple),var(--nbl-gold),transparent) 1}
+.pulse-ig-inbox[data-net="pulse"] .pulse-ig-outgoing,
+.msg.out .bubble{background:linear-gradient(135deg,var(--pulse-purple),var(--pulse-purple-deep))!important}
+a{color:var(--pulse-purple-deep)}
