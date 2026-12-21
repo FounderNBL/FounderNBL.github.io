@@ -3,7 +3,7 @@
 // capped server-side; this surface works even if AI credit is exhausted.
 const GUIDES = [
   ["Welcome home to Pulse", "I'm Nova — New Outlook, Voices Amplified. This is your private headquarters. Beats, family, real love — not fake numbers.", "/pulse/home/", "Open Pulse Home"],
-  ["Post a Beat", "Share text, photos or video with the neighborhood. You approve every post — nothing publishes without you.", "/pulse/publish.html", "Create a Beat"],
+  ["Post a Beat", "Share text, photos or video with the neighborhood. You approve every post — nothing publishes without you.", "/pulse/home/#composeTitle", "Create a Beat"],
   ["Go Live", "Open Pulse Home, check camera and mic in the private backstage preview, then press Go Live when you're ready. You control both — nothing starts without you.", "/pulse/home/#pulseLive", "Open Go Live controls"],
   ["Connect", "Messages and people live in Connect. Beans helps outside Pulse; inside Pulse, I'm your host.", "/pulse/connect/", "Open Connect"],
   ["Your drafts & permissions", "Drafts wait for your exact approval. Permissions decide what any assistant may do — publish always asks, spend never.", "/pulse/?runtime=1&view=mypulse", "Manage drafts"],
@@ -58,7 +58,7 @@ function mount() {
     list.append(card);
   }
   root.append(list);
-  root.append(el("p", "nova-note", "Fallback always on: if Nova chat is ever unavailable, these guides and templates still work. Nothing here posts, messages, or spends for you."));
+  root.append(el("p", "nova-note", "Fallback always on: if Nova chat is ever unavailable, these guides and templates still work. Nothing here posts, messages, or spends for you. These guides run on this page — they do not send your words to an AI or save a memory of you."));
   if (location.hash === "#nova") {
     document.querySelector('[data-nav="nova"]')?.click();
   }
