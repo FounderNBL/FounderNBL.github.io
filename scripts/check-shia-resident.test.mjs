@@ -18,7 +18,9 @@ assert.match(social, /me\.role!=="founder"/);
 // Friend rows store Shia under a user_-shaped alias: the table CHECK
 // rejects nbl:shia, which silently ate inbound requests before this fix.
 assert.match(social, /const SHIA_FRIEND_ID="user_nbl_shia"/);
-assert.match(social, /recipient_id:friendRowId\(target\)/);
+assert.match(social, /pulseFriend:"pending"/);
+assert.match(social, /async function pulseAccept/);
+assert.match(social, /metadata->>pulseFriend/);
 assert.match(social, /shiaFriend:"pending"/);
 assert.match(social, /metadata->>shiaFriend/);
 assert.match(social, /async function shiaAccept/);
