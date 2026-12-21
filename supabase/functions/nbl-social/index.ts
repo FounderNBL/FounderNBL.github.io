@@ -181,7 +181,7 @@ async function shiaPair(residentId:string){
   const status=t?.metadata?.shiaFriend;
   if(!t||(status!=="pending"&&status!=="accepted"))return null;
   return {requester_id:String(t.metadata.requestedBy||residentId),
-    recipient_id:SHIA_FRIEND_ID,status,threadId:String(t.id),created_at:t.created_at||null};
+    recipient_id:SHIA_FRIEND_ID,status,threadId:String(t.id),created_at:t.created_at||null,source:"shia"};
 }
 async function shiaRequest(me:{userId:string;role:string}){
   const existing:any=await shiaThread(me.userId);
