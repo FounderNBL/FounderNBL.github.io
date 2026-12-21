@@ -15,6 +15,7 @@ on:
       - 'messenger/social-v1.*'
       - 'messenger/social-video-connect.mjs'
       - 'supabase/functions/nbl-social/**'
+      - 'scripts/check-pulse-incoming-friendship.test.mjs'
       - 'supabase/migrations/*nbl_pulse*'
       - '.github/workflows/nbl-pulse-backend-source.yml'
   pull_request:
@@ -30,6 +31,7 @@ on:
       - 'messenger/social-v1.*'
       - 'messenger/social-video-connect.mjs'
       - 'supabase/functions/nbl-social/**'
+      - 'scripts/check-pulse-incoming-friendship.test.mjs'
       - 'supabase/migrations/*nbl_pulse*'
 permissions:
   contents: read
@@ -52,6 +54,7 @@ jobs:
           node --check messenger/social-v1.mjs
           node --check pulse/ai-image-intake.mjs
           node scripts/check-nbl-social-v1.mjs
+          node --test scripts/check-pulse-incoming-friendship.test.mjs
           node --test scripts/check-pulse-ai-image-intake.test.mjs
       - name: Verify public Pulse guide, pricing, legal links and Meta status
         run: node --test scripts/check-pulse-guide.test.mjs

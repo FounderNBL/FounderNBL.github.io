@@ -357,15 +357,23 @@ async function pulseFriendList(me:{userId:string;role:string}){
         direction:meta.pulseFriend==="accepted"?"friends":
           String(meta.requestedBy||"")===me.userId?"outgoing":"incoming",avatarUrl:card.avatarUrl});
     }
-    // Incoming pending where I am not a member yet: requestedBy != me and
-    // the direct_key contains me. Scan by metadata state, bounded.
-    const pend=await db.from("nbl_social_threads").select("id,metadata,direct_key")
-      .eq("metadata->>pulseFriend","pending").limit(200);
-    for(const row of pend.data||[]){
+  }
+  // Discover first-time incoming requests without creating DM membership.
+  // The authenticated viewer is the only identity used in the two bounded
+  // lookups. Escape literal underscores in LIKE and recheck the exact pair
+  // before resolving any card or returning a relationship to the browser.
+  if(/^user_[A-Za-z0-9_-]+$/.test(me.userId)){
+    const viewer=me.userId.replaceAll("_","\\_");
+    const query=(pattern:string)=>db.from("nbl_social_threads").select("metadata,direct_key")
+      .eq("thread_type","direct").eq("metadata->>pulseFriend","pending")
+      .neq("metadata->>requestedBy",me.userId).like("direct_key",pattern).limit(100);
+    const [prefix,suffix]=await Promise.all([query(viewer+":%"),query("%:"+viewer)]);
+    for(const row of [...(prefix.data||[]),...(suffix.data||[])]){
       const meta=(row as any).metadata||{};
       const requester=String(meta.requestedBy||"");
       const key=String((row as any).direct_key||"");
-      if(!requester||requester===me.userId||!key.split(":").includes(me.userId))continue;
+      if(meta.pulseFriend!=="pending"||requester===me.userId||requester===SHIA_ID||
+        !/^user_[A-Za-z0-9_-]+$/.test(requester)||key!==directKey(me.userId,requester))continue;
       if(connections.some((c:any)=>c._id===requester))continue;
       if(await pulseBlocked(me.userId,requester))continue;
       try{await pulseTarget(me,requester);}catch{continue;}
