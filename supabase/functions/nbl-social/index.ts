@@ -224,15 +224,80 @@ async function shiaRemove(requesterId:string,onlyPending:boolean){
   if(removed.error)throw new Error("pulse_remove_failed");
   return true;
 }
+// Ordinary friendships use the same direct-thread metadata record as Shia
+// (pulseFriend pending -> accepted, requestedBy = who asked) because
+// nbl_pulse_friend_requests grants service_role nothing in production until
+// the owner applies the grant migration. The table stays a read fallback
+// for any rows written before/without metadata; its grant error is ignored.
+async function directThread(a:string,b:string){
+  const r=await db.from("nbl_social_threads").select("id,metadata,created_at")
+    .eq("direct_key",directKey(a,b)).maybeSingle();
+  if(r.error)throw new Error("pulse_friend_query_failed");
+  return r.data||null;
+}
 async function pulsePair(a:string,b:string){
   if(a===SHIA_ID||b===SHIA_ID)return shiaPair(a===SHIA_ID?b:a);
+  const t:any=await directThread(a,b);
+  const status=t?.metadata?.pulseFriend;
+  if(t&&(status==="pending"||status==="accepted")){
+    const requester=String(t.metadata.requestedBy||a);
+    return {requester_id:requester,recipient_id:requester===a?b:a,status,
+      threadId:String(t.id),created_at:t.created_at||null,source:"thread"};
+  }
   const fa=friendRowId(a),fb=friendRowId(b);
   const [ab,ba]=await Promise.all([
     db.from(PULSE_FRIENDS).select("requester_id,recipient_id,status").eq("requester_id",fa).eq("recipient_id",fb).maybeSingle(),
     db.from(PULSE_FRIENDS).select("requester_id,recipient_id,status").eq("requester_id",fb).eq("recipient_id",fa).maybeSingle()
   ]);
-  if(ab.error||ba.error)throw new Error("pulse_friend_query_failed");
-  return ab.data||ba.data||null;
+  if(ab.error||ba.error)return null;
+  const row=ab.data||ba.data||null;
+  return row?{...row,source:"table"}:null;
+}
+async function pulseRequest(me:{userId:string;role:string},target:string){
+  const existing:any=await directThread(me.userId,target);
+  const stamp=new Date().toISOString();
+  if(existing){
+    const meta={...(existing.metadata||{}),kind:"direct",pulseFriend:"pending",
+      requestedBy:me.userId,friendRequestedAt:stamp,directKey:directKey(me.userId,target)};
+    const up=await db.from("nbl_social_threads").update({metadata:meta,updated_at:stamp}).eq("id",existing.id);
+    if(up.error)throw new Error("pulse_friend_request_failed");
+    return String(existing.id);
+  }
+  const made=await db.from("nbl_social_threads").insert({
+    thread_type:"direct",direct_key:directKey(me.userId,target),created_by:me.userId,
+    metadata:{kind:"direct",pulseFriend:"pending",requestedBy:me.userId,friendRequestedAt:stamp,directKey:directKey(me.userId,target)}
+  }).select("id").single();
+  if(made.error)throw new Error("pulse_friend_request_failed");
+  const id=String(made.data.id);
+  // Only the requester is a member while pending; the recipient joins on
+  // accept, so a pending request never opens a DM by itself.
+  const mem=await db.from("nbl_social_thread_members").upsert(
+    [{thread_id:id,clerk_user_id:me.userId,member_role:me.role==="founder"?"official":"member"}],
+    {onConflict:"thread_id,clerk_user_id"});
+  if(mem.error)throw new Error("pulse_friend_request_failed");
+  return id;
+}
+async function pulseAccept(me:{userId:string;role:string},target:string){
+  const t:any=await directThread(me.userId,target);
+  if(!t||t.metadata?.pulseFriend!=="pending"||String(t.metadata.requestedBy||"")!==target)return false;
+  const meta={...(t.metadata||{}),pulseFriend:"accepted",acceptedAt:new Date().toISOString()};
+  const up=await db.from("nbl_social_threads").update({metadata:meta,updated_at:new Date().toISOString()}).eq("id",t.id);
+  if(up.error)throw new Error("pulse_accept_failed");
+  const mem=await db.from("nbl_social_thread_members").upsert([
+    {thread_id:t.id,clerk_user_id:target,member_role:"member"},
+    {thread_id:t.id,clerk_user_id:me.userId,member_role:me.role==="founder"?"official":"member"}
+  ],{onConflict:"thread_id,clerk_user_id"});
+  if(mem.error)throw new Error("pulse_accept_failed");
+  return true;
+}
+async function pulseClearFriend(a:string,b:string){
+  const t:any=await directThread(a,b);
+  if(!t)return false;
+  const meta={...(t.metadata||{})};
+  delete meta.pulseFriend;delete meta.requestedBy;delete meta.friendRequestedAt;delete meta.acceptedAt;
+  const up=await db.from("nbl_social_threads").update({metadata:meta,updated_at:new Date().toISOString()}).eq("id",t.id);
+  if(up.error)throw new Error("pulse_remove_failed");
+  return true;
 }
 async function pulseTarget(me:{userId:string;role:string},target:string){
   if(target===SHIA_ID){
@@ -262,9 +327,55 @@ async function pulseFriendList(me:{userId:string;role:string}){
     try{await pulseTarget(me,target);}catch{continue;}
     const card=await userCard(target);
     if(!card?.handle)continue;
-    connections.push({handle:card.handle,verified:Boolean(card.verified),
+    connections.push({_id:target,handle:card.handle,verified:Boolean(card.verified),
       direction:pair.status==="accepted"?"friends":pair.recipient_id===me.userId?"incoming":"outgoing",avatarUrl:card.avatarUrl});
   }
+  // Metadata friendships: my direct threads carrying pulseFriend state.
+  const mine=await db.from("nbl_social_thread_members").select("thread_id")
+    .eq("clerk_user_id",me.userId).limit(200);
+  const myIds=(mine.data||[]).map((x:any)=>String(x.thread_id));
+  if(myIds.length){
+    const rows=await db.from("nbl_social_threads").select("id,metadata")
+      .in("id",myIds).eq("thread_type","direct").limit(200);
+    for(const row of rows.data||[]){
+      const meta=(row as any).metadata||{};
+      if(meta.pulseFriend!=="pending"&&meta.pulseFriend!=="accepted")continue;
+      const ms=await db.from("nbl_social_thread_members").select("clerk_user_id").eq("thread_id",(row as any).id);
+      let other=(ms.data||[]).map((x:any)=>String(x.clerk_user_id)).find((id:string)=>id!==me.userId);
+      // Pending outgoing: recipient is not a member yet; recover from key.
+      if(!other){
+        const key=String(meta.directKey||"");
+        other=key.split(":").find((id:string)=>id&&id!==me.userId)||"";
+      }
+      if(!other||other===SHIA_ID)continue;
+      if(connections.some((c:any)=>c._id===other))continue;
+      if(await pulseBlocked(me.userId,other))continue;
+      try{await pulseTarget(me,other);}catch{continue;}
+      const card=await userCard(other);
+      if(!card?.handle)continue;
+      connections.push({_id:other,handle:card.handle,verified:Boolean(card.verified),
+        direction:meta.pulseFriend==="accepted"?"friends":
+          String(meta.requestedBy||"")===me.userId?"outgoing":"incoming",avatarUrl:card.avatarUrl});
+    }
+    // Incoming pending where I am not a member yet: requestedBy != me and
+    // the direct_key contains me. Scan by metadata state, bounded.
+    const pend=await db.from("nbl_social_threads").select("id,metadata,direct_key")
+      .eq("metadata->>pulseFriend","pending").limit(200);
+    for(const row of pend.data||[]){
+      const meta=(row as any).metadata||{};
+      const requester=String(meta.requestedBy||"");
+      const key=String((row as any).direct_key||"");
+      if(!requester||requester===me.userId||!key.split(":").includes(me.userId))continue;
+      if(connections.some((c:any)=>c._id===requester))continue;
+      if(await pulseBlocked(me.userId,requester))continue;
+      try{await pulseTarget(me,requester);}catch{continue;}
+      const card=await userCard(requester);
+      if(!card?.handle)continue;
+      connections.push({_id:requester,handle:card.handle,verified:Boolean(card.verified),
+        direction:"incoming",avatarUrl:card.avatarUrl});
+    }
+  }
+  for(const c of connections)delete (c as any)._id;
   const sp=await shiaPair(me.userId);
   if(sp&&!(await pulseBlocked(me.userId,SHIA_ID))){
     const card=await userCard(SHIA_ID);
@@ -472,7 +583,7 @@ Deno.serve(async(req:Request)=>{
       try{await pulseTarget(me,id);}catch{return json(req,{ok:false,reason:"profile_not_found"},404);}
       const card:any=await userCard(id);
       if(!card?.handle)return json(req,{ok:false,reason:"profile_not_found"},404);
-      const pair=id===SHIA_ID?await pulsePair(me.userId,SHIA_ID):null;
+      const pair=id===me.userId?null:await pulsePair(me.userId,id);
       return json(req,{ok:true,profile:{handle:card.handle,displayName:card.displayName||null,
         bio:card.bio||null,avatarUrl:card.avatarUrl,verified:Boolean(card.verified),verifiedKind:card.verifiedKind||null,
         officialRole:card.officialRole||null,
@@ -528,25 +639,29 @@ Deno.serve(async(req:Request)=>{
           await shiaRequest(me);
           return json(req,{ok:true,state:"outgoing"});
         }
-        const since=new Date(Date.now()-24*60*60*1000).toISOString();
-        const count=await db.from(PULSE_FRIENDS).select("requester_id",{head:true,count:"exact"})
-          .eq("requester_id",me.userId).gte("created_at",since);
-        if(count.error)throw new Error("pulse_friend_limit_unavailable");
-        if((count.count||0)>=20)return json(req,{ok:false,reason:"friend_request_daily_limit"},429);
-        const made=await db.from(PULSE_FRIENDS).insert({
-          requester_id:friendRowId(me.userId),recipient_id:friendRowId(target),status:"pending"
-        });
-        if(made.error)throw new Error("pulse_friend_request_failed");
+        const since=Date.now()-24*60*60*1000;
+        const recent=await db.from("nbl_social_threads").select("metadata")
+          .eq("metadata->>requestedBy",me.userId).limit(200);
+        const todays=(recent.data||[]).filter((r:any)=>{
+          const at=Date.parse(String(r.metadata?.friendRequestedAt||""));
+          return Number.isFinite(at)&&at>=since;
+        }).length;
+        if(todays>=20)return json(req,{ok:false,reason:"friend_request_daily_limit"},429);
+        await pulseRequest(me,target);
         return json(req,{ok:true,state:"outgoing"});
       }
       if(!pair)return json(req,{ok:false,reason:"friend_not_found"},404);
       if(action==="friend_accept"){
         if(pair.status!=="pending"||pair.recipient_id!==me.userId)
           return json(req,{ok:false,reason:"friend_not_pending"},403);
-        const changed=await db.from(PULSE_FRIENDS).update({status:"accepted",updated_at:new Date().toISOString()})
-          .eq("requester_id",friendRowId(target)).eq("recipient_id",friendRowId(me.userId)).eq("status","pending")
-          .select("status").maybeSingle();
-        if(changed.error||!changed.data)throw new Error("pulse_accept_failed");
+        if(pair.source==="thread"){
+          if(!(await pulseAccept(me,target)))throw new Error("pulse_accept_failed");
+        }else{
+          const changed=await db.from(PULSE_FRIENDS).update({status:"accepted",updated_at:new Date().toISOString()})
+            .eq("requester_id",friendRowId(target)).eq("recipient_id",friendRowId(me.userId)).eq("status","pending")
+            .select("status").maybeSingle();
+          if(changed.error||!changed.data)throw new Error("pulse_accept_failed");
+        }
         return json(req,{ok:true,state:"friends"});
       }
       if(action==="friend_decline"&&(pair.status!=="pending"||pair.recipient_id!==me.userId))
@@ -558,9 +673,14 @@ Deno.serve(async(req:Request)=>{
           return json(req,{ok:false,reason:"friend_not_found"},404);
         return json(req,{ok:true,state:"removed"});
       }
-      const removed=await db.from(PULSE_FRIENDS).delete()
-        .eq("requester_id",pair.requester_id).eq("recipient_id",pair.recipient_id);
-      if(removed.error)throw new Error("pulse_remove_failed");
+      if(pair.source==="thread"){
+        if(!(await pulseClearFriend(me.userId,target)))
+          return json(req,{ok:false,reason:"friend_not_found"},404);
+      }else{
+        const removed=await db.from(PULSE_FRIENDS).delete()
+          .eq("requester_id",pair.requester_id).eq("recipient_id",pair.recipient_id);
+        if(removed.error)throw new Error("pulse_remove_failed");
+      }
       return json(req,{ok:true,state:action==="friend_decline"?"declined":"removed"});
     }
 
@@ -685,6 +805,11 @@ Deno.serve(async(req:Request)=>{
       const out=[];
       for(const row of threads.data||[]){
         if((row as any).metadata?.shiaFriend==="pending")continue;
+        if((row as any).metadata?.pulseFriend==="pending"){
+          const anyMsg=await db.from("nbl_social_messages").select("id")
+            .eq("thread_id",row.id).limit(1);
+          if(!(anyMsg.data||[]).length)continue;
+        }
         let peer=null;
         if(row.thread_type==="direct"){
           const ms=await db.from("nbl_social_thread_members").select("clerk_user_id").eq("thread_id",row.id);
