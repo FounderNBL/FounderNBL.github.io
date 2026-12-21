@@ -10,3 +10,16 @@
 .nova-copy{border:1px solid #E8480C;color:#E8480C;background:transparent;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
 .nova-copy:hover{background:#E8480C;color:#fff}
 .nova-note{color:var(--ink-2,#555);font-size:13px;line-height:1.6}
+
+/* Shia approved friend requests — Founder-only control, hidden until the
+   server confirms the Founder role. Pulse purple primary. */
+.shia-friend-card{padding:20px;margin-bottom:16px;border:1.5px solid #7C3AED}
+.shia-friend-card h2{font-size:18px;margin:0 0 6px}
+.shia-friend-card>p{color:var(--ink-2,#555);font-size:14px;line-height:1.55;margin:0 0 14px}
+.shia-friend-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line,#E7E0D3)}
+.shia-friend-who{font-weight:800}
+.shia-friend-meta{color:var(--ink-2,#555);font-size:13px;line-height:1.5;margin-top:3px;max-width:520px}
+.shia-friend-send{background:#7C3AED;color:#fff;border:none;border-radius:999px;padding:12px 20px;font-weight:800;cursor:pointer;min-height:48px}
+.shia-friend-send:disabled{opacity:.55;cursor:not-allowed}
+.shia-friend-state{font-weight:800;color:#7C3AED}
+.shia-friend-status{font-size:14px;line-height:1.55;margin:10px 0 0}

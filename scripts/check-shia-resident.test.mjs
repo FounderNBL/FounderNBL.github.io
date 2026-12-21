@@ -16,7 +16,10 @@ assert.match(social, /if\(isShiaAlias\(wanted\)\)return SHIA_ID/);
 // handle (Jamel named her first circle, Dec 21 2026).
 assert.match(social, /action==="shia_friend_requests"/);
 assert.match(social, /action==="shia_friend_request"/);
-assert.match(social, /approvedHandles:\["shanique"\] as string\[\]/);
+assert.match(social, /handle:"Shanique",lane:"engaged_resident"/);
+assert.match(social, /approvalRef:"jamel-chat-20261221-1601-shanique"/);
+assert.match(social, /action==="shia_friend_approved"/);
+assert.match(social, /lane!==approved\.lane\|\|reason!==approved\.reason\|\|approvalRef!==approved\.approvalRef/);
 assert.match(social, /dailyCap:5/);
 assert.match(social, /shia_candidate_not_approved/);
 assert.match(social, /shiaFriendLog/);
@@ -48,6 +51,16 @@ assert.match(social, /reason:"shia_approved_list_only"/);
 const socialJs = readFileSync("messenger/social-v1.mjs", "utf8");
 assert.match(socialJs, /openLinkedProfile/);
 assert.match(socialJs, /Sign in to view @/);
+// Founder-only My Pulse control: hidden until the server confirms the
+// Founder role; Send uses the exact approved record and re-reads state.
+const control = readFileSync("pulse/shia-friend-control.mjs", "utf8");
+assert.match(control, /action: "shia_friend_approved"/);
+assert.match(control, /action: "shia_friend_request"/);
+assert.match(control, /approvalRef: c\.approvalRef/);
+assert.match(control, /root\.hidden = false/);
+const myPulse = readFileSync("pulse/my-pulse/index.html", "utf8");
+assert.match(myPulse, /id="shiaFriendControl" hidden/);
+assert.match(myPulse, /shia-friend-control\.mjs/);
 const shiaLink = readFileSync("pulse/@ShiaNBL/index.html", "utf8");
 assert.match(shiaLink, /\/pulse\/\?profile=ShiaNBL/);
 console.log("PASS Shia resident: canonical ShiaNBL mapping, approved-list outbound, founder-operated");

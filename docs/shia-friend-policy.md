@@ -8,15 +8,21 @@ friend request only when all of these are true:
 1. The candidate is on a short list Jamel approved exactly — engaged
    residents, commenters, followers, or artists/creators, each with who,
    why, and the existing connection stated before approval.
-2. The exact handle is added to `SHIA_FRIEND_POLICY.approvedHandles` in
-   `supabase/functions/nbl-social/index.ts`. First approved handle:
-   `shanique` — Jamel named Shanique as Shia's first friend-request circle
+2. The exact candidate record (handle, lane, reason, approval reference)
+   is added to `SHIA_FRIEND_POLICY.approved` in
+   `supabase/functions/nbl-social/index.ts`. First approved candidate:
+   `Shanique` — Jamel named Shanique as Shia's first friend-request circle
    on Dec 21, 2026 (lane `engaged_resident`; her Pulse username `Shanique`
    was uniquely verified in the backend before adding).
-3. The Founder-operator action `shia_friend_request` is used with the
-   approved lane (`engaged_resident`, `commenter`, `follower`, `artist`),
-   the reason, and an approval reference. Shia's own account cannot use
-   the ordinary `friend_request` action to initiate.
+3. The Founder sends from the Founder-only control in My Pulse
+   (Nova tab, `#shia-friends`): it lists approved candidates not yet
+   requested with lane/reason, and its Send button calls the
+   Founder-operator action `shia_friend_request` with the exact approved
+   record, then re-reads `shia_friend_approved` to verify state. The
+   server rejects any lane/reason/approvalRef that does not match the
+   approved record verbatim. The control stays hidden for signed-out and
+   non-Founder accounts. Shia's own account cannot use the ordinary
+   `friend_request` action to initiate.
 4. Daily cap: 5 outbound requests per rolling 24 hours.
 5. Every request is logged on the direct-thread metadata
    (`shiaFriendApproval`, `shiaFriendLog`).
