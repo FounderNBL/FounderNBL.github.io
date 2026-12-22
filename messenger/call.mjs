@@ -170,6 +170,38 @@ async function join({audioOnly=false}={}){
   $("#join").disabled=!signedIn;$("#joinAudio").disabled=!signedIn;
  }
 }
+// The backend confirms that its NBL invitation was marked ended. This is
+// not independent evidence that every remote Stream participant disconnected.
+function endReceiptConfirmed(result){return result?.ok===true&&result?.ended===true;}
+function currentCallOwner(){
+ return Boolean(owner&&clerk?.isSignedIn&&clerk?.session&&clerk.user?.id===owner);
+}
+async function finishOwnCall({decline=false}={}){
+ if(finishing||!currentCallOwner()||!validCallId(callId))return;
+ finishing=true;
+ $("#leave").disabled=true;$("#join").disabled=true;$("#joinAudio").disabled=true;
+ status(decline?"Confirming decline…":"Closing the call view…");
+ // Begin the remote confirmation and local cleanup independently.
+ const stop=videoRequest("finish").then(endReceiptConfirmed,()=>false);
+ let localPanelClosed=decline;
+ try{
+  if(!decline){try{await leave();localPanelClosed=true;}catch{}}
+  const ended=await stop;
+  if(!currentCallOwner()){
+   status("Account changed. Call end could not be confirmed here.");
+   $("#leave").hidden=true;$("#join").disabled=true;$("#joinAudio").disabled=true;
+   return;
+  }
+  status(ended
+   ?(decline?"Call declined.":(localPanelClosed?"Call view closed. NBL marked the call ended.":"NBL marked the call ended. Local cleanup could not be confirmed."))
+   :(decline?"Could not confirm that the call was declined.":(localPanelClosed?"Call view closed. NBL did not confirm the call ended.":"Could not confirm the call ended or local cleanup.")));
+  $("#leave").hidden=ended;
+  $("#leave").textContent=ended?"End call":(decline?"Retry decline":"Retry end call");
+  $("#join").disabled=ended||decline;$("#joinAudio").disabled=ended||decline;
+ }finally{
+  $("#leave").disabled=false;finishing=false;
+ }
+}
 async function boot(){
  if(!validCallId(callId)){status("This is not a valid NBL call invitation.");$("#join").disabled=true;return;}
  try{
@@ -187,8 +219,7 @@ async function boot(){
   const params=new URL(location.href).searchParams;
   if(params.get("decline")==="1"){
    $("#join").disabled=true;$("#joinAudio").disabled=true;
-   try{await videoRequest("finish");status("Call declined.");}
-   catch(error){status(error?.message||"This call is no longer available.");}
+   await finishOwnCall({decline:true});
    return;
   }
   if(params.get("outgoing")==="1"){
@@ -208,20 +239,6 @@ $("#microphone").addEventListener("click",async()=>{
  catch{status("Could not change microphone.");}
 });
 $("#callSound").addEventListener("click",()=>{void enableRemoteSound();});
-$("#leave").addEventListener("click",async()=>{
- if(finishing)return;
- finishing=true;
- $("#leave").disabled=true;
- // Leave local media immediately, even if the remote confirmation is delayed.
- const stop=videoRequest("finish").then(r=>r.ended===true,()=>false);
- await leave();
- const ended=await stop;
- status(ended?"NBL call ended.":"You left. Couldn't confirm the call ended for everyone.");
- $("#leave").disabled=false;
- $("#leave").hidden=ended;
- $("#leave").textContent=ended?"End call":"Retry end call";
- $("#join").disabled=ended;$("#joinAudio").disabled=ended;
- finishing=false;
-});
+$("#leave").addEventListener("click",()=>{void finishOwnCall({decline:callParams.get("decline")==="1"});});
 window.addEventListener("pagehide",()=>{if(joined)void leave();});
 void boot();
