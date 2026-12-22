@@ -187,7 +187,8 @@
     .chat-head{padding:11px 12px;gap:9px}
   }
 </style>
-<meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><style>[hidden]{display:none!important} #socialApp{width:100%;max-width:none} #pulseUnifiedInbox{min-height:85vh}</style>
+<meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1">
+<link rel="stylesheet" href="/pulse/pulse-purple.css?v=20261220-universal-purple"><style>[hidden]{display:none!important} #socialApp{width:100%;max-width:none} #pulseUnifiedInbox{min-height:85vh}</style>
 </head>
 <body data-visual-page="connect">
 <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
@@ -251,8 +252,8 @@
             <span class="pulse-net-avatar pulse-connect-chat-avatar" id="pulseMemberChatAvatar" data-provider="pulse" aria-hidden="true">?</span>
             <div class="pulse-connect-chat-who"><h3 id="pulseMemberThreadTitle">Choose a conversation</h3><span class="pulse-connect-chat-status">Pulse</span></div>
             <div class="pulse-connect-head-actions">
-              <button type="button" class="pulse-connect-call-btn" data-pulse-member-call="audio" aria-label="Voice call in Pulse Connect" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"></path></svg></button>
-              <button type="button" class="pulse-connect-call-btn" data-pulse-member-call="video" aria-label="Video call in Pulse Connect" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></svg></button>
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Voice call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"></path></svg></a>
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Video call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"></path><rect x="2" y="6" width="14" height="12" rx="2"></rect></svg></a>
               <button class="pulse-connect-call-btn" id="pulseMemberDetailsBtn" type="button" aria-label="Conversation details" aria-controls="pulseMemberDetails" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><circle cx="12" cy="8" r=".5" fill="currentColor"></circle></svg></button>
             </div>
           </div>
@@ -357,6 +358,6 @@
 
 
 
-<script type="module" src="/pulse/connect-bootstrap.mjs?v=20261209-connect-repair"></script></body>
+<script type="module" src="/pulse/connect-bootstrap.mjs?v=20261220-connect-technical"></script></body>
 
 </html>

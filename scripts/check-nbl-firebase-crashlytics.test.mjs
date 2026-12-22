@@ -1,0 +1,9 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createWebsiteCrashProbe,websiteConfig} from "../assets/js/nbl-firebase-crashlytics.mjs";
+function mock(existing=[]){const calls=[];return {calls,load:async()=>({app:{getApps:()=>existing,initializeApp:(config,name)=>({options:config,name})},crash:{getCrashlytics:(app,opts)=>{calls.push([app.options.appId,opts]);return {}},recordError:(_,e)=>calls.push(e.message),flush:async()=>calls.push("flush")}})}}
+test("denied probe never loads SDK",async()=>{let loaded=false;const run=createWebsiteCrashProbe({load:async()=>{loaded=true}});assert.equal((await run()).status,"BLOCKED");assert.equal(loaded,false)});
+test("explicit one-shot test uses new website registration, not messenger",async()=>{const m=mock();const run=createWebsiteCrashProbe({load:m.load,allowed:()=>true});assert.equal((await run()).status,"SUBMITTED_UNVERIFIED");assert.equal(m.calls[0][0],websiteConfig.appId);assert.equal(m.calls[0][1].captureUnhandledErrors,false);assert.equal(m.calls[1],"NBL_WEBSITE_CONTROLLED_TEST_20261208");assert.equal(m.calls[2],"flush");assert.equal((await run()).status,"BLOCKED")});
+test("wrong existing app fails closed",async()=>{const m=mock([{name:"nbl-website-crash-pilot",options:{appId:"wrong"}}]);assert.equal((await createWebsiteCrashProbe({load:m.load,allowed:()=>true})()).status,"APP_MISMATCH");assert.equal(m.calls.length,0)});
+test("SDK failures are not treated as receipts",async()=>{assert.equal((await createWebsiteCrashProbe({allowed:()=>true,load:async()=>{throw Error("network")}})()).status,"SDK_OR_TRANSPORT_FAILED")});
+test("revoked permission during load blocks telemetry",async()=>{let yes=true;const m=mock();const run=createWebsiteCrashProbe({allowed:()=>yes,load:async()=>{yes=false;return m.load()}});assert.equal((await run()).status,"BLOCKED");assert.equal(m.calls.length,0)});

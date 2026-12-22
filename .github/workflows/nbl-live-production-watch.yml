@@ -417,7 +417,7 @@ jobs:
           node --test scripts/nbl-messenger-audio-only.test.mjs
           node scripts/nbl-website-green.mjs source
       - name: Source-only approved browser regression, excluding NBLU and games
-        run: npx playwright test tests/browser/nbl-green-visual.spec.mjs tests/browser/beans-presence.spec.mjs tests/browser/messenger-clerk-isolation.spec.mjs --project=chromium --project=mobile-chromium
+        run: npx playwright test tests/browser/nbl-green-visual.spec.mjs tests/browser/beans-presence.spec.mjs tests/browser/messenger-clerk-isolation.spec.mjs tests/browser/pulse-stage-runtime.spec.mjs --project=chromium --project=mobile-chromium
       - name: Show Fixer credential readiness without exposing any secret
         if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         env:

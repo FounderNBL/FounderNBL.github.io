@@ -39,7 +39,9 @@ test("secure checkout is account bound and cannot navigate to an arbitrary host"
 
 test("Studio customer UI cannot offer image creation or non-video model catalogs",()=>{
   assert.doesNotMatch(html,/id="imageTab"|>Still Image</);
-  assert.match(html,/Video only\. Some models accept reference images/);
+  assert.match(html,/href="\/studio\/google\.html\?kind=video&amp;mode=text">Text to Video<\/a>/);
+  assert.match(html,/href="\/studio\/google\.html\?kind=video&amp;mode=image">Image to Video · Upload image<\/a>/);
+  assert.doesNotMatch(html,/href="[^"]*[?&]kind=image(?:[&"]|&amp;)/);
   assert.match(js,/const mediaKind = "video"/);
   assert.match(js,/data\.models\.filter\(model => model\.media_kind === "video"\)/);
   assert.doesNotMatch(js,/els\.imageTab\.addEventListener/);

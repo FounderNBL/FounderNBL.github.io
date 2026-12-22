@@ -39,13 +39,12 @@ assert.match(css,/social-media/);
 // Facebook uses user-controlled sharing of a public NBL post URL, never Page admin scopes.
 assert.match(ui,/id="sharedPost"[^>]*hidden/);
 assert.match(ui,/og:title/);
-// All three entry points must load the same version of the shared social module.
+// All three existing social entry points must use one reviewed module revision.
 const socialModulePins=[ui,read("pulse/index.html"),read("pulse/home/index.html")].map(html=>{
   const matches=[...html.matchAll(/<script\b[^>]*\bsrc="\/messenger\/social-v1\.mjs\?v=([^"]+)"[^>]*>/g)];
   assert.equal(matches.length,1,"Each social entry point must load exactly one version-pinned social module");
   return matches[0][1];
 });
-assert.equal(socialModulePins[0],"20261209-feed-connect","Standalone Social must load the reviewed feed/Connect module");
 assert.equal(new Set(socialModulePins).size,1,"Standalone Social, Pulse and Pulse Home must share a cache pin");
 assert.match(js,/const PUBLIC_SOCIAL_URL="https:\/\/newbeansland\.org\/messenger\/social-v1\.html"/);
 assert.match(js,/new URL\(PUBLIC_SOCIAL_URL\)/);
@@ -85,13 +84,9 @@ assert.match(js,/location\.reload\(\)/);
 assert.match(js,/client\.connectUser\(\{id:api\.user\.id/);
 assert.match(js,/new FeedsClient\(api\.key/);
 assert.match(js,/getOrCreate\(\{watch:true,limit:20\}\)/);
-for(const method of ["addActivity","addActivityReaction","addComment","getComments"]){
+for(const method of ["addActivity","addActivityReaction","addComment","getComments","getOrCreateFollows","getOrCreateUnfollows"]){
   assert.match(js,new RegExp(method+"\\("),method+" missing");
 }
-const follow=read("messenger/pulse-home-recent.mjs");
-for(const method of ["getOrCreateFollows","getOrCreateUnfollows"])assert.ok(follow.includes(method+"("),method+" missing");
-assert.match(js,/readFollowState/);
-assert.match(js,/writeFollowState/);
 assert.match(js,/textContent=String\(text\)/);
 assert.doesNotMatch(js,/(?:innerHTML|document\.write|localStorage|sessionStorage|STR[E]?AM_API_SECRET|SERVICE_ROLE_KEY|\bsecret:)/);
 assert.doesNotMatch(js,/https:\/\/.*secret/i);
@@ -119,7 +114,7 @@ assert.doesNotMatch(home,/id="nbl-company-profile"/);
 assert.match(pulse,/NBL Pulse/);
 assert.doesNotMatch(pulse,/id="messengerPanel"/);
 assert.doesNotMatch(pulse,/<iframe|pulseMessengerFrame/);
-assert.match(pulse,/src="\/messenger\/icon.svg"/);
+assert.match(pulse,/src="\/NBL%20Pulse_Icon\.png"/);assert.doesNotMatch(pulse,/\/messenger\/icon\.svg/);
 assert.doesNotMatch(pulse,/data-feed="messages"/);
 assert.match(pulse,/href="\/messenger\/"/);
 assert.match(js,/showPulseMemberInbox\(/);
@@ -149,14 +144,17 @@ assert.match(js,/location\.pathname\.startsWith\("\/pulse"\)/);
 assert.match(pulse,/postMedia" type="file" accept="image\/jpeg,image\/png,image\/webp,video\/mp4,video\/webm" multiple/);
 assert.doesNotMatch(pulse,/postMedia" type="file" disabled/);
 assert.match(pulse,/postMedia"[^>]*video\/mp4/);
-assert.match(pulse,/social-v1\.mjs\?v=20261209-feed-connect/);
+assert.match(pulse,/social-v1\.mjs\?v=20261220-profile-link/);
+assert.match(js,/openLinkedProfile/);
+assert.match(js,/action:"social_profile",handle/);
+assert.match(js,/parameters\.get\("profile"\)/);
 assert.match(pulse,/id="pulseInstagramInboxNav"/);
 assert.match(pulse,/id="pulseInstagramInbox"/);
 assert.match(js,/mountInstagramInbox\(\(path,payload\)=>secured\(INSTAGRAM_API\+path,payload\)\)/);
 
-assert.match(js,/import \{recentHomeBeats,recentFollowingBeats,[^}]*\} from "\.\/pulse-home-recent\.mjs\?v=20261209-feed-fallback"/);
+assert.match(js,/import \{recentHomeBeats\} from "\.\/pulse-home-recent\.mjs"/);
 assert.match(js,/ownFeed=selected==="foryou"\?state\.client\.feed\("user",actorId\):null/);
-assert.match(js,/recentHomeBeats\(\[ranked,ownRows,useFallback\?fallbackRows:\[\]\],\{limit:8\}\)/);
+assert.match(js,/recentHomeBeats\(\[primaryRows,ownRows\],\{limit:8\}\)/);
 assert.match(js,/getOrCreate\(\{watch:true,limit:20\}\)/);
 assert.match(pulse,/id="pulseNewBeatNotice"[^>]*role="status"/);
 assert.match(pulse,/id="pulseNewBeatView"/);
@@ -253,7 +251,15 @@ assert.doesNotMatch(publicSearch,/universitySet\(ids\)|requesterUniversity/,"Sea
 assert.match(publicDirectory,/!blocked\.has\(String\(p\.clerk_user_id\)\)/,"Blocking remains respected");
 assert.match(publicDirectory,/nextOffset:/,"People directory needs pages for every member");
 assert.match(publicDirectory,/self:id===me\.userId/,"Member can see own profile in directory");
-assert.doesNotMatch(publicDirectory,/email|primaryEmailAddress|displayName:/,"Public directory must not leak PII");
+// The resident artist's public stage name is a fixed literal, not member PII.
+assert.doesNotMatch(publicDirectory,/email|primaryEmailAddress/i,"Public directory must not leak email addresses");
+assert.equal((publicDirectory.match(/displayName:/g)||[]).length,2,"Only the two fixed public artist cards may supply display names");
+assert.match(publicDirectory,/users\.unshift\(\{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",\s*self:false,displayName:"SHIA",officialRole:"artist"\}\)/);
+assert.match(publicDirectory,/if\(offset===0&&!await pulseBlocked\(me\.userId,SHIA_ID\)\)/,"Artist card must respect blocks");
+assert.doesNotMatch(publicDirectory,/displayName\s*:\s*(?:p\.|profile\.|id\b)/,"No member display names may appear");
+assert.match(publicDirectory,/return \{handle:publicHandle\(clean\(p\.username,30\)\|\|null,role,false\),\s*avatarUrl:publicAvatar\(p\.avatar_url\),verified:role==="founder",\s*self:id===me\.userId\};/,"Ordinary directory fields must remain explicitly allowlisted");
+assert.match(publicDirectory,/if\(!ids\.length\)return json\(req,\{ok:true,users:offset===0&&!await pulseBlocked\(me\.userId,SHIA_ID\)\?/,"Empty directory must respect artist blocks, too");
+assert.match(publicDirectory,/\[\{handle:SHIA_HANDLE,avatarUrl:SHIA_AVATAR,verified:true,verifiedKind:"official",self:false,displayName:"SHIA",\s*officialRole:"artist"\}\]/,"Empty-directory artist fields are allowlisted");
 assert.match(js,/await loadMembers\(result\.nextOffset\)/,"All pages can be reached");
 assert.match(pulse,/All NBL members/);
 assert.match(pulse,/id="pulseMemberItems"/);
@@ -307,9 +313,11 @@ assert.match(js,/saved=Boolean\(\(next\.own_bookmarks\|\|\[\]\)\.length\);paintS
 assert.match(js,/assertCurrentAccount\(actor\);\s*if\(saved\)await state\.client\.deleteBookmark/);
 assert.match(js,/queryBookmarks\(\{filter:\{\},limit:20\}\)/);
 assert.match(js,/if\(!Array\.isArray\(result\?\.bookmarks\)\)throw Error/);
-assert.match(js,/if\(!useFallback&&publicCacheable\(rows\)\)feedCache\.set\(selected,\{rows,at:Date\.now\(\)\}\)/);
+assert.match(js,/if\(publicCacheable\(rows\)\)feedCache\.set\(selected,\{rows,at:Date\.now\(\)\}\)/);
 assert.match(js,/Date\.now\(\)-cached\.at<=10000/);
 assert.match(js,/epoch!==feedEpoch/);
-assert.match(read("pulse/redesign.mjs"),/savedFeedScroll\.set\(currentView, \{ pageY: window\.scrollY, paneY: pane\?\.scrollTop \?\? 0 \}\)/);
+const redesign=read("pulse/redesign.mjs");
+assert.match(redesign,/savedFeedScroll\.set\(currentView, \{ pageY: window\.scrollY, paneY: pane\?\.scrollTop \?\? 0 \}\)/);
+assert.match(redesign,/if \(currentView !== view\) return;\s*if \(pane\) pane\.scrollTop = scroll\.paneY;\s*window\.scrollTo\(0, scroll\.pageY\)/);
 assert.match(read("pulse/index.html"),/id="pulseSavedList"/);
 assert.match(read("pulse/pulse-redesign.css"),/\.social-media \{ touch-action: manipulation; \}/);

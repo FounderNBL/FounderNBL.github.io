@@ -1,0 +1,33 @@
+const LIVE="https://tvypdakofcrlvnwporhh.supabase.co";
+const messages={BANK_CLOSED:"The internal Bank is not open.",FORBIDDEN:"Your NBL account does not have Bank access.",BANK_UNAVAILABLE:"Bank is temporarily unavailable.",INSUFFICIENT_BEANIES:"Not enough eligible Beanies to complete this move.",RECIPIENT_UNAVAILABLE:"That receiving code is unavailable.",CONFIRMATION_EXPIRED:"The review expired. Review the move again.",MOVES_DISABLED:"This type of move is not enabled.",TOO_MANY_REQUESTS:"Too many move requests. Try again later."};
+export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
+ const base=new URL(url);if(base.origin!==LIVE||base.username||base.password)throw Error("Bank endpoint unavailable.");
+ async function call(name,data,signal){
+  const bearer=await token();
+  if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+  if(typeof bearer!=="string"||!bearer||/\s/.test(bearer))throw Error("Sign in to view your Bank.");
+  const endpoint=new URL("/functions/v1/nbl-bag",base), post=["bank_prepare_move","bank_confirm_move"].includes(name);
+  if(!post){
+   endpoint.searchParams.set("view",name);
+   for(const [k,v] of Object.entries(data)) if(v)endpoint.searchParams.set(k,v);
+  }
+  const reply=await fetchImpl(endpoint.href,{method:post?"POST":"GET",cache:"no-store",redirect:"error",credentials:"omit",signal,
+   headers:{Authorization:"Bearer "+bearer,Accept:"application/json",...(post?{"Content-Type":"application/json"}:{})},
+   ...(post?{body:JSON.stringify({...data,action:name})}:{})});
+  const obj=await reply.json().catch(()=>null);
+  if(!reply.ok||obj?.ok!==true)throw Error(Object.hasOwn(messages,obj?.code)?messages[obj.code]:"Bank could not complete this request.");
+  return obj;
+ }
+ return Object.freeze({
+  status:s=>call("bank_status",{},s),
+  company:s=>call("company",{},s),
+  statement:({from,to,cursor},s)=>call("bank_statement",{from,to,cursor},s),
+  receipt:(reference,s)=>call("bank_receipt",{reference},s),
+  prepare:({kind,units,recipient,requestId},s)=>call("bank_prepare_move",{kind,units,...(kind==="transfer"?{recipient}:{}),requestId},s),
+  confirm:(confirmationId,s)=>call("bank_confirm_move",{confirmationId},s)
+ });
+}
+export const labels=Object.freeze({deposit:"Move to savings",withdraw:"Move from savings",transfer:"Internal transfer"});
+export const count=n=>Number.isSafeInteger(n)?new Intl.NumberFormat("en-US").format(n):"Not tracked";
+export const validConfirmation=(r,q)=>typeof r?.id==="string"&&r.kind===q.kind&&r.units===q.units&&
+ (r.recipientCode??null)===(q.kind==="transfer"?q.recipient:null)&&Date.parse(r.expiresAt)>Date.now();

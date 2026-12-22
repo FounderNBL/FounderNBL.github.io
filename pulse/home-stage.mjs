@@ -1,4 +1,4 @@
-import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261209-feed-connect";
+import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261216-media-fallback";
 const app = document.querySelector("#socialApp");
 function loadRail() {
   if (app.hidden) return;

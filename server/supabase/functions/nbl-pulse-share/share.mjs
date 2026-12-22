@@ -13,7 +13,7 @@ export function safePulsePhoto(url){
     // Public, first-party NBL artwork is safe to preview too; reject arbitrary third-party hosts.
     const stream=u.hostname.toLowerCase().endsWith(".stream-io-cdn.com");
     const firstParty=u.hostname==="newbeansland.org" &&
-      /^\/(?:assets\/|studio\/|[A-Za-z0-9_-]+\.(?:png|jpe?g|webp)$)/i.test(u.pathname) &&
+      /^\/(?:assets\/|studio\/|[A-Za-z0-9_%-]+\.(?:png|jpe?g|webp)$)/i.test(u.pathname) &&
       /\.(?:png|jpe?g|webp)$/i.test(u.pathname);
     return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&
       (stream||firstParty)&&u.href.length<=1600 ? u.href:null;
@@ -33,6 +33,6 @@ export function pulseShareMetadata(activity){
     text=photos.length===1?"Shared a photo":"Shared photos";
   return {id:String(activity.id),title:author+" on NBL Pulse",
     description:text||"See this public post on NBL Pulse.",
-    image:safePulsePhoto(image?.image_url)||safePulsePhoto(thumbnail?.thumb_url||thumbnail?.image_url)||"https://newbeansland.org/NBL-Brand.png",
+    image:safePulsePhoto(image?.image_url)||safePulsePhoto(thumbnail?.thumb_url||thumbnail?.image_url)||"https://newbeansland.org/NBL%20Pulse_Icon.png",
     photo:!!image};
 }

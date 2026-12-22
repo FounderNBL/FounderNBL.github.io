@@ -1,0 +1,49 @@
+/* NBL Pulse neighborhood makeover — Founder direction Dec 20, 2026.
+   Familiar social layout, original NBL identity: Pulse purple primary,
+   black-and-gold neighborhood flavor. Platform identity colors for other
+   services (Facebook blue, Instagram pink, TikTok black, Gmail red) are
+   untouched; purple is Pulse's own. Loaded last so it themes, not rebuilds. */
+:root{
+  --pulse-purple:#7c3aed; --pulse-purple-deep:#5b21b6; --pulse-purple-soft:#ede9fe;
+  --nbl-gold:#d4af37; --nbl-gold-soft:#f5e6b8; --nbl-ink:#17111f;
+}
+/* Purple primary everywhere Pulse speaks for itself */
+.btn.primary,.pulse-submit,.pulse-live-primary,.pulse-create-shortcut,.pulse-mobile-create,
+.pulse-welcome-cta{background:linear-gradient(135deg,var(--pulse-purple),var(--pulse-purple-deep))!important;
+  border-color:var(--pulse-purple-deep)!important;color:#fff!important}
+a{color:var(--pulse-purple-deep)}
+.social-tabs button[aria-pressed="true"],.social-tabs button[aria-current="true"],
+.pulse-nav-stories:hover,.pulse-nav-live:hover{background:var(--pulse-purple-soft)!important;
+  color:var(--pulse-purple-deep)!important;box-shadow:inset 3px 0 0 var(--pulse-purple)}
+.pulse-nav-glyph{color:var(--pulse-purple)}
+.pulse-sidebar h2{color:var(--nbl-ink)}
+.pulse-sidebar h2::after{content:"";display:block;height:3px;margin-top:6px;border-radius:2px;
+  background:linear-gradient(90deg,var(--pulse-purple),var(--nbl-gold),transparent)}
+/* Warm neighborhood ground + familiar cards */
+body{background:linear-gradient(180deg,#f3efff 0,#faf7f0 340px,#f0f2f5 100%)!important}
+.social-compose,.pulse-welcome-post,.social-list,.pulse-composer-trigger,.pulse-stories{
+  border-radius:16px!important;box-shadow:0 1px 2px rgba(23,17,31,.10),0 8px 24px rgba(91,33,182,.06)!important;
+  border:1px solid rgba(212,175,55,.35)!important}
+.pulse-composer-trigger button{border-radius:999px!important;background:#f3efff!important}
+.pulse-composer-trigger button:hover{background:var(--pulse-purple-soft)!important}
+.pulse-highlight-circle{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pulse-purple)}
+/* Hero: cover-style, album feel */
+.pulse-hero{position:relative;border-radius:18px;overflow:hidden;margin:0 0 14px;
+  box-shadow:0 12px 32px rgba(23,17,31,.28);border:1px solid rgba(212,175,55,.55);background:var(--nbl-ink)}
+.pulse-hero img{display:block;width:100%;aspect-ratio:8/3;object-fit:cover;object-position:center 38%}
+.pulse-hero-shade{position:absolute;inset:auto 0 0 0;padding:38px 18px 14px;color:#fff;
+  background:linear-gradient(180deg,transparent,rgba(10,6,18,.88))}
+.pulse-hero-shade h2{margin:0;font-family:Sora,sans-serif;font-size:clamp(20px,3.4vw,30px);letter-spacing:.01em}
+.pulse-hero-shade h2 em{font-style:normal;color:var(--nbl-gold-soft)}
+.pulse-hero-shade p{margin:4px 0 12px;font-size:14px;opacity:.94;max-width:56ch}
+.pulse-hero-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pulse-hero-actions a,.pulse-hero-actions button{appearance:none;border:0;cursor:pointer;text-decoration:none;
+  font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px;color:#fff;
+  background:linear-gradient(135deg,var(--pulse-purple),var(--pulse-purple-deep));
+  box-shadow:0 4px 14px rgba(124,58,237,.45)}
+.pulse-hero-actions .gold{background:linear-gradient(135deg,#b8912a,var(--nbl-gold));color:#241a02;
+  box-shadow:0 4px 14px rgba(212,175,55,.4)}
+.pulse-hero-actions .ghost{background:rgba(255,255,255,.14);backdrop-filter:blur(4px);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.pulse-hero-actions a:hover,.pulse-hero-actions button:hover{filter:brightness(1.1)}
+@media (max-width:640px){.pulse-hero img{aspect-ratio:16/10}.pulse-hero-shade{padding:30px 14px 12px}}

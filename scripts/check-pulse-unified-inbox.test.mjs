@@ -73,7 +73,7 @@ test("Meta opaque conversation IDs survive the unified inbox without path inject
  assert.equal(threads[0].id,"t_abc123_-XYZ=");
 });
 
- test("Pulse Connect opens native inbox first and preserves separate full communication service",()=>{assert.match(hub,/let current = "pulse"/);assert.match(hub,/function open\(name = "pulse"/);assert.match(page,/id="pulseUnifiedInboxHeading">Pulse <span>Connect<\/span>/);assert.match(page,/href="\/messenger\/">Calls<\/a>/);assert.match(client,/user:"My Beats"/);assert.match(hub,/instagram-inbox\.mjs\?v=20261205-exact-blue-v1/);assert.match(client,/instagram-inbox\.mjs\?v=20261205-exact-blue-v1/);});
+ test("Pulse Connect opens native inbox first and preserves separate full communication service",()=>{assert.match(hub,/let current = "pulse"/);assert.match(hub,/function open\(name = "pulse"/);assert.match(page,/id="pulseUnifiedInboxHeading">Pulse <span>Connect<\/span>/);assert.match(page,/href="\/messenger\/">Calls<\/a>/);assert.match(client,/user:"My Beats"/);const hubVersion=hub.match(/from "\.\/instagram-inbox\.mjs\?v=([A-Za-z0-9_-]+)"/);const clientVersion=client.match(/from "\.\.\/pulse\/instagram-inbox\.mjs\?v=([A-Za-z0-9_-]+)"/);assert.ok(hubVersion && clientVersion,"Both imports must be versioned");assert.equal(hubVersion[1],clientVersion[1],"Inbox opener and mounted inbox must be the same module instance");});
 
 test("Connect surfaces keep live-state copy short — no tutorial sentences", () => {
   // Founder directive 2026-12-06 16:49: unnecessary instructional text is

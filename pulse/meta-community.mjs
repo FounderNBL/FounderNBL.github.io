@@ -21,15 +21,23 @@ export function founderFacebookShareButton({activity,invoke,feedback}){
  button.addEventListener("click",async()=>{
   if(done||button.disabled)return;
   const postId=activity?.id,caption=String(activity?.text||"").trim();
-  if(typeof postId!=="string"||!postId||!caption){
+  const attachments=Array.isArray(activity?.attachments)?activity.attachments:[];
+  const media=attachments.length===1&&["image","video"].includes(attachments[0]?.type)
+   ?{type:attachments[0].type,url:String(attachments[0].type==="image"?attachments[0].image_url||"":attachments[0].asset_url||"")}:null;
+  const hasMedia=!!media&&/^https:\/\//.test(media.url);
+  if(typeof postId!=="string"||!postId||(!caption&&!hasMedia)){
    feedback.textContent="Add a caption to the Pulse post before sharing it to Facebook.";return;
   }
   if(!window.confirm("Publish this Pulse post to the official NBL Facebook Page?"))return;
   button.disabled=true;
   feedback.textContent="Publishing to the NBL Facebook Page…";
   try{
-   const link=new URL("/pulse/",location.origin);link.searchParams.set("post",postId);
-   const out=await invoke("/facebook/publish",{confirm:"publish",message:caption.slice(0,1500),link:link.href});
+   // Send the actual posted media to the Page; a link-only post makes
+   // Facebook scrape a generic preview instead of the Beat's photo/video.
+   const link=new URL("/pulse/share",location.origin);link.searchParams.set("post",postId);
+   const out=hasMedia
+    ?await invoke("/facebook/media-publish",{confirm:"publish",message:caption.slice(0,1500),media_type:media.type,media_url:media.url})
+    :await invoke("/facebook/publish",{confirm:"publish",message:caption.slice(0,1500),link:link.href});
    if(out.published!==true)throw Error("Facebook did not confirm publication.");
    done=true;button.textContent="Published to Facebook Page";
    feedback.textContent="Published to the NBL Facebook Page.";

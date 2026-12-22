@@ -40,7 +40,7 @@ requireText(js,'clerk.addListener',"Account state changes do not retrigger Beans
 forbidText(js,'class="nbl-chat-drawer-item nbl-beans-grey-link"',"Grey belongs to the separate school, not the Beans menu.");
 forbidText(js,'class="nbl-chat-drawer-item nbl-beans-people-link"',"NBL Messenger belongs outside the Beans assistant menu.");
 forbidText(js,'Beans is the New Beansland AI assistant. NBL Chat is where people message people',"Removed promotional copy has returned.");
-requireText(js,'data-nbl-drawer-tools',"Beans tools drawer entry is missing.");
+forbidText(js,'data-nbl-drawer-tools',"Duplicate drawer tool selector returned; the composer + menu is the single entry.");
 requireText(js,'data-nbl-tools-toggle',"Beans + tool button is missing.");
 requireText(js,'data-nbl-tool="attach"',"Photo/file tool is missing.");
 requireText(js,'data-nbl-tool="web"',"Web tool is missing.");
@@ -59,7 +59,7 @@ requireText(js,'data-nbl-drawer-new',"New Chat drawer action is missing.");
 requireText(js,'data-nbl-drawer-grey hidden',"Internal Grey handler retained but not exposed in Beans menu.");
 requireText(js,'data-nbl-drawer-plans',"Membership & plans drawer action is missing.");
 requireText(js,'?action=conversations',"Recent saved conversations are not loaded into the NBL drawer.");
-requireText(js,'${NBL_PRODUCT_PLANS.beans.price} Beans · Get More · NBL Usage credits',"Beans drawer pricing must be limited to Beans and usage.");
+requireText(js,'Seven-day free trial · Basic · Plus · Deluxe · Get More',"Beans drawer must use the current free and paid offers.");
 requireText(js,'${NBL_PRODUCT_PLANS.beansUniversity.name} · ${NBL_PRODUCT_PLANS.beansUniversity.price}',"Combined Beans + University price is missing.");
 requireText(js,'data-nbl-billing-plan="beans_university" disabled',"University checkout must remain held.");
 requireText(js,'data-nbl-billing-plan="foundation_student_continuation" disabled',"Student continuation checkout must remain held.");
@@ -73,10 +73,18 @@ requireText(js,'verified membership is required to send them.',"Account entitlem
 forbidText(js,'data-nbl-tool="grey"',"Professor Grey™ must not appear as a public Beans / ordinary Chat Plus tool.");
 forbidText(js,'mode:beansToolMode==="grey"?"grey_chat":"beans"',"Public Beans must not route ordinary Chat Plus into Grey mode.");
 requireText(js,'mode:"beans"',"Public Beans request must stay on the Beans rail.");
-requireText(js,'Live web selected · verified membership.',"Web-tool Plus-boundary status is missing.");
-requireText(js,'Code / data analysis selected · verified membership.',"Code-tool Plus-boundary status is missing.");
-requireText(js,'PDF / file creation selected · verified membership.',"Artifact-tool Plus-boundary status is missing.");
-requireText(js,'Image creation selected · verified membership.',"Image-tool Plus-boundary status is missing.");
+// Desk #154: one membership note for the whole + menu, not repeated per tool.
+requireText(js,'Some tools need an eligible membership. Beans checks before anything is charged.',"Single + menu membership note is missing.");
+if((js.match(/eligible membership/g)||[]).length>2){console.error("[website-chat-plus] FAIL: membership notice repeated per tool");process.exitCode=1;}
+for(const tool of ["still-camera","attach","knowledge-upload","knowledge","image","artifact","web","code","still-canva","navigation","pdf-local","voice-mode","voice-settings"]){
+  requireText(js,'data-nbl-tool="'+tool+'"',tool+" tool is missing from the + menu.");
+}
+forbidText(js,'data-nbl-tool="read"',"Read-last-reply duplicates the per-reply Read action.");
+forbidText(js,'secure OpenAI container',"Provider label returned to the customer composer.");
+forbidText(js,'OpenAI voice transcription',"Provider label returned to a customer status.");
+requireText(js,'get("nblresearch")==="1"',"Local model research must stay off the customer composer.");
+requireText(js,'beansToolModeLabel.textContent=labels[beansToolMode]||"Auto"',"Compact tool selection label is missing.");
+requireText(js,'toolMode:beansToolMode',"Selected tool is not forwarded to the server for authorization.");
 requireText(css,'.nbl-chat-modes',"Chat mode styling is missing.");
 requireText(css,'.nbl-plus-access',"Plus access styling is missing.");
 requireText(css,'.nbl-chat-drawer',"NBL Chat drawer styling is missing.");

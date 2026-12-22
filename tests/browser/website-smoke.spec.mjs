@@ -19,7 +19,7 @@ test.describe("New Beansland web app browser smoke", () => {
     await expect(page.locator('.world-card[href="studios.html"]')).toBeVisible();
     await expect(page.locator('.world-card[href="games.html"]')).toHaveCount(0);
     await expect(page.locator('.world-card[href="clothing.html"]')).toBeVisible();
-    await expect(page.locator('.world-card[href="kids-learn.html"]')).toBeVisible();
+    await expect(page.locator('.world-card[href="https://kidz.newbeansland.org/"]')).toBeVisible();
     await expect(page.locator('.world-grid .world-card')).toHaveCount(9);
     await expect(page.locator('.world-grid .world-card').last()).toHaveAttribute('href','https://nblschool.com/');
   });
@@ -35,7 +35,7 @@ test.describe("New Beansland web app browser smoke", () => {
       ["studios.html","NBL_Studios_World_Card_1448x1086.png"],
       ["about.html","About_NBLWorld_Card.png"],
       ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
-      ["kids-learn.html","NBL_Kidz_Worldcard.png"],
+      ["https://kidz.newbeansland.org/","NBL_Kidz_Worldcard.png"],
       ["https://nblschool.com/","NBL_University_World_Card_1448x1086.png"]
     ];
     await expect(page.locator(".world-card.official-art")).toHaveCount(9);
@@ -272,11 +272,11 @@ test.describe("New Beansland web app browser smoke", () => {
     await page.locator("[data-nbl-customize-close]").click();
     await expect(page.getByRole("button",{name:"Open Beans tools"})).toBeVisible();
     await page.getByRole("button",{name:"Open Beans tools"}).click();
-    await expect(page.getByRole("button",{name:/Photo \/ file/i})).toBeVisible();
+    await expect(page.getByRole("button",{name:"Photos & files",exact:true})).toBeVisible();
     await expect(page.locator('[data-nbl-tool="grey"]')).toHaveCount(0);
-    await expect(page.getByRole("button",{name:/Search the live web/i})).toBeVisible();
-    await expect(page.getByRole("button",{name:/Code \/ data analysis/i})).toBeVisible();
-    await expect(page.getByRole("button",{name:/Create a PDF \/ file/i})).toBeVisible();
+    await expect(page.getByRole("button",{name:/^Search the (?:live )?web$/i})).toBeVisible();
+    await expect(page.getByRole("button",{name:/^Code (?:& data|\/ data analysis)$/i})).toBeVisible();
+    await expect(page.getByRole("button",{name:/^Create a (?:PDF \/ )?file$/i})).toBeVisible();
     await expect(page.getByRole("button",{name:/Create an image/i})).toBeVisible();
     await expect(page.locator("[data-nbl-university-pdf-form]")).toHaveCount(1);
     await page.getByRole("button",{name:"Open Beans tools"}).click();
@@ -286,11 +286,8 @@ test.describe("New Beansland web app browser smoke", () => {
       await expect(page.locator("details.nbl-drawer-category:not([hidden])")).toHaveCount(1);
       await expect(page.locator("details.nbl-drawer-category[hidden]")).toHaveCount(2);
       await page.locator("details.nbl-drawer-category:not([hidden]) summary").click();
-      await expect(page.getByRole("button",{name:"Beans Starter",exact:true})).toBeEnabled();
-      await expect(page.getByRole("button",{name:"NBL Basic",exact:true})).toBeEnabled();
-       await expect(page.getByRole("button",{name:"NBL Plus",exact:true})).toBeEnabled();
-       await expect(page.getByRole("button",{name:"Founder's Deluxe",exact:true})).toBeEnabled();
-      await expect(page.getByRole("button",{name:/Get \+500 replies/i})).toBeVisible();
+      await expect(page.getByRole("link",{name:"View in Bank",exact:true})).toBeVisible();
+      await expect(page.getByRole("link",{name:"Choose in Bank",exact:true})).toHaveCount(4);
       await expect(page.getByRole("button",{name:"University membership checkout pending",exact:true})).toBeHidden();
       await page.getByRole("button",{name:"Close Beans menu"}).click();
     }

@@ -34,7 +34,7 @@ test("Canva stays opt-in, user-owned, backend-gated and revocable",()=>{
 test("Beans tools use included membership allowances; no public per-image checkout",()=>{
  assert.match(account,/id="stillImagePack"/);
  assert.match(account,/Beans tools · Included with membership/);
- assert.ok(account.includes('href="/vault.html#pricing"'));
+ assert.ok(account.includes('href="/customer-bank.html#vault-view"'));
  assert.doesNotMatch(account,/Beans · Extra Image · \\$2 one time/);
  assert.doesNotMatch(account,/Extra image · \\$2/);
 });

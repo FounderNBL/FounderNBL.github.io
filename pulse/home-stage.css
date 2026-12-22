@@ -34,3 +34,55 @@
   border-color: var(--line);
 }
 #feedPanel h2, #feedPanel .social-empty, #feedPanel .social-feedback { color: var(--text); }
+
+/* Feed cards use the Home stage tokens. social-v1.css hard-codes a dark
+   navy card (#04111e) and the redesign overrides target body.pulse-body,
+   which this page does not carry — so in light mode cards rendered black
+   with dark-on-dark text (Founder screenshot, Dec 16 2026). */
+#feedItems .social-card, #sharedPostContent .social-card {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+#feedItems .social-author, #sharedPostContent .social-author { color: var(--text); }
+#feedItems .social-body, #sharedPostContent .social-body { color: var(--text); opacity: 1; }
+#feedItems .social-time, #feedItems .social-meta, #feedItems .social-feedback,
+#sharedPostContent .social-time, #sharedPostContent .social-meta { color: var(--text-2); }
+#feedItems .social-actions button, #feedItems .social-actions a,
+#sharedPostContent .social-actions button, #sharedPostContent .social-actions a {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line);
+}
+#feedItems .social-media img, #feedItems .social-media video,
+#sharedPostContent .social-media img, #sharedPostContent .social-media video {
+  background: var(--surface-2);
+}
+#feedItems .social-comments, #sharedPostContent .social-comments { border-left-color: var(--line); }
+
+/* Scaling repair 2026-12-20 (Founder screenshots): the home stage does not
+   carry body.pulse-body, so member avatars and the Meta tools card missed
+   their scoped rules; fixed rails also squeezed the center column. */
+html,body{overflow-x:clip}
+body[data-visual-page="pulse"] .layout{grid-template-columns:minmax(210px,260px) minmax(0,1fr) minmax(260px,320px);gap:20px;width:100%;box-sizing:border-box}
+body[data-visual-page="pulse"] :is(.rail,.col-center,.rail-card){min-width:0;max-width:100%;box-sizing:border-box}
+body[data-visual-page="pulse"] .rail{overflow-x:hidden}
+body[data-visual-page="pulse"] .rail-card{overflow:hidden}
+body[data-visual-page="pulse"] :is(img,video){max-width:100%}
+body[data-visual-page="pulse"] .friend-entry{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:8px 10px}
+body[data-visual-page="pulse"] .friend-entry .social-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+body[data-visual-page="pulse"] .friend-entry strong{min-width:0;overflow-wrap:anywhere;color:var(--text)}
+body[data-visual-page="pulse"] .friend-entry .social-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+body[data-visual-page="pulse"] .pulse-meta-community{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+body[data-visual-page="pulse"] .pulse-meta-community :is(h2,p,strong){color:var(--text)}
+body[data-visual-page="pulse"] .pulse-meta-community .social-meta{color:var(--text-2)}
+body[data-visual-page="pulse"] .pulse-meta-community .social-actions{display:flex;flex-wrap:wrap;gap:8px}
+body[data-visual-page="pulse"] .pulse-meta-community .social-actions .btn{flex:1 1 180px;min-height:44px;white-space:normal}
+@media(max-width:1320px){body[data-visual-page="pulse"] .layout{grid-template-columns:210px minmax(0,1fr) 280px;gap:16px;padding-inline:12px}}
+@media(max-width:1180px){body[data-visual-page="pulse"] .layout{grid-template-columns:84px minmax(0,1fr)}body[data-visual-page="pulse"] .rail-right{display:none}body[data-visual-page="pulse"] .rail-left :is(.rl-label,h3,.divider,.shortcuts){display:none}body[data-visual-page="pulse"] .rail-left .rail-item{justify-content:center;padding-inline:0}}
+@media(max-width:760px){body[data-visual-page="pulse"] .layout{grid-template-columns:minmax(0,1fr);padding-inline:0}body[data-visual-page="pulse"] .rail-left{display:none}}
+
+/* NBL verified badge (paid/official) + scaling guard 2026-12-20 */
+.pulse-verified-badge{display:inline-flex;vertical-align:-2px;margin-left:5px;color:#d4a017}
+.pulse-verified-badge svg{display:block}
+img[src$="/messenger/icon.svg"]{object-fit:cover;border-radius:22%}

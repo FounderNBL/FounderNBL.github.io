@@ -8,8 +8,11 @@ test("Beans welcome appears briefly then clears space for chat", async ({page}) 
   await expect(stage).toBeVisible();
   await expect(artwork).toHaveAttribute("src","/Beans_Hi_Basic.png");
   await expect.poll(async()=>artwork.evaluate(img=>img.complete && img.naturalWidth>0)).toBe(true);
-  const style=await stage.evaluate(el=>getComputedStyle(el).backgroundImage);
-  expect(style).toContain("gradient");
+  // Wait for the approved hybrid stylesheet before checking the default.
+  await expect.poll(()=>page.locator('link[data-nbl-beans-hybrid]').evaluate(el=>Boolean(el.sheet))).toBe(true);
+  // A greeting photo is opt-in; the separate wardrobe test verifies that it remains independent.
+  await expect(stage).toHaveCSS("background-image","none");
+  await expect(stage).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
   const log=page.locator("#nbl-chat-panel-beans [data-nbl-beans-log]");
   await log.evaluate(el=>{
     for(let i=0;i<30;i++){
@@ -82,4 +85,49 @@ test("Beans handles a direct navigation request locally without AI calls or loca
  await expect(nav.locator("iframe")).toHaveCount(0);expect(aiCalls).toBe(0);
  await nav.getByRole("button",{name:"Close navigation"}).click();await expect(nav).toHaveCount(0);
  await input.fill("Take me home");await input.press("Enter");await expect(page.locator("[data-nav-destination]")).toHaveValue("");
+});
+
+
+test("All five outfits change the visible chat avatar after the welcome collapses",async({page})=>{
+ await page.goto("/",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Open Beans"}).click();
+ await page.locator("#nbl-beans-input").fill("Wardrobe test");
+ await expect(page.locator("[data-nbl-beans-presence]")).toBeHidden();
+ await page.locator("[data-nbl-customize-open]").click();
+ const avatar=page.locator("#nbl-beans-panel .nbl-beans-avatar");
+ for(const [name,file] of Object.entries({crossed:"Beans_Crossarmed.png",jersey:"Beans_Hi_Soccer.png",cargoWave:"Beans_Hi_Cargo.png",cargoPoint:"Beans_Peace_Sign.png",standard:"Beans_Hi_Basic.png"})){
+  const button=page.locator(`[data-nbl-look="${name}"]`);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed","true");
+  await expect(avatar).toBeVisible();
+  await expect(avatar).toHaveAttribute("src","/"+file);
+  await expect.poll(()=>avatar.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+ }
+ await page.locator("[data-nbl-customize-close]").click();
+ await expect(avatar).toBeVisible();
+});
+
+
+test("Only the top-left changing portrait opens customization, on desktop and mobile",async({page})=>{
+ for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  await page.goto("/",{waitUntil:"domcontentloaded"});
+  await page.getByRole("button",{name:"Open Beans"}).click();
+  const head=page.locator("#nbl-beans-panel .nbl-beans-head");
+  const trigger=head.getByRole("button",{name:"Customize Beans",exact:true});
+  await expect(trigger).toHaveCount(1);
+  await expect(trigger.locator("img.nbl-beans-avatar")).toBeVisible();
+  await expect(trigger).toHaveText("");
+  await expect(head.locator(".nbl-beans-title-wrap [data-nbl-customize-open]")).toHaveCount(1);
+  await expect(trigger).toHaveAttribute("aria-expanded","false");
+  await trigger.focus();await page.keyboard.press("Enter");
+  const sheet=page.locator(".nbl-beans-customize-sheet");
+  await expect(sheet).toBeVisible();
+  await sheet.locator('[data-nbl-look="crossed"]').click();
+  await expect(trigger.locator("img")).toHaveAttribute("src","/Beans_Crossarmed.png");
+  await sheet.getByRole("button",{name:"Close customization"}).click();
+  await expect(sheet).toBeHidden();await expect(trigger).toBeFocused();
+  await trigger.click();await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");await expect(sheet).toBeHidden();
+ }
 });

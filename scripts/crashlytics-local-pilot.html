@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>NBL controlled Crashlytics pilot</title><h1>NBL diagnostic test</h1><p>Local operator test only. Sends a fixed synthetic error to the registered NBL Website app. No customer data. Do not deploy this page.</p><button id="send" disabled>Send one test error</button><p id="status" role="status"></p><script type="module">
+import {createWebsiteCrashProbe} from "../assets/js/nbl-firebase-crashlytics.mjs";
+const local=()=>["localhost","127.0.0.1","[::1]"].includes(location.hostname)&&!location.search&&!location.hash;
+const button=document.querySelector("#send"), status=document.querySelector("#status");
+button.disabled=!local();let approved=false;
+const run=createWebsiteCrashProbe({allowed:()=>local()&&approved});
+button.addEventListener("click",async()=>{button.disabled=true;approved=true;status.textContent=(await run()).status;approved=false});
+</script></html>

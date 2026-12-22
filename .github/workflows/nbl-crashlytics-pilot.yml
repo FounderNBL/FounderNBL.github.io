@@ -1,0 +1,44 @@
+name: Website Crashlytics isolated pilot
+on:
+  pull_request:
+    paths:
+      - 'assets/js/nbl-firebase-crashlytics.mjs'
+      - 'scripts/check-nbl-firebase-crashlytics.test.mjs'
+      - 'scripts/crashlytics-local-pilot.html'
+      - '.github/workflows/nbl-crashlytics-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.pull_request.number == 794 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/nbl-website-crashlytics-pilot-20261208'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/check-nbl-firebase-crashlytics.test.mjs
+      - name: Run isolated local browser probe
+        run: |
+          npm install --prefix "$RUNNER_TEMP/crash-probe" --no-save --no-package-lock playwright
+          cd "$RUNNER_TEMP/crash-probe"
+          npx playwright install chromium --with-deps
+          cd "$GITHUB_WORKSPACE"
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/crash-pilot-http.log 2>&1 &
+          SERVER=$!
+          trap 'kill "$SERVER" || true' EXIT
+          cd "$RUNNER_TEMP/crash-probe"
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage();
+            await page.goto('http://127.0.0.1:8765/scripts/crashlytics-local-pilot.html');
+            await page.locator('#send').click({timeout: 15000});
+            await page.waitForFunction(() => document.querySelector('#status').textContent.length > 0, {timeout: 45000});
+            const status = await page.locator('#status').textContent();
+            console.log(JSON.stringify({status, marker:'NBL_WEBSITE_CONTROLLED_TEST_20261208', dashboardReceipt:'UNVERIFIED'}));
+            if(status !== 'SUBMITTED_UNVERIFIED') throw new Error('SDK probe failed: '+status);
+          } finally { await browser.close(); }
+          JS
