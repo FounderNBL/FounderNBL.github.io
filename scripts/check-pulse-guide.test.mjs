@@ -23,7 +23,8 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  "no AI call",
  "save no memory of you",
  "text-only and capped",
- "Meta AI models via Stream",
+ "Nova launches alongside Beans on the same AI provider family Beans uses today, OpenAI",
+ "a later Nova update may change the provider",
  "not for sale",
  "Not yet available:",
  "Facebook Login for an NBL account does not grant posting privileges."
