@@ -697,14 +697,19 @@
     // DEV only (Desk #151): adult/child selector, no live exposure without flag.
     // Wrapped in async IIFE so inline-script checks compiling as classic scripts pass (no top-level await).
     (async()=>{
-    if(new URLSearchParams(location.search).get("family_selector")==="dev"){
-      const {mountFamilySelector}=await import("/family-selector.mjs?v=20261219-dev");
+    if(new URLSearchParams(location.search).get("family_selector")==="dev"&&
+       location.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(location.hostname)){
+      const {mountFamilySelector,selectorEnabled,selectorApiReady}=await import("/family-selector.mjs?v=20261222-dev-gate");
+      if(!selectorEnabled(location.search,location.origin))return;
       const card=document.getElementById("familySelectorCard");
       const wait=async()=>{for(let i=0;i<60;i++){if(window.NBLAccountBridge)return window.NBLAccountBridge;await new Promise(r=>setTimeout(r,100));}return null;};
       const bridge=await wait();
-      if(card&&bridge){card.classList.remove("hidden");
-        mountFamilySelector({root:card,apiBase:bridge.api,token:()=>bridge.getToken(),
-          reauthenticate:async()=>{location.assign("https://accounts.newbeansland.org/sign-in?redirect_url="+encodeURIComponent(location.href));throw new Error("reauth");}});
+      if(card&&bridge&&selectorApiReady(bridge.api,location.origin,bridge.syntheticFixture)){
+        const selector=mountFamilySelector({root:card,apiBase:bridge.api,token:()=>bridge.getToken(),
+          origin:location.origin,syntheticFixture:bridge.syntheticFixture,
+          installChildSession:typeof bridge.installChildSession==="function"?data=>bridge.installChildSession(data):undefined,
+          reauthenticate:typeof bridge.reauthenticate==="function"?()=>bridge.reauthenticate():undefined});
+        if(selector)card.classList.remove("hidden");
       }
     }
     })();
