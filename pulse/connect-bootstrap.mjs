@@ -1,8 +1,8 @@
 import { stageAccount } from "./stage-account.mjs";
 import { authedPost, SOCIAL_API, INSTAGRAM_API } from "./my-pulse-status.mjs";
-import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261220-connect-technical";
+import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261223-connect-v1";
 import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261220-diagnostics";
-import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261220-connect-technical";
+import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261223-connect-v1";
 
 async function openConnect() {
   const actor = await stageAccount();
