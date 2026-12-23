@@ -1,0 +1,30 @@
+/* NBL presents Pulse Connect V1 — purple universal, black-and-gold inside.
+   Four Deep: PURPLE public-with-context surface; color is never permission. */
+:root{--connect-bg:#100b1d;--connect-panel:#1c1430;--connect-panel2:#241939;--connect-line:rgba(228,184,255,.18);--connect-text:#f7f2ff;--connect-muted:#c9b8e8;--connect-gold:#ffcf82;--connect-gold2:#d4af37}
+body[data-visual-page="connect"]{background:radial-gradient(900px 480px at 85% -120px,rgba(124,58,237,.45),transparent 65%),radial-gradient(700px 420px at -10% 110%,rgba(212,175,55,.16),transparent 60%),var(--connect-bg);color:var(--connect-text);min-height:100dvh}
+body[data-visual-page="connect"] #socialApp{max-width:1440px;margin:0 auto;padding:10px}
+.pulse-connect-presents{margin:0;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--connect-gold);font-weight:800}
+.pulse-connect-brand h1{color:var(--connect-text)!important}
+.pulse-connect-brand h1 em{font-style:normal;font-size:12px;vertical-align:super;color:#1c1430;background:linear-gradient(135deg,var(--connect-gold),var(--connect-gold2));border-radius:999px;padding:2px 8px;margin-left:2px}
+.pulse-connect-mark{border:1px solid rgba(255,207,130,.55);border-radius:14px;background:#000}
+.pulse-connect-messenger{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--connect-gold);background:linear-gradient(145deg,#2a1454,#12081f);border:1px solid rgba(255,207,130,.65);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.pulse-connect-messenger svg{width:25px;height:25px}
+.pulse-connect-topbar{background:rgba(28,20,48,.82);border:1px solid var(--connect-line);border-radius:20px;padding:12px 14px;backdrop-filter:blur(14px)}
+body[data-visual-page="connect"] .conn-pill,body[data-visual-page="connect"] .icon-btn,body[data-visual-page="connect"] .pulse-connect-pill{background:var(--connect-panel2);color:var(--connect-text);border:1px solid var(--connect-line);text-decoration:none}
+body[data-visual-page="connect"] .pulse-connect-search-box{background:var(--connect-panel);border:1px solid var(--connect-line);border-radius:16px;color:var(--connect-text)}
+body[data-visual-page="connect"] .pulse-connect-search-box input{color:var(--connect-text)}
+body[data-visual-page="connect"] .pulse-unified-tabs button{background:var(--connect-panel);color:var(--connect-muted);border:1px solid var(--connect-line);border-radius:999px;min-height:42px;padding:0 16px;font-weight:800}
+body[data-visual-page="connect"] .pulse-unified-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border-color:var(--connect-gold2)}
+body[data-visual-page="connect"] :is(.pulse-connect-panel-head,.pulse-ig-grid>section,.pulse-connect-details,#pulseInboxAll){background:rgba(28,20,48,.88);border:1px solid var(--connect-line);border-radius:20px;color:var(--connect-text)}
+body[data-visual-page="connect"] :is(h2,h3,.pulse-connect-chat-who h3){color:var(--connect-text)}
+body[data-visual-page="connect"] :is(.social-meta,.social-feedback,.pulse-connect-chat-status,.pulse-connect-composer-hint){color:var(--connect-muted)}
+body[data-visual-page="connect"] .pulse-ig-conversation,body[data-visual-page="connect"] .pulse-unified-thread{background:transparent;color:var(--connect-text);border:1px solid transparent;border-radius:16px;width:100%;text-align:left}
+body[data-visual-page="connect"] .pulse-ig-conversation:hover,body[data-visual-page="connect"] .pulse-unified-thread:hover{background:var(--connect-panel2)}
+body[data-visual-page="connect"] .pulse-ig-conversation[aria-current="true"]{background:rgba(124,58,237,.28);border-color:rgba(255,207,130,.5)}
+body[data-visual-page="connect"] .pulse-ig-thread{background:radial-gradient(560px 260px at 85% -60px,rgba(124,58,237,.35),transparent 70%),#150e26;border-radius:16px}
+body[data-visual-page="connect"] .pulse-ig-message-body{background:#241939;border:1px solid var(--connect-line);border-radius:18px;border-bottom-left-radius:6px;padding:10px 14px;color:var(--connect-text)}
+body[data-visual-page="connect"] .pulse-ig-outgoing .pulse-ig-message-body{background:linear-gradient(135deg,#7c3aed,#5b21b6);border-color:rgba(255,207,130,.45);border-bottom-left-radius:18px;border-bottom-right-radius:6px;color:#fff}
+body[data-visual-page="connect"] textarea,body[data-visual-page="connect"] input{background:#150e26;color:var(--connect-text);border:1px solid var(--connect-line);border-radius:16px}
+body[data-visual-page="connect"] :focus-visible{outline:3px solid var(--connect-gold);outline-offset:2px}
+body[data-visual-page="connect"] .btn.primary{background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;border:1px solid var(--connect-gold2)!important;color:#fff!important;border-radius:999px;min-height:44px;padding:0 20px;font-weight:800}
+@media(max-width:760px){body[data-visual-page="connect"] #socialApp{padding:6px}.pulse-connect-pill{display:none}.pulse-connect-brand h1{font-size:19px}}

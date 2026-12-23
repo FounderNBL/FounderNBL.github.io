@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+const html=fs.readFileSync('pulse/connect/index.html','utf8'),css=fs.readFileSync('pulse/pulse-connect-v1.css','utf8'),member=fs.readFileSync('pulse/member-inbox.mjs','utf8'),uni=fs.readFileSync('pulse/unified-inbox.mjs','utf8');
+assert.match(html,/NBL presents/);assert.match(html,/Pulse <span>Connect<\/span> <em>V1<\/em>/);
+assert.match(html,/pulse-connect-messenger/);assert.match(html,/pulse-connect-v1\.css/);
+assert.doesNotMatch(html,/id="pulseMemberReplyText" maxlength/);assert.doesNotMatch(html,/id="pulseIgReplyText" maxlength/);
+assert.match(member,/8,000 characters max\. Nothing was sent/);assert.match(member,/\/ 8,000 characters/);
+assert.doesNotMatch(uni,/pulseBellTop/);assert.match(html,/id="pulseConnectBell" href="\/pulse\/home\/"/);
+assert.match(css,/#100b1d/);assert.match(css,/#ffcf82/);assert.doesNotMatch(css,/#1877f2/i);
+assert.doesNotMatch(html+css,/Maya|Marcus|1\.2K watching/);
+console.log('pulse-connect-v1 ok');
