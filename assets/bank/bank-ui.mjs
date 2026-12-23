@@ -1,4 +1,4 @@
-import {createBankClient,count,labels,validConfirmation} from "./bank-client.mjs";
+import {createBankClient,count,labels,validConfirmation,validBeaniesQuote} from "./bank-client.mjs";
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
 const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
 const equivalent=units=>{
@@ -102,6 +102,7 @@ function clear(){
  for(const id of ["available","pending","savings","purchased","promotional","receiving","activity-status","move-status","bank-activity","bank-receipt","vault-balances","balance-equivalent","membership-trial","membership-credits"])say(id,"");
  say("membership-plan","—");say("membership-replies","—");say("membership-note","");say("membership-action-status","");
  el("action-save").disabled=true;el("action-transfer").disabled=true;
+ el("action-add").disabled=true;say("action-add-note","Adding Beanies is not open yet.");
  fm.reset();sf.reset();el("transfer-option").disabled=true;setFormLocked(false);el("bank-more").disabled=false;
 }
 const date=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleString():"Date unavailable";
@@ -173,6 +174,7 @@ async function load(s){
    button.disabled=typeof window.NBLBillingBridge?.checkout!=="function";
   el("membership-manage-billing").disabled=typeof window.NBLBillingBridge?.portal!=="function";
   void showLegacyStarter(s,run);
+  void refreshBeaniesQuote(s);
   const canReceive=typeof b.recipientCode==="string"&&!!b.recipientCode;
   say("receiving",canReceive?b.recipientCode:"");el("receive-panel").hidden=!canReceive;el("bank-data").hidden=false;
   el("moves").hidden=b.movesEnabled!==true;el("transfer-option").disabled=b.transfersEnabled!==true;
@@ -212,6 +214,31 @@ async function showLegacyStarter(s,run){
    :"A legacy Starter charge is scheduled. You can cancel it before the first charge.");
  }catch{if(live(s)&&run===sequence){box.hidden=true;say("legacy-starter-status","");}}
 }
+const beaniesPrice=q=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(q.amountCents/100);
+async function refreshBeaniesQuote(s){
+ if(!live(s)||s.topupBusy)return;
+ const run=(s.topupQuoteRun||0)+1;s.topupQuoteRun=run;
+ el("action-add").disabled=true;say("action-add-note","Adding Beanies is not open yet.");
+ try{
+  const q=await api(s).beaniesQuote(s.ab.signal);if(!live(s)||s.topupQuoteRun!==run)return;
+  if(!validBeaniesQuote(q)){s.topupOffer=null;return;}
+  if(!s.topupOffer||q.amountCents!==s.topupOffer.amountCents||q.units!==s.topupOffer.units||q.taxMode!==s.topupOffer.taxMode)s.topupRequestId=null;
+  s.topupOffer=q;el("action-add").disabled=false;
+  say("action-add-note",beaniesPrice(q)+" · "+count(q.units)+" Beanies"+(q.taxMode==="exclusive"?" + applicable tax":""));
+ }catch{if(live(s)&&s.topupQuoteRun===run){s.topupOffer=null;el("action-add").disabled=true;}}
+}
+async function startBeaniesCheckout(){
+ const s=scope,q=s?.topupOffer;if(!live(s)||s.topupBusy||el("action-add").disabled||!validBeaniesQuote(q))return;
+ if(!confirm("Buy "+count(q.units)+" noncash NBL service credits for "+beaniesPrice(q)+(q.taxMode==="exclusive"?" plus applicable tax":"")+"?"))return;
+ s.topupBusy=true;s.topupRequestId=s.topupRequestId||crypto.randomUUID();el("action-add").disabled=true;
+ say("action-add-note","Preparing secure checkout…");
+ try{
+  const r=await api(s).startBeaniesCheckout(s.topupRequestId,q,s.ab.signal);
+  if(!live(s))return;
+  location.href=r.checkoutUrl;
+ }catch(e){if(live(s)){say("action-add-note",e.message||"Checkout could not be verified. Retry the same request.");el("action-add").disabled=false;}}
+ finally{if(live(s))s.topupBusy=false;}
+}
 const checkout=async(plan,button)=>{
  const labels={nbl_basic:"NBL Basic at $24.99/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month",topup_500:"Get More replies at $9.99"};
  if(!labels[plan]||typeof window.NBLBillingBridge?.checkout!=="function")return;
@@ -240,6 +267,7 @@ const goMove=kind=>{if(el("moves").hidden)return;fm.elements.kind.value=kind;sho
 el("account-personal").addEventListener("click",()=>setAccountView("personal"));
 el("account-business").addEventListener("click",()=>setAccountView("business"));
 el("business-refresh").addEventListener("click",refreshCompany);
+el("action-add").addEventListener("click",startBeaniesCheckout);
 el("action-save").addEventListener("click",()=>goMove("deposit"));
 el("action-transfer").addEventListener("click",()=>goMove("transfer"));
 sf.addEventListener("submit",e=>{e.preventDefault();const d=new FormData(sf);void statement({from:d.get("from"),to:d.get("to")},false);});
