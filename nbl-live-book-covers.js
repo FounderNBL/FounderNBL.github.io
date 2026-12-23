@@ -3,11 +3,18 @@
   const buttons=Array.from(document.querySelectorAll("[data-nbl-live-cover]"));
   if(!buttons.length)return;
   let active=null, generation=0;
+  const labelsEs={"▶ Touch to animate":"▶ Toca para animar","Loading… · Tap to stop":"Cargando… · Toca para detener","■ Tap to stop":"■ Toca para detener","▶ Tap to retry":"▶ Toca para reintentar"};
+  const lastStatus=new WeakMap();
   const status=(button,playing,label)=>{
+    lastStatus.set(button,[playing,label]);
+    const es=document.documentElement.lang==="es";
     button.setAttribute("aria-pressed",String(playing));
-    button.setAttribute("aria-label",(playing?"Stop animation of ":"Animate ")+button.dataset.title+" cover");
-    button.querySelector(".nbl-cover-hint").textContent=label;
+    button.setAttribute("aria-label",es?((playing?"Detener la animación de la portada de ":"Animar la portada de ")+button.dataset.title):((playing?"Stop animation of ":"Animate ")+button.dataset.title+" cover"));
+    button.querySelector(".nbl-cover-hint").textContent=es?(labelsEs[label]||label):label;
   };
+  const refreshLanguage=()=>{for(const button of buttons)status(button,...(lastStatus.get(button)||[false,"▶ Touch to animate"]));};
+  document.addEventListener("nbl:languagechange",refreshLanguage);
+  refreshLanguage();
   function stop(button=active){
     if(!button)return;
     if(button===active){active=null;generation++;}
