@@ -90,3 +90,8 @@ test("existing membership and migration-table entries do not duplicate incoming"
     memberships:[{thread_id:"same",clerk_user_id:"user_m"},{thread_id:"same",clerk_user_id:"user_a"}]});
   assert.deepEqual((await f.run()).map(v=>[v.handle,v.direction]),[["user_a","incoming"]]);
 });
+test("Shia recipient discovery has aliased-record fallback",()=>{
+  assert.match(ts,/metadata->>shiaFriend/);
+  assert.match(ts,/parts\.includes\(SHIA_FRIEND_ID\)/);
+  assert.match(ts,/recipientId:residentId/);
+});

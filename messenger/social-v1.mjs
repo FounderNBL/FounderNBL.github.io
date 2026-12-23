@@ -914,8 +914,11 @@ export async function loadFriends(){
     const result=await secured(SOCIAL_API,{action:"friends_list"});
     assertCurrentAccount(actorId);
     const rows=Array.isArray(result.connections)?result.connections:[];
-    const incoming=rows.filter(row=>row.direction==="incoming").length;
+    const incomingRows=rows.filter(row=>row.direction==="incoming");
+    const incoming=incomingRows.length;
     document.querySelectorAll("[data-friend-request-badge]").forEach(badge=>{badge.hidden=!incoming;badge.textContent=incoming?String(incoming):"";});
+    const alert=$("#pulseFriendRequestAlert"),alertText=$("#pulseFriendRequestAlertText");
+    if(alert&&alertText){alert.hidden=!incoming;alertText.textContent=incoming?(" @"+incomingRows[0].handle+" wants to be friends"+(incoming>1?" · "+incoming+" requests":"")):"";}
     out.replaceChildren();
     if(!rows.length){out.append(element("p","social-empty","No requests yet. Send one using someone's NBL username."));return;}
     for(const [label,direction] of [["Friend requests","incoming"],["Friends","friends"],["Sent requests","outgoing"]]){
@@ -924,7 +927,7 @@ export async function loadFriends(){
       out.append(element("h3",null,label));
       for(const item of section)out.append(friendListItem(item));
     }
-  }catch(error){out.replaceChildren(element("p","social-feedback","Friends unavailable: "+safeError(error)));}
+  }catch(error){const alert=$("#pulseFriendRequestAlert");if(alert)alert.hidden=true;out.replaceChildren(element("p","social-feedback","Friends unavailable: "+safeError(error)));}
 }
 async function requestFriend(event){
   event.preventDefault();
@@ -1299,8 +1302,8 @@ async function boot(){
        instagram:(path,payload)=>secured(INSTAGRAM_API+path,payload),
        founder:state.me?.role==="founder"
      });
+     void loadFriends();
      await loadFeed();
-    void loadFriends();
     await loadLinkedPost();
     if(location.pathname.startsWith("/pulse")){
       const parameters=new URL(location.href).searchParams;
