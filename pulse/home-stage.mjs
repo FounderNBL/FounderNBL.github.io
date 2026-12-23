@@ -1,4 +1,4 @@
-import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261216-media-fallback";
+import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261222-friend-requests-visible";
 const app = document.querySelector("#socialApp");
 function loadRail() {
   if (app.hidden) return;
@@ -16,6 +16,10 @@ document.addEventListener("pulse:view-change", ({detail}) => {
   // Returning from a secondary view can leave the same already-selected feed hidden.
   if (["home", "notifications", "following", "myposts"].includes(detail.view))
     document.querySelector("#feedPanel").hidden = false;
+  if (detail.view === "friends") {
+    document.querySelector("#friendsPanel").hidden = false;
+    document.querySelector("#feedPanel").hidden = true;
+  }
 });
 
 

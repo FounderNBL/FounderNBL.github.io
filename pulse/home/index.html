@@ -7,7 +7,7 @@
     <link rel="icon" href="/NBL%20Pulse_Icon.png">
     <title>Pulse | New Beansland</title>
     <link rel="stylesheet" href="/messenger/social-v1.css?v=20261119-meta-community-v1">
-<link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261206-feed-001">
+<link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261222-create-tab-scope">
 <link rel="stylesheet" href="/pulse/pulse-skin.css?v=20261119-independent-columns-v1">
     <link rel="stylesheet" href="/pulse/home-stage.css?v=20261220-scaling">
 <style>
@@ -533,7 +533,7 @@
       .tabbar .tab-create{ flex:none; width:52px; }
       .tabbar .tab-create .fab{
         width:46px; height:46px; border-radius:50%; background:var(--blue); color:#fff; margin-top:-16px;
-        display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(8,102,255,.45); border:3px solid var(--bg);
+        display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(124,58,237,.45); border:3px solid var(--bg);
       }
       .tabbar .tab-create .fab .ic{ width:24px; height:24px; }
 
@@ -653,6 +653,10 @@
           <span class="rl-label">Notifications</span>
           
         </button>
+        <button type="button" class="rail-item" data-view="friends" data-feed="friends">
+          <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-8 1a3.5 3.5 0 1 0-1.2-6.8A5.5 5.5 0 0 1 8 11Zm8 2c-2.7 0-8 1.3-8 4v3h16v-3c0-2.7-5.3-4-8-4ZM4.5 14.6C3.1 15.2 2 16.2 2 18v3h4v-3c0-1.3-.6-2.5-1.5-3.4Z"/></svg></span>
+          <span class="rl-label">Friends</span><span class="bdg" data-friend-request-badge hidden></span>
+        </button>
         <button type="button" class="rail-item" data-view="menu" data-scroll="saved" data-menu-section="pulseSavedSection">
           <span class="ric"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4.2L6 21V3.5Z"></path></svg></span>
           <span class="rl-label">Saved</span>
@@ -712,6 +716,23 @@
       <div class="social-list-head"><h2 id="feedTitle">For You</h2><button id="refreshFeed" class="btn small" type="button">Refresh</button></div>
       <div id="feedItems" aria-live="polite"><p class="hint">Loading Stream Feeds…</p></div>
     </section>
+<section class="social-list" id="friendsPanel" aria-labelledby="friendsTitle" hidden>
+      <h2 id="friendsTitle">People &amp; Friends in New Beansland</h2>
+      <p class="hint">Send a request by NBL username. Only people who accept become friends. No Facebook contacts are imported.</p>
+      <form id="friendForm">
+        <label for="friendHandle">NBL username</label>
+        <div class="friend-form-row">
+          <input id="friendHandle" maxlength="80" placeholder="@username" autocomplete="off" required>
+          <button class="btn primary" type="submit">Send request</button>
+        </div>
+      </form>
+      <div id="friendItems" aria-live="polite"><p class="social-meta">Loading your NBL friends…</p></div>
+      <section aria-labelledby="pulseMembersTitle" class="pulse-members-discovery">
+          <h3 id="pulseMembersTitle">All NBL members</h3>
+          <p class="hint">Every NBL member has a public Pulse profile. Find people by their NBL handle, message them, or send a friend request.</p>
+          <div id="pulseMemberItems" aria-live="polite"><p class="social-meta">Finding people…</p></div>
+          </section>
+        </section>
     </section>
 
         <!-- ===== Watch ===== -->
@@ -845,6 +866,7 @@
         <button type="button" data-view="watch"><span aria-hidden="true">▶</span>Watch</button>
         <a type="button" href="/pulse/connect/"><span aria-hidden="true">✉</span>Messages</a>
         <a type="button" href="/pulse/my-pulse/"><span aria-hidden="true">◈</span>My Pulse</a>
+        <button type="button" data-view="friends" data-feed="friends"><span aria-hidden="true">👥</span>Friends <span class="bdg" data-friend-request-badge hidden></span></button>
         <button type="button" data-view="menu" data-menu-section="pulseSavedSection"><span aria-hidden="true">☆</span>Saved</button>
       </div>
       <a type="button" class="btn primary" href="/pulse/my-pulse/">My Pulse · Private HQ</a>
@@ -852,7 +874,7 @@
       <section><h3>NBL destinations</h3><nav class="pulse-site-nav" aria-label="NBL destinations">
     <a href="/chat.html">Beans</a><a href="/pulse/" class="pulse-site-current" aria-current="page"><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> Pulse</a>
     <a href="/studios.html">Studios</a><a href="/still.html">Still</a><a href="/studio/">Music</a><a href="/books.html">Books</a><a href="/games.html" title="NBL Games — coming soon">Games</a>
-  </nav><details class="pulse-mobile-more"><summary aria-label="More Pulse options">☰</summary><div class="pulse-mobile-more-options"><a type="button" href="/pulse/my-pulse/">My Pulse</a><button type="button" data-feed="user">My Beats</button><a href="/account.html">My account</a><a href="/pulse/publish.html">Post to social apps</a><a href="#pulseLive">Go Live controls</a><a href="/messenger/">Pulse Connect</a><a href="/pulse/guide.html">Help, Costs &amp; Privacy</a></div></details></section>
+  </nav><details class="pulse-mobile-more"><summary aria-label="More Pulse options">☰</summary><div class="pulse-mobile-more-options"><a type="button" href="/pulse/my-pulse/">My Pulse</a><button type="button" data-feed="user">My Beats</button><button type="button" data-feed="friends">Friends &amp; requests</button><a href="/account.html">My account</a><a href="/pulse/publish.html">Post to social apps</a><a href="#pulseLive">Go Live controls</a><a href="/messenger/">Pulse Connect</a><a href="/pulse/guide.html">Help, Costs &amp; Privacy</a></div></details></section>
       <section id="pulseSavedSection"><h3>Saved</h3><p id="pulseSavedStatus" role="status">No saved Beats yet. Tap Save on a Beat to keep it here.</p><div id="pulseSavedList"></div></section>
       <section id="pulseAppearance"><h3>Appearance</h3><div role="radiogroup" aria-label="Appearance" class="pulse-appearance-group">
         <button type="button" data-appearance="auto" role="radio" aria-checked="false">Auto</button>
@@ -875,12 +897,12 @@
 
         <div class="rail-card">
           <h3>Suggested for you</h3>
-          <div id="friendItems" aria-live="polite"></div>
+          <p class="social-meta">Friend requests and your people live in Friends.</p><button type="button" class="btn small" data-view="friends" data-feed="friends">Open Friends</button>
     </div>
 
         <div class="rail-card">
           <h3 style="margin-bottom:6px;">Contacts</h3>
-          <div id="contactList"><div id="pulseMemberItems" aria-live="polite"><p class="social-meta">Finding people…</p></div>
+          <div id="contactList"><p class="social-meta">Find people and friend requests in Friends.</p><button type="button" class="btn small" data-view="friends" data-feed="friends">Open Friends</button>
         <a class="stage-link" href="/pulse/connect/">Open Connect</a></div>
         </div>
       </aside>
@@ -920,21 +942,6 @@
 <div class="pulse-sheet-actions"><button type="button" id="pulseComposerPost" class="btn primary">Post</button>
 <button type="button" id="pulseComposerMedia" class="btn">Add photo or video</button>
 <button type="button" id="pulseComposerGoLive" class="btn">Go Live</button></div></dialog>
-<section class="social-list" id="friendsPanel" aria-labelledby="friendsTitle" hidden>
-      <h2 id="friendsTitle">People &amp; Friends in New Beansland</h2>
-      <p class="hint">Send a request by NBL username. Only people who accept become friends. No Facebook contacts are imported.</p>
-      <form id="friendForm">
-        <label for="friendHandle">NBL username</label>
-        <div class="friend-form-row">
-          <input id="friendHandle" maxlength="80" placeholder="@username" autocomplete="off" required>
-          <button class="btn primary" type="submit">Send request</button>
-        </div>
-      </form>
-      <section aria-labelledby="pulseMembersTitle" class="pulse-members-discovery">
-          <h3 id="pulseMembersTitle">All NBL members</h3>
-          <p class="hint">Every NBL member has a public Pulse profile. Find people by their NBL handle, message them, or send a friend request.</p>
-          </section>
-        </section>
     <section class="social-compose" aria-labelledby="composeTitle">
       <h2 id="composeTitle">Create a Beat</h2>
       <div class="pulse-composer-who"><img id="composerAvatar" class="social-avatar" src="/NBL%20Pulse_Icon.png" width="46" height="46" alt="Your NBL profile picture"><span id="composerHandle">Your NBL account</span></div>
@@ -970,6 +977,6 @@
       </form>
     </section>
     <div id="pulseToasts" aria-live="polite"></div>
-</div><script type="module" src="/messenger/social-v1.mjs?v=20261220-profile-link"></script><script type="module" src="/pulse/redesign.mjs?v=20261220-explicit-share"></script><script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/home-stage.mjs?v=20261209-layout-notifications"></script></body>
+</div><script type="module" src="/messenger/social-v1.mjs?v=20261222-friend-requests-visible"></script><script type="module" src="/pulse/redesign.mjs?v=20261220-explicit-share"></script><script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/home-stage.mjs?v=20261222-friend-requests-visible"></script></body>
 
 </html>

@@ -1245,7 +1245,7 @@ html[data-theme="dark"] #pulseToasts .pulse-toast {
     border-radius: 50%;
     object-fit: cover;
   }
-  #pulseCreateBottom {
+  .pulse-bottombar #pulseCreateBottom {
     align-self: center;
     justify-self: center;
     width: 52px; height: 52px;
@@ -1459,7 +1459,7 @@ html[data-theme="auto"] body.pulse-body {
     font: inherit; font-weight: 750; font-size: .75rem;
   }
   body.pulse-body .pulse-bottombar button[aria-current="page"] { color: var(--pulse-accent); }
-  body.pulse-body #pulseCreateBottom {
+  body.pulse-body .pulse-bottombar #pulseCreateBottom {
     justify-self: center; width: 52px; height: 52px; margin-top: -18px;
     border-radius: 50%; background: var(--pulse-accent); color: #fff;
     font-size: 1.6rem; box-shadow: var(--pulse-shadow-2);

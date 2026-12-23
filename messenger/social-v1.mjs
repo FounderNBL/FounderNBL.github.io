@@ -914,6 +914,8 @@ export async function loadFriends(){
     const result=await secured(SOCIAL_API,{action:"friends_list"});
     assertCurrentAccount(actorId);
     const rows=Array.isArray(result.connections)?result.connections:[];
+    const incoming=rows.filter(row=>row.direction==="incoming").length;
+    document.querySelectorAll("[data-friend-request-badge]").forEach(badge=>{badge.hidden=!incoming;badge.textContent=incoming?String(incoming):"";});
     out.replaceChildren();
     if(!rows.length){out.append(element("p","social-empty","No requests yet. Send one using someone's NBL username."));return;}
     for(const [label,direction] of [["Friend requests","incoming"],["Friends","friends"],["Sent requests","outgoing"]]){
@@ -1298,6 +1300,7 @@ async function boot(){
        founder:state.me?.role==="founder"
      });
      await loadFeed();
+    void loadFriends();
     await loadLinkedPost();
     if(location.pathname.startsWith("/pulse")){
       const parameters=new URL(location.href).searchParams;
