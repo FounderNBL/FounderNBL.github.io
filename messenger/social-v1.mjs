@@ -106,6 +106,7 @@ const pulseInitialQuery=new URL(location.href).searchParams;
 // Pulse deep links now open the native inbox instead of forcing Messenger.
 const state={clerk:null,client:null,user:null,me:null,selected:"foryou",feed:null,unsubscribe:null,busy:false,timeline:null};
 let initialNBLUserId=null,accountChanged=false;
+const friendDirectory={owner:null,ready:false,byHandle:new Map(),inFlight:new Set(),sequence:0};
 const deletedPostIds=new Set(),postMutations=new Set();
 // Per-feed in-memory cache of the last rendered rows (Assignment 001 GAP 1):
 // switching back to a feed re-renders its cached rows instantly, then
@@ -133,6 +134,7 @@ function handleNBLAccountChange(){
   state.unsubscribe?.();state.unsubscribe=null;
   void Promise.resolve(state.client?.disconnectUser?.()).catch(()=>{});
   state.client=null;state.feed=null;state.user=null;state.me=null;avatarCache.clear();deletedPostIds.clear();postMutations.clear();feedCache.clear();feedEpoch++;savedEpoch++;
+  friendDirectory.owner=null;friendDirectory.ready=false;friendDirectory.byHandle.clear();friendDirectory.inFlight.clear();friendDirectory.sequence++;
   $("#socialApp").hidden=true;$("#identity").hidden=true;$("#guest").hidden=true;
   status("Your NBL account changed. Refreshing to protect your feeds.");
   location.reload();
@@ -779,6 +781,35 @@ function friendListItem(item){
 }
 // Public member discovery reuses the single NBL handle. The server excludes
 // blocked members and protects University-only profiles.
+function friendDirectoryKey(handle){return String(handle||"").replace(/^@/,"").toLowerCase();}
+function directoryFriendState(handle){
+  if(!friendDirectory.ready||friendDirectory.owner!==state.user?.id)return "unknown";
+  return friendDirectory.byHandle.get(friendDirectoryKey(handle))||"none";
+}
+function paintDirectoryFriendButton(button){
+  const handle=button.dataset.pulseFriendHandle, key=friendDirectoryKey(handle);
+  const relation=directoryFriendState(handle), pending=friendDirectory.inFlight.has(key);
+  button.disabled=accountChanged||pending||relation!=="none";
+  button.textContent=pending?"Sending…":({friends:"Friends",incoming:"Review in Friends",outgoing:"Request sent",none:"Add friend",unknown:"Friend status unavailable"}[relation]||"Friend status unavailable");
+}
+function paintAllDirectoryFriendButtons(){
+  document.querySelectorAll("[data-pulse-friend-handle]").forEach(paintDirectoryFriendButton);
+}
+function receiveDirectoryFriendSnapshot(actor,rows){
+  assertCurrentAccount(actor);
+  friendDirectory.owner=actor;
+  friendDirectory.ready=true;
+  friendDirectory.byHandle.clear();
+  for(const row of rows){
+    const key=friendDirectoryKey(row.handle);
+    if(key&&["friends","incoming","outgoing"].includes(row.direction)){
+      const previous=friendDirectory.byHandle.get(key);
+      if(previous&&previous!==row.direction)friendDirectory.byHandle.set(key,"unknown");
+      else friendDirectory.byHandle.set(key,row.direction);
+    }
+  }
+  paintAllDirectoryFriendButtons();
+}
 function memberListItem(item){
   const line=element("div","friend-entry");
   const picture=element("img","social-avatar");
@@ -800,16 +831,25 @@ function memberListItem(item){
       else location.assign("/messenger/?dm="+encodeURIComponent(item.handle));
     });
     const add=element("button","btn small","Add friend");
-    add.type="button";
+    add.type="button";add.dataset.pulseFriendHandle=item.handle;
+    paintDirectoryFriendButton(add);
     add.addEventListener("click",async()=>{
-      add.disabled=true;
+      const actorId=state.user?.id,key=friendDirectoryKey(item.handle);
+      if(accountChanged||directoryFriendState(item.handle)!=="none"||friendDirectory.inFlight.has(key))return;
+      friendDirectory.inFlight.add(key);paintAllDirectoryFriendButtons();
       try{
+        assertCurrentAccount(actorId);
         const result=await secured(SOCIAL_API,{action:"friend_request",handle:item.handle});
+        assertCurrentAccount(actorId);
+        if(!["friends","incoming","outgoing"].includes(result.state))throw new Error("Friend request status unavailable.");
+        friendDirectory.sequence++;friendDirectory.byHandle.set(key,result.state);
         status(result.state==="friends"?"You're already friends.":result.state==="incoming"?"They already requested you. Accept in Friends.":"Friend request sent.");
         await loadFriends();
       }catch(error){
-        status("Friend request failed: "+safeError(error));
-      }finally{add.disabled=false;}
+        if(!accountChanged&&state.user?.id===actorId)status("Friend request failed: "+safeError(error));
+      }finally{
+        if(!accountChanged&&state.user?.id===actorId){friendDirectory.inFlight.delete(key);paintAllDirectoryFriendButtons();}
+      }
     });
     controls.append(message,add);
   }
@@ -907,15 +947,22 @@ export async function loadMembers(offset=0){
 }
 
 export async function loadFriends(){
-  const out=$("#friendItems");
+  const out=$("#friendItems"),actorId=state.user?.id,seq=++friendDirectory.sequence;
   out.replaceChildren(element("p","social-meta","Loading your NBL friends…"));
+  if(friendDirectory.owner!==actorId){friendDirectory.ready=false;friendDirectory.byHandle.clear();paintAllDirectoryFriendButtons();}
   try{
-    const actorId=state.user.id;
+    assertCurrentAccount(actorId);
     const result=await secured(SOCIAL_API,{action:"friends_list"});
     assertCurrentAccount(actorId);
-    const rows=Array.isArray(result.connections)?result.connections:[];
-    const incoming=rows.filter(row=>row.direction==="incoming").length;
+    if(seq!==friendDirectory.sequence)return;
+    if(!Array.isArray(result.connections))throw new Error("Friends response unavailable.");
+    const rows=result.connections;
+    receiveDirectoryFriendSnapshot(actorId,rows);
+    const incomingRows=rows.filter(row=>row.direction==="incoming");
+    const incoming=incomingRows.length;
     document.querySelectorAll("[data-friend-request-badge]").forEach(badge=>{badge.hidden=!incoming;badge.textContent=incoming?String(incoming):"";});
+    const alert=$("#pulseFriendRequestAlert"),alertText=$("#pulseFriendRequestAlertText");
+    if(alert&&alertText){alert.hidden=!incoming;alertText.textContent=incoming?(" @"+incomingRows[0].handle+" wants to be friends"+(incoming>1?" · "+incoming+" requests":"")):"";}
     out.replaceChildren();
     if(!rows.length){out.append(element("p","social-empty","No requests yet. Send one using someone's NBL username."));return;}
     for(const [label,direction] of [["Friend requests","incoming"],["Friends","friends"],["Sent requests","outgoing"]]){
@@ -924,7 +971,12 @@ export async function loadFriends(){
       out.append(element("h3",null,label));
       for(const item of section)out.append(friendListItem(item));
     }
-  }catch(error){out.replaceChildren(element("p","social-feedback","Friends unavailable: "+safeError(error)));}
+  }catch(error){
+    if(accountChanged||state.user?.id!==actorId||seq!==friendDirectory.sequence)return;
+    friendDirectory.ready=false;friendDirectory.byHandle.clear();paintAllDirectoryFriendButtons();
+    document.querySelectorAll("[data-friend-request-badge]").forEach(badge=>{badge.hidden=true;badge.textContent="";});
+    const alert=$("#pulseFriendRequestAlert");if(alert)alert.hidden=true;out.replaceChildren(element("p","social-feedback","Friends unavailable: "+safeError(error)));
+  }
 }
 async function requestFriend(event){
   event.preventDefault();
@@ -1299,8 +1351,8 @@ async function boot(){
        instagram:(path,payload)=>secured(INSTAGRAM_API+path,payload),
        founder:state.me?.role==="founder"
      });
+     void loadFriends();
      await loadFeed();
-    void loadFriends();
     await loadLinkedPost();
     if(location.pathname.startsWith("/pulse")){
       const parameters=new URL(location.href).searchParams;

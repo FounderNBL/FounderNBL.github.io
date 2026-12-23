@@ -30,3 +30,7 @@ assert.doesNotMatch(home + css, /Maya Chen|Marcus Reid|June Park|Amara|1\.2K wat
 // Bottom bar Create is purple with gold ring.
 assert.match(css, /\.tabbar \.tab-create \.fab\{[^}]*var\(--pulse-purple\)/);
 console.log("pulse familiar layout: ok");
+const stageCss = await readFile(new URL("../pulse/home-stage.css", import.meta.url), "utf8");
+assert.doesNotMatch(stageCss, /flex: 0 0 76px|width: 56px/, "dead circle story rail must not override familiar cards");
+assert.match(css, /scroll-padding-inline:12px/);
+assert.ok((home.match(/data-friend-request-badge/g)||[]).length>=4);

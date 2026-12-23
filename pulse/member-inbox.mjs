@@ -86,7 +86,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    const day=dayLabel(m.createdAt);
    if(day&&day!==lastDay){transcript.append(node("div","pulse-day-divider",day));lastDay=day;}
    // The signed-in resident's own messages are the outgoing bubbles, so
-   // they take the panel's network color (Pulse orange here).
+   // they take the panel's network color (Pulse purple here).
    const box=node("article","pulse-ig-message"+(outgoing?" pulse-ig-outgoing":""));
    const time=m.createdAt&&Number.isFinite(Date.parse(m.createdAt))?new Date(m.createdAt).toLocaleString():"";
    const deleted=m.deleted||removed.has(actor+":"+m.id);
@@ -212,6 +212,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   finally{sending=false;send.disabled=false;}
  });
  // Enter sends; Shift+Enter keeps a newline in the multi-line composer.
+ input.addEventListener("input",()=>{const n=input.value.length;if(hint)hint.textContent=n>7000?n.toLocaleString()+" / 8,000 characters":"";});
  input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();compose.requestSubmit();}});
  const timer=window.setInterval(()=>{
   if(!panel.isConnected){clearInterval(timer);return;}

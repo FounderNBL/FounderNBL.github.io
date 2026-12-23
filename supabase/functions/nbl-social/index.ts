@@ -196,10 +196,20 @@ async function pulseBlocked(a:string,b:string){
 // shiaFriend pending -> accepted, requestedBy = who asked (resident inbound,
 // or SHIA_ID for a Founder-approved outbound request).
 async function shiaThread(residentId:string){
-  const r=await db.from("nbl_social_threads").select("id,metadata,created_at")
+  const r=await db.from("nbl_social_threads").select("id,metadata,created_at,direct_key")
     .eq("direct_key",directKey(residentId,SHIA_ID)).maybeSingle();
   if(r.error)throw new Error("pulse_friend_query_failed");
-  return r.data||null;
+  if(r.data)return r.data;
+  // Fallback discovery: older/aliased Shia records must not become invisible
+  // to the recipient. Bounded scan, then exact resident recheck in code.
+  const scan=await db.from("nbl_social_threads").select("id,metadata,created_at,direct_key")
+    .eq("thread_type","direct").in("metadata->>shiaFriend",["pending","accepted"]).limit(100);
+  if(scan.error)throw new Error("pulse_friend_query_failed");
+  return (scan.data||[]).find((row:any)=>{
+    const meta=row.metadata||{},parts=String(row.direct_key||"").split(":");
+    return meta.recipientId===residentId||
+      (parts.includes(residentId)&&(parts.includes(SHIA_ID)||parts.includes(SHIA_FRIEND_ID)));
+  })||null;
 }
 async function shiaPair(residentId:string){
   const t:any=await shiaThread(residentId);
@@ -257,7 +267,7 @@ async function shiaOutboundRequest(residentId:string,approval:{lane:string,reaso
   }
   const made=await db.from("nbl_social_threads").insert({
     thread_type:"direct",direct_key:directKey(residentId,SHIA_ID),created_by:SHIA_ID,
-    metadata:{kind:"direct",shiaFriend:"pending",requestedBy:SHIA_ID,friendRequestedAt:stamp,
+    metadata:{kind:"direct",shiaFriend:"pending",requestedBy:SHIA_ID,recipientId:residentId,directKey:directKey(residentId,SHIA_ID),friendRequestedAt:stamp,
       shiaFriendApproval:log,shiaFriendLog:[log]}
   }).select("id").single();
   if(made.error)throw new Error("pulse_friend_request_failed");

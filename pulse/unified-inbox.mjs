@@ -2,7 +2,7 @@
 // Direct messages stay at their existing NBL/Meta providers. No DM content,
 // access tokens, or message identifiers are copied to analytics or storage.
 import * as pulseStatus from "./my-pulse-status.mjs";
-import {showPulseMemberThread} from "./member-inbox.mjs?v=20261220-connect-technical";
+import {showPulseMemberThread} from "./member-inbox.mjs?v=20261223-connect-v1";
 import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261220-diagnostics";
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
@@ -273,10 +273,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     if (checkStatus) new MutationObserver(renderIgHealth).observe(checkStatus, { childList: true, characterData: true, subtree: true });
   }
   renderIgHealth();
-  // Bell opens the real Pulse notifications view (the global bell owns it).
-  hub.querySelector("#pulseConnectBell")?.addEventListener("click", () => {
-    document.querySelector("#pulseBellTop")?.click();
-  });
+  // Bell is a real link to Pulse notifications (no dead button).
   // New message opens the existing member username flow.
   hub.querySelector("#pulseConnectNew")?.addEventListener("click", () => {
     open("pulse");
