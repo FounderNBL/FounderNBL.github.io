@@ -39,7 +39,7 @@ body[data-visual-page="pulse"] .pulse-stories{
 }
 body[data-visual-page="pulse"] .pulse-highlights{
   display:flex; gap:8px; overflow-x:auto; overflow-y:hidden;
-  padding:2px 12px 10px; scroll-padding-inline:12px; scrollbar-width:none; scroll-snap-type:x proximity;
+  padding:2px 12px 10px !important; scroll-padding-inline:12px; scrollbar-width:none; scroll-snap-type:x proximity;
 }
 body[data-visual-page="pulse"] .pulse-highlights::-webkit-scrollbar{ display:none; }
 body[data-visual-page="pulse"] .pulse-story-feed-videos{ display:contents; }
@@ -146,3 +146,4 @@ body[data-visual-page="pulse"] .pulse-friend-alert[hidden]{display:none!importan
 body[data-visual-page="pulse"] .pulse-bell-btn,body[data-visual-page="pulse"] .pulse-menu-tab{position:relative}
 body[data-visual-page="pulse"] .pulse-friend-badge{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--pulse-purple);color:#fff;border:2px solid var(--surface);font-size:11px;font-weight:800;line-height:15px;text-align:center}
 body[data-visual-page="pulse"] .pulse-menu-tab .pulse-friend-badge{top:2px;right:calc(50% - 24px)}
+body[data-visual-page="pulse"] .rail-item .bdg,body[data-visual-page="pulse"] .pulse-menu-tiles .bdg{margin-left:auto;background:var(--pulse-purple);color:#fff;font-size:12px;font-weight:700;min-width:20px;height:20px;border-radius:999px;padding:0 6px;display:flex;align-items:center;justify-content:center}
