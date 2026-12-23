@@ -10,13 +10,13 @@ function run({query="",saved=null,denyStorage=false}={}){
   const control={hidden:true,textContent:"Español",setAttribute:(k,v)=>attrs[k]=v,addEventListener:(k,fn)=>listeners[k]=fn};
   const kidz={getAttribute:()=> "https://kidz.newbeansland.org/#color",href:""};
   const main={getAttribute:(k)=>k==="aria-label"?"Main navigation":null,setAttribute:(k,v)=>attrs.main=v,closest:()=>false};
-  let cursor=0,url=new URL("https://newbeansland.org/"+query);
-  const document={body:{},documentElement:{lang:"en"},title:"New Beansland | Stories. Questions. Worlds.",querySelector:s=>s.includes("kidz")?kidz:control,createTreeWalker:()=>({nextNode:()=>nodes[cursor++]}),querySelectorAll:()=>[main],dispatchEvent:e=>events.push(e.type)};
+  let url=new URL("https://newbeansland.org/"+query);
+  const document={body:{},documentElement:{lang:"en"},title:"New Beansland | Stories. Questions. Worlds.",querySelector:s=>s.includes("kidz")?kidz:control,createTreeWalker:()=>{let cursor=0;return {nextNode:()=>nodes[cursor++]};},querySelectorAll:()=>[main],dispatchEvent:e=>events.push(e.type)};
   const loc={get search(){return url.search},get href(){return url.href}};
   runInNewContext(source,{document,location:loc,history:{state:null,replaceState:(_,__,next)=>url=new URL(next)},URL,URLSearchParams,NodeFilter:{SHOW_TEXT:4},Event:class{constructor(type){this.type=type}},localStorage:{getItem:()=>{if(denyStorage)throw Error("denied");return saved},setItem:(k,v)=>{if(denyStorage)throw Error("denied");stored[k]=v;}}});
   return {nodes,attrs,stored,control,document,kidz,click:()=>listeners.click(),events,loc};
 }
-assert.match(html,/data-nbl-language-toggle hidden/);
+assert.match(html,/<\/header>\s*<div class="nbl-language-bar"><button[^>]*data-nbl-language-toggle hidden/);
 assert.match(html,/\/assets\/js\/nbl-home-language\.js\?v=20261223/);
 assert.match(html,/href="https:\/\/nblschool\.com\/"/);
 assert.match(html,/Tuition, enrollment and classes remain closed\./);

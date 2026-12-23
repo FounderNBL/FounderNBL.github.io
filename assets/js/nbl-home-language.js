@@ -84,21 +84,52 @@
   "Official New Beansland emblem": "Emblema oficial de New Beansland",
   "Find New Beansland™ on BuyBlack.org": "Encuentra New Beansland™ en BuyBlack.org",
   "New Beansland™ member listing on BuyBlack.org": "Perfil de New Beansland™ en BuyBlack.org",
-  "New Beansland | Stories. Questions. Worlds.": "New Beansland | Historias. Preguntas. Mundos."
+  "New Beansland | Stories. Questions. Worlds.": "New Beansland | Historias. Preguntas. Mundos.",
+  "New Beansland™ | Stories. Questions. Worlds.": "New Beansland™ | Historias. Preguntas. Mundos.",
+  "Explore the world of New Beansland™": "Explora el mundo de New Beansland™",
+  "Apparel and clothing collections inside New Beansland™.": "Prendas y colecciones de ropa de New Beansland™.",
+  "About New Beansland™": "Sobre New Beansland™",
+  "About New Beansland™ official world card": "Tarjeta oficial de información sobre New Beansland™",
+  "Bank of New Beansland™ — your Bag, Vault and memberships": "Bank of New Beansland™: tu Bag, Vault y membresías",
+  "New Beansland™ University exterior": "Exterior de la Universidad New Beansland™",
+  "Real New Beansland™ book media — not placeholder motion and not stock filler.": "Contenido audiovisual auténtico de los libros de New Beansland™, sin animaciones de relleno ni material de archivo.",
+  "A New Beansland™ story about curated environments, hidden control, and the cages we stop noticing.": "Una historia de New Beansland™ sobre entornos diseñados, control oculto y las jaulas que dejamos de notar.",
+  "Official New Beansland™ mark": "Marca oficial de New Beansland™",
+  "New Beansland™ official mark": "Marca oficial de New Beansland™",
+  "Official New Beansland™ emblem": "Emblema oficial de New Beansland™",
+  "Stories · Questions · Worlds": "Historias · Preguntas · Mundos",
+  "Stories. Questions. Worlds.": "Historias. Preguntas. Mundos.",
+  "Shop NBL": "Tienda NBL",
+  "Terms": "Términos",
+  "Support": "Ayuda",
+  "Legal": "Información legal",
+  "New Beansland footer navigation": "Navegación del pie de página de New Beansland",
+  "New Beansland social media": "Redes sociales de New Beansland",
+  "BEANS · WHAT’S NEXT": "BEANS · LO QUE VIENE",
+  "Beans · What’s next": "Beans · Lo que viene",
+  "Get updates on what Beans is building next.": "Recibe novedades de lo que Beans está preparando.",
+  "Join the NBL email list for updates about future Beans features and upcoming testing opportunities.": "Únete a la lista de correo de NBL para recibir novedades sobre las futuras funciones de Beans y oportunidades de prueba.",
+  "Email address": "Correo electrónico",
+  "Get future updates": "Recibir novedades",
+  "Your address is not stored on this website. Submitting opens an email to New Beansland™ so you can request future-feature updates.": "Tu dirección no se guarda en este sitio. Al enviar, se abre un correo a New Beansland™ para que solicites novedades sobre futuras funciones.",
+  "Beans AI assistant": "Asistente de IA Beans",
+  "New Beansland™'s blue-and-gold night plaza with NBL Books, NBL Studios, the Institute of Unreasonable Doubt, NBL Music Studios, engraved pavement maxims and a welcome monument": "Plaza nocturna azul y dorada de New Beansland™ con sus edificios, máximas grabadas en el pavimento y un monumento de bienvenida"
 };
   const key="nbl.language", control=document.querySelector("[data-nbl-language-toggle]");
   if(!control)return;
-  const text=[], attributes=[];
+  const text=new Map(), attributes=new Map();
+  function capture(){
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   for(let node=walker.nextNode();node;node=walker.nextNode()){
     const parent=node.parentElement;
-    if(!parent || parent.closest("script,style,template,[data-nbl-language-toggle],[data-nbl-live-cover],[data-nbl-home-perf],[data-nbl-home-perf-status]"))continue;
+    if(!parent || parent.closest("script,style,template,[data-nbl-language-toggle],[data-nbl-live-cover],[data-nbl-home-perf],[data-nbl-home-perf-status],#nbl-beans-panel,#nbl-search-panel,.nbl-world-home-actions,#nbl-gate-mask"))continue;
     const original=node.nodeValue, raw=original.trim();
-    if(Object.hasOwn(translations,raw))text.push([node,original,original.replace(raw,translations[raw])]);
+    if(Object.hasOwn(translations,raw))text.set(node,[original,original.replace(raw,translations[raw])]);
   }
   for(const el of document.querySelectorAll("[alt],[title],[aria-label]")){
-    if(el===control || el.closest("[data-nbl-live-cover]") && !el.matches("img"))continue;
-    for(const attr of ["alt","title","aria-label"]){const original=el.getAttribute(attr);if(original && Object.hasOwn(translations,original))attributes.push([el,attr,original,translations[original]]);}
+    if(el===control || el.closest("#nbl-beans-panel,#nbl-search-panel,.nbl-world-home-actions,#nbl-gate-mask") || el.closest("[data-nbl-live-cover]") && !el.matches("img"))continue;
+    for(const attr of ["alt","title","aria-label"]){const original=el.getAttribute(attr);if(original && Object.hasOwn(translations,original)){if(!attributes.has(el))attributes.set(el,new Map());attributes.get(el).set(attr,[original,translations[original]]);}}
+  }
   }
   const originalTitle=document.title;
   const kidz=document.querySelector('a[href^="https://kidz.newbeansland.org/"]');
@@ -106,8 +137,9 @@
   let language="en";
   function setLanguage(next){
     language=next==="es"?"es":"en";
-    for(const [node,en,es] of text)node.nodeValue=language==="es"?es:en;
-    for(const [el,attr,en,es] of attributes)el.setAttribute(attr,language==="es"?es:en);
+    capture();
+    for(const [node,[en,es]] of text)node.nodeValue=language==="es"?es:en;
+    for(const [el,attrs] of attributes)for(const [attr,[en,es]] of attrs)el.setAttribute(attr,language==="es"?es:en);
     document.documentElement.lang=language;
     document.title=language==="es"?(translations[originalTitle]||originalTitle):originalTitle;
     control.textContent=language==="es"?"English":"Español";
@@ -122,5 +154,6 @@
   if(initial!=="en"&&initial!=="es"){try{initial=localStorage.getItem(key)}catch{initial="en"}}
   setLanguage(initial);
   control.hidden=false;
+  if(typeof window!=="undefined")window.addEventListener("load",()=>setLanguage(language),{once:true});
   control.addEventListener("click",()=>{setLanguage(language==="en"?"es":"en");if(new URLSearchParams(location.search).has("lang")){const url=new URL(location.href);url.searchParams.set("lang",language);try{history.replaceState(history.state,"",url)}catch{}}});
 })();
