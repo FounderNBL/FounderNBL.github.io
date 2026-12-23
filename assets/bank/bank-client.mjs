@@ -15,7 +15,16 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
    headers:{Authorization:"Bearer "+bearer,Accept:"application/json",...(post?{"Content-Type":"application/json"}:{})},
    ...(post?{body:JSON.stringify({...data,action:name})}:{})});
   const obj=await reply.json().catch(()=>null);
-  if(!reply.ok||obj?.ok!==true)throw Error(Object.hasOwn(messages,obj?.code)?messages[obj.code]:"Bank could not complete this request.");
+  if(!reply.ok||obj?.ok!==true){
+   const error=Error(Object.hasOwn(messages,obj?.code)?messages[obj.code]:"Bank could not complete this request.");
+   // Only a recognized terminal rejection from the exact confirm endpoint proves no post.
+   // A timeout, malformed body, unknown status or prior ambiguous outcome still requires replay.
+   const rejected={INSUFFICIENT_BEANIES:409,RECIPIENT_UNAVAILABLE:409,CONFIRMATION_EXPIRED:409,MOVES_DISABLED:403,WALLET_UNAVAILABLE:409,MOVE_NOT_FOUND:404,INVALID_REQUEST:400,FORBIDDEN:403,SIGN_IN_REQUIRED:401,IDEMPOTENCY_CONFLICT:409};
+   if(name==="bank_confirm_move"&&typeof obj?.code==="string"&&Object.hasOwn(rejected,obj.code)&&reply.status===rejected[obj.code]){
+    error.definitiveMoveRejection=true;
+   }
+   throw error;
+  }
   return obj;
  }
  return Object.freeze({

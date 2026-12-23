@@ -303,9 +303,16 @@ el("bank-confirm").addEventListener("click",async()=>{
   const r=await api(s).confirm(p.id,s.ab.signal);if(!live(s))return;
   if(typeof r.receipt?.reference!=="string"||r.receipt.kind!==p.kind||r.receipt.units!==p.units)throw Error();
   resetConfirm();say("move-status","Move confirmed. Receipt "+r.receipt.reference+".");await load(s);
- }catch{
-  if(live(s)){prepared={...p,ambiguous:true};el("bank-confirm").textContent="Check this move again";
-   say("move-status","The outcome could not be verified. Check this same request; it cannot post twice.");}
+ }catch(e){
+  if(live(s)){
+   if(!p.ambiguous&&e?.definitiveMoveRejection===true){
+    resetConfirm();
+    say("move-status",e.message||"The move was declined. Review a new move.");
+   }else{
+    prepared={...p,ambiguous:true};el("bank-confirm").textContent="Check this move again";
+    say("move-status","The outcome could not be verified. Check this same request; it cannot post twice.");
+   }
+  }
  }finally{if(live(s)){busy=false;setFormLocked(prepared?.ambiguous===true);el("bank-confirm").disabled=false;}}
 });
 function sync(force=false){
