@@ -144,7 +144,7 @@ assert.match(js,/location\.pathname\.startsWith\("\/pulse"\)/);
 assert.match(pulse,/postMedia" type="file" accept="image\/jpeg,image\/png,image\/webp,video\/mp4,video\/webm" multiple/);
 assert.doesNotMatch(pulse,/postMedia" type="file" disabled/);
 assert.match(pulse,/postMedia"[^>]*video\/mp4/);
-assert.match(pulse,/social-v1\.mjs\?v=20261220-profile-link/);
+assert.match(pulse,/social-v1\.mjs\?v=20261222-friend-requests-visible/);
 assert.match(js,/openLinkedProfile/);
 assert.match(js,/action:"social_profile",handle/);
 assert.match(js,/parameters\.get\("profile"\)/);
