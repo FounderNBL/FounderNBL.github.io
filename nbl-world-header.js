@@ -2380,6 +2380,11 @@
               :payload?.authenticated
                 ?(payload?.username?`Saved to ${payload.username}'s NBL account.`:"Saved to your NBL account.")
                 :"Beans replied.";
+      // Model selection is advisory. Surface the server-verified downgrade without hiding the existing status or privacy state.
+      const preferenceNotice=payload?.intelligencePreference&&payload.intelligencePreference.notice;
+      if(!ephemeral&&typeof preferenceNotice==="string"&&preferenceNotice.trim()){
+        beansStatus.textContent+=" "+preferenceNotice.trim().slice(0,240);
+      }
       if(!ephemeral){
         if(beansVoiceMode&&!beansSpeechMuted) void speakBeansReply(reply,{automatic:true});
       }
