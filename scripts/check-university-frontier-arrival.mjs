@@ -7,7 +7,7 @@ const home=read("index.html"),entry=read("university.html");
 const legacy=read("university-enrollment.html"),account=read("account.html");
 const pricing=read("pricing.html"),vault=read("vault.html");
 assert.ok(home.includes('class="world-card official-art reveal" href="https://nblschool.com/"'));
-assert.ok(home.includes("Coming Soon · University Closed"));
+assert.ok(home.includes("Free Campus Tours Open"));
 assert.ok(entry.includes('url=https://nblschool.com/'));
 assert.ok(entry.includes('rel="canonical" href="https://nblschool.com/"'));
 assert.ok(legacy.includes("url=https://nblschool.com/"));
