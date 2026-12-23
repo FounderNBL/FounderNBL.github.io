@@ -159,9 +159,9 @@ requireText(header,"window.history.pushState({...window.history.state,nblChatOve
 requireText(header,"const shouldConsumeHistory=!fromPopState","Closing Chat does not distinguish UI-close from browser Back.");
 requireText(header,"if(shouldConsumeHistory) window.history.back();","Closing Chat leaves a duplicate same-page history entry behind.");
 
-requireText(home,"Coming Soon · University Closed","Homepage must show the University paused.");
-requireText(home,"No public tours, tuition, enrollment or classes.","Homepage must explicitly reject University visits, payments and classes.");
-requireText(home,"University Closed · Status Only","Homepage must label the University as closed to visitors.");
+requireText(home,"Free Campus Tours Open","Homepage must show the approved free University tour.");
+requireText(home,"Tuition, enrollment and classes remain closed.","Homepage must preserve the tuition, enrollment and classes hold.");
+requireText(home,"Explore University","Homepage must route visitors into the public school campus.");
 requireText(university,"The University is coming soon. Classes, tuition, and enrollment are closed.","University must explicitly refuse tuition while closed.");
 requireText(books,"https://books.newbeansland.org/","Connected NBL Books Payhip custom domain is missing from the bookstore.");
 requireText(books,"Digital · Payhip","Books no longer states the digital Payhip route.");
