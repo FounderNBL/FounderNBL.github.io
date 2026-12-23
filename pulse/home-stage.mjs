@@ -35,3 +35,7 @@ if (new URLSearchParams(location.search).get("view")==="notifications") {
   observer?.observe(app,{attributes:true,attributeFilter:["hidden"]});
   select();
 }
+// Create story card opens the real Beat composer (no fake story surface).
+document.querySelector("#pulseCreateStory")?.addEventListener("click", () => {
+  document.querySelector("#pulseComposerTriggerBtn")?.click();
+});
