@@ -27,7 +27,29 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
   }
   return obj;
  }
+ async function beanies(action,data,signal){
+  const bearer=await token();
+  if(signal?.aborted)throw new DOMException("Aborted","AbortError");
+  if(typeof bearer!=="string"||!bearer||/\s/.test(bearer))throw Error("Sign in to view your Bank.");
+  const endpoint=new URL("/functions/v1/nbl-billing-link",base);
+  const reply=await fetchImpl(endpoint.href,{method:"POST",cache:"no-store",redirect:"error",credentials:"omit",signal,
+   headers:{Authorization:"Bearer "+bearer,Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({...data,action})});
+  const result=await reply.json().catch(()=>null);
+  if(action==="beanies_topup_quote"&&reply.status===423&&result?.code==="BEANIES_CHECKOUT_HELD")return null;
+  if(!reply.ok||result?.ok!==true)throw Error(result?.code==="QUOTE_CHANGED"?"Beanies price changed. Refresh your quote.":"Beanies checkout is not available.");
+  if(!validBeaniesQuote(result))throw Error("Beanies quote unavailable.");
+  if(action==="beanies_topup_checkout"){
+   if(result.amountCents!==data.expectedAmountCents||result.units!==data.expectedUnits||result.taxMode!==data.expectedTaxMode)
+    throw Error("Beanies price changed. Refresh your quote.");
+   const url=new URL(result.checkoutUrl);
+   if(url.origin!=="https://checkout.stripe.com"||url.username||url.password)throw Error("Secure checkout unavailable.");
+  }
+  return result;
+ }
  return Object.freeze({
+  beaniesQuote:s=>beanies("beanies_topup_quote",{},s),
+  startBeaniesCheckout:(requestId,quote,s)=>beanies("beanies_topup_checkout",{requestId,expectedAmountCents:quote.amountCents,
+   expectedUnits:quote.units,expectedTaxMode:quote.taxMode},s),
   status:s=>call("bank_status",{},s),
   company:s=>call("company",{},s),
   statement:({from,to,cursor},s)=>call("bank_statement",{from,to,cursor},s),
@@ -40,3 +62,5 @@ export const labels=Object.freeze({deposit:"Move to savings",withdraw:"Move from
 export const count=n=>Number.isSafeInteger(n)?new Intl.NumberFormat("en-US").format(n):"Not tracked";
 export const validConfirmation=(r,q)=>typeof r?.id==="string"&&r.kind===q.kind&&r.units===q.units&&
  (r.recipientCode??null)===(q.kind==="transfer"?q.recipient:null)&&Date.parse(r.expiresAt)>Date.now();
+
+export const validBeaniesQuote=q=>q&&Number.isSafeInteger(q.amountCents)&&q.amountCents>=500&&q.amountCents<=100000&&q.units===q.amountCents*3&&["none","exclusive"].includes(q.taxMode);
