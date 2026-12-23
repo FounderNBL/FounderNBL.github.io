@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 const home = await readFile(new URL("../pulse/home/index.html", import.meta.url), "utf8");
 const redesign = await readFile(new URL("../pulse/pulse-redesign.css", import.meta.url), "utf8");
 const social = await readFile(new URL("../messenger/social-v1.mjs", import.meta.url), "utf8");
+const familiar = await readFile(new URL("../pulse/pulse-familiar.css", import.meta.url), "utf8");
 const stage = await readFile(new URL("../pulse/home-stage.mjs", import.meta.url), "utf8");
 
 // Visual Home must offer a reachable Friends entry (rail, Menu tile, mobile More).
@@ -26,3 +27,8 @@ assert.match(redesign, /\.pulse-bottombar #pulseCreateBottom/);
 assert.doesNotMatch(redesign, /^\s+#pulseCreateBottom \{/m);
 assert.doesNotMatch(redesign, /body\.pulse-body #pulseCreateBottom \{/);
 console.log("pulse friend-request visibility + Create tab scope: ok");
+assert.match(home, /id="pulseFriendRequestAlert"/);
+assert.ok((home.match(/data-friend-request-badge/g)||[]).length>=4,"bell/Menu badges missing");
+assert.match(social, /pulseFriendRequestAlertText/);
+assert.ok(social.lastIndexOf("void loadFriends();") < social.lastIndexOf("await loadFeed();"),"friends must load independently of feed");
+assert.match(familiar, /scroll-padding-inline:12px/);
