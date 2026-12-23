@@ -19,11 +19,38 @@ test.describe("New Beansland web app browser smoke", () => {
     await expect(page.locator('.world-card[href="studios.html"]')).toBeVisible();
     await expect(page.locator('.world-card[href="games.html"]')).toHaveCount(0);
     await expect(page.locator('.world-card[href="clothing.html"]')).toBeVisible();
-    await expect(page.locator('.world-card[href="https://kidz.newbeansland.org/"]')).toBeVisible();
+    await expect(page.locator('.world-card[href="https://kidz.newbeansland.org/?lang=en"]')).toBeVisible();
     await expect(page.locator('.world-grid .world-card')).toHaveCount(9);
     await expect(page.locator('.world-grid .world-card').last()).toHaveAttribute('href','https://nblschool.com/');
   });
 
+
+  test("homepage language switch preserves the correct Kidz destination and artwork", async ({ page }) => {
+    await page.goto("/?lang=en", {waitUntil:"load"});
+    const toggle = page.locator("[data-nbl-language-toggle]");
+    const kidz = page.locator('.world-grid .world-card.official-art[href^="https://kidz.newbeansland.org/"]');
+    await expect(toggle).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(toggle).toHaveText("Español");
+    await expect(kidz).toHaveCount(1);
+    await expect(kidz).toHaveAttribute("href", "https://kidz.newbeansland.org/?lang=en");
+    await expect(kidz.locator(".media img")).toHaveAttribute("src", /NBL_Kidz_Worldcard\.png/);
+    await toggle.click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(toggle).toHaveText("English");
+    await expect(kidz).toHaveAttribute("href", "https://kidz.newbeansland.org/?lang=es");
+    await expect(kidz.locator(".enter")).toHaveText("Entrar a Kidz →");
+    await expect(kidz.locator(".media img")).toHaveAttribute("src", /NBL_Kidz_Worldcard\.png/);
+    await expect(page.locator('.world-grid .world-card').last()).toHaveAttribute('href','https://nblschool.com/');
+    await page.reload({waitUntil:"load"});
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    await expect(kidz).toHaveAttribute("href", "https://kidz.newbeansland.org/?lang=es");
+    await toggle.click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(kidz).toHaveAttribute("href", "https://kidz.newbeansland.org/?lang=en");
+    await expect(kidz.locator(".enter")).toHaveText("Enter Kidz →");
+    await expect(page.locator(".world-card.official-art")).toHaveCount(9);
+  });
 
   test("official Founder World Card artwork survives all deferred scripts", async ({ page }) => {
     await page.goto("/", {waitUntil:"load"});
@@ -35,7 +62,7 @@ test.describe("New Beansland web app browser smoke", () => {
       ["studios.html","NBL_Studios_World_Card_1448x1086.png"],
       ["about.html","About_NBLWorld_Card.png"],
       ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
-      ["https://kidz.newbeansland.org/","NBL_Kidz_Worldcard.png"],
+      ["https://kidz.newbeansland.org/?lang=en","NBL_Kidz_Worldcard.png"],
       ["https://nblschool.com/","NBL_University_World_Card_1448x1086.png"]
     ];
     await expect(page.locator(".world-card.official-art")).toHaveCount(9);
