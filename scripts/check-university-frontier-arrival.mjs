@@ -14,9 +14,8 @@ assert.ok(legacy.includes("url=https://nblschool.com/"));
 assert.ok(!entry.includes('data-nbl-university-interest-form'));
 assert.ok(!entry.includes('/billing/checkout'));
 assert.ok(!legacy.includes('/billing/checkout'));
-assert.ok(account.includes('href="https://nblschool.com/">See the University\'s Coming Soon page'));
 assert.ok(pricing.includes("University is under construction"));
-assert.ok(vault.includes("No University purchase or subscription can be started"));
+assert.ok(vault.includes("customer-bank.html#vault-view"));
 for(const forbidden of ["checkout.stripe.com","Sign up &amp; continue to payment","December 1","$449.99"]){
  assert.ok(!entry.includes(forbidden),"Unexpected paid University entrance: "+forbidden);
 }

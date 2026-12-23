@@ -349,7 +349,7 @@ async function actions(req,user,route,memberMode=false){
    if(typeof link!=="string"||link.length>400)return json(req,{ok:false,reason:"invalid_pulse_link"},400);
    try{
     target=new URL(link);
-    if(target.origin!=="https://newbeansland.org"||target.pathname!=="/pulse/"||
+    if(target.origin!=="https://newbeansland.org"||!["/pulse/","/pulse/share"].includes(target.pathname)||
       !/^[A-Za-z0-9._:-]{1,160}$/.test(target.searchParams.get("post")||"")||
       target.searchParams.size!==1||target.hash)throw Error();
    }catch{return json(req,{ok:false,reason:"invalid_pulse_link"},400);}
@@ -360,8 +360,10 @@ async function actions(req,user,route,memberMode=false){
    if(!["image","video"].includes(mediaType))return json(req,{ok:false,reason:"unsupported_facebook_media"},400);
    try{
     mediaURL=new URL(String(body.media_url||""));
+    const firstParty=mediaURL.hostname==="newbeansland.org"&&
+       /^\/(?:assets\/|studio\/|[A-Za-z0-9_%-]+\.(?:png|jpe?g|webp|mp4))$/i.test(mediaURL.pathname);
     if(mediaURL.protocol!=="https:"||mediaURL.username||mediaURL.password||
-       mediaURL.port||mediaURL.hash||!mediaURL.hostname.endsWith(".stream-io-cdn.com")||
+       mediaURL.port||mediaURL.hash||(!mediaURL.hostname.endsWith(".stream-io-cdn.com")&&!firstParty)||
        !mediaURL.pathname.startsWith("/")||mediaURL.pathname.length<2)throw Error();
    }catch{return json(req,{ok:false,reason:"invalid_media_url"},400);}
   }else if(route==="/facebook/media-publish"){

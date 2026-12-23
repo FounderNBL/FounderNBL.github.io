@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/messenger/app.css?v=20261020-separation">
 <link rel="stylesheet" href="/messenger/social-v1.css?v=20261119-meta-community-v1">
 <link rel="stylesheet" href="/pulse/pulse-skin.css?v=20261119-independent-columns-v1">
-<script type="module" src="/messenger/social-v1.mjs?v=20261209-feed-connect"></script>
+<script type="module" src="/messenger/social-v1.mjs?v=20261222-friend-requests-visible"></script>
 <script type="module" src="/pulse/ai-image-intake.mjs?v=20261123-image-clipboard-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-studios.css?v=20261123-free-beats-v2">
 <link rel="stylesheet" href="/pulse/my-pulse.css?v=20261205-mobile-exact-v1">
@@ -95,7 +95,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link rel="stylesheet" href="/pulse/pulse-founder-ui.css?v=20261118-live-visibility">
 <link rel="stylesheet" href="/pulse/pulse-mobile-app.css?v=20261121-pulse-connect-v1" media="(max-width: 760px)">
 <script type="module" src="/pulse/pulse-invites.mjs?v=20261110-cross-app"></script>
-<script type="module" src="/pulse/live.mjs?v=20261209-session-recovery"></script>
+<script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-story-highlights.css?v=20261121-existing-video">
 <script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-meta-business.css?v=20261121-live-meta-business-v1">
@@ -104,7 +104,9 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261209-connect-layout">
-<script type="module" src="/pulse/redesign.mjs?v=20261209-view-scroll"></script>
+<link rel="stylesheet" href="/pulse/pulse-neighborhood.css?v=20261220-purple-neighborhood">
+<script type="module" src="/pulse/pulse-neighborhood.mjs?v=20261220-purple-neighborhood"></script>
+<script type="module" src="/pulse/redesign.mjs?v=20261220-explicit-share"></script>
 <script type="module" src="/pulse/my-pulse.mjs?v=20261205-mobile-exact-v1"></script><link rel="manifest" href="/pulse/manifest.webmanifest"></head><body class="pulse-body">
 <header class="pulse-topbar">
   <a class="pulse-brand" href="/"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="40" height="40"> <span class="pulse-company-wordmark">NBL<small>New Beansland™</small></span><strong>Pulse</strong></a>
@@ -125,7 +127,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <button id="pulseCreateTop" type="button" class="pulse-create-btn" aria-label="Create"><span aria-hidden="true">+</span></button>
     <button id="pulseBellTop" data-feed="notification" aria-label="View Pulse notifications" data-view="notifications" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="pulse-badge" id="pulseNotifBadge" hidden></span></button>
     <button id="pulseMessagesTop" data-view="messages" type="button" aria-label="Messages" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="pulse-badge" id="pulseMessageBadge" hidden></span></button>
-    <button id="pulseMenuTop" data-view="menu" type="button" aria-label="Menu" aria-current="false"><img data-avatar-mirror src="/messenger/icon.svg" width="34" height="34" alt=""></button>
+    <button id="pulseMenuTop" data-view="menu" type="button" aria-label="Menu" aria-current="false"><img data-avatar-mirror src="/NBL%20Pulse_Icon.png" width="34" height="34" alt=""></button>
   </div>
 </header>
 <main class="social-shell pulse-shell">
@@ -134,7 +136,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <div class="pulse-intro-title"><p class="eyebrow">YOUR PEOPLE. YOUR WORLD.</p><h1><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> NBL Pulse<span class="pulse-tm">™</span></h1>
     <p class="social-subtitle">The social feed for New Beansland. Real people, real posts, your community.</p></div>
     <div class="social-identity" id="identity" hidden>
-      <img id="identityAvatar" class="pulse-avatar" src="/messenger/icon.svg" width="54" height="54" alt="My NBL profile picture">
+      <img id="identityAvatar" class="pulse-avatar" src="/NBL%20Pulse_Icon.png" width="54" height="54" alt="My NBL profile picture">
       <span id="identityHandle">NBL member</span><button id="signOut" type="button" class="btn small">Sign out</button>
       <details class="pulse-avatar-settings"><summary class="btn small">Profile picture</summary>
         <label for="profileAvatarFile">Choose your NBL profile photo</label>
@@ -195,9 +197,22 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <button id="pulseNewBeatDismiss" type="button" aria-label="Dismiss new Beat notification">Dismiss</button>
   </aside>
   <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
+  <section class="pulse-hero" aria-label="Welcome to New Beansland on Pulse">
+  <img src="/pulse/shia-cover.svg?v=20261220" alt="New Beansland at golden hour — SHIA on the neighborhood street, flower shop and recording studio behind her" loading="eager">
+  <div class="pulse-hero-shade">
+    <h2>Welcome home to <em>New Beansland</em></h2>
+    <p>This is the neighborhood — post a Beat, go live, find your people. SHIA is here. Pull up.</p>
+    <div class="pulse-hero-actions">
+      <a href="#composeTitle" id="pulseHeroPost">＋ Post a Beat</a>
+      <button type="button" id="pulseHeroGoLive" class="gold">● Go Live</button>
+      <button type="button" id="pulseHeroFindPeople" class="ghost">Find people</button>
+      <a href="/pulse/@ShiaNBL/" class="ghost">SHIA on Pulse 💙</a>
+    </div>
+  </div>
+</section>
   <section id="socialApp" hidden aria-label="NBL Pulse activity feeds"><div class="pulse-grid"><aside class="pulse-sidebar" tabindex="0" aria-label="Pulse navigation column">
   <h2><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> NBL Pulse<span aria-hidden="true">™</span></h2>
-  <button type="button" class="pulse-rail-profile" data-view="menu" aria-current="false"><img data-avatar-mirror src="/messenger/icon.svg" width="36" height="36" alt=""><span class="pulse-rail-profile-name" data-identity-name>Your NBL account</span></button>
+  <button type="button" class="pulse-rail-profile" data-view="menu" aria-current="false"><img data-avatar-mirror src="/NBL%20Pulse_Icon.png" width="36" height="36" alt=""><span class="pulse-rail-profile-name" data-identity-name>Your NBL account</span></button>
   <nav class="social-tabs" aria-label="Choose an activity feed">
     <button data-feed="foryou" type="button" aria-pressed="true" data-view="home" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">⌂</span><span>Home <small>(For You)</small></span></button>
     <button data-feed="timeline" type="button" aria-pressed="false" data-view="following" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">◎</span><span>Following</span></button>
@@ -280,7 +295,8 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   <p class="pulse-live-error" id="pulseLiveError" role="alert" hidden></p>
 </div>
   <a class="pulse-create-shortcut" href="#composeTitle" aria-label="Jump to create a Beat"><span aria-hidden="true">＋</span> Create Beat</a>
-</aside><div class="pulse-main" tabindex="0" role="region" aria-label="Pulse feed and composer"><section id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden>
+</aside><div class="pulse-main" tabindex="0" role="region" aria-label="Pulse feed and composer">
+<section id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden>
       <div class="pulse-highlights" aria-label="Pulse videos, official sources and NBL destinations">
         <div id="pulseStoryFeedVideos" class="pulse-story-feed-videos" hidden></div>
         <a class="pulse-highlight pulse-story-source" href="https://www.youtube.com/@NBL_Music_Official" target="_blank" rel="noopener noreferrer" aria-label="Visit New Beansland official YouTube channel"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▶</span><span>YouTube</span></a>
@@ -289,7 +305,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <a class="pulse-highlight" href="/clothing.html"><span class="pulse-highlight-circle pulse-highlight-text">NBL</span><span>Clothing</span></a>
         <a class="pulse-highlight" href="/studio/"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">♫</span><span>NBL Music</span></a>
         <a class="pulse-highlight" href="/studios.html"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▣</span><span>NBL Studios</span></a>
-        <a class="pulse-highlight" href="/messenger/"><span class="pulse-highlight-circle"><img src="/messenger/icon.svg" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
+        <a class="pulse-highlight" href="/messenger/"><span class="pulse-highlight-circle"><img src="/NBL%20Pulse_Icon.png" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
       </div>
       <p class="pulse-story-caption">Tap a circle to explore real updates. Videos from your current Pulse feed appear here automatically.</p>
     </section>
@@ -303,7 +319,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     </section>
     <section class="social-compose" aria-labelledby="composeTitle">
       <h2 id="composeTitle">Create a Beat</h2>
-      <div class="pulse-composer-who"><img id="composerAvatar" class="social-avatar" src="/messenger/icon.svg" width="46" height="46" alt="Your NBL profile picture"><span id="composerHandle">Your NBL account</span></div>
+      <div class="pulse-composer-who"><img id="composerAvatar" class="social-avatar" src="/NBL%20Pulse_Icon.png" width="46" height="46" alt="Your NBL profile picture"><span id="composerHandle">Your NBL account</span></div>
       <form id="postForm">
         <label class="pulse-visually-hidden" for="postText">Your post</label>
         <textarea id="postText" rows="2" maxlength="1500" placeholder="What’s on your mind?"></textarea>
@@ -414,8 +430,8 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
             <span class="pulse-net-avatar pulse-connect-chat-avatar" id="pulseMemberChatAvatar" data-provider="pulse" aria-hidden="true">?</span>
             <div class="pulse-connect-chat-who"><h3 id="pulseMemberThreadTitle">Choose a conversation</h3><span class="pulse-connect-chat-status">Pulse</span></div>
             <div class="pulse-connect-head-actions">
-              <button type="button" class="pulse-connect-call-btn" data-pulse-member-call="audio" aria-label="Voice call in Pulse Connect" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></button>
-              <button type="button" class="pulse-connect-call-btn" data-pulse-member-call="video" aria-label="Video call in Pulse Connect" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button>
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Voice call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></a>
+              <a class="pulse-connect-call-btn" href="/messenger/" aria-label="Video call in Pulse Connect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></a>
               <button class="pulse-connect-call-btn" id="pulseMemberDetailsBtn" type="button" aria-label="Conversation details" aria-controls="pulseMemberDetails" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".5" fill="currentColor"/></svg></button>
             </div>
           </div>
@@ -832,7 +848,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
           </div>
 
           <div class="card profile-hero" style="margin-top:14px">
-            <img class="big-avatar" id="myPulseAvatar" src="/messenger/icon.svg" alt="Your NBL account picture" width="68" height="68">
+            <img class="big-avatar" id="myPulseAvatar" src="/NBL%20Pulse_Icon.png" alt="Your NBL account picture" width="68" height="68">
             <span>
               <h2 id="myPulseIdentity">Your NBL profile</h2>
               <p>Your public resident profile. Your private account permissions and drafts stay separate.</p>
@@ -912,7 +928,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <section id="pulseMenuView" aria-labelledby="pulseMenuTitle" hidden>
       <h2 id="pulseMenuTitle">Pulse Menu</h2>
       <div class="pulse-menu-profile">
-        <img data-avatar-mirror src="/messenger/icon.svg" width="64" height="64" alt="">
+        <img data-avatar-mirror src="/NBL%20Pulse_Icon.png" width="64" height="64" alt="">
         <div class="pulse-menu-profile-text">
           <strong data-identity-name>Your NBL account</strong>
           <span>Signed in to New Beansland</span>
@@ -996,7 +1012,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   <button data-view="watch" type="button" aria-current="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>Watch</span></button>
   <button id="pulseCreateBottom" type="button" aria-label="Create a post"><span aria-hidden="true">+</span></button>
   <button data-view="live" type="button" aria-current="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Live</span></button>
-  <button class="pulse-bottombar-menu" data-view="menu" type="button" aria-current="false"><img data-avatar-mirror src="/messenger/icon.svg" width="28" height="28" alt=""><span>Menu</span></button>
+  <button class="pulse-bottombar-menu" data-view="menu" type="button" aria-current="false"><img data-avatar-mirror src="/NBL%20Pulse_Icon.png" width="28" height="28" alt=""><span>Menu</span></button>
 </nav>
 <dialog id="pulseStudiosDialog" class="ps-dialog" aria-labelledby="psTitle">
   <div class="ps-shell">

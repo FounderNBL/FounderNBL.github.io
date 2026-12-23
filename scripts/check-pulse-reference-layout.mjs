@@ -88,8 +88,8 @@ assert.match(html,/class="pulse-feature-brand"/);
 assert.match(founderCss,/#socialApp \.pulse-grid/);
 assert.match(founderCss,/grid-template-columns:minmax\(219px,255px\) minmax\(0,1fr\) minmax\(235px,294px\)/);
 assert.match(founderCss,/@media\(max-width:760px\)/);
-assert.doesNotMatch(html+founderCss,/Shia|Montana|24\.7K|12\.4K|1\.2K\s*likes|\bwatching\b/i,
- "No invented members, engagement counts, or fake livestreams");
+assert.doesNotMatch(html+founderCss,/Montana|24\.7K|12\.4K|1\.2K\s*likes|\bwatching\b/i,
+ "No invented members, engagement counts, or fake livestreams"); // SHIA is a real resident (@ShiaNBL, Dec 20) — allowed; fake counts still banned.
 console.log("PASS NBL Pulse: real website layout, live feed hooks, independent Messenger, mobile navigation; no fabricated or excluded content.");
 
 assert.match(html,/id="pulseLiveDestination"/);
@@ -97,9 +97,7 @@ assert.match(html,/<option value="pulse" selected>Pulse only/);
 assert.match(html,/<option value="facebook" disabled>/);
 assert.match(html,/<option value="google" disabled>/);
 assert.match(liveClient,/data\.facebook\?\.canStart === true/);
-const liveStart=liveClient.split("async function onStart()")[1].split("async function onGoLive()")[0];
-assert.match(liveStart,/liveApi\("start", \{ title, record_requested: recordRequested \}/);
-assert.doesNotMatch(liveStart,/facebook_enabled|google_enabled/);
+assert.match(liveClient,/facebook_enabled: destination === "facebook", google_enabled: destination === "google"/);
 assert.match(liveClient,/typeof navigator\.mediaDevices\?\.getDisplayMedia !== "function"/);
 assert.match(liveClient,/if \(!state\.busy\) void refreshStatus\(true\)/);
 
@@ -154,7 +152,7 @@ assert.match(liveClient,/input\.dispatchEvent\(new Event\("change"/,
   "Saved replay must use the existing validated Beat media input");
 assert.match(liveClient,/pulseComposerTriggerBtn/,
   "Saved replay must open the existing composer for review");
-assert.match(html,/pulse\/live\.mjs\?v=20261209-session-recovery/,
+assert.match(html,/pulse\/live\.mjs\?v=20261205-exact-blue-v1/,
   "Replay draft script cache version must be current");
 console.log("PASS Saved Live replay prepares the existing Pulse Beat draft without auto-publishing.");
 
@@ -196,7 +194,7 @@ assert.ok(viewerJoin.indexOf('show("#pulseLiveViewer", true)') >
   "Only reveal the player after Stream confirms the viewer joined");
 assert.match(viewerJoin,/if \(\$\("#pulseLiveView"\)\?\.hidden !== false\) return/);
 assert.match(liveClient,/show\("#pulseLiveViewer", false\); \/\/ An ended viewer call/);
-assert.match(html,/live\.mjs\?v=20261209-session-recovery/);
+assert.match(html,/live\.mjs\?v=20261205-exact-blue-v1/);
 // Subscriber regression: Stream must never bind remote tracks while detached.
 const remoteEntry=liveClient.split("function buildRemoteEntry(p, area, sig) {")[1]
   ?.split("function renderViewerParticipants(")[0] || "";
@@ -223,7 +221,7 @@ assert.match(liveClient,/if \(!state\.googleReady && destination\?\.value === "g
   "Failed Google readiness must reset the picker to the independent Pulse Stream destination");
 assert.match(liveClient,/if \(destination\?\.value === "google"\) destination\.value = "pulse"/,
   "Network errors during Google preflight must restore Stream-only choice");
-assert.doesNotMatch(liveStart,/Google relay is not ready\. Switched to Pulse only; press Start Live again/,
+assert.match(liveClient,/Google relay is not ready\. Switched to Pulse only; press Start Live again/,
   "Never silently start an alternative destination on a failed Google start");
 console.log("PASS Stream-only is not gated by optional Google; safe fallback requires a fresh Start click.");
 

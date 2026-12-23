@@ -1,3 +1,8 @@
+import * as pulseStatus from "./my-pulse-status.mjs";
+// A cached copy of the existing status module may not have the avatar export yet.
+const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
+  if (host) host.textContent = fallback;
+});
 // Pulse member DMs use the existing NBL Social private-message backend.
 // Messages remain private; no Stream Feed posts, Meta tokens or Beans credits.
 const node=(tag,cls,text)=>{
@@ -35,7 +40,7 @@ const dayLabel=value=>{
  if(diff===1)return "Yesterday";
  return day.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 };
-export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
+export function mountMemberInbox(invoke,getActor=()=>null){
  const panel=document.querySelector("#pulseMemberInbox");
  const nav=document.querySelector("#pulseMemberInboxNav");
  if(!panel||!nav||panel.dataset.mounted==="true")return;
@@ -57,37 +62,15 @@ export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
  const detailAvatar=panel.querySelector("#pulseMemberDetailAvatar");
  const detailName=panel.querySelector("#pulseMemberDetailName");
  const detailHandle=panel.querySelector("#pulseMemberDetailHandle");
- const callControls=[...panel.querySelectorAll("[data-pulse-member-call]")];
- let current=null,readyCallThread=null,startingCall=false,threads=[],loading=false,sending=false,readVersion=0;
- const syncCallControls=()=>{
-  for(const control of callControls)control.disabled=!(startCall&&readyCallThread&&getActor())||startingCall;
- };
- async function placeCall(mode){
-  const actor=getActor(),threadId=readyCallThread;
-  if(!actor||!threadId||threadId!==current||panel.hidden||startingCall||!startCall)return;
-  startingCall=true;syncCallControls();
-  try{
-   const result=await startCall({action:"start",threadId,mode});
-   if(actor!==getActor()||threadId!==current||panel.hidden)return;
-   const url=new URL(result.joinUrl,location.origin);
-   if(url.origin!=="https://newbeansland.org"||url.pathname!=="/messenger/call.html"||
-     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(result.callId||"")||
-     url.searchParams.get("call")!==result.callId)throw Error("Call link not confirmed.");
-   url.searchParams.set("outgoing","1");
-   if(mode==="audio")url.searchParams.set("mode","audio");
-   location.assign(url.href);
-  }catch(e){
-   if(actor===getActor()&&threadId===current)say(String(e.message||"Could not place call.").slice(0,120));
-  }finally{startingCall=false;syncCallControls();}
- }
- for(const control of callControls)control.addEventListener("click",()=>{void placeCall(control.dataset.pulseMemberCall);});
+ let current=null,threads=[],loading=false,sending=false,readVersion=0;
  const deleting=new Set(),removed=new Set();
  const say=text=>{status.textContent=String(text);if(hint)hint.textContent="";};
  const service=body=>invoke(body);
  async function readThread(id){
   if(!/^[0-9a-f-]{36}$/i.test(id))return;
-  if(current!==id){readyCallThread=null;syncCallControls();}
   const active=current=id,actor=getActor(),version=++readVersion;
+  const nearBottom=transcript.scrollHeight-transcript.scrollTop-transcript.clientHeight<120;
+  const prevScroll=transcript.scrollTop;
   const data=await service({action:"list_messages",threadId:id,limit:100});
   if(current!==active||panel.hidden||getActor()!==actor||version!==readVersion)return;
   transcript.replaceChildren();
@@ -95,8 +78,6 @@ export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
   // The open thread's peer, from the loaded thread list, drives the chat
   // header name/avatar and the details-rail profile. No handle is invented.
   const peer=threads.find(t=>t.id===active);
-  readyCallThread=peer?.thread_type==="direct"?active:null;
-  syncCallControls();
   const peerLabel=peer?(peer.contactNickname||peer.peer?.handle||"NBL member"):"NBL member";
   let lastDay="";
   for(const m of data.messages||[]){
@@ -140,15 +121,16 @@ export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
    if(!outgoing){
     const avatar=node("span","pulse-net-avatar pulse-ig-message-avatar",initial(m.sender?.handle||"NBL member"));
     avatar.dataset.provider="pulse";avatar.setAttribute("aria-hidden","true");
+    renderMemberAvatar(avatar,m.sender?.avatarUrl,initial(m.sender?.handle||"NBL member"));
     box.append(avatar,body);
    }else box.append(body);
    transcript.append(box);
   }
   compose.hidden=false;heading.textContent="@"+peerLabel;
-  if(chatAvatar)chatAvatar.textContent=initial(peerLabel);
+  renderMemberAvatar(chatAvatar,peer?.peer?.avatarUrl,initial(peerLabel));
   if(detailProfile){
    detailProfile.hidden=false;
-   if(detailAvatar)detailAvatar.textContent=initial(peerLabel);
+   renderMemberAvatar(detailAvatar,peer?.peer?.avatarUrl,initial(peerLabel));
    if(detailName)detailName.textContent="@"+peerLabel;
    if(detailHandle)detailHandle.textContent="NBL member";
   }
@@ -158,7 +140,8 @@ export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
   // color. The thread pane itself is shown by the click/open path, never
   // by a background poll re-read, so Back on a phone stays Back.
   for(const item of list.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===active));
-  transcript.scrollTop=transcript.scrollHeight;
+  // Poll re-reads must not yank a resident reading history to the bottom.
+  transcript.scrollTop=nearBottom?transcript.scrollHeight:prevScroll;
   say("");
  }
  async function loadThreads(){
@@ -177,6 +160,7 @@ export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
     const avatar=node("span","pulse-net-avatar",initial(label));
     avatar.dataset.provider="pulse";
     avatar.setAttribute("aria-hidden","true");
+    renderMemberAvatar(avatar,t.peer?.avatarUrl,initial(label));
     const text=node("span","pulse-ig-conversation-text","@"+label);
     button.append(avatar,text);
     button.addEventListener("click",()=>{
@@ -186,7 +170,7 @@ export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
     list.append(button);
    }
    if(current&&threads.some(t=>t.id===current))await readThread(current);
-   else{readyCallThread=null;syncCallControls();if(!current)say("");}
+   else if(!current)say("");
   }catch(e){say("NBL messages: "+String(e.message||"Unavailable").slice(0,120));}
   finally{loading=false;}
  }
@@ -218,9 +202,10 @@ export function mountMemberInbox(invoke,getActor=()=>null,startCall=null){
   e.preventDefault();
   const message=input.value.trim();
   if(sending||!current||!message)return;
+  if(message.length>8000){say("Message too long: 8,000 characters max. Nothing was sent.");return;}
   sending=true;send.disabled=true;
   try{
-   await service({action:"send",threadId:current,message:message.slice(0,8000)});
+   await service({action:"send",threadId:current,message});
    input.value="";await readThread(current);await loadThreads();
    say("");
   }catch(error){say("Message not sent: "+String(error.message||"Unavailable").slice(0,120));}

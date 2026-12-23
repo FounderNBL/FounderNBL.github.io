@@ -32,12 +32,13 @@ test("Studios now has an independent film/video door and protected creator",()=>
  assert.doesNotMatch(studioClient,/RUNWAY_API_KEY|SUPABASE_SERVICE_ROLE_KEY/);
 });
 test("Active services retain approved prices; closed University rates stay out of public offers",()=>{
- for(const value of ["$4.99 / 7 days","$24.99/month","$40/month","$100/month","$9.99 one-time","$10 minimum top-up","$8.99 one-time"])assert.ok(plans.includes(value),value);
+ for(const value of ["$24.99/month","$40/month","$100/month","$9.99 one-time","$10 minimum top-up","$8.99 one-time"])assert.ok(plans.includes(value),value);
+ assert.match(plans,/name:"Legacy Beans Starter".*status:"LEGACY"/);
  assert.match(plans,/studiosCredits:Object.freeze/);
  assert.match(plans,/studiosSupport:Object.freeze/);
  assert.match(creator,/data-nbl-plan-value="studiosCredits.price"/);
  assert.doesNotMatch(creator,/$7.00/);
- for(const id of ["beans.price","getMore.price","nblPlus.price","nblUsage.price","studiosCredits.price","studiosSupport.price"]){
+ for(const id of ["allInOne.price","getMore.price","nblPlus.price","nblUsage.price","studiosCredits.price","studiosSupport.price"]){
    assert.ok(pricing.includes('data-nbl-plan-value="'+id+'"'),id);
  }
  assert.match(pricing,/University is under construction/);
@@ -55,9 +56,9 @@ test("new priced tiers render safely when returning visitors have an older cache
 });
 test("NBL navigation shares pricing, Studios and music without duplicating authenticated domains",()=>{
  assert.match(header,/\["studios","NBL Studios","\/studios\.html",false\]/);
- assert.ok(header.includes('["pricing","Vault & Pricing","/vault.html#pricing",false]'));
+ assert.ok(header.includes('["pricing","Bank & Pricing","/customer-bank.html",false]'));
  assert.match(header,/\["studio","NBL Music Productions","\/studio\/",false\]/);
- assert.match(home,/href="vault.html#pricing"/);
+ assert.match(home,/href="customer-bank.html"/);
  assert.doesNotMatch(studio+pricing,/nblworld\.com|sk_live_/);
 });
 

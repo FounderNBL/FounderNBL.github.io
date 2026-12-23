@@ -12,7 +12,7 @@ test("Beans keeps approved character artwork in its working conversation hero",(
  assert.match(css,/#nbl-chat-panel-beans \.nbl-beans-log\s*\{[^}]*background:rgba/s);
 });
 test("Beans + menu is initially hidden and stays near the composer until tapped",()=>{
- assert.match(js,/data-nbl-tools-menu hidden/);
+ assert.match(js,/<div\b(?=[^>]*\bdata-nbl-tools-menu(?:\s|>))(?=[^>]*\shidden(?:\s|>))[^>]*>/);
  assert.match(js,/beansToolsToggle\.addEventListener\("click",\(\)=>setBeansToolMenu\(beansToolsMenu.hidden\)\)/);
  assert.match(css,/#nbl-chat-panel-beans \.nbl-beans-tools-menu\s*\{[^}]*position:absolute;[^}]*bottom:calc\(100% \+ 9px\)/s);
  assert.match(js,/setBeansToolMenu\(false\); \/\/ Reopening Beans/);
@@ -29,8 +29,8 @@ test("Grey stays locked while official artwork is displayed only behind protecte
 test("fresh cache keys load new styles and scripts on real entry pages",()=>{
  assert.match(read("account.html"),/nbl-world-header\.js\?v=20261127-beans-nav-menu/);
  assert.match(read("account.html"),/nbl-world-header\.css\?v=20261127-beans-nav-menu/);
- assert.match(read("index.html"),/nbl-world-header\.css\?v=20261127-beans-nav-menu/);
- assert.match(read("index.html"),/nbl-world-header\.js\?v=20261127-beans-nav-menu/);
+ assert.match(read("index.html"),/nbl-world-header\.css\?v=20261213-no-history-3672/);
+ assert.match(read("index.html"),/nbl-world-header\.js\?v=20261213-no-history-3672/);
  assert.match(read("university-campus.html"),/url=https:\/\/nblschool\.com\//);
 });
 
@@ -61,3 +61,14 @@ test("website Beans retires the old Grey/Messenger chooser while retaining PDF a
  assert.doesNotMatch(appParity,/lockeOverride|bypassLocker|universityUnlocked=true/);
 });
 
+
+test("ephemeral Beans turns stay visible without entering history or voice",()=>{
+ const start=js.indexOf("const ephemeral=payload?.ephemeral===true;");
+ assert.ok(start>0);
+ const reply=js.slice(start,js.indexOf("clearBeansTools();",start));
+ assert.match(js,/privateResponseProtocol:"ephemeral-v1"/);
+ assert.match(reply,/if\(ephemeral\)\{[\s\S]+beansHistory\.pop\(\);[\s\S]+\}else\{[\s\S]+beansHistory\.push\(\{role:"assistant",content:reply\}\);/);
+ assert.match(reply,/appendBeansMessage\("assistant",reply,[^\n]+payload\?\.actions,ephemeral\)/);
+ assert.match(js,/if\(!privateReply\) actions\.append\(read\)/);
+ assert.match(reply,/if\(!ephemeral\)\{\s*if\(beansVoiceMode&&!beansSpeechMuted\) void speakBeansReply/);
+});

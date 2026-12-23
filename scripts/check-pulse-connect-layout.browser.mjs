@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 // Local fixture: the actual Connect route with intercepted identity and transport.
 const {chromium}=await import(process.env.NBL_PLAYWRIGHT_MODULE || 'playwright');
 const browser=await chromium.launch({executablePath:process.env.NBL_CHROMIUM_EXECUTABLE || undefined,headless:true});
-const threadId="228c2b46-85cd-44c8-a3d7-d6716cba139f",callId="88a2eb9d-28d7-4ebe-b4fb-c708f4ba3b7d";
+const threadId="228c2b46-85cd-44c8-a3d7-d6716cba139f";
 try{
 for(const [width,height] of [[1280,900],[390,844]]){
  const context=await browser.newContext({viewport:{width,height},hasTouch:width===390});
@@ -14,7 +14,7 @@ for(const [width,height] of [[1280,900],[390,844]]){
  await page.route("**/*",async r=>{
   const u=new URL(r.request().url());
   if(u.hostname==="newbeansland.org"){
-   if(u.pathname==="/messenger/call.html")return r.fulfill({contentType:"text/html",body:"call fixture"});
+   if(u.pathname==="/pulse/home/")return r.fulfill({contentType:"text/html",body:"home destination fixture"});
    if(!u.pathname.startsWith("/pulse/"))return r.fulfill({status:204});
    const name=new URL(".."+u.pathname+(u.pathname.endsWith("/")?"index.html":""),import.meta.url);
    const contentType=u.pathname.endsWith("/")?"text/html":u.pathname.endsWith(".mjs")?"application/javascript":u.pathname.endsWith(".css")?"text/css":"application/octet-stream";
@@ -27,7 +27,7 @@ for(const [width,height] of [[1280,900],[390,844]]){
    const body=r.request().postDataJSON();actions.push(body);
    const outcomes={
     me:{ok:true,me:{role:"member"}}, list_threads:{ok:true,threads:[{id:threadId,thread_type:"direct",peer:{handle:"partner"},updated_at:"2026-12-07"}]},
-    list_messages:{ok:true,messages:[]}, start:{ok:true,callId,joinUrl:"https://newbeansland.org/messenger/call.html?call="+callId}
+    list_messages:{ok:true,messages:[]}
    };
    return r.fulfill({headers,json:outcomes[body.action]||{ok:false,reason:"unknown"}});
   }
@@ -35,18 +35,18 @@ for(const [width,height] of [[1280,900],[390,844]]){
  });
  await page.goto("https://newbeansland.org/pulse/connect/");
  await page.locator("#pulseInboxList").getByText("@partner").click();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth+1),true,"no horizontal viewport overflow");
  const button=page.getByRole("button",{name:"Conversation details"});
  await button.click();
  await page.getByRole("button",{name:"Close conversation details"}).waitFor();
  await page.keyboard.press("Escape");
  assert.equal(await button.getAttribute("aria-expanded"),"false");
- const voice=page.getByRole("button",{name:"Voice call in Pulse Connect"});
- await voice.click();
- await page.waitForURL("**/messenger/call.html?**");
- assert.equal(new URL(page.url()).searchParams.get("mode"),"audio");
- assert.deepEqual(actions.filter(r=>r.action==="start"),[{action:"start",threadId,mode:"audio"}]);
+ assert.equal(await page.getByRole("link",{name:"Voice call in Pulse Connect"}).getAttribute("href"),"/messenger/");
+ await page.getByRole("button",{name:"Notifications"}).click();
+ await page.waitForURL("**/pulse/home/?view=notifications");
+ assert.deepEqual([...new Set(actions.map(r=>r.action))].sort(),["list_messages","list_threads","me"]);
  assert.deepEqual(errors,[]);
- console.log("PASS actual hosted Connect source",width+"×"+height,"selected thread, details/escape, voice call intent");
+ console.log("PASS Connect layout",width+"×"+height,"selected thread, details/escape, existing call path and notifications navigation");
  await context.close();
 }
 }finally{await browser.close();}

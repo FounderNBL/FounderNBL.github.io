@@ -6,6 +6,7 @@ const panel=document.getElementById("nbl-beans-panel");
 if(!panel||panel.querySelector("[data-nbl-customize-open]"))return;
 const card=panel.querySelector(".nbl-beans-card");
 const art=panel.querySelector(".nbl-beans-presence-art");
+const avatar=panel.querySelector(".nbl-beans-avatar");
 const presence=panel.querySelector("[data-nbl-beans-presence]");
 const head=panel.querySelector(".nbl-beans-head");
 const drawer=panel.querySelector("[data-nbl-chat-drawer]");
@@ -14,7 +15,7 @@ const history=panel.querySelector(".nbl-chat-drawer-history");
 const regular=panel.querySelector("[data-nbl-beans-regular]");
 const log=panel.querySelector("[data-nbl-beans-log]");
 const input=panel.querySelector("#nbl-beans-input");
-if(!card||!art||!presence||!head||!drawer||!regular||!log||!input)return;
+if(!card||!art||!avatar||!presence||!head||!drawer||!regular||!log||!input)return;
 
 const approved=Object.freeze({
  standard:Object.freeze({src:"/Beans_Hi_Basic.png",title:"Standard Beans",alt:"Official standard Beans waving in his NBL outfit"}),
@@ -25,9 +26,9 @@ const approved=Object.freeze({
 });
 // All five Founder-uploaded looks are free. Slot 3 is reserved for future paid NBL outfits; no checkout yet.
 // The character and each local background are independent preferences.
-const preset={look:"standard",color:"#fff8ee"};
+const preset={look:"standard",color:"#e5e5e5"};
 let preferences={...preset};
-let activeUser="";
+let activeUser=null;
 let mountedUrls={};
 let generation=0;
 const slots=["chat","sidebar","greeting"];
@@ -37,9 +38,10 @@ const assetKey=(id,slot)=>"nbl.beans.local-image.v1."+id+"."+slot;
 
 const style=document.createElement("link");
 style.rel="stylesheet";
-style.href="/nbl-beans-experience.css?v=20261124-still-fit";
+style.href="/nbl-beans-experience.css?v=20261210-avatar-door";
 style.dataset.nblBeansExperience="true";
 document.head.appendChild(style);
+const hybridStyle=document.createElement("link");hybridStyle.rel="stylesheet";hybridStyle.href="/nbl-beans-hybrid.css?v=20261212-simple-composer";hybridStyle.dataset.nblBeansHybrid="true";document.head.appendChild(hybridStyle);
 
 const title=document.createElement("div");
 title.className="nbl-beans-hero-copy";
@@ -53,7 +55,7 @@ suggestions.innerHTML=[
 '<button type="button" data-nbl-beans-prompt="Help me write a song">♫ <span>Help me write a song</span></button>',
 '<button type="button" data-nbl-beans-prompt="How do I start Foundation?">✦ <span>How do I start Foundation?</span></button>',
 '<a href="/books.html">▣ <span>Take me to Books</span></a>',
-'<a href="/account.html#nblBagCard">▤ <span>My Bag</span></a>',
+'<a href="/customer-bank.html#balances">▤ <span>My Bank &amp; Bag</span></a>',
 '<button type="button" data-nbl-beans-prompt="Help me explore New Beansland and compare current published prices. Show me where to find products. Do not place any orders for me.">◇ <span>Help me shop</span></button>'
 ].join("");
 presence.insertAdjacentElement("afterend",suggestions);
@@ -103,7 +105,7 @@ suggestions.addEventListener("click",event=>{
  // moves credits, or assumes a customer has an active wallet.
 const requestedGuide=new URLSearchParams(location.search).get("beans_guide");
 if(requestedGuide==="bag"){
-  input.value="Help me navigate New Beansland, find the current prices and my Bag at /account.html#nblBagCard, and explain what I can afford. I must confirm any purchase myself. Do not claim that the Bag can spend money until it is enabled.";
+  input.value="Help me navigate New Beansland, find the current prices and my balances at /customer-bank.html#balances, and explain what I can afford. I must confirm any purchase myself. Do not claim that the Bag can spend money until it is enabled.";
   input.dispatchEvent(new Event("input",{bubbles:true}));
   window.setTimeout(()=>{
     const toggle=document.querySelector(".nbl-world-beans-toggle");
@@ -125,8 +127,8 @@ explore.innerHTML=[
 '<a href="/founder-office.html">Founder’s Office</a>',
 '<a href="https://nblworld.com/">NBL World · shop</a>',
 '<a href="/pricing.html">NBL services · current prices</a>',
-'<a href="/account.html#membershipCard">Beans subscription & billing</a>',
-'<a href="/account.html#nblBagCard">The Bag · Beanies & Racks</a>',
+'<a href="/customer-bank.html#membership-card">Beans subscription & billing</a>',
+'<a href="/customer-bank.html#balances">The Bank · Beanies & Racks</a>',
 '<a href="/pulse/">Pulse</a>',
 '</nav>'
 ].join("");
@@ -142,10 +144,12 @@ const open=document.createElement("button");
 open.type="button";
 open.className="nbl-beans-customize-open";
 open.dataset.nblCustomizeOpen="";
-open.textContent="✦ Customize Beans";
+open.setAttribute("aria-label","Customize Beans");
+open.title="Customize Beans";
 open.setAttribute("aria-haspopup","dialog");
 open.setAttribute("aria-expanded","false");
-head.insertBefore(open,head.querySelector("[data-nbl-beans-close]"));
+avatar.before(open);
+open.appendChild(avatar);
 
 const sheet=document.createElement("section");
 sheet.className="nbl-beans-customize-sheet";
@@ -165,7 +169,7 @@ sheet.innerHTML=[
 '<button type="button" class="nbl-beans-look" data-nbl-premium-outfits disabled aria-disabled="true" title="Premium outfit purchases are not available yet"><span class="nbl-beans-look-placeholder" aria-hidden="true">✦</span><span><strong>3. Premium wardrobe</strong><small>Locked · Special outfits to purchase and unlock later</small></span><span aria-hidden="true">🔒</span></button>',
 '<p class="nbl-beans-lock-note">Premium NBL outfits are reserved for a later release. No prices, checkout or unlock are active. All five current looks remain free.</p></div>',
 '<div data-nbl-customize-section="appearance" hidden><p>Choose pictures from your own phone or device. Images remain on this device, not in Beans’ chat or NBL storage.</p>',
-'<label class="nbl-beans-color-choice">Chat background color <input type="color" data-nbl-customize-color value="#fff8ee"></label>',
+'<label class="nbl-beans-color-choice">Chat background color <input type="color" data-nbl-customize-color value="#e5e5e5"></label>',
 '<div class="nbl-beans-photo-choices">',
 '<div><label>Chat background <input type="file" data-nbl-customize-photo="chat" accept="image/png,image/jpeg,image/webp,image/gif"></label><button type="button" data-nbl-customize-clear="chat">Clear</button></div>',
 '<div><label>Sidebar background <input type="file" data-nbl-customize-photo="sidebar" accept="image/png,image/jpeg,image/webp,image/gif"></label><button type="button" data-nbl-customize-clear="sidebar">Clear</button></div>',
@@ -223,6 +227,8 @@ const applyLook=look=>{
  preferences.look=approved[look]?look:"standard";
  art.src=selected.src;
  art.alt=selected.alt;
+ // Keep the selected character visible even after the welcome collapses.
+ if(avatar){avatar.src=selected.src;avatar.alt=selected.alt;}
  sheet.querySelectorAll("[data-nbl-look]").forEach(b=>{
   const chosen=b.dataset.nblLook===preferences.look;
   b.setAttribute("aria-pressed",chosen?"true":"false");

@@ -34,7 +34,7 @@ test("public Meta embeds only accept specifically supported HTTPS URLs",()=>{
 test("public review page shows separate Meta and Threads previews without secret access",()=>{
  assert.match(review,/<form data-embed="meta">/);
  assert.match(review,/<form data-embed="threads">/);
- assert.match(review,/import \{parsePublicVideo,mountPublicVideo\}/);
+ assert.match(review,/import \{parsePublicVideo,resolvePublicVideo,mountPublicVideo\}/);
  assert.match(review,/No credentials, API keys, private messages/);
  assert.match(feed,/www\.threads\.com\/embed\.js/);
  assert.match(feed,/www\.instagram\.com\/embed\.js/);
@@ -57,6 +57,7 @@ test("Threads mobile /share/ links and official embed code are safely parsed",()
   "http://www.threads.com/share/FQ88FtqTF",
   "https://www.threads.com.evil.example/share/FQ88FtqTF",
   "https://www.threads.com/share/../@bad/post/Df75NmboHQ_",
+  "https://www.threads.com/share/%2e%2E/@bad/post/Df75NmboHQ_",
   "https://www.threads.com/share/FQ88FtqTF/another",
   '<blockquote data-text-post-permalink="https://malicious.example/@user/post/Df75NmboHQ_"></blockquote>'
  ])assert.equal(parsePublicVideo(raw),null,raw);

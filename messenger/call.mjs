@@ -38,6 +38,7 @@ async function videoRequest(action){
  if(!owner||c.user?.id!==owner||!c.isSignedIn||!c.session)throw Error("Your NBL account changed. Return to Messenger.");
  const token=await c.session.getToken();
  if(!token)throw Error("Sign in to NBL again.");
+ if(c.user?.id!==owner||!c.isSignedIn||!c.session)throw Error("Your NBL account changed. Return to Messenger.");
  const response=await fetch(ENDPOINT,{
   method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},
   body:JSON.stringify({action,callId}),cache:"no-store",signal:AbortSignal.timeout(20000)
@@ -123,13 +124,16 @@ async function enableRemoteSound(){
   :"Sound was blocked by this device. Check volume and permissions, then tap Enable call sound again.");
 }
 async function leave(){
- sub?.unsubscribe();sub=null;clearTracks();
- try{await call?.leave();}catch{}
- try{await client?.disconnectUser();}catch{}
+ let cleanupConfirmed=true;
+ try{sub?.unsubscribe();}catch{cleanupConfirmed=false;}sub=null;
+ try{clearTracks();}catch{cleanupConfirmed=false;}
+ try{await call?.leave();}catch{cleanupConfirmed=false;}
+ try{await client?.disconnectUser();}catch{cleanupConfirmed=false;}
  call=null;client=null;joined=false;mediaWarning="";
  $("#participants").hidden=true;
  $("#join").hidden=audioIntent;$("#joinAudio").hidden=false;$("#leave").hidden=true;$("#camera").hidden=true;$("#microphone").hidden=true;$("#callSound").hidden=true;
- status("Call left. Return to Messenger or rejoin while the invite is active.");
+ status(cleanupConfirmed?"Call left. Return to Messenger or rejoin while the invite is active.":"Call view closed. Local media cleanup could not be confirmed.");
+ return cleanupConfirmed;
 }
 async function join({audioOnly=false}={}){
  if(joined||joining||finishing||!owner||!validCallId(callId))return;
@@ -185,7 +189,7 @@ async function finishOwnCall({decline=false}={}){
  const stop=videoRequest("finish").then(endReceiptConfirmed,()=>false);
  let localPanelClosed=decline;
  try{
-  if(!decline){try{await leave();localPanelClosed=true;}catch{}}
+  if(!decline){try{localPanelClosed=await leave()===true;}catch{}}
   const ended=await stop;
   if(!currentCallOwner()){
    status("Account changed. Call end could not be confirmed here.");
@@ -214,7 +218,7 @@ async function boot(){
   }
   owner=c.user?.id||null;
   c.addListener?.(()=>{
-   if(c.user?.id!==owner||!c.isSignedIn){void leave().then(()=>status("Account changed. Call closed for privacy."));$("#join").disabled=true;$("#joinAudio").disabled=true;}
+   if(c.user?.id!==owner||!c.isSignedIn){void leave().then(confirmed=>status(confirmed?"Account changed. Call closed for privacy.":"Account changed. Call view closed; media cleanup not confirmed."));$("#join").disabled=true;$("#joinAudio").disabled=true;}
   });
   const params=new URL(location.href).searchParams;
   if(params.get("decline")==="1"){

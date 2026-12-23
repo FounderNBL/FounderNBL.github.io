@@ -9,7 +9,14 @@ export function parsePublicVideo(raw){
     if(!m)return null;
     source=m[1].replace(/&amp;/g,"&");
   }
-  if(source.length>350)return null;
+  if(source.length>350||/[\\\u0000-\u0020\u007f]/.test(source))return null;
+  // WHATWG URL normalizes path segments first. Check the original path so a
+  // malformed shared URL cannot turn into a different, embeddable post.
+  const original=source.match(/^https:\/\/[^/?#]+([^?#]*)/i);
+  if(!original || original[1].split("/").some(segment=>{
+    const dots=segment.replace(/%2e/ig,".");
+    return dots==="."||dots==="..";
+  }))return null;
   try{
     const u=new URL(source);
     if(u.protocol!=="https:"||u.username||u.password||u.port)return null;
@@ -127,4 +134,29 @@ export function mountPublicVideo(custom,media){
     }
   });
   media.append(button);
+}
+
+// Public Pulse share intake uses the same supported-video policy as the composer.
+export function readSharedBeat(search){
+ const p=new URLSearchParams(search);
+ if(!["share_title","share_text","share_url"].some(k=>p.has(k)))return null;
+ const title=(p.get("share_title")||"").slice(0,1500);
+ const text=(p.get("share_text")||"").slice(0,12000);
+ const url=(p.get("share_url")||"").slice(0,2048);
+ const candidates=[url,...text.match(/https:\/\/[^\s<>"']+/g)||[]];
+ let fallback="",supported=null;
+ for(const [index,candidate] of candidates.entries()){
+  const raw=candidate.replace(/[),.!]+$/,"");
+  try{
+   const u=new URL(raw);
+   if(u.protocol!=="https:"||u.username||u.password||u.port)continue;
+   // Validate the original shared URL before URL normalization.
+   if(parsePublicVideo(raw)){supported={raw,href:u.href};break;}
+   if(!fallback)fallback=raw;
+   // A valid URL supplied by the share target is authoritative, even without an embed.
+   if(index===0)break;
+  }catch{}
+ }
+ const caption=[title,text].filter(Boolean).join("\n").replace(supported?.raw||"\u0000","").trim();
+ return {video:supported?.href||"",text:[caption,!supported&&fallback&&!caption.includes(fallback)?fallback:""].filter(Boolean).join("\n").slice(0,1500)};
 }

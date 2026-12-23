@@ -1,4 +1,4 @@
-import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261209-feed-connect";
+import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261222-friend-requests-visible";
 const app = document.querySelector("#socialApp");
 function loadRail() {
   if (app.hidden) return;
@@ -16,6 +16,10 @@ document.addEventListener("pulse:view-change", ({detail}) => {
   // Returning from a secondary view can leave the same already-selected feed hidden.
   if (["home", "notifications", "following", "myposts"].includes(detail.view))
     document.querySelector("#feedPanel").hidden = false;
+  if (detail.view === "friends") {
+    document.querySelector("#friendsPanel").hidden = false;
+    document.querySelector("#feedPanel").hidden = true;
+  }
 });
 
 
@@ -31,3 +35,7 @@ if (new URLSearchParams(location.search).get("view")==="notifications") {
   observer?.observe(app,{attributes:true,attributeFilter:["hidden"]});
   select();
 }
+// Create story card opens the real Beat composer (no fake story surface).
+document.querySelector("#pulseCreateStory")?.addEventListener("click", () => {
+  document.querySelector("#pulseComposerTriggerBtn")?.click();
+});

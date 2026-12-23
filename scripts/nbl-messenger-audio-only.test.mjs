@@ -49,7 +49,7 @@ function endFixture({finishResult={ok:true,ended:true},finishError=false,leaveEr
  const context={owner:"fixture",clerk:{isSignedIn:true,session:{},user:{id:"fixture"}},finishing:false,
    callId:"00000000-0000-4000-8000-000000000000",validCallId:()=>true,
    $:k=>fields[k],status:v=>notes.push(v),
-   async leave(){leaves++;if(leaveError)throw new Error("cleanup failed");},
+   async leave(){leaves++;return !leaveError;},
    async videoRequest(action){assert.equal(action,"finish");requests++;
       if(finishError)throw new Error("denied");
       if(pending)return new Promise(resolve=>resolveFinish=resolve);
@@ -107,4 +107,23 @@ test("account change during finish suppresses stale confirmation and retry",asyn
  assert.equal(f.fields["#leave"].hidden,true);
  assert.equal(f.fields["#joinAudio"].disabled,true);
  await f.run();assert.deepEqual(f.counts(),{requests:1,leaves:1});
+});
+
+test("actual leave helper returns false on Stream leave or disconnect failure",async()=>{
+ const start=script.indexOf("async function leave(){");
+ const end=script.indexOf("async function join(",start);
+ assert.ok(start>=0&&end>start);
+ for(const failure of ["none","leave","disconnect"]){
+   const fields=Object.fromEntries(["#participants","#join","#joinAudio","#leave","#camera","#microphone","#callSound"].map(k=>[k,{hidden:false}]));
+   let notes=[], calls=[];
+   const context={sub:{unsubscribe(){}},clearTracks(){},call:{async leave(){calls.push("leave");if(failure==="leave")throw Error("failed");}},
+     client:{async disconnectUser(){calls.push("disconnect");if(failure==="disconnect")throw Error("failed");}},joined:true,mediaWarning:"",audioIntent:true,
+     $:k=>fields[k],status:v=>notes.push(v)};
+   runInNewContext(script.slice(start,end)+"; globalThis.run=leave;",context);
+   assert.equal(await context.run(),failure==="none");
+   assert.deepEqual(calls,["leave","disconnect"]);
+   assert.equal(context.joined,false);
+   assert.equal(fields["#participants"].hidden,true);
+   if(failure!=="none")assert.match(notes.at(-1),/not be confirmed/);
+ }
 });

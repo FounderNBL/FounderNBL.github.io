@@ -19,7 +19,13 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  "5 minutes","25 viewers","120 starts per month",
  "Prepaid Beanies/Racks purchases and spending are",
  "not active",
- "Planned integration, not yet an active Beans tool.",
+ "Guides and templates are live. Nova chat is not open on the public Pulse surface.",
+ "no AI call",
+ "save no memory of you",
+ "text-only and capped",
+ "Nova launches alongside Beans on the same AI provider family Beans uses today, OpenAI",
+ "a later Nova update may change the provider",
+ "not for sale",
  "Not yet available:",
  "Facebook Login for an NBL account does not grant posting privileges."
  ])assert.ok(guide.includes(phrase),phrase);

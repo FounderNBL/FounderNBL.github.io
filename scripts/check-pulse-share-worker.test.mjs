@@ -49,5 +49,5 @@ test("NBL-hosted public photo is used in OG preview without allowing arbitrary h
  assert.equal(response.status,200);
  assert.ok(html.includes('property="og:image" content="'+ownPhoto+'"'));
  assert.ok(!html.includes("NBL_Pulse_Worldcard.png"));
- assert.equal(pulseShareMetadata({...activity,attachments:[{type:"image",image_url:"https://evil.example/cover.png"}]}).image,base+"/NBL-Brand.png");
+ assert.equal(pulseShareMetadata({...activity,attachments:[{type:"image",image_url:"https://evil.example/cover.png"}]}).image,base+"/NBL%20Pulse_Icon.png");
 });
