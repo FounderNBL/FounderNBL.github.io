@@ -1,4 +1,4 @@
-import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261223-friend-alert";
+import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261223-friend-state";
 const app = document.querySelector("#socialApp");
 function loadRail() {
   if (app.hidden) return;
