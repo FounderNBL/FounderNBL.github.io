@@ -1109,7 +1109,7 @@
 
   const appendBeansServiceActions=(host,items)=>{
     if(!Array.isArray(items)) return;
-    const destinations=new Set(["/studio/","/books.html","/reader.html","/book-creator.html","/studio/creator.html","/pulse/","/messenger/","/account.html","/clothing.html"]);
+    const destinations=new Set(["/studio/","/books.html","/reader.html","/book-creator.html","/studio/creator.html","/studio/my-creations.html","/pulse/","/messenger/","/account.html","/clothing.html"]);
     const seen=new Set();
     const group=document.createElement("div");
     group.className="nbl-beans-service-actions";
@@ -1124,9 +1124,13 @@
       if(url.username||url.password||url.hash) continue;
       const officialExternalGuide=url.href==="https://kidz.newbeansland.org/"||url.href==="https://nblworld.com/";
       if(!officialExternalGuide&&(url.origin!=="https://newbeansland.org"||!destinations.has(url.pathname))) continue;
-      // The music player accepts only its published-track selector. Other
-      // department doors cannot carry checkout, auth or command parameters.
-      if(url.search&&(url.pathname!=="/studio/"||url.searchParams.size!==1||!/^[a-z0-9-]{1,64}$/.test(url.searchParams.get("track")||""))) continue;
+      // Only published music tracks and private creation job selectors may
+      // carry parameters. My Creations still authenticates and checks ownership.
+      if(url.search){
+        const musicTrack=url.pathname==="/studio/"&&url.searchParams.size===1&&/^[a-z0-9-]{1,64}$/.test(url.searchParams.get("track")||"");
+        const creationJob=url.pathname==="/studio/my-creations.html"&&url.searchParams.size===1&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(url.searchParams.get("job")||"");
+        if(!musicTrack&&!creationJob) continue;
+      }
       if(seen.has(url.href)) continue;
       seen.add(url.href);
       const link=document.createElement("a");

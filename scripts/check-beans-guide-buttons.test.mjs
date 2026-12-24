@@ -16,3 +16,11 @@ test("only exact official Kidz and World guide roots open, existing music door s
  assert.deepEqual(links(allowed),allowed);
  assert.deepEqual(links(["https://kidz.newbeansland.org/?pay=1","https://nblworld.com/checkout","https://nblworld.com/#x","https://nblworld.com.evil.invalid/","http://nblworld.com/","https://user@nblworld.com/","https://newbeansland.org/books.html?checkout=1"]),[]);
 });
+
+test("private creation links allow only the authenticated history door or exact job UUID",()=>{
+ const base="https://newbeansland.org/studio/my-creations.html",job="12345678-1234-4234-8234-123456789abc";
+ const valid=[base,base+"?job="+job];
+ assert.deepEqual(links(valid),valid);
+ assert.deepEqual(links([base+"?job=bad",base+"?job="+job+"&job="+job,base+"?job="+job+"&checkout=1",base+"?token=secret",base+"?job="+job+"#x",base+"/extra","https://newbeansland.org.evil.invalid/studio/my-creations.html?job="+job,"https://user@newbeansland.org/studio/my-creations.html?job="+job]),[]);
+ assert.deepEqual(links([base,base]),[base]);
+});
