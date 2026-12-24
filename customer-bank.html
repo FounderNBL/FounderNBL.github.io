@@ -13,7 +13,7 @@
 <script type="module" src="/assets/bank/bank-ui.mjs"></script>
 </head>
 <body>
-<a class="skip" href="#bank-main">Skip to Bank</a>
+<a class="skip" href="#bank-main">Skip to Account Center</a>
 <main id="bank-main" class="bank">
   <header class="bank-hero">
     <div class="intro">
@@ -23,7 +23,7 @@
       <a id="bank-business" class="account-link" href="/bank.html" hidden>Manage accounts</a>
       <a class="account-link" href="/account.html">My NBL account <span aria-hidden="true">↗</span></a>
     </div>
-    <img class="hero-art" src="/assets/site/homepage/nbl-bank-world-card.png" width="1792" height="1344" alt="" fetchpriority="high">
+    <img class="hero-art" src="/assets/site/homepage/nbl-account-center-world-card.png?v=9dc496bf" width="1448" height="1086" alt="" fetchpriority="high">
   </header>
   <p id="bank-status" class="bank-status" role="status" aria-live="polite">Checking NBL sign-in…</p>
   <section id="bank-data" hidden aria-labelledby="balance-heading">
@@ -43,7 +43,7 @@
         </div>
         <button id="bank-refresh" type="button" class="refresh" aria-label="Refresh balances">Refresh</button>
       </div>
-      <div class="quick-actions" role="group" aria-label="Bank actions">
+      <div class="quick-actions" role="group" aria-label="Account actions">
         <button type="button" class="quick" id="action-add" disabled aria-describedby="action-add-note">
           <span class="quick-icon" aria-hidden="true">+</span><span>Add</span>
         </button>
@@ -114,7 +114,7 @@
       <section id="moves" class="bank-section" aria-labelledby="moves-heading" hidden>
         <div class="section-heading"><div><p class="eyebrow">Beanies only</p><h2 id="moves-heading">Move Beanies</h2></div></div>
         <form id="move-form">
-          <label>Action <select name="kind"><option value="deposit">Move to savings</option><option value="withdraw">Move from savings</option><option id="transfer-option" value="transfer" disabled>Send with a receiving code</option></select></label>
+          <label>Action <select name="kind"><option value="deposit">Move to reserved credits</option><option value="withdraw">Move from reserved credits</option><option id="transfer-option" value="transfer" disabled>Send with a receiving code</option></select></label>
           <label id="recipient-field" hidden>Receiving code <input name="recipient" maxlength="36" autocomplete="off" disabled></label>
           <label>Beanies <input name="units" type="number" min="1" max="1000000" step="1" inputmode="numeric" required></label>
           <button>Review move</button>
@@ -152,26 +152,26 @@
   <details class="currency-art"><summary>Beanies artwork</summary>
     <div class="note-gallery">
       <figure>
-        <a href="/assets/bank/beanies-series/05-10.png" aria-label="Open full-size artwork: 5 &amp; 10 Beanies">
-          <img src="/assets/bank/beanies-series/05-10.png" alt="Green five-Beanie note with Beans tossing a coin; cobalt ten-Beanie note with Virgo holding an orbit" width="1536" height="1024" loading="lazy" decoding="async">
+        <a href="/assets/bank/beanies-series/credits-05-10.png" aria-label="Open full-size artwork: 5 &amp; 10 Beanies">
+          <img src="/assets/bank/beanies-series/credits-05-10.png" alt="Green five-Beanie note with Beans tossing a coin; cobalt ten-Beanie note with Virgo holding an orbit" width="1536" height="1024" loading="lazy" decoding="async">
         </a>
         <figcaption><strong>5 &amp; 10 Beanies</strong><span>Beans flips a Beanie. Virgo holds a cobalt orbit.</span></figcaption>
       </figure>
       <figure>
-        <a href="/assets/bank/beanies-series/20-50.png" aria-label="Open full-size artwork: 20 &amp; 50 Beanies">
-          <img src="/assets/bank/beanies-series/20-50.png" alt="Plum twenty-Beanie note featuring the Still by NBL camera; copper fifty-Beanie note with Professor Grey at an open book" width="1536" height="1024" loading="lazy" decoding="async">
+        <a href="/assets/bank/beanies-series/credits-20-50.png" aria-label="Open full-size artwork: 20 &amp; 50 Beanies">
+          <img src="/assets/bank/beanies-series/credits-20-50.png" alt="Plum twenty-Beanie note featuring the Still by NBL camera; copper fifty-Beanie note with Professor Grey at an open book" width="1536" height="1024" loading="lazy" decoding="async">
         </a>
         <figcaption><strong>20 &amp; 50 Beanies</strong><span>Still on the 20. Professor Grey on the 50.</span></figcaption>
       </figure>
       <figure>
-        <a href="/assets/bank/beanies-series/100-500.png" aria-label="Open full-size artwork: 1 &amp; 5 Racks">
-          <img src="/assets/bank/beanies-series/100-500.png" alt="Green hundred-Beanie note featuring Nova; gold five-hundred-Beanie note with Beans counting stacks" width="1536" height="1024" loading="lazy" decoding="async">
+        <a href="/assets/bank/beanies-series/credits-100-500.png" aria-label="Open full-size artwork: 1 &amp; 5 Racks">
+          <img src="/assets/bank/beanies-series/credits-100-500.png" alt="Green hundred-Beanie note featuring Nova; gold five-hundred-Beanie note with Beans counting stacks" width="1536" height="1024" loading="lazy" decoding="async">
         </a>
         <figcaption><strong>1 &amp; 5 Racks</strong><span>Nova on the 100. Beans counts racks on the 500.</span></figcaption>
       </figure>
       <figure>
-        <a href="/assets/bank/beanies-series/1000-family.png" aria-label="Open full-size artwork: 10 Racks · 1,000 Beanies">
-          <img src="/assets/bank/beanies-series/1000-family.png" alt="Platinum 1,000-Beanie note featuring the four NBL family members together" width="1920" height="819" loading="lazy" decoding="async">
+        <a href="/assets/bank/beanies-series/credits-1000-family.png" aria-label="Open full-size artwork: 10 Racks · 1,000 Beanies">
+          <img src="/assets/bank/beanies-series/credits-1000-family.png" alt="Platinum 1,000-Beanie note featuring the four NBL family members together" width="1920" height="819" loading="lazy" decoding="async">
         </a>
         <figcaption><strong>10 Racks · 1,000 Beanies</strong><span>Beans, Nova, Grey, and Virgo together.</span></figcaption>
       </figure>
@@ -192,10 +192,10 @@
     <p id="family" class="note">Family management is not available yet.</p>
   </section>
 
-  <p class="note">Beanies are prepaid NBL service units, not cash or insured deposits, legal tender, cryptocurrency or investments. They are usable only for eligible NBL services and cannot be transferred between customers. Savings does not earn interest. There is no general cash-out or member-to-member transfer. Refunds, legally required redemption and other non-waivable consumer rights are preserved. Tuition, books, memberships and merchandise are paid separately in dollars. <a href="/terms.html#beanies">Beanies terms</a>.</p>
+  <p class="note">Beanies are prepaid NBL service units, not cash or insured deposits, legal tender, cryptocurrency or investments. They are usable only for eligible NBL services and cannot be transferred between customers. Reserved credits do not earn interest. There is no general cash-out or member-to-member transfer. Refunds, legally required redemption and other non-waivable consumer rights are preserved. Tuition, books, memberships and merchandise are paid separately in dollars. <a href="/terms.html#beanies">Beanies terms</a>.</p>
 </main>
-<nav class="bank-tabbar" aria-label="Bank">
-  <a href="#balances" aria-current="page"><span aria-hidden="true">⌂</span>Bank</a>
+<nav class="bank-tabbar" aria-label="Account Center">
+  <a href="#balances" aria-current="page"><span aria-hidden="true">⌂</span>Account</a>
   <a href="#membership-card"><span aria-hidden="true">▣</span>Membership</a>
   <a href="#vault-view" id="tab-vault" hidden><span aria-hidden="true">⛨</span>Usage</a>
   <a href="#activity"><span aria-hidden="true">▤</span>Activity</a>

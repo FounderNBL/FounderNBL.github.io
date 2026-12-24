@@ -9,7 +9,7 @@ test("NBL free signup is card-free, 20 replies, seven days, basic AI only",()=>{
   assert.match(plans,/Seven days or up to 20 successful replies/);
   assert.match(plans,/No card required/);
   assert.match(bank,/data-bank-billing-plan="nbl_basic"/);
-  assert.match(account,/Open membership in NBL Bank/);
+  assert.match(account,/Open membership in NBL Account Center/);
 });
 test("Legacy Starter supports status and cancellation, not new enrollment",()=>{
   assert.match(bank,/id="legacy-starter"[^>]+hidden/);

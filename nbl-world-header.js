@@ -591,7 +591,7 @@
           </section>
 
           <button class="nbl-chat-drawer-item" type="button" data-nbl-drawer-grey hidden>
-            <img src="/assets/site/homepage/nbl-unreasonable-doubts-world-card.png?v=4bbc5ee1" alt="" aria-hidden="true">
+            <img src="/assets/site/homepage/nbl-grey-hall-world-card.png?v=60521f7e" alt="" aria-hidden="true">
             <span><strong>Professor Grey™</strong><small>Virgo System™ faculty layer · NBL Unreasonable Doubts entitlement required</small></span>
           </button>
 
@@ -642,7 +642,7 @@
       <div class="nbl-quick-selector" id="nbl-quick-selector" data-nbl-quick-selector role="group" aria-label="Retired conversation switcher" hidden inert style="display:none!important">
         <button type="button" data-nbl-quick="beans" aria-label="Chat with Beans"><img src="/Beans_Hi_Basic.png" alt="" aria-hidden="true"><strong>Beans</strong><small>AI assistant</small></button>
         <button type="button" data-nbl-quick="grey" aria-label="Talk to Professor Grey, LOCKE authorization required"><img src="/Professor_Grey.png" alt="" aria-hidden="true"><strong>Grey</strong><small>Teaching · LOCKE</small></button>
-        <a href="/university.html" data-nbl-quick="university" aria-label="NBL Unreasonable Doubts entrance, enrollment and LOCKE approval required"><img src="/assets/site/homepage/nbl-unreasonable-doubts-world-card.png?v=4bbc5ee1" alt="" aria-hidden="true"><strong>Learning</strong><small>Locked · enrollment</small></a>
+        <a href="/university.html" data-nbl-quick="university" aria-label="NBL Unreasonable Doubts entrance, enrollment and LOCKE approval required"><img src="/assets/site/homepage/nbl-grey-hall-world-card.png?v=60521f7e" alt="" aria-hidden="true"><strong>Learning</strong><small>Locked · enrollment</small></a>
       </div>
       <div class="nbl-chat-modes" role="tablist" aria-label="Beans mode" hidden style="display:none!important">
         <button id="nbl-chat-tab-beans" type="button" class="is-active" data-nbl-chat-mode="beans" role="tab" aria-controls="nbl-chat-panel-beans" aria-selected="true" tabindex="0">Beans</button>
