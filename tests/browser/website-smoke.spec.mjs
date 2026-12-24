@@ -313,9 +313,10 @@ test.describe("New Beansland web app browser smoke", () => {
       await expect(page.locator("details.nbl-drawer-category:not([hidden])")).toHaveCount(1);
       await expect(page.locator("details.nbl-drawer-category[hidden]")).toHaveCount(2);
       await page.locator("details.nbl-drawer-category:not([hidden]) summary").click();
-      await expect(page.getByRole("link",{name:"View in Bank",exact:true})).toBeVisible();
-      await expect(page.getByRole("link",{name:"Choose in Bank",exact:true})).toHaveCount(4);
-      await expect(page.getByRole("button",{name:"University membership checkout pending",exact:true})).toBeHidden();
+      await expect(page.getByRole("link",{name:"View in the Account Center",exact:true})).toBeVisible();
+      await expect(page.getByRole("link",{name:"View in the Account Center",exact:true})).toHaveAttribute("href","/customer-bank.html#membership-card");
+      await expect(page.getByRole("link",{name:"Choose in the Account Center",exact:true})).toHaveCount(4);
+      await expect(page.getByRole("button",{name:"Learning membership checkout pending",exact:true})).toBeHidden();
       await page.getByRole("button",{name:"Close Beans menu"}).click();
     }
   });
