@@ -580,6 +580,7 @@
       }
     </style>
   <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><link rel="stylesheet" href="/pulse/pulse-purple.css?v=20261220-universal-purple"><link rel="stylesheet" href="/pulse/pulse-familiar.css?v=20261223-story-cards"><style>#socialApp > .social-compose{display:none} #socialApp[hidden],[hidden]{display:none!important}.col-center{min-width:0}.topnav a,.tabbar a{color:inherit;text-decoration:none}.topnav a{display:grid;place-items:center}.topnav [aria-current="page"]{color:var(--blue)}</style>
+<link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
 </head>
   <body data-visual-page="pulse">
     <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
@@ -729,7 +730,7 @@
       <div id="friendItems" aria-live="polite"><p class="social-meta">Loading your NBL friends…</p></div>
       <section aria-labelledby="pulseMembersTitle" class="pulse-members-discovery">
           <h3 id="pulseMembersTitle">All NBL members</h3>
-          <p class="hint">Every NBL member has a public Pulse profile. Find people by their NBL handle, message them, or send a friend request.</p>
+          <p class="hint">Find people by NBL handle. Message or send a friend request.</p>
           <div id="pulseMemberItems" aria-live="polite"><p class="social-meta">Finding people…</p></div>
           </section>
         </section>
@@ -847,7 +848,7 @@
         
         <a class="btn small" href="/still.html#still-local-heading">Choose from Still</a>
         <a class="btn small" href="/still.html#image-production-title">Create with Still (optional)</a>
-        <p class="hint">Choose, crop, resize, rotate and adjust your photo for free. No plan, Beanies or AI credits required for basic editing. Optional AI creation uses Still's existing displayed allowance or credit cost.</p>
+        <p class="hint">Free basic photo editing. Optional AI creation uses Still's displayed allowance or credit cost.</p>
         <button class="btn small" id="saveProfileAvatar" type="button">Save picture</button>
         <p id="profileAvatarStatus" class="social-feedback" role="status"></p>
       </details>
@@ -870,7 +871,7 @@
         <button type="button" data-view="menu" data-menu-section="pulseSavedSection"><span aria-hidden="true">☆</span>Saved</button>
       </div>
       <a type="button" class="btn primary" href="/pulse/my-pulse/">My Pulse · Private HQ</a>
-      <section class="ps-menu-entry"><h3>Pulse Studios · BEATS</h3><p>Free photo, face, music and video editing on your own device. No AI credits required.</p><a id="psOpenMenu" type="button" class="btn primary" href="/pulse/?runtime=1#psOpenMenu">Open Pulse Studios</a></section>
+      <section class="ps-menu-entry"><h3>Pulse Studios · BEATS</h3><p>Free editing on your device.</p><a id="psOpenMenu" type="button" class="btn primary" href="/pulse/?runtime=1#psOpenMenu">Open Pulse Studios</a></section>
       <section><h3>NBL destinations</h3><nav class="pulse-site-nav" aria-label="NBL destinations">
     <a href="/chat.html">Beans</a><a href="/pulse/" class="pulse-site-current" aria-current="page"><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> Pulse</a>
     <a href="/studios.html">Studios</a><a href="/still.html">Still</a><a href="/studio/">Music</a><a href="/books.html">Books</a><a href="/games.html" title="NBL Games — coming soon">Games</a>
@@ -881,9 +882,9 @@
         <button type="button" data-appearance="light" role="radio" aria-checked="true">Light</button>
         <button type="button" data-appearance="dark" role="radio" aria-checked="false">Dark</button>
       </div><p>Auto follows your device. Dark uses a neutral grey palette.</p></section>
-      <section><h3>Connect and privacy</h3><p><a href="/account.html">My account</a> · <a href="/messenger/">Pulse Connect calls</a> · <a href="/pulse/guide.html">How Pulse works</a></p>
+      <details class="pulse-click-section"><summary>Connect &amp; privacy</summary><p><a href="/account.html">My account</a> · <a href="/messenger/">Pulse Connect calls</a> · <a href="/pulse/guide.html">How Pulse works</a></p>
       <p>Post to your connected social accounts. Each network confirms its own result.</p><p><a href="/pulse/publish.html">Post to Facebook, Instagram or TikTok</a></p>
-      <a type="button" id="pulseBusinessOpen" href="/pulse/?runtime=1#manageBusinessAssets">Manage Meta Business assets</a></section>
+      <a type="button" id="pulseBusinessOpen" href="/pulse/?runtime=1#manageBusinessAssets">Manage Meta Business assets</a></details>
     </section>
     </main>
 
