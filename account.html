@@ -84,6 +84,7 @@
         </div>
       </section>
 
+      <section class="card hidden" id="familySelectorCard" aria-label="Family profiles"></section>
       <section class="card" id="membershipCard">
         <h2>Membership &amp; billing</h2>
         <p class="status">Your seven-day free trial, approved reply allowance, membership, Stripe subscription, and existing purchase credits are shown together in the Bank.</p>
@@ -691,6 +692,27 @@
     catch(error){profileStatus.textContent=error.message;history.innerHTML='<p class="status">'+error.message.replace(/[<>&]/g,"")+'</p>'}
     }
   });
+  </script>
+  <script type="module">
+    // DEV only (Desk #151): adult/child selector, no live exposure without flag.
+    // Wrapped in async IIFE so inline-script checks compiling as classic scripts pass (no top-level await).
+    (async()=>{
+    if(new URLSearchParams(location.search).get("family_selector")==="dev"&&
+       location.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(location.hostname)){
+      const {mountFamilySelector,selectorEnabled,selectorApiReady}=await import("/family-selector.mjs?v=20261222-dev-gate");
+      if(!selectorEnabled(location.search,location.origin))return;
+      const card=document.getElementById("familySelectorCard");
+      const wait=async()=>{for(let i=0;i<60;i++){if(window.NBLAccountBridge)return window.NBLAccountBridge;await new Promise(r=>setTimeout(r,100));}return null;};
+      const bridge=await wait();
+      if(card&&bridge&&selectorApiReady(bridge.api,location.origin,bridge.syntheticFixture)){
+        const selector=mountFamilySelector({root:card,apiBase:bridge.api,token:()=>bridge.getToken(),
+          origin:location.origin,syntheticFixture:bridge.syntheticFixture,
+          installChildSession:typeof bridge.installChildSession==="function"?data=>bridge.installChildSession(data):undefined,
+          reauthenticate:typeof bridge.reauthenticate==="function"?()=>bridge.reauthenticate():undefined});
+        if(selector)card.classList.remove("hidden");
+      }
+    }
+    })();
   </script>
 </body>
 </html>
