@@ -61,9 +61,9 @@ test.describe("New Beansland web app browser smoke", () => {
       ["studio/","NBL_Music_Productions%20(1).png"],
       ["studios.html","NBL_Studios_World_Card_1448x1086.png"],
       ["about.html","About_NBLWorld_Card.png"],
-      ["customer-bank.html","assets/site/homepage/nbl-bank-world-card.png"],
+      ["customer-bank.html","assets/site/homepage/nbl-account-center-world-card.png"],
       ["https://kidz.newbeansland.org/?lang=en","NBL_Kidz_Worldcard.png"],
-      ["https://nblschool.com/","NBL_University_World_Card_1448x1086.png"]
+      ["https://nblschool.com/","assets/site/homepage/nbl-grey-hall-world-card.png"]
     ];
     await expect(page.locator(".world-card.official-art")).toHaveCount(9);
     for(const [href,name] of cards) {
@@ -284,7 +284,7 @@ test.describe("New Beansland web app browser smoke", () => {
     await expect(page.locator("[data-nbl-quick-toggle]")).toBeHidden();
     await expect(page.locator("[data-nbl-quick-selector]")).toBeHidden();
     await expect(page.locator("[data-nbl-beans-regular]")).toBeVisible();
-    await expect(page.getByRole("tab",{name:/NBL University Professor Grey™/i})).toBeHidden();
+    await expect(page.getByRole("tab",{name:/NBL Unreasonable Doubts Professor Grey™/i})).toBeHidden();
     await expect(page.locator(".nbl-beans-hero-copy")).toBeVisible();
     await page.locator("[data-nbl-customize-open]").click();
     await expect(page.locator("[data-nbl-customize-section='wardrobe']")).toBeVisible();
@@ -313,9 +313,10 @@ test.describe("New Beansland web app browser smoke", () => {
       await expect(page.locator("details.nbl-drawer-category:not([hidden])")).toHaveCount(1);
       await expect(page.locator("details.nbl-drawer-category[hidden]")).toHaveCount(2);
       await page.locator("details.nbl-drawer-category:not([hidden]) summary").click();
-      await expect(page.getByRole("link",{name:"View in Bank",exact:true})).toBeVisible();
-      await expect(page.getByRole("link",{name:"Choose in Bank",exact:true})).toHaveCount(4);
-      await expect(page.getByRole("button",{name:"University membership checkout pending",exact:true})).toBeHidden();
+      await expect(page.getByRole("link",{name:"View in the Account Center",exact:true})).toBeVisible();
+      await expect(page.getByRole("link",{name:"View in the Account Center",exact:true})).toHaveAttribute("href","/customer-bank.html#membership-card");
+      await expect(page.getByRole("link",{name:"Choose in the Account Center",exact:true})).toHaveCount(4);
+      await expect(page.getByRole("button",{name:"Learning membership checkout pending",exact:true})).toBeHidden();
       await page.getByRole("button",{name:"Close Beans menu"}).click();
     }
   });
