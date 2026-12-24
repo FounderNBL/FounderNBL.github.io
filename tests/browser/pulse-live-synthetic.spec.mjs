@@ -231,3 +231,15 @@ test("Pulse Home opens its integrated Live controls without starting a broadcast
  await expect(page.locator("#pulseLiveStart")).toBeVisible();
  expect(api.s.actions.filter(x=>["start","go-live","join-viewer","end"].includes(x.action))).toHaveLength(0);
 });
+
+test("camera-off mic-muted host can Go Live silent",async({page})=>{
+ const api=syntheticBackend(); await setup(page,"host",api); await open(page);
+ await page.locator("#pulseLiveStart").click();
+ await expect(page.locator("#pulseLiveStatus")).toContainText("Backstage");
+ await page.locator("#pulseLiveCameraToggle").click();
+ await page.locator("#pulseLiveMicToggle").click();
+ await expect(page.locator("#pulseLiveMediaStatus")).toContainText("Camera off");
+ await page.locator("#pulseLiveGoLive").click();
+ await expect(page.locator("#pulseLiveStatus")).toContainText("You are LIVE");
+ expect(api.s.actions.filter(x=>x.action==="go-live")).toHaveLength(1);
+});
