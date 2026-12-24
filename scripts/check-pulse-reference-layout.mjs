@@ -109,7 +109,7 @@ assert.match(liveClient,/async function joinWithoutCapture\(call\) \{\s*await ca
 assert.match(liveClient,/await joinWithoutCapture\(state\.call\); \/\/ viewers never request camera or microphone/);
 assert.match(liveClient,/if \(!screenOnly\) \{\s*try \{ await state\.call\.camera\.enable\(\); \} catch \{\}\s*try \{ await state\.call\.microphone\.enable\(\); \} catch \{\}/);
 assert.match(liveClient,/await manager\.toggle\(\)/);
-assert.match(liveClient,/state\.call\?\.camera\.state\.status !== "enabled" && state\.call\?\.microphone\.state\.status !== "enabled"/);
+assert.match(liveClient,/Camera-off \+ mic-muted is a valid silent broadcast/);
 assert.match(liveClient,/state\.mediaSubs = \[\]/);
 
 // Founder November 22: no duplicated dashboard navigation or recording ambiguity.
