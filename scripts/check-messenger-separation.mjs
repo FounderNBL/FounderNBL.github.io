@@ -63,7 +63,7 @@ assert.match(app, /data-chat-download-messages/);
 assert.ok(!js.includes("openUserProfile("), "The broken embedded Clerk profile action must not be used");
 assert.ok(js.includes('location.assign(ACCOUNT_PORTAL+"/user?redirect_url="+encodeURIComponent(returnUrl));'),
   "Manage connections must navigate to the hosted Clerk profile and back to Messenger");
-assert.ok(app.includes('/messenger/app.js?v=20261129-gmail-delete-single-scroll'),
+assert.ok(app.includes('/messenger/app.js?v=20261224-real-phone-push'),
   "Pulse Messenger must load the current account and call handler");
 assert.match(js, /accountRequest\("profile"/);
 assert.match(js, /filter\(row=>row\.thread_type==="direct"\)/);
@@ -96,6 +96,7 @@ for(const item of [
  'action:"push_config"',
  'action:"push_subscribe"',
  'action:"push_unsubscribe"',
+ 'action:"push_test"',
  'reg.pushManager.subscribe({',
  'await reg.showNotification(',
  'window.Notification.requestPermission()',
