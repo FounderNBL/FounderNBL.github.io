@@ -197,6 +197,12 @@ test("Pulse Live starts independently with no Facebook Live control or relay req
  expect(api.s.facebook_enabled).toBe(false);
  expect(api.s.actions.find(x=>x.action==="start")?.body?.google_enabled).toBe(false);
  expect(api.s.actions.find(x=>x.action==="start")?.body?.record_requested).toBe(false);
+ // Pulse#70 hold: no Instagram/TikTok Live destination exists or is claimed.
+ const destinations=await page.locator("#pulseLiveDestination option").evaluateAll(os=>os.map(o=>o.value));
+ expect(destinations).not.toContain("instagram");
+ expect(destinations).not.toContain("tiktok");
+ await expect(page.locator("#pulseLiveStatus")).not.toContainText("LIVE on Instagram");
+ await expect(page.locator("#pulseLiveStatus")).not.toContainText("LIVE on TikTok");
 });
 test("mobile normal Live camera path is unchanged and needs no screen picker",async({page})=>{
  await page.setViewportSize({width:390,height:740});
