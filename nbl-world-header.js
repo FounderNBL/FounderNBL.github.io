@@ -1825,10 +1825,14 @@
     if(beansHistoryLoadedFor===identity.userId||beansHistoryLoadingFor===identity.userId) return;
     if(currentClerkUserId()!==identity.userId) return;
     beansHistoryLoadingFor=identity.userId;
+    let historyAbortTimer=null;
     try{
+      const historyController=new AbortController();
+      historyAbortTimer=window.setTimeout(()=>historyController.abort(),8000);
       const response=await fetch(`${NBL_ACCOUNT_STORE_API}?action=latest`,{
         headers:{Accept:"application/json",Authorization:`Bearer ${identity.token}`},
-        cache:"no-store"
+        cache:"no-store",
+        signal:historyController.signal
       });
       const payload=await response.json().catch(()=>({}));
       if(!response.ok) throw new Error(payload.message||"Saved conversation could not be loaded.");
@@ -1856,6 +1860,7 @@
       if(requestGeneration!==beansHistoryRequestGeneration||accountGeneration!==beansAccountGeneration||conversationGeneration!==beansConversationGeneration||error?.name==="AbortError") return;
       beansStatus.textContent=error?.message||"Beans is live. Saved history is temporarily unavailable.";
     }finally{
+      if(historyAbortTimer!==null) window.clearTimeout(historyAbortTimer);
       if(requestGeneration===beansHistoryRequestGeneration&&beansHistoryLoadingFor===identity.userId) beansHistoryLoadingFor=null;
     }
   };
@@ -2315,9 +2320,35 @@
     setBeansBusy(true);
     beansStatus.textContent="Beans is getting ready…";
 
-    await loadSignedInBeansHistory();
+    // The Mirror exchange is ephemeral: never gate it on saved history,
+    // and never let a pending restore replaceChildren() over its reply.
+    const isMirror=text==="Look in the Mirror. Tell me what's wrong with you.";
+    if(isMirror){
+      invalidateBeansHistoryLoad();
+    }else{
+      // Await the restore, but bounded: on timeout invalidate it so a late
+      // response is discarded by the generation check instead of wiping
+      // the message being sent, then proceed with the send. If an earlier
+      // restore is already in flight, loadSignedInBeansHistory() returns
+      // early, so also wait (within the same bound) for it to finish.
+      let historyTimer=null;
+      const historyDeadline=Date.now()+4000;
+      const historyTimedOut=await Promise.race([
+        (async()=>{
+          try{await loadSignedInBeansHistory();}catch{}
+          while(beansHistoryLoadingFor&&Date.now()<historyDeadline){
+            await new Promise(resolve=>window.setTimeout(resolve,50));
+          }
+          return Boolean(beansHistoryLoadingFor);
+        })(),
+        new Promise(resolve=>{historyTimer=window.setTimeout(()=>resolve(true),4000);})
+      ]);
+      window.clearTimeout(historyTimer);
+      if(historyTimedOut) invalidateBeansHistoryLoad();
+    }
     if(preflightAccountGeneration!==beansAccountGeneration||preflightConversationGeneration!==beansConversationGeneration||currentClerkUserId()!==preflightUserId){
       setBeansBusy(false);
+      beansStatus.textContent="Your account or conversation changed before sending. Your message is still here — send again.";
       return;
     }
 
@@ -2718,6 +2749,10 @@
   });
   chatDrawerMirror?.addEventListener("click",()=>{
     if(chatDrawerMirror.hidden) return;
+    if(beansSubmit.disabled){
+      beansStatus.textContent="Beans is still working on the last message. Try the Mirror again when it finishes.";
+      return;
+    }
     setChatDrawerOpen(false);
     clearBeansTools();
     beansInput.value="Look in the Mirror. Tell me what's wrong with you.";
