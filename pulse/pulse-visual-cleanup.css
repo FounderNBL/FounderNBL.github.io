@@ -1,0 +1,20 @@
+/* Pulse visual cleanup (draft): fewer boxes, words behind clicks.
+   Purple stays. No layout, logic, or legal wording changes. */
+:root{--pulse-clean-line:rgba(150,90,220,.28);--pulse-clean-purple:#8b4dff}
+.card,.rail-card,.pulse-rail-card,.my-pulse-card,.panel,.signin-panel,
+.privacy-banner,.pulse-feature,.pulse-feature-brand,.ps-menu-entry{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-bottom:1px solid var(--pulse-clean-line)!important;border-radius:0!important}
+.card,.my-pulse-card,.panel{padding:14px 4px!important}
+.rail-card,.pulse-rail-card{padding:10px 4px!important}
+.pulse-features{display:block!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.pulse-menu-tiles>*{background:transparent!important;border:0!important;box-shadow:none!important}
+.nav a{background:transparent!important;border:0!important;padding:6px 8px!important}
+.hint,.pulse-live-meta,.social-feedback,.my-pulse-privacy,.ps-privacy{font-size:.86rem!important;line-height:1.45!important}
+details.pulse-click-section,details.pulse-click-note{border-bottom:1px solid var(--pulse-clean-line);padding:10px 4px}
+details.pulse-click-section>summary,details.pulse-click-note>summary{
+  cursor:pointer;color:var(--pulse-clean-purple);font-weight:750;list-style-position:outside;padding:4px 0}
+details.pulse-click-section>summary h2{display:inline;font-size:1.15rem}
+details.pulse-click-note>summary{font-size:.92rem}
+details.pulse-click-section[open]>summary,details.pulse-click-note[open]>summary{margin-bottom:8px}
+footer{font-size:.85rem}
