@@ -215,29 +215,52 @@ async function showLegacyStarter(s,run){
  }catch{if(live(s)&&run===sequence){box.hidden=true;say("legacy-starter-status","");}}
 }
 const beaniesPrice=q=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(q.amountCents/100);
-async function refreshBeaniesQuote(s){
- if(!live(s)||s.topupBusy)return;
+const sameBeaniesOffer=(a,b)=>validBeaniesQuote(a)&&validBeaniesQuote(b)&&
+ a.amountCents===b.amountCents&&a.units===b.units&&a.taxMode===b.taxMode;
+async function refreshBeaniesQuote(s,rejected=null){
+ if(!live(s)||s.topupBusy||s.topupAmbiguous||s.topupReconcile)return;
  const run=(s.topupQuoteRun||0)+1;s.topupQuoteRun=run;
  el("action-add").disabled=true;say("action-add-note","Adding Beanies is not open yet.");
  try{
   const q=await api(s).beaniesQuote(s.ab.signal);if(!live(s)||s.topupQuoteRun!==run)return;
   if(!validBeaniesQuote(q)){s.topupOffer=null;return;}
-  if(!s.topupOffer||q.amountCents!==s.topupOffer.amountCents||q.units!==s.topupOffer.units||q.taxMode!==s.topupOffer.taxMode)s.topupRequestId=null;
+  if(rejected)s.topupRequestId=sameBeaniesOffer(q,rejected.offer)?rejected.id:null;
+  else if(!sameBeaniesOffer(q,s.topupOffer))s.topupRequestId=null;
   s.topupOffer=q;el("action-add").disabled=false;
-  say("action-add-note",beaniesPrice(q)+" · "+count(q.units)+" Beanies"+(q.taxMode==="exclusive"?" + applicable tax":""));
+  say("action-add-note",(rejected?"Review the current quote: ":"")+beaniesPrice(q)+" · "+count(q.units)+" Beanies"+(q.taxMode==="exclusive"?" + applicable tax":""));
  }catch{if(live(s)&&s.topupQuoteRun===run){s.topupOffer=null;el("action-add").disabled=true;}}
 }
 async function startBeaniesCheckout(){
- const s=scope,q=s?.topupOffer;if(!live(s)||s.topupBusy||el("action-add").disabled||!validBeaniesQuote(q))return;
+ const s=scope,q=s?.topupOffer;if(!live(s)||s.topupBusy||s.topupReconcile||el("action-add").disabled||!validBeaniesQuote(q))return;
  if(!confirm("Buy "+count(q.units)+" noncash NBL service credits for "+beaniesPrice(q)+(q.taxMode==="exclusive"?" plus applicable tax":"")+"?"))return;
  s.topupBusy=true;s.topupRequestId=s.topupRequestId||crypto.randomUUID();el("action-add").disabled=true;
+ const requestId=s.topupRequestId;
  say("action-add-note","Preparing secure checkout…");
+ let rejected=null;
  try{
   const r=await api(s).startBeaniesCheckout(s.topupRequestId,q,s.ab.signal);
   if(!live(s))return;
   location.href=r.checkoutUrl;
- }catch(e){if(live(s)){say("action-add-note",e.message||"Checkout could not be verified. Retry the same request.");el("action-add").disabled=false;}}
+ }catch(e){
+  if(live(s)){
+   if(e?.definitiveQuoteChanged===true&&!s.topupAmbiguous){
+    rejected={offer:q,id:requestId};
+    s.topupOffer=null;s.topupRequestId=null;
+    say("action-add-note","Quote changed. Loading the current offer…");
+   }else if(e?.definitiveQuoteChanged===true){
+    // Earlier ambiguity may still have created a checkout. Do not reset
+    // its immutable request binding just because the current quote changed.
+    s.topupReconcile=true;
+    say("action-add-note","Previous checkout is unresolved. No new checkout was started.");
+   }else{
+    s.topupAmbiguous=true;
+    say("action-add-note","Checkout could not be verified. Retry the same request.");
+    el("action-add").disabled=false;
+   }
+  }
+ }
  finally{if(live(s))s.topupBusy=false;}
+ if(rejected&&live(s))await refreshBeaniesQuote(s,rejected);
 }
 const checkout=async(plan,button)=>{
  const labels={nbl_basic:"NBL Basic at $24.99/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month",topup_500:"Get More replies at $9.99"};
