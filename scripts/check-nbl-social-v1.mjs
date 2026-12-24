@@ -209,6 +209,21 @@ assert.ok(js.includes("mountPublicVideo(activity.custom,media)"));
 assert.match(js,/nbl_external_video_url:chosenVideo.url/);
 assert.match(pulse,/id="videoLink"/);
 assert.match(js,/action:"profile_photo",avatarUrl:upload/);
+// Profile pictures: resident artist avatar is a first-party site asset and
+// every avatar surface must trust it; post media stays Stream-CDN-only and
+// members may only save avatars they uploaded through Pulse.
+assert.match(js,/function trustedAvatarLink\(raw\)/);
+assert.match(js,/trustedAvatarLink\(profile\?\.avatarUrl\)/);
+assert.match(js,/trustedAvatarLink\(identity\.me\?\.avatarUrl\)/);
+assert.match(js,/userId!=="nbl:shia"/);
+const avatarApi=read("supabase/functions/nbl-social/index.ts");
+assert.match(avatarApi,/const SHIA_AVATAR="https:\/\/newbeansland\.org\/pulse\/shia-avatar\.webp";/);
+assert.doesNotMatch(avatarApi,/SHIA_AVATAR="data:/);
+assert.match(avatarApi,/const image=raw===null\?null:uploadedAvatar\(raw\);/);
+assert.match(avatarApi,/avatarUrl:me\.userId===SHIA_ID\?SHIA_AVATAR:publicAvatar/);
+assert.match(avatarApi,/select\("clerk_user_id,username,avatar_url"\)/);
+const memberStatus=read("pulse/my-pulse-status.mjs");
+assert.match(memberStatus,/u\.hostname === "newbeansland\.org"/);
 assert.match(js,/nbl_youtube_id:youtubeId/);
 assert.doesNotMatch(js,/profile\?\.verified===true/);
 assert.ok(embeds.includes("www.youtube-nocookie.com/embed/"));
