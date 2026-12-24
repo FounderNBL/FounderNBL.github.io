@@ -81,7 +81,7 @@ assert.match(js, /navigator\.clipboard\?\.writeText/);
 assert.ok(js.includes('$("[data-chat-invite]").hidden=true;'), "Account switch must hide prior account welcome");
 assert.match(js, /navigator\.contacts\?\.select/);
 assert.doesNotMatch(app, /type="file"/);
-assert.match(sw, /nbl-messenger-shell-20261220-nbl-symbol-verified/);
+assert.match(sw, /nbl-messenger-shell-20261224-real-push-test/);
 assert.match(sw,/messenger\/messenger-skin.css/);
 
 
