@@ -576,6 +576,10 @@
             <img src="/Beans_Hi_Basic.png" alt="" aria-hidden="true">
             <span><strong>New chat</strong><small>Start fresh with Beans</small></span>
           </button>
+          <button class="nbl-chat-drawer-item" type="button" data-nbl-drawer-mirror hidden>
+            <span class="nbl-chat-drawer-fallback" aria-hidden="true">◐</span>
+            <span><strong>Look in the Mirror</strong><small>Private Founder check · not saved</small></span>
+          </button>
 
           <section class="nbl-chat-drawer-history" aria-labelledby="nbl-chat-drawer-history-title">
             <div class="nbl-chat-drawer-section-head">
@@ -790,6 +794,7 @@
   const chatDrawerToggle=beansPanel.querySelector("[data-nbl-chat-drawer-toggle]");
   const chatDrawerClose=beansPanel.querySelector("[data-nbl-chat-drawer-close]");
   const chatDrawerNew=beansPanel.querySelector("[data-nbl-drawer-new]");
+  const chatDrawerMirror=beansPanel.querySelector("[data-nbl-drawer-mirror]");
   const chatDrawerGrey=beansPanel.querySelector("[data-nbl-drawer-grey]");
   const chatDrawerPlans=beansPanel.querySelector("[data-nbl-drawer-plans]");
   const chatDrawerPlanCard=beansPanel.querySelector("[data-nbl-drawer-plan-card]");
@@ -1977,6 +1982,21 @@
     }
   };
 
+  let drawerMirrorGeneration=0;
+  const refreshDrawerMirror=async()=>{
+    if(!chatDrawerMirror) return;
+    const generation=++drawerMirrorGeneration;
+    // Fail closed while checking: never show it on a stale or privileged-only meter.
+    chatDrawerMirror.hidden=true;
+    try{
+      const result=await requestNblMeter();
+      if(generation!==drawerMirrorGeneration) return;
+      chatDrawerMirror.hidden=!(result?.signInRequired===false&&result?.meter?.founder===true);
+    }catch{
+      if(generation===drawerMirrorGeneration) chatDrawerMirror.hidden=true;
+    }
+  };
+
   // Permanent desktop sidebar: visible and interactive, never a CSS-shown [hidden] node.
   const desktopBeansMenu=window.matchMedia("(min-width:1200px)");
   const syncDesktopDrawer=()=>{
@@ -1995,6 +2015,7 @@
       if(open&&!beansPanel.hidden){
         void updateChatDrawerAccountAction();
         void renderChatDrawerHistory();
+        void refreshDrawerMirror();
       }
     }else if(!chatDrawer.classList.contains("is-open")){
       chatDrawer.hidden=true;
@@ -2028,7 +2049,7 @@
       chatDrawer.inert=false;
       chatDrawerToggle.setAttribute("aria-expanded","true");
       requestAnimationFrame(()=>chatDrawer.classList.add("is-open"));
-      void Promise.all([renderChatDrawerHistory(),updateChatDrawerAccountAction()]);
+      void Promise.all([renderChatDrawerHistory(),updateChatDrawerAccountAction(),refreshDrawerMirror()]);
       window.setTimeout(()=>{
         if(!chatDrawer.hidden&&chatDrawer.classList.contains("is-open")) chatDrawer.querySelector("[data-nbl-chat-drawer-close]")?.focus();
       },20);
@@ -2694,6 +2715,14 @@
   chatDrawerNew.addEventListener("click",async()=>{
     setChatDrawerOpen(false);
     await startNewBeansConversation();
+  });
+  chatDrawerMirror?.addEventListener("click",()=>{
+    if(chatDrawerMirror.hidden) return;
+    setChatDrawerOpen(false);
+    clearBeansTools();
+    beansInput.value="Look in the Mirror. Tell me what's wrong with you.";
+    resizeBeansComposer();
+    beansForm.requestSubmit();
   });
   chatDrawerGrey?.addEventListener("click",()=>{
     setChatDrawerOpen(false);
