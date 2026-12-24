@@ -11,7 +11,16 @@ async function detectType(blob){
   if(bytes.length>=4&&[26,69,223,163].every((b,i)=>bytes[i]===b))return "video/webm";
   return "";
 }
-export function attachGeneratedSave(container,anchor,outputUrl,kind){
+const API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-studios";
+export async function fetchOwnedStudioOutput(taskId,getToken,isCurrent=()=>true,fetcher=fetch){
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(taskId||"")||!isCurrent())throw Error("Select your own existing creation.");
+  const token=await getToken();if(!token||!isCurrent())throw Error("Sign in again.");
+  const r=await fetcher(API,{method:"POST",credentials:"omit",cache:"no-store",redirect:"error",
+    headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({action:"my_creation_download",taskId})});
+  if(!isCurrent())throw Error("Your NBL account changed.");
+  return r;
+}
+export function attachGeneratedSave(container,anchor,outputUrl,kind,{ownerDownload,isCurrent=()=>true}={}){
   if(!container?.contains(anchor)||!["image","video"].includes(kind))return;
   const button=document.createElement("button");button.type="button";
   button.textContent=kind==="image"?"Save image to Still library":"Save video to Still library";
@@ -20,25 +29,28 @@ export function attachGeneratedSave(container,anchor,outputUrl,kind){
   status.style.display="block";
   container.append(button,status);
   button.addEventListener("click",async()=>{
-    if(!container.contains(anchor)||button.disabled)return;
+    if(!container.contains(anchor)||button.disabled||!isCurrent())return;
     button.disabled=true;status.textContent="Copying this existing result to your local Still library...";
     try{
       const u=new URL(outputUrl);
-      if(u.protocol!=="https:"||!["tvypdakofcrlvnwporhh.supabase.co","newbeansland.org"].includes(u.hostname)
-        ||(u.hostname==="tvypdakofcrlvnwporhh.supabase.co"&&!u.pathname.startsWith("/storage/v1/object/")))
-        throw Error("This provider's output cannot be imported directly. Use Open / save and import the downloaded file in Still.");
-      const res=await fetch(u.href,{method:"GET",credentials:"omit",mode:"cors",cache:"no-store"});
-      if(!res.ok)throw Error("This temporary output link may have expired. Refresh the job download first.");
+      const signedStore=u.origin==="https://tvypdakofcrlvnwporhh.supabase.co"&&u.pathname.startsWith("/storage/v1/object/sign/nbl-studios-google-private/")&&u.searchParams.getAll("token").length===1&&!!u.searchParams.get("token");
+      const res=signedStore?await fetch(u.href,{method:"GET",credentials:"omit",mode:"cors",cache:"no-store",redirect:"error"}):
+        typeof ownerDownload==="function"?await ownerDownload():null;
+      if(!res?.ok||!isCurrent())throw Error("This existing output is unavailable. Refresh the signed job or download it manually.");
       const cap=kind==="image"?MAX_IMAGE:MAX_VIDEO;
-      if(Number(res.headers.get("Content-Length")||0)>cap)throw Error("Generated file is too large for the local Still library.");
-      const file=await res.blob();
+      const length=res.headers.get("Content-Length");if(length!==null&&Number(length)>cap)throw Error("Generated file is too large for the local Still library.");
+      if(!res.body)throw Error("The output is unavailable.");
+      const reader=res.body.getReader(),chunks=[];let size=0;
+      try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>cap||!isCurrent()){await reader.cancel();throw Error("File too large or account changed.");}chunks.push(value);}}finally{reader.releaseLock();}
+      const file=new Blob(chunks,{type:res.headers.get("Content-Type")||""});
       if(file.size<1||file.size>cap)throw Error("Generated file is empty or exceeds Still's local storage limit.");
       const type=await detectType(file);
       if(kind==="image"&&!type.startsWith("image/")||kind==="video"&&!type.startsWith("video/"))
         throw Error("The provider returned a format Still cannot store. Download and convert it before importing.");
       const ext=type==="image/jpeg"?"jpg":type.split("/")[1];
       const {saveStillMedia}=await import("/studio/still-media-library.mjs");
-      await saveStillMedia(file,{name:"still-generated-"+Date.now()+"."+ext});
+      if(!isCurrent())throw Error("Your NBL account changed.");
+      await saveStillMedia(new Blob([file],{type}),{name:"still-generated-"+Date.now()+"."+ext});
       status.textContent="Saved in this browser's Still library. Nothing was generated again or published.";
       const a=document.createElement("a");a.href="/still.html#still-local-heading";
       a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open Still library";

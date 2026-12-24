@@ -191,6 +191,7 @@
         link.rel = "noopener noreferrer";
         link.textContent = "Open generated file";
         els.output.append(media, link);
+        const t=latestTask;const bridge=window.NBLAccountBridge;const clerk=await bridge.getClerk();const owner=clerk?.user?.id;const valid=()=>!!owner&&clerk?.isSignedIn&&owner===clerk?.user?.id&&t===latestTask&&els.output.contains(link);void import("/studio/still-save-generated.mjs?v=20261224-owned-download").then(s=>{if(valid())s.attachGeneratedSave(els.output,link,url.href,"video",{ownerDownload:()=>s.fetchOwnedStudioOutput(t,()=>bridge.getToken(),valid),isCurrent:valid});}).catch(()=>{});
         els.refreshJob.hidden = true;
         return;
       }
