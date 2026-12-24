@@ -2,9 +2,9 @@ import {createBankClient,count,labels,validConfirmation,validBeaniesQuote} from 
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
 const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
 const equivalent=units=>{
- const racks=units/100,credit=(units*0.0025).toFixed(2);
+ const racks=units/100;
  const rackText=(Number.isInteger(racks)?String(racks):racks.toFixed(2).replace(/0+$/,"").replace(/\.$/,""))+(racks===1?" Rack":" Racks");
- return rackText+" · $"+credit+" service credit (noncash)";
+ return rackText+" · NBL service units (noncash)";
 };
 const usageText=(value,privileged)=>privileged===true?"Unlimited":Number.isSafeInteger(value)?count(value):"—";
 function showMembership(r){
