@@ -126,7 +126,7 @@ requireText(header,'<img src="/Beans_Hi_Basic.png" alt="" aria-hidden="true">',"
 forbidText(header,'data:image/webp;base64,',"Inline Base64 Chat artwork returned; use the stable repository asset.");
 requireText(header,'<h2 id="nbl-beans-title">Beans</h2>',"The AI dialog title must be Beans.");
 requireText(header,'data-nbl-chat-mode="beans" role="tab"',"Beans is not named as the regular Chat tab.");
-requireText(header,'data-nbl-chat-mode="plus" role="tab" aria-controls="nbl-chat-panel-plus" aria-selected="false" aria-label="NBL University Professor Grey™ / Virgo System™" tabindex="-1" hidden',"Preserved Professor Grey tab is not hidden from public Chat.");
+requireText(header,'data-nbl-chat-mode="plus" role="tab" aria-controls="nbl-chat-panel-plus" aria-selected="false" aria-label="NBL Unreasonable Doubts Professor Grey™ / Virgo System™" tabindex="-1" hidden',"Preserved Professor Grey tab is not hidden from public Chat.");
 forbidText(header,'class="nbl-chat-drawer-item nbl-beans-grey-link"',"Grey's school must not appear in the Beans assistant menu.");
 forbidText(header,'class="nbl-chat-drawer-item nbl-beans-people-link"',"Messenger must not appear in the Beans assistant menu.");
 forbidText(header,'Beans is the New Beansland AI assistant. NBL Chat is where people message people',"Removed promotional copy has returned.");
