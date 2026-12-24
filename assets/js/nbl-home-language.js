@@ -35,7 +35,7 @@
   "Our story, mission, values, and the world we are building.": "Nuestra historia, misión, valores y el mundo que estamos construyendo.",
   "Enter About →": "Conocer NBL →",
   "Account center": "Centro de cuentas",
-  "Manage your Beanies, Racks, membership and service allowances.": "Administra tus Beanies, Racks, membresía y límites de servicio.",
+  "Manage your NBL service credits and membership. Internal account ledger, not a bank.": "Administra tus créditos de servicio NBL y tu membresía. Registro interno de cuenta, no un banco.",
   "Enter Bank →": "Entrar al banco →",
   "Free": "Gratis",
   "Free learning and coloring.": "Aprender y colorear gratis.",
