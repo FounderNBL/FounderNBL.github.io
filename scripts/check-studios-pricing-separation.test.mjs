@@ -74,7 +74,9 @@ test("NBL Studios storefront and Creator are video-only, while video input may u
  const studioClient=read("studio/creator.js");
  assert.match(studioClient,/const mediaKind = "video"/);
  assert.match(studioClient,/data\.models\.filter\(model => model\.media_kind === "video"\)/);
- assert.match(studioClient,/document\.createElement\("video"\)/);
+ assert.match(studioClient,/renderOwnedStudioResult\(els\.output,\{taskId:t,kind:"video"/);
+ assert.match(read("studio/still-save-generated.mjs"),/document\.createElement\(kind==="image"\?"img":"video"\)/);
+ assert.doesNotMatch(studioClient,/result\.outputUrl/);
  assert.doesNotMatch(creator,/id="imageTab"|>Still Image<|original images/);
  assert.doesNotMatch(studio, /image-and-video creation|image\/video creator|image and short-video generation/);
  assert.doesNotMatch(pricing,/Image and video generation using NBL Studios Credits/);

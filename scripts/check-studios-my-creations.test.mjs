@@ -18,5 +18,6 @@ test("gallery playback and private download use the same existing signed object"
  assert.throws(()=>outputActions(job,url.replace("?token=opaque","")));
  assert.throws(()=>outputActions(job,url+"&token=another"));
  assert.throws(()=>outputActions(job,url.replace("/sign/","/public/")));
- assert.equal(outputActions({modelKey:"runway",kind:"video"},"https://example.com/video").download,null);
+ assert.throws(()=>outputActions({modelKey:"runway",kind:"video"},"https://example.com/video"));
 });
+
