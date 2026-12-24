@@ -41,7 +41,7 @@ test("Active services retain approved prices; closed University rates stay out o
  for(const id of ["allInOne.price","getMore.price","nblPlus.price","nblUsage.price","studiosCredits.price","studiosSupport.price"]){
    assert.ok(pricing.includes('data-nbl-plan-value="'+id+'"'),id);
  }
- assert.match(pricing,/University is under construction/);
+ assert.match(pricing,/Learning is under construction/);
 });
 test("University is a separate public tour domain; no .org campus cashier",()=>{
  const arrival=read("university.html");
@@ -56,14 +56,14 @@ test("new priced tiers render safely when returning visitors have an older cache
 });
 test("NBL navigation shares pricing, Studios and music without duplicating authenticated domains",()=>{
  assert.match(header,/\["studios","NBL Studios","\/studios\.html",false\]/);
- assert.ok(header.includes('["pricing","Bank & Pricing","/customer-bank.html",false]'));
+ assert.ok(header.includes('["pricing","Account & Pricing","/customer-bank.html",false]'));
  assert.match(header,/\["studio","NBL Music Productions","\/studio\/",false\]/);
  assert.match(home,/href="customer-bank.html"/);
  assert.doesNotMatch(studio+pricing,/nblworld\.com|sk_live_/);
 });
 
 test("official homepage hero keeps the new approved artwork full-frame at every viewport",()=>{
- assert.match(home,/src="assets\/site\/homepage\/nbl-night-campus-2026\.png"/);
+ assert.match(home,/src="assets\/site\/homepage\/nbl-night-campus-unreasonable-doubts\.png\?v=c6121393"/);
  assert.match(home,/@media\(max-width:800px\) and \(orientation:portrait\)/);
  assert.match(home,/html body#home \.hero \.hero-media\{position:relative;inset:auto;width:100%;height:auto;max-width:100%;object-fit:contain/);
  assert.match(home,/aspect-ratio:1672\/941/);

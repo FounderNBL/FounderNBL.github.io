@@ -13,7 +13,7 @@
   const path=(location.pathname||"/").replace(/\/+/g,"/");
   const room=(()=>{
     if(path==="/"||/\/index\.html$/.test(path)||/\/home\.html$/.test(path)) return {label:"Stories · Questions · Worlds",key:"home"};
-    if(/\/university(?:\.html)?$/.test(path)||/\/verify-credential\.html$/.test(path)||/\/university-thank-you\.html$/.test(path)) return {label:"New Beansland University",key:"university"};
+    if(/\/university(?:\.html)?$/.test(path)||/\/verify-credential\.html$/.test(path)||/\/university-thank-you\.html$/.test(path)) return {label:"NBL Unreasonable Doubts",key:"university"};
     if(/\/books\.html$/.test(path)||/\/people-zoo/.test(path)||/\/doctor-rocketship/.test(path)) return {label:"NBL Books",key:"books"};
     if(/\/clothing\.html$/.test(path)) return {label:"NBL Clothing Co.",key:"clothing"};
     if(/\/nbl-kids\.html$/.test(path)) return {label:"NBL Kids",key:"kids"};
@@ -21,7 +21,7 @@
     if(/\/stories\.html$/.test(path)) return {label:"TV & Film",key:"stories"};
     if(/\/studio\/?(?:index\.html)?$/.test(path)) return {label:"NBL Music Productions",key:"studio"};
     if(/\/studios\.html$/.test(path)||/\/studio\/creator\.html$/.test(path)) return {label:"NBL Studios",key:"studios"};
-    if(/\/customer-bank\.html$/.test(path)) return {label:"Bank of New Beansland",key:"bank"};
+    if(/\/customer-bank\.html$/.test(path)) return {label:"NBL Account Center",key:"bank"};
     if(/\/(?:pricing|vault)\.html$/.test(path)) return {label:"NBL Vault & Pricing",key:"pricing"};
     if(/\/founder-office\.html$/.test(path)) return {label:"Founder’s Office",key:"office"};
     if(/\/about\.html$/.test(path)||/\/jamel-hawkins\.html$/.test(path)) return {label:"About NBL",key:"about"};
@@ -33,15 +33,15 @@
 
   const nav=[
     ["home","Home","/",false],
-    ["university","University","/university.html",false],
+    ["university","Learning","/university.html",false],
     ["books","Books","/books.html",false],
     ["clothing","Clothing","https://new-beansland.myshopify.com",true],
     ["kids","NBL Kids","/nbl-kids.html",false],
     ["stories","TV & Film","/stories.html",false],
     ["studio","NBL Music Productions","/studio/",false],
     ["studios","NBL Studios","/studios.html",false],
-    ["bank","NBL Bank","/customer-bank.html",false],
-    ["pricing","Bank & Pricing","/customer-bank.html",false],
+    ["bank","NBL Account Center","/customer-bank.html",false],
+    ["pricing","Account & Pricing","/customer-bank.html",false],
     ["office","Founder’s Office","/founder-office.html",false],
     ["search","Search","#nbl-search",false]
   ];
@@ -273,12 +273,12 @@
       <div class="nbl-connected-account-inner">
         <p class="nbl-connected-account-kicker">Student account</p>
         <h2 id="nbl-connected-account-title">Use the same NBL account for enrollment and the campus.</h2>
-        <p>You can browse the University without signing in. Enrollment checkout requires your NBL account so LOCKE can attach the verified Stripe purchase to the correct student record.</p>
+        <p>Free public learning tours are available without signing in. General course enrollment and tuition are closed.</p>
         <div class="nbl-connected-account-actions">
           <button type="button" data-nbl-panel-signin>Sign in</button>
         </div>
         <p class="nbl-connected-account-status" data-nbl-panel-status>Sign in before enrollment checkout.</p>
-        <small>LOCKE checks University access server-side. Stripe handles payment; University doors open only after the verified purchase is attached to this NBL identity.</small>
+        <small>LOCKE checks protected learning access server-side. Public tours do not authorize any payment or course enrollment.</small>
       </div>`;
     const hero=main.querySelector(".hero");
     if(hero) hero.insertAdjacentElement("afterend",panel);
@@ -291,7 +291,7 @@
     if(!panel||!clerk?.isSignedIn||!clerk.session) return;
     const statusEl=panel.querySelector("[data-nbl-panel-status]");
     try{
-      statusEl.textContent="Checking NBL University access…";
+      statusEl.textContent="Checking NBL Unreasonable Doubts access…";
       const token=await clerk.session.getToken();
       const response=await fetch(NBL_CHAT_PLUS_API,{
         method:"POST",
@@ -301,15 +301,15 @@
       });
       const payload=await response.json().catch(()=>({}));
       if(response.status===401){
-        statusEl.textContent="Your NBL session needs to be refreshed. Sign in again to check NBL University access.";
+        statusEl.textContent="Your NBL session needs to be refreshed. Sign in again to check NBL Unreasonable Doubts access.";
         return;
       }
-      if(!response.ok) throw new Error("NBL University access could not be checked right now.");
+      if(!response.ok) throw new Error("NBL Unreasonable Doubts access could not be checked right now.");
       statusEl.textContent=payload?.university?.allowed===true
-        ?"Account connected. NBL University access is active for this account."
-        :"Account connected. NBL University enrollment is not active for this account.";
+        ?"Account connected. NBL Unreasonable Doubts access is active for this account."
+        :"Account connected. NBL Unreasonable Doubts enrollment is not active for this account.";
     }catch(error){
-      statusEl.textContent=error?.message||"NBL University access is temporarily unavailable.";
+      statusEl.textContent=error?.message||"NBL Unreasonable Doubts access is temporarily unavailable.";
     }
   };
 
@@ -591,8 +591,8 @@
           </section>
 
           <button class="nbl-chat-drawer-item" type="button" data-nbl-drawer-grey hidden>
-            <img src="/NBL_University_World_Card_1448x1086.png" alt="" aria-hidden="true">
-            <span><strong>Professor Grey™</strong><small>Virgo System™ faculty layer · NBL University entitlement required</small></span>
+            <img src="/assets/site/homepage/nbl-unreasonable-doubts-world-card.png?v=4bbc5ee1" alt="" aria-hidden="true">
+            <span><strong>Professor Grey™</strong><small>Virgo System™ faculty layer · NBL Unreasonable Doubts entitlement required</small></span>
           </button>
 
           <button class="nbl-chat-drawer-item" type="button" data-nbl-drawer-plans aria-expanded="false">
@@ -601,23 +601,23 @@
           </button>
           <div class="nbl-chat-drawer-plans" data-nbl-drawer-plan-card hidden>
 <details class="nbl-drawer-category"><summary><strong>Beans &amp; add-ons</strong><small>Free trial · Basic · Plus · Deluxe · replies</small></summary><div class="nbl-drawer-category-content">
-<article><strong>${NBL_PRODUCT_PLANS.free.name} · ${NBL_PRODUCT_PLANS.free.price}</strong><span>Seven days or 20 successful replies, whichever comes first. No card is required.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">View in Bank</a></article>
-<article><strong>${NBL_PRODUCT_PLANS.allInOne.name} · ${NBL_PRODUCT_PLANS.allInOne.price}</strong><span>Beans and eligible NBL services.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
-<article><strong>${NBL_PRODUCT_PLANS.nblPlus.name} · ${NBL_PRODUCT_PLANS.nblPlus.price}</strong><span>Higher included NBL service allowances; University separate.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
-<article><strong>${NBL_PRODUCT_PLANS.foundersDeluxe.name} · ${NBL_PRODUCT_PLANS.foundersDeluxe.price}</strong><span>Highest NBL membership tier.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
-<article><strong>${NBL_PRODUCT_PLANS.getMore.name} · ${NBL_PRODUCT_PLANS.getMore.price}</strong><span>${NBL_PRODUCT_PLANS.getMore.replies}. ${NBL_PRODUCT_PLANS.getMore.expiry}</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in Bank</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.free.name} · ${NBL_PRODUCT_PLANS.free.price}</strong><span>Seven days or 20 successful replies, whichever comes first. No card is required.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">View in the Account Center</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.allInOne.name} · ${NBL_PRODUCT_PLANS.allInOne.price}</strong><span>Beans and eligible NBL services.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in the Account Center</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.nblPlus.name} · ${NBL_PRODUCT_PLANS.nblPlus.price}</strong><span>Higher included NBL service allowances; Learning separate.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in the Account Center</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.foundersDeluxe.name} · ${NBL_PRODUCT_PLANS.foundersDeluxe.price}</strong><span>Highest NBL membership tier.</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in the Account Center</a></article>
+<article><strong>${NBL_PRODUCT_PLANS.getMore.name} · ${NBL_PRODUCT_PLANS.getMore.price}</strong><span>${NBL_PRODUCT_PLANS.getMore.replies}. ${NBL_PRODUCT_PLANS.getMore.expiry}</span><a class="nbl-billing-action" href="/customer-bank.html#membership-card">Choose in the Account Center</a></article>
 <article><strong>${NBL_PRODUCT_PLANS.nblUsage.name} · ${NBL_PRODUCT_PLANS.nblUsage.price}</strong><span>Manual refills start at $10. Checkout held until wallet and payment verification.</span><a href="/customer-bank.html#vault-view">Preview NBL usage</a></article></div></details>
-<details class="nbl-drawer-category" hidden style="display:none!important"><summary><strong>University & teachers</strong><small>Campus packages · Professor Grey · continuation</small></summary><div class="nbl-drawer-category-content"><article><strong>${NBL_PRODUCT_PLANS.beansUniversity.name} · ${NBL_PRODUCT_PLANS.beansUniversity.price}</strong><span>Combined Beans + University membership. Renews at $14.99/month until cancelled or changed.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans_university" disabled aria-disabled="true" title="University checkout verification pending">University membership checkout pending</button></article>
+<details class="nbl-drawer-category" hidden style="display:none!important"><summary><strong>Learning & teachers</strong><small>Campus packages · Professor Grey · continuation</small></summary><div class="nbl-drawer-category-content"><article><strong>${NBL_PRODUCT_PLANS.beansUniversity.name} · ${NBL_PRODUCT_PLANS.beansUniversity.price}</strong><span>Combined Beans + Learning membership. Renews at $14.99/month until cancelled or changed.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="beans_university" disabled aria-disabled="true" title="Learning checkout verification pending">Learning membership checkout pending</button></article>
 <article><strong>${NBL_PRODUCT_PLANS.foundationStudentContinuation.name} · ${NBL_PRODUCT_PLANS.foundationStudentContinuation.price}</strong><span>Only for verified $34.99 purchasers, beginning after their included first month. Renews at $9.99/month until cancelled or changed.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation_student_continuation" disabled aria-disabled="true" title="Eligibility and checkout pending">Student continuation checkout pending</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.foundationUniversity.name} · ${NBL_PRODUCT_PLANS.foundationUniversity.price}</strong><span>Foundation materials and the first month of Beans + University. Qualifying continuation: $9.99/month. Enrollment held.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation_university" disabled aria-disabled="true" title="University checkout verification pending">Foundation + University pending</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.guidedFoundation.name} · ${NBL_PRODUCT_PLANS.guidedFoundation.price}</strong><span>Foundation physical + digital materials plus one month of the full University guided experience with Professor Grey™ / Virgo System™.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="full_foundation" disabled aria-disabled="true" title="University checkout verification pending">Guided Foundation checkout pending</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.fullNbluDiy?.name||"Full NBLU Experience — Digital DIY"} · ${NBL_PRODUCT_PLANS.fullNbluDiy?.price||"$184.99 one-time"}</strong><span>Same planned Full NBLU digital academic program as the physical-books option, without printed books. Six-month guided access begins only after University opening and LOCKE verification.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="full_nblu_diy" disabled aria-disabled="true" title="University checkout verification pending">Digital DIY checkout pending</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.fullNblu.name} · ${NBL_PRODUCT_PLANS.fullNblu.price}</strong><span>Six months of the full University experience plus the staged physical-book and ebook entitlement across the planned program as material is completed and released. Shipping may be charged separately for physical stage packs.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="full_nblu" disabled aria-disabled="true" title="University checkout verification pending">Full NBLU checkout pending</button></article>
-<article><strong>${NBL_PRODUCT_PLANS.nbluContinuation.name} · ${NBL_PRODUCT_PLANS.nbluContinuation.price}</strong><span>Owner-only continuation after the included six-month Full NBLU guided period.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nblu_continuation" disabled aria-disabled="true" title="University checkout verification pending">Full NBLU continuation checkout pending</button></article></div></details>
+<article><strong>${NBL_PRODUCT_PLANS.foundationUniversity.name} · ${NBL_PRODUCT_PLANS.foundationUniversity.price}</strong><span>Foundation materials and the first month of Beans + Learning. Qualifying continuation: $9.99/month. Enrollment held.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation_university" disabled aria-disabled="true" title="Learning checkout verification pending">Foundation + Learning pending</button></article>
+<article><strong>${NBL_PRODUCT_PLANS.guidedFoundation.name} · ${NBL_PRODUCT_PLANS.guidedFoundation.price}</strong><span>Foundation physical + digital materials plus one month of the full Learning guided experience with Professor Grey™ / Virgo System™.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="full_foundation" disabled aria-disabled="true" title="Learning checkout verification pending">Guided Foundation checkout pending</button></article>
+<article><strong>${NBL_PRODUCT_PLANS.fullNbluDiy?.name||"Full NBLU Experience — Digital DIY"} · ${NBL_PRODUCT_PLANS.fullNbluDiy?.price||"$184.99 one-time"}</strong><span>Same planned Full NBLU digital academic program as the physical-books option, without printed books. Six-month guided access begins only after Learning opening and LOCKE verification.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="full_nblu_diy" disabled aria-disabled="true" title="Learning checkout verification pending">Digital DIY checkout pending</button></article>
+<article><strong>${NBL_PRODUCT_PLANS.fullNblu.name} · ${NBL_PRODUCT_PLANS.fullNblu.price}</strong><span>Six months of the full Learning experience plus the staged physical-book and ebook entitlement across the planned program as material is completed and released. Shipping may be charged separately for physical stage packs.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="full_nblu" disabled aria-disabled="true" title="Learning checkout verification pending">Full NBLU checkout pending</button></article>
+<article><strong>${NBL_PRODUCT_PLANS.nbluContinuation.name} · ${NBL_PRODUCT_PLANS.nbluContinuation.price}</strong><span>Owner-only continuation after the included six-month Full NBLU guided period.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="nblu_continuation" disabled aria-disabled="true" title="Learning checkout verification pending">Full NBLU continuation checkout pending</button></article></div></details>
 <details class="nbl-drawer-category" hidden style="display:none!important"><summary><strong>NBL Services</strong><small>Books, Studios and separate creator credits</small></summary><div class="nbl-drawer-category-content"><article><strong>${NBL_PRODUCT_PLANS.studiosCredits?.name||"NBL Studios Credits"} · ${NBL_PRODUCT_PLANS.studiosCredits?.price||"$8.99 one-time"}</strong><span>500 NBL Studios Credits for separately quoted creative generations. New credit checkout held; see the quote before creating.</span><a href="/studio/creator.html">View creator pricing</a></article>
-<article><strong>${NBL_PRODUCT_PLANS.foundationProgram.name} · ${NBL_PRODUCT_PLANS.foundationProgram.price}</strong><span>Two physical books and one month of Beans; no ebooks or University materials included. The University is under construction; school payments are closed. No University enrollment.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation" disabled aria-disabled="true" title="Fulfillment and recurring-billing verification pending">Foundation checkout pending</button></article></div></details>
-<a class="nbl-billing-manage" href="/customer-bank.html#membership-card">Manage billing in Bank</a>
-            <p class="nbl-billing-status" data-nbl-billing-status role="status">Foundation and University checkouts are held pending verified renewal consent, fulfillment, payment and LOCKE identity binding.</p>
+<article><strong>${NBL_PRODUCT_PLANS.foundationProgram.name} · ${NBL_PRODUCT_PLANS.foundationProgram.price}</strong><span>Two physical books and one month of Beans; no ebooks or Learning materials included. The Learning is under construction; school payments are closed. No Learning enrollment.</span><button class="nbl-billing-action" type="button" data-nbl-billing-plan="foundation" disabled aria-disabled="true" title="Fulfillment and recurring-billing verification pending">Foundation checkout pending</button></article></div></details>
+<a class="nbl-billing-manage" href="/customer-bank.html#membership-card">Manage billing in the Account Center</a>
+            <p class="nbl-billing-status" data-nbl-billing-status role="status">Foundation and Learning checkouts are held pending verified renewal consent, fulfillment, payment and LOCKE identity binding.</p>
           </div>
 
           <a class="nbl-chat-drawer-item" href="/privacy.html">
@@ -642,11 +642,11 @@
       <div class="nbl-quick-selector" id="nbl-quick-selector" data-nbl-quick-selector role="group" aria-label="Retired conversation switcher" hidden inert style="display:none!important">
         <button type="button" data-nbl-quick="beans" aria-label="Chat with Beans"><img src="/Beans_Hi_Basic.png" alt="" aria-hidden="true"><strong>Beans</strong><small>AI assistant</small></button>
         <button type="button" data-nbl-quick="grey" aria-label="Talk to Professor Grey, LOCKE authorization required"><img src="/Professor_Grey.png" alt="" aria-hidden="true"><strong>Grey</strong><small>Teaching · LOCKE</small></button>
-        <a href="/university.html" data-nbl-quick="university" aria-label="NBL University entrance, enrollment and LOCKE approval required"><img src="/NBL_University_World_Card_1448x1086.png" alt="" aria-hidden="true"><strong>University</strong><small>Locked · enrollment</small></a>
+        <a href="/university.html" data-nbl-quick="university" aria-label="NBL Unreasonable Doubts entrance, enrollment and LOCKE approval required"><img src="/assets/site/homepage/nbl-unreasonable-doubts-world-card.png?v=4bbc5ee1" alt="" aria-hidden="true"><strong>Learning</strong><small>Locked · enrollment</small></a>
       </div>
       <div class="nbl-chat-modes" role="tablist" aria-label="Beans mode" hidden style="display:none!important">
         <button id="nbl-chat-tab-beans" type="button" class="is-active" data-nbl-chat-mode="beans" role="tab" aria-controls="nbl-chat-panel-beans" aria-selected="true" tabindex="0">Beans</button>
-        <button id="nbl-chat-tab-plus" type="button" data-nbl-chat-mode="plus" role="tab" aria-controls="nbl-chat-panel-plus" aria-selected="false" aria-label="NBL University Professor Grey™ / Virgo System™" tabindex="-1" hidden>University</button>
+        <button id="nbl-chat-tab-plus" type="button" data-nbl-chat-mode="plus" role="tab" aria-controls="nbl-chat-panel-plus" aria-selected="false" aria-label="NBL Unreasonable Doubts Professor Grey™ / Virgo System™" tabindex="-1" hidden>Learning</button>
       </div>
 
       <section id="nbl-chat-panel-beans" role="tabpanel" aria-labelledby="nbl-chat-tab-beans" tabindex="0" data-nbl-beans-regular>
@@ -731,7 +731,7 @@
 
       <section id="nbl-chat-panel-plus" class="nbl-plus-shell" role="tabpanel" aria-labelledby="nbl-chat-tab-plus" tabindex="0" data-nbl-plus hidden>
         <div class="nbl-plus-access" data-nbl-plus-access tabindex="-1">
-          <p class="nbl-beans-kicker">NBL University</p>
+          <p class="nbl-beans-kicker">NBL Unreasonable Doubts</p>
           <h3>Professor Grey™ · Virgo System™ · powered by OpenAI</h3>
           <p data-nbl-plus-access-copy>Turn on Guided Learning after LOCKE confirms your course enrollment and Professor Grey™ access.</p>
           <button type="button" data-nbl-plus-signin>Sign in to check access</button>
@@ -782,7 +782,7 @@
             </div>
           </form>
           <p class="nbl-beans-status" data-nbl-university-pdf-status role="status">TEST reads the PDF for intake and adds the student work to the Registrar record.</p>
-          <p class="nbl-beans-note" style="margin-top:10px">Professor Grey™ is the teaching persona inside the Virgo System™, powered by OpenAI. Course teaching and practice remain available only when LOCKE confirms eligible NBL University access; test answers, rubrics, grading keys, and future assessment material stay sealed.</p>
+          <p class="nbl-beans-note" style="margin-top:10px">Professor Grey™ is the teaching persona inside the Virgo System™, powered by OpenAI. Course teaching and practice remain available only when LOCKE confirms eligible NBL Unreasonable Doubts access; test answers, rubrics, grading keys, and future assessment material stay sealed.</p>
           <p class="nbl-beans-status" data-nbl-plus-status role="status">Professor Grey™ is ready for the selected course.</p>
         </div>
       </section>
@@ -1630,7 +1630,7 @@
       const meter=result?.meter||null;
       // Membership is verified by the server-side meter, never by an editable
       // browser flag. A previously canceled membership is valid only through
-      // its paid-through date; University remains a separate entitlement.
+      // its paid-through date; Learning remains a separate entitlement.
       const active=Boolean(["active","canceled","grace"].includes(String(meter?.membershipStatus||"").toLowerCase())
         &&meter?.paidPeriodEnd&&Date.parse(meter.paidPeriodEnd)>Date.now());
       return Boolean(!result?.signInRequired&&(meter?.privileged||(active&&["beans","chat_plus"].includes(meter?.planKey))));
@@ -2112,7 +2112,7 @@
     label.textContent="Sources";
     box.appendChild(label);
     for(const item of list){
-      const title=String(item?.title||"NBL University").slice(0,160);
+      const title=String(item?.title||"NBL Unreasonable Doubts").slice(0,160);
       const course=String(item?.courseCode||"").slice(0,30);
       const page=Number.isFinite(Number(item?.page))?` · p. ${Number(item.page)}`:"";
       const sourceName=String(item?.sourceName||"").slice(0,80);
@@ -2160,7 +2160,7 @@
     if(!identity){
       plusAccessCheckedFor=null;
       plusAccessLoadingFor=null;
-      showPlusLocked("Sign in with your NBL account to check NBL University access.",{signedOut:true});
+      showPlusLocked("Sign in with your NBL account to check NBL Unreasonable Doubts access.",{signedOut:true});
       return;
     }
     if(currentClerkUserId()!==identity.userId) return;
@@ -2173,7 +2173,7 @@
     plusSignIn.hidden=true;
     plusAccess.hidden=false;
     plusLive.hidden=true;
-    plusAccessCopy.textContent="Checking NBL University access…";
+    plusAccessCopy.textContent="Checking NBL Unreasonable Doubts access…";
     try{
       const response=await fetch(NBL_CHAT_PLUS_API,{
         method:"POST",
@@ -2185,16 +2185,16 @@
       if(accessRequestGeneration!==plusAccessRequestGeneration||accountGeneration!==beansAccountGeneration||currentClerkUserId()!==identity.userId) return;
       if(response.status===401){
         plusAccessCheckedFor=null;
-        return showPlusLocked("Your NBL session needs to be refreshed. Sign in again to check University access.",{signedOut:true});
+        return showPlusLocked("Your NBL session needs to be refreshed. Sign in again to check Learning access.",{signedOut:true});
       }
-      if(!response.ok) throw new Error("NBL University access could not be checked right now.");
+      if(!response.ok) throw new Error("NBL Unreasonable Doubts access could not be checked right now.");
       plusAccessCheckedFor=identity.userId;
       if(payload?.university?.allowed===true) showPlusReady();
-      else showPlusLocked("Professor Grey™ requires active NBL University enrollment for this account.");
+      else showPlusLocked("Professor Grey™ requires active NBL Unreasonable Doubts enrollment for this account.");
     }catch(error){
       if(accessRequestGeneration!==plusAccessRequestGeneration||accountGeneration!==beansAccountGeneration||currentClerkUserId()!==identity.userId) return;
       plusAccessCheckedFor=null;
-      showPlusLocked(error?.message||"NBL University access could not be checked right now.");
+      showPlusLocked(error?.message||"NBL Unreasonable Doubts access could not be checked right now.");
     }finally{
       if(accessRequestGeneration===plusAccessRequestGeneration&&plusAccessLoadingFor===identity.userId) plusAccessLoadingFor=null;
     }
@@ -2604,11 +2604,11 @@
     const requestedUserId=currentClerkUserId();
     const identity=await getSignedInNblIdentity();
     if(!identity||accountGeneration!==beansAccountGeneration||accessRequestGeneration!==plusAccessRequestGeneration||!plusAllowed||identity.userId!==requestedUserId){
-      if(accountGeneration===beansAccountGeneration&&!identity) showPlusLocked("Sign in with your NBL account to use NBL University.",{signedOut:true});
+      if(accountGeneration===beansAccountGeneration&&!identity) showPlusLocked("Sign in with your NBL account to use NBL Unreasonable Doubts.",{signedOut:true});
       return;
     }
     if(currentClerkUserId()!==identity.userId){
-      showPlusLocked("Sign in with your NBL account to use NBL University.",{signedOut:true});
+      showPlusLocked("Sign in with your NBL account to use NBL Unreasonable Doubts.",{signedOut:true});
       return;
     }
     plusInput.value="";
@@ -2670,7 +2670,7 @@
       return;
     }
     if(file.size>4*1024*1024){
-      plusPdfStatus.textContent="University PDF submissions are limited to 4 MB.";
+      plusPdfStatus.textContent="Learning PDF submissions are limited to 4 MB.";
       return;
     }
     const accountGeneration=beansAccountGeneration;
@@ -2678,7 +2678,7 @@
     const requestedUserId=currentClerkUserId();
     const identity=await getSignedInNblIdentity();
     if(!identity||accountGeneration!==beansAccountGeneration||accessRequestGeneration!==plusAccessRequestGeneration||!plusAllowed||identity.userId!==requestedUserId){
-      if(accountGeneration===beansAccountGeneration&&!identity) showPlusLocked("Sign in with your NBL account to use NBL University.",{signedOut:true});
+      if(accountGeneration===beansAccountGeneration&&!identity) showPlusLocked("Sign in with your NBL account to use NBL Unreasonable Doubts.",{signedOut:true});
       return;
     }
     plusPdfSubmit.disabled=true;
@@ -2773,7 +2773,7 @@
       const label={nbl_basic:"NBL Basic $24.99/month",nbl_plus:"NBL Plus $40/month",founders_deluxe:"Founder’s Deluxe $100/month"}[plan];
       if(!window.confirm(`Continue with ${label}?`))return;
     }
-    // Restore each control to its original status; held University/Foundation
+    // Restore each control to its original status; held Learning/Foundation
     // checkout must never become clickable after an unrelated failed checkout.
     const initialDisabled=new Map(billingButtons.map(button=>[button,button.disabled]));
     const portalWasDisabled=Boolean(billingPortal?.disabled);
@@ -2827,7 +2827,7 @@
         plusAccessLoadingFor=null;
         plusAllowed=false;
         clearBeansTranscript("You are signed out. Sign in to keep your history.");
-        showPlusLocked("Sign in with your NBL account to check NBL University access.",{signedOut:true});
+        showPlusLocked("Sign in with your NBL account to check NBL Unreasonable Doubts access.",{signedOut:true});
         startNewBeansConversation();
         setChatDrawerOpen(false);
         return;
@@ -2892,7 +2892,7 @@
       plusAccessLoadingFor=null;
       plusAllowed=false;
       clearBeansTranscript(nextUserId?"Account changed. Saved history is loading…":"You are signed out. Sign in to keep your history.");
-      showPlusLocked(nextUserId?"Checking NBL University access…":"Sign in with your NBL account to check NBL University access.",{signedOut:!nextUserId});
+      showPlusLocked(nextUserId?"Checking NBL Unreasonable Doubts access…":"Sign in with your NBL account to check NBL Unreasonable Doubts access.",{signedOut:!nextUserId});
       if(beansPanel.hidden) return;
       if(chatDrawer.classList.contains("is-open")||desktopBeansMenu.matches){
         void renderChatDrawerHistory();
@@ -3047,7 +3047,7 @@
           `${NBL_PRODUCT_PLANS.foundersDeluxe.name}: ${NBL_PRODUCT_PLANS.foundersDeluxe.price}.`,
           `${NBL_PRODUCT_PLANS.getMore.name}: ${NBL_PRODUCT_PLANS.getMore.price}, ${NBL_PRODUCT_PLANS.getMore.replies}.`,
           `${NBL_PRODUCT_PLANS.nblUsage.name}: ${NBL_PRODUCT_PLANS.nblUsage.price}, purchased usage credits separately.`,
-          "University is under construction and not accepting payment or publishing tuition prices.",
+          "Learning is under construction and not accepting payment or publishing tuition prices.",
           "New memberships can be purchased only after the NBL account checkout has been connected to the updated Stripe prices."
         ].join(" ");
         payload={...payload,status:"results",results:[{title:"New Beansland public plan catalog",excerpt:catalogText,sourceUrl:"https://newbeansland.org/nbl-chat-support.html"},...(Array.isArray(payload?.results)?payload.results:[])]};
