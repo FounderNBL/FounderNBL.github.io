@@ -16,7 +16,7 @@
   <script defer src="/social-realtime.js?v=20261126-reconnect"></script>
   <script defer src="/nbl-infinity-sound.js?v=20261019"></script>
   <script defer src="/messenger/sounds.js?v=20261120-sound-library"></script>
-  <script defer src="/messenger/app.js?v=20261129-gmail-delete-single-scroll"></script>
+  <script defer src="/messenger/app.js?v=20261224-real-phone-push"></script>
 </head>
 <body>
   <header class="topbar">
@@ -178,7 +178,7 @@
           </div>
           <p class="hint" data-chat-sound-status role="status">More original NBL sounds will appear here as they are added.</p>
         </section>
-        <section class="notification-settings" data-chat-notification-settings hidden aria-label="Pulse Connect phone notifications">
+        <section class="notification-settings" id="phone-alerts" data-chat-notification-settings hidden aria-label="Pulse Connect phone notifications">
           <div class="notification-heading">
             <div>
               <p class="eyebrow">NBL Infinity ♾️ · Phone alerts</p>
@@ -189,7 +189,7 @@
           <div class="notification-actions">
             <button class="btn primary" type="button" data-chat-notify-enable>Enable phone alerts</button>
             <button class="btn" type="button" data-chat-notify-disable hidden>Turn off phone alerts</button>
-            <button class="btn" type="button" data-chat-notify-preview>Preview on this phone</button>
+            <button class="btn" type="button" data-chat-notify-preview>Send test notification</button>
           </div>
           <p class="hint" data-chat-notify-status aria-live="polite">Phone alerts require permission from your device.</p>
         </section>

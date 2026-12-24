@@ -480,7 +480,7 @@ async function enablePhonePush(){
   }catch(error){if(created)await sub.unsubscribe().catch(()=>{});throw error;}
   try{localStorage.setItem(PUSH_OWNER_KEY,state.clerk.user.id);}catch{}
   updatePhoneButtons(true);
-  setPushStatus("Call and message alerts enabled. Tap Preview to check notifications on this phone.");
+  setPushStatus("Call and message alerts enabled. Tap Send test notification to verify real delivery.");
  }catch(error){setPushStatus(error.message||"Could not enable phone alerts.");}
 }
 async function disablePhonePush(){
@@ -513,21 +513,21 @@ async function forgetPushForDifferentAccount(newId){
 }
 async function previewPhoneNotification(){
  if(needsIphoneHomeScreen()){setPushStatus(iphoneHomeScreenHelp());return;}
- if(typeof window.Notification==="undefined"||!("serviceWorker" in navigator)){
-  setPushStatus("Your browser does not support phone notification previews.");return;
- }
+ if(!supportsPhonePush()){setPushStatus("Background web push is unavailable in this browser.");return;}
+ const button=$("[data-chat-notify-preview]");
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
  try{
-  const permission=await window.Notification.requestPermission();
-  if(permission!=="granted"){setPushStatus("Allow notifications to see a phone preview.");return;}
-  const reg=await messengerWorker();
-  const conf=pushConfig||{title:"Pulse Connect",body:"You have a new message.",showSender:true};
-  await reg.showNotification(conf.title||"Pulse Connect",{
-   body:conf.body||"You have a new message.",
-   icon:"/messenger/icon.svg",badge:"/messenger/icon.svg",
-   tag:"nbl-messenger-preview",data:{url:"/messenger/"}
-  });
-  setPushStatus("Phone preview shown. Your phone controls its system sound; Test ♾️ sound plays the original NBL audio inside Messenger.");
- }catch(error){setPushStatus(error.message||"Phone preview unavailable.");}
+  if(window.Notification.permission!=="granted")throw Error("Enable phone alerts first.");
+  const sub=await subscription();
+  if(!sub)throw Error("Enable phone alerts first.");
+  const result=await pushApi({action:"push_test",endpoint:sub.endpoint});
+  if(result.accepted!==true)throw Error("The push provider did not accept the test.");
+  setPushStatus("Test push sent to this device. Check your notification tray to confirm it arrived.");
+ }catch(error){
+  const code=error?.message||"";
+  setPushStatus(code==="enable_phone_alerts_or_wait_one_minute"?"Enable phone alerts or wait one minute before testing again.":code==="push_subscription_expired_reenable_alerts"?"This subscription expired. Turn phone alerts off and then enable them again.":code==="push_provider_unavailable"?"The phone notification provider did not accept the test. Try again later.":code||"Test push unavailable.");
+ }finally{if(button)button.disabled=false;}
 }
 function displayThread(row){
   if(row.thread_type==="direct")return row.contactNickname|| (row.peer?.handle?"@"+row.peer.handle:"Direct message");
@@ -743,6 +743,7 @@ async function refresh(){
     renderThreads();
     void loadFeaturedFounder();
     await loadPhoneSettings();
+    if(location.hash==="#phone-alerts")$('[data-chat-notification-settings]')?.scrollIntoView({block:"start"});
     if(state.selectedId)await openThread(state.selectedId);
     else status("Pulse Connect is ready. Open a DM or select a conversation.");
     void scanIncomingCalls();

@@ -1,5 +1,5 @@
 // Public app shell only. NEVER cache identity, messages, or Supabase responses.
-const CACHE = "nbl-messenger-shell-20261220-nbl-symbol-verified";
+const CACHE = "nbl-messenger-shell-20261224-real-push-test";
 const SHELL = ["/messenger/","/messenger/app.css","/messenger/messenger-skin.css","/messenger/app.js","/messenger/icon.svg","/messenger/manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
@@ -33,7 +33,7 @@ self.addEventListener("push", event => {
       typeof data.body==="string"?data.body.slice(0,140):"You have a new message.";
     // Destinations are assembled locally, never read from untrusted push URLs.
     const url=isCall?"/messenger/call.html?call="+encodeURIComponent(data.callId):isPulseLive?"/pulse/?view=live":"/messenger/";
-    const tag=isCall?"nbl-video-"+data.callId:isPulseLive?"nbl-pulse-live-"+data.callId:
+    const tag=data.type==="push_test"?"nbl-push-test":isCall?"nbl-video-"+data.callId:isPulseLive?"nbl-pulse-live-"+data.callId:
       typeof data.tag==="string"&&/^nbl-messenger-[a-f0-9-]{36}$/.test(data.tag)
         ?data.tag:"nbl-messenger";
     const options={
