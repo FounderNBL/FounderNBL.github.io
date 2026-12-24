@@ -45,7 +45,9 @@ test("Studio customer UI cannot offer image creation or non-video model catalogs
   assert.match(js,/const mediaKind = "video"/);
   assert.match(js,/data\.models\.filter\(model => model\.media_kind === "video"\)/);
   assert.doesNotMatch(js,/els\.imageTab\.addEventListener/);
-  assert.match(js,/document\.createElement\("video"\)/);
+  assert.match(js,/renderOwnedStudioResult\(els\.output,\{taskId:t,kind:"video"/);
+ assert.match(read("studio/still-save-generated.mjs"),/document\.createElement\(kind==="image"\?"img":"video"\)/);
+ assert.doesNotMatch(js,/result\.outputUrl/);
 });
 
  test("Founder access hides customer commerce without removing the customer release guard",()=>{for(const id of ["residentCommerce","residentQuote","residentReleaseNote","residentPricing"])assert.match(html,new RegExp('id="'+id+'"[^>]*hidden'));assert.match(js,/!accessKnown\|\|founder/);assert.match(js,/if\(founder\|\|!accessKnown\)return/);assert.match(js,/!accessKnown\s*\|\|\s*\(!founder/);});
