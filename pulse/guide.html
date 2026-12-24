@@ -46,6 +46,7 @@ footer{border-top:1px solid var(--line);padding:22px 18px;text-align:center;colo
 footer a{margin:0 8px}
 @media(max-width:680px){.layout{display:block}.panel{padding:20px}dl{display:block}dt{margin-top:14px}dd{margin-top:3px}}
 </style>
+<link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
 </head>
 <body>
 <header>
@@ -56,8 +57,8 @@ footer a{margin:0 8px}
 <section class="hero">
 <p class="eyebrow">Your people. Your world.</p>
 <h1>How NBL Pulse works</h1>
-<p class="lead">Your guide to posting, friends, livestreams, privacy, pricing and optional social-account connections. This page explains what residents can use <strong>now</strong> and what New Beansland is still developing.</p>
-<p class="meta">Last reviewed December 21, 2026 · For the current enabled features, the signed-in Pulse app and its server controls are authoritative.</p>
+<p class="lead">Posting, friends, Live, privacy and costs — what's live now, what's still coming.</p>
+<p class="meta">Last reviewed December 21, 2026 · The signed-in Pulse app is authoritative for enabled features.</p>
 <div class="nav" aria-label="Guide sections"><a href="#features">Features</a><a href="#cost">Costs &amp; limits</a><a href="#privacy">Privacy &amp; safety</a><a href="#meta">Facebook / Instagram</a><a href="#nova">Nova — My Pulse</a><a href="#help">Help</a></div>
 </section>
 <div class="layout">
@@ -73,8 +74,8 @@ footer a{margin:0 8px}
 <p><strong>Pulse language:</strong> Beats are your posts; Pulse Connect is native private messaging and calls; Pulse Live is broadcasting; Pulse Explore currently helps you discover people and supported public content. Pulse Rate is the planned count of distinct genuine followers or friends (each person counted once); the rate counter and rewards are not active. A general web browser and Pulse After Dark are not part of the current release.</p>
 <p class="meta">The signed-in interface may restrict some media features while safety reviews are applied. Stories, external automatic publishing, external livestream destinations, and saved livestream recordings are not advertised as active Pulse features.</p>
 </section>
-<section class="panel" id="cost">
-<h2>What does Pulse cost?</h2>
+<details class="panel pulse-click-section" id="cost">
+<summary><h2>What does Pulse cost?</h2></summary>
 <dl>
 <dt>Account and normal posting</dt><dd>There is currently no separate Pulse purchase price displayed for creating an NBL account or ordinary Pulse posts. Eligible free access remains subject to account and safety rules.</dd>
 <dt>Pulse Live pilot</dt><dd>Every eligible resident gets <strong>50 minutes of Pulse Live per UTC calendar month</strong>, with <strong>no rollover</strong>. Each individual broadcast lasts up to <strong>5 minutes</strong> and supports up to <strong>25 viewers</strong>. There are at most <strong>2 starts per resident per 24 hours</strong>. The shared cost-protected pilot allows up to <strong>120 starts per month</strong>, subject to NBL's overall cost reserve. If the shared reserve runs out, new starts pause even when an individual has minutes left. The verified NBL Founder role is exempt from ordinary member monthly-minute and two-start daily quotas. The shared provider safeguards and live service restrictions still apply.</dd>
@@ -82,9 +83,9 @@ footer a{margin:0 8px}
 <dt>The Bag</dt><dd>Prepaid Beanies/Racks purchases and spending are <strong>not active</strong>. No resident needs to buy Bag credits to use the free Pulse pilot.</dd>
 </dl>
 <p class="meta">Limits are safeguards, not guaranteed uptime or a promise that unlimited free livestreams will be provided. Only purchase an item when an active checkout clearly discloses its price.</p>
-</section>
-<section class="panel full" id="privacy">
-<h2>Your privacy, safety and choices</h2>
+</details>
+<details class="panel full pulse-click-section" id="privacy">
+<summary><h2>Your privacy, safety and choices</h2></summary>
 <ul>
 <li><strong>Audience:</strong> Pulse posts submitted as public content may be viewed, shared or saved by others. Check what you are sharing before posting.</li>
 <li><strong>Account information:</strong> your NBL sign-in, profile, posts, comments and relevant activity are processed to operate the network. NBL uses service providers such as Clerk, Stream and Supabase as described in the full privacy policy.</li>
@@ -95,14 +96,14 @@ footer a{margin:0 8px}
 <li><strong>Your data:</strong> request access, correction, or deletion through your <a href="/account.html">account</a> or the <a href="/account-deletion.html">public deletion instructions</a>. Deleting an NBL post cannot guarantee the deletion of copies another person already shared.</li>
 </ul>
 <p><strong>Official legal documents:</strong> <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Use</a> · <a href="/account-deletion.html">Account and Data Deletion</a>. Those documents govern; this guide explains the user experience in simpler language.</p>
-</section>
-<section class="panel" id="meta">
-<h2>Facebook and Instagram: what is connected?</h2>
+</details>
+<details class="panel pulse-click-section" id="meta">
+<summary><h2>Facebook and Instagram: what is connected?</h2></summary>
 <p><strong>Available now:</strong> residents can copy or share a link to an eligible public Pulse post using their own device or Facebook's share interface. <strong>You</strong> choose whether to complete the post on the external app.</p>
 <p><strong>Not yet available:</strong> NBL does not currently offer a verified one-tap Graph API publisher from Pulse to your Facebook Page or Instagram account. Facebook Login for an NBL account does not grant posting privileges. Messenger connectivity is a separate permission from publishing posts.</p>
 <p><strong>Pilot direction:</strong> first verify owner-approved publishing to one eligible <em>Facebook Page</em>; then consider an eligible <em>Instagram Professional</em> account. Each account must be explicitly authorized. NBL will never publish on someone else's behalf without clear review and confirmation.</p>
 <p><strong>Not in this pilot:</strong> personal Facebook timeline auto-posting, Instagram consumer account API publishing, Facebook Live or Instagram Live cross-streaming.</p>
-</section>
+</details>
 <section class="panel" id="nova">
 <h2>Nova in My Pulse</h2>
 <p><span class="status">Guides and templates are live. Nova chat is not open on the public Pulse surface.</span></p>
