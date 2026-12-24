@@ -813,7 +813,7 @@ async function onStart() {
       state.mediaSubs = [state.call.camera.state.status$.subscribe(syncHostMedia), state.call.microphone.state.status$.subscribe(syncHostMedia)];
       syncHostMedia();
       if (!screenOnly && state.call.camera.state.status !== "enabled" && state.call.microphone.state.status !== "enabled")
-        showError("Both camera and microphone are off. Turn on at least one device to broadcast.");
+        setStatus("Backstage — camera OFF, microphone muted. Press Go Live for a silent broadcast, or turn a device on.");
       if (screenMic && state.call.microphone.state.status !== "enabled")
         showError("Microphone is off. Use Unmute microphone before going live if you want viewers to hear you.");
     }
@@ -847,7 +847,8 @@ async function onGoLive() {
     document.dispatchEvent(new CustomEvent("pulse:toast", { detail: { message: "Rehearsal on — backstage preview only" } }));
     return;
   }
-  if (!state.screenOnly && state.call?.camera.state.status !== "enabled" && state.call?.microphone.state.status !== "enabled") { showError("Turn on at least one device before broadcasting, or end and choose screen sharing."); return; }
+  // Camera-off + mic-muted is a valid silent broadcast (Founder test mode):
+  // never force capture as a condition of going live.
   if (state.liveBeatsCleanup?.hasMusic && state.call?.microphone.state.status !== "enabled") { showError("Turn on your microphone to send selected LiveBeats music to viewers."); return; }
   // Begin audio in the Go Live gesture (mobile browsers block late autoplay).
   const musicStart = state.liveBeatsCleanup?.startMusic?.();
