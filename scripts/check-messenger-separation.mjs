@@ -98,7 +98,7 @@ for(const item of [
  'action:"push_unsubscribe"',
  'action:"push_test"',
  'reg.pushManager.subscribe({',
- 'await reg.showNotification(',
+ 'result.accepted!==true',
  'window.Notification.requestPermission()',
  'await forgetPushForDifferentAccount(userId)',
  'await disablePhonePush()'
