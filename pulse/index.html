@@ -107,7 +107,8 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link rel="stylesheet" href="/pulse/pulse-neighborhood.css?v=20261220-purple-neighborhood">
 <script type="module" src="/pulse/pulse-neighborhood.mjs?v=20261220-purple-neighborhood"></script>
 <script type="module" src="/pulse/redesign.mjs?v=20261220-explicit-share"></script>
-<script type="module" src="/pulse/my-pulse.mjs?v=20261223-nova-guide"></script><link rel="manifest" href="/pulse/manifest.webmanifest"></head><body class="pulse-body">
+<script type="module" src="/pulse/my-pulse.mjs?v=20261223-nova-guide"></script><link rel="manifest" href="/pulse/manifest.webmanifest"><link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
+</head><body class="pulse-body">
 <header class="pulse-topbar">
   <a class="pulse-brand" href="/"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="40" height="40"> <span class="pulse-company-wordmark">NBL<small>New Beansland™</small></span><strong>Pulse</strong></a>
   <div class="pulse-search" role="search">
@@ -144,7 +145,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <button class="btn small" id="psOpenProfile" type="button">Edit picture · Free</button>
         <a class="btn small" href="/still.html#still-local-heading">Choose from Still</a>
         <a class="btn small" href="/still.html#image-production-title">Create with Still (optional)</a>
-        <p class="hint">Choose, crop, resize, rotate and adjust your photo for free. No plan, Beanies or AI credits required for basic editing. Optional AI creation uses Still's existing displayed allowance or credit cost.</p>
+        <p class="hint">Free basic photo editing. Optional AI creation uses Still's displayed allowance or credit cost.</p>
         <button class="btn small" id="saveProfileAvatar" type="button">Save picture</button>
         <p id="profileAvatarStatus" class="social-feedback" role="status"></p>
       </details>
@@ -369,7 +370,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       </form>
       <section aria-labelledby="pulseMembersTitle" class="pulse-members-discovery">
           <h3 id="pulseMembersTitle">All NBL members</h3>
-          <p class="hint">Every NBL member has a public Pulse profile. Find people by their NBL handle, message them, or send a friend request.</p>
+          <p class="hint">Find people by NBL handle. Message or send a friend request.</p>
           <div id="pulseMemberItems" aria-live="polite"><p class="social-meta">Finding people…</p></div>
         </section>
         <div id="friendItems" aria-live="polite"></div>
@@ -823,7 +824,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
               <button type="button" data-my-pulse-beans="image">Plan an image</button>
               <button type="button" data-my-pulse-beans="short">Plan a short or reel</button>
             </div>
-            <p class="my-pulse-privacy">Nova guides are free. No inbox access, sending, paid media or auto-publishing. Manage connected accounts separately.</p>
+            <details class="pulse-click-note"><summary>Nova guides &amp; privacy</summary><p class="my-pulse-privacy">Nova guides are free. No inbox access, sending, paid media or auto-publishing. Manage connected accounts separately.</p></details>
             <p id="myPulseStatus" role="status" aria-live="polite">My Pulse is private to your signed-in NBL account. No connected messages are fetched by this dashboard.</p>
           </section>
           <section class="my-pulse-card wide" aria-labelledby="myPulseBeansPermTitle"><h3 id="myPulseBeansPermTitle">Nova access</h3><p id="myPulseBeansPermissions">Guides only. Assistant access and chat are closed.</p><p id="myPulseBeansSummary" role="status">No assistant permissions are changed here.</p><a href="/account.html#nblConnectCard">Manage connected accounts</a></section>
@@ -938,7 +939,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <button type="button" data-view="menu" data-menu-section="pulseSavedSection"><span aria-hidden="true">☆</span>Saved</button>
       </div>
       <button data-view="mypulse" type="button" class="btn primary">My Pulse · Private HQ</button>
-      <section class="ps-menu-entry"><h3>Pulse Studios · BEATS</h3><p>Free photo, face, music and video editing on your own device. No AI credits required.</p><button id="psOpenMenu" type="button" class="btn primary">Open Pulse Studios</button></section>
+      <section class="ps-menu-entry"><h3>Pulse Studios · BEATS</h3><p>Free editing on your device.</p><button id="psOpenMenu" type="button" class="btn primary">Open Pulse Studios</button></section>
       <section><h3>NBL destinations</h3><nav class="pulse-site-nav" aria-label="NBL destinations">
     <a href="/chat.html">Beans</a><a href="/pulse/" class="pulse-site-current" aria-current="page"><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> Pulse</a>
     <a href="/studios.html">Studios</a><a href="/studio/">Music</a><a href="/books.html">Books</a><a href="/games.html" title="NBL Games — coming soon">Games</a>
@@ -949,9 +950,9 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <button type="button" data-appearance="light" role="radio" aria-checked="true">Light</button>
         <button type="button" data-appearance="dark" role="radio" aria-checked="false">Dark</button>
       </div><p>Auto follows your device. Dark uses a neutral grey palette.</p></section>
-      <section><h3>Connect and privacy</h3><p><a href="/account.html">My account</a> · <a href="/messenger/">Pulse Connect calls</a> · <a href="/pulse/guide.html">How Pulse works</a></p>
+      <details class="pulse-click-section"><summary>Connect &amp; privacy</summary><p><a href="/account.html">My account</a> · <a href="/messenger/">Pulse Connect calls</a> · <a href="/pulse/guide.html">How Pulse works</a></p>
       <p>Post to your connected social accounts. Each network confirms its own result.</p><p><a href="/pulse/publish.html">Post to Facebook, Instagram or TikTok</a></p>
-      <button type="button" id="pulseBusinessOpen">Manage Meta Business assets</button></section>
+      <button type="button" id="pulseBusinessOpen">Manage Meta Business assets</button></details>
     </section>
     <section class="social-list" id="feedPanel" aria-labelledby="feedTitle">
       <div id="pulseLiveFeedAlert" class="pulse-live-feed-alert" role="status" hidden>
@@ -1012,7 +1013,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <dialog id="pulseStudiosDialog" class="ps-dialog" aria-labelledby="psTitle">
   <div class="ps-shell">
     <header class="ps-header"><div><p class="ps-kicker">NBL Pulse · FREE LOCAL TOOLS</p><h2 id="psTitle">Pulse Studios <span>BEATS</span></h2></div><button type="button" id="psClose" aria-label="Close Pulse Studios">✕</button></header>
-    <p class="ps-privacy">Your files stay on your device unless you explicitly attach them to a Pulse post or profile. No paid AI service or new account.</p>
+    <details class="pulse-click-note"><summary>Your files &amp; privacy</summary><p class="ps-privacy">Your files stay on your device unless you explicitly attach them to a Pulse post or profile. No paid AI service or new account.</p></details>
     <div class="ps-tabs" role="tablist" aria-label="Pulse Studios workspaces">
       <button type="button" data-ps-tab="photo" aria-selected="true">PhotoBeats + FaceBeats</button>
       <button type="button" data-ps-tab="video" aria-selected="false">VideoBeats</button>
@@ -1083,7 +1084,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <div class="pulse-sheet-actions"><button type="button" id="pulseComposerPost" class="btn primary">Post</button>
 <button type="button" id="pulseComposerMedia" class="btn">Add photo or video</button>
 <button type="button" id="pulseComposerGoLive" class="btn">Go Live</button></div></dialog>
-<div class="pulse-features" aria-label="NBL Pulse features"><div class="pulse-feature-brand"><span aria-hidden="true">⌁</span><strong>NBL Pulse™</strong><small>The social feed for New Beansland</small></div><div class="pulse-feature"><strong>▧ Post &amp; Share</strong><small>Text, photos, videos &amp; links</small></div><div class="pulse-feature"><strong>◯ Stories</strong><small>Video highlights from Pulse posts</small></div><div class="pulse-feature"><strong>◉ Live</strong><small>Free 50-minute monthly pilot</small></div><div class="pulse-feature"><strong>♧ Follow &amp; Discover</strong><small>People and real NBL posts</small></div><div class="pulse-feature"><strong>♢ Notifications</strong><small>Activity from your account</small></div><div class="pulse-feature"><strong>✉ Messages</strong><small>Private member DMs inside Pulse; Messenger for calls</small></div></div>
+<details class="pulse-click-note"><summary>About Pulse</summary><div class="pulse-features" aria-label="NBL Pulse features"><div class="pulse-feature-brand"><span aria-hidden="true">⌁</span><strong>NBL Pulse™</strong><small>The social feed for New Beansland</small></div><div class="pulse-feature"><strong>▧ Post &amp; Share</strong><small>Text, photos, videos &amp; links</small></div><div class="pulse-feature"><strong>◯ Stories</strong><small>Video highlights from Pulse posts</small></div><div class="pulse-feature"><strong>◉ Live</strong><small>Free 50-minute monthly pilot</small></div><div class="pulse-feature"><strong>♧ Follow &amp; Discover</strong><small>People and real NBL posts</small></div><div class="pulse-feature"><strong>♢ Notifications</strong><small>Activity from your account</small></div><div class="pulse-feature"><strong>✉ Messages</strong><small>Private member DMs inside Pulse; Messenger for calls</small></div></div></details>
 <div id="pulseToasts" aria-live="polite"></div>
 <footer>NBL Pulse™ · <a href="/pulse/guide.html">How Pulse Works &amp; Privacy</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms</a> · <a href="/account-deletion.html">Data Deletion</a> · <a href="/university-campus.html#nbl-social">Protected University</a></footer>
 </body></html>
