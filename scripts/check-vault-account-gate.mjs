@@ -12,7 +12,7 @@ const plans=read("nbl-product-plans.js");
 
 test("Vault is a compatibility redirect to the single customer Bank",()=>{
   assert.match(vault,/location\.replace\("\/customer-bank\.html#vault-view"/);
-  assert.match(vault,/NBL usage is now in the Bank/);
+  assert.match(vault,/NBL usage is now in the Account Center/);
   assert.doesNotMatch(vault,/functions\/v1\/nbl-vault/);
 });
 

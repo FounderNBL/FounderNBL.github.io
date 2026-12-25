@@ -17,7 +17,7 @@ function run({query="",saved=null,denyStorage=false}={}){
   return {nodes,attrs,stored,control,document,kidz,click:()=>listeners.click(),events,loc};
 }
 assert.match(html,/<\/header>\s*<div class="nbl-language-bar"><button[^>]*data-nbl-language-toggle hidden/);
-assert.match(html,/\/assets\/js\/nbl-home-language\.js\?v=20261223/);
+assert.match(html,/\/assets\/js\/nbl-home-language\.js\?v=20261224-branding/);
 assert.match(html,/href="https:\/\/nblschool\.com\/"/);
 assert.match(html,/Tuition, enrollment and classes remain closed\./);
 let a=run();

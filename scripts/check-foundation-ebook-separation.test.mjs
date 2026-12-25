@@ -16,10 +16,10 @@ const musicPage=read("studio/index.html");
 const reader=read("reader.html");
 
 test("$29.99 Foundation Materials contains only 2 physical books and first month Beans; ebooks are separate",()=>{
- assert.match(pricing,/University is under construction/);
+ assert.match(pricing,/Learning is under construction/);
  assert.match(cashier,/No ebooks, digital course materials, coursework, or University enrollment are included\./);
- assert.match(header,/Two physical books and one month of Beans; no ebooks or University materials included/);
- assert.match(terms,/University is under construction and school payments are closed/);
+ assert.match(header,/Two physical books and one month of Beans; no ebooks or Learning materials included/);
+ assert.match(terms,/Learning programs are under construction; tuition and general enrollment remain closed\. No learning payments are accepted/);
  assert.doesNotMatch(pricing,/Two physical books and digital course materials plus the first month of Beans/);
  assert.doesNotMatch(header,/Two books, course materials and one month of Beans/);
 });

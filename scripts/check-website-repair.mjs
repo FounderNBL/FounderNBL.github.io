@@ -126,7 +126,7 @@ requireText(header,'<img src="/Beans_Hi_Basic.png" alt="" aria-hidden="true">',"
 forbidText(header,'data:image/webp;base64,',"Inline Base64 Chat artwork returned; use the stable repository asset.");
 requireText(header,'<h2 id="nbl-beans-title">Beans</h2>',"The AI dialog title must be Beans.");
 requireText(header,'data-nbl-chat-mode="beans" role="tab"',"Beans is not named as the regular Chat tab.");
-requireText(header,'data-nbl-chat-mode="plus" role="tab" aria-controls="nbl-chat-panel-plus" aria-selected="false" aria-label="NBL University Professor Grey™ / Virgo System™" tabindex="-1" hidden',"Preserved Professor Grey tab is not hidden from public Chat.");
+requireText(header,'data-nbl-chat-mode="plus" role="tab" aria-controls="nbl-chat-panel-plus" aria-selected="false" aria-label="NBL Unreasonable Doubts Professor Grey™ / Virgo System™" tabindex="-1" hidden',"Preserved Professor Grey tab is not hidden from public Chat.");
 forbidText(header,'class="nbl-chat-drawer-item nbl-beans-grey-link"',"Grey's school must not appear in the Beans assistant menu.");
 forbidText(header,'class="nbl-chat-drawer-item nbl-beans-people-link"',"Messenger must not appear in the Beans assistant menu.");
 forbidText(header,'Beans is the New Beansland AI assistant. NBL Chat is where people message people',"Removed promotional copy has returned.");
@@ -161,7 +161,7 @@ requireText(header,"if(shouldConsumeHistory) window.history.back();","Closing Ch
 
 requireText(home,"Free Campus Tours Open","Homepage must show the approved free University tour.");
 requireText(home,"Tuition, enrollment and classes remain closed.","Homepage must preserve the tuition, enrollment and classes hold.");
-requireText(home,"Explore University","Homepage must route visitors into the public school campus.");
+requireText(home,"Enter the Hall","Homepage must route visitors into the public school campus.");
 requireText(university,"The University is coming soon. Classes, tuition, and enrollment are closed.","University must explicitly refuse tuition while closed.");
 requireText(books,"https://books.newbeansland.org/","Connected NBL Books Payhip custom domain is missing from the bookstore.");
 requireText(books,"Digital · Payhip","Books no longer states the digital Payhip route.");
@@ -211,9 +211,9 @@ requireText(terms,"receive one seven-day free Beans trial","Terms must describe 
 requireText(terms,"NBL Basic costs $24.99/month","Terms must describe NBL Basic.");
 requireText(terms,"NBL Plus costs $40/month","Terms must describe NBL Plus.");
 requireText(terms,"Deluxe costs $100/month","Terms must describe Founder’s Deluxe.");
-requireText(terms,"University is under construction","Terms must preserve the University closed state.");
-requireText(terms,"school payments are closed","Terms must preserve the University payment closure.");
-requireText(terms,"the independent University campus is hosted at nblschool.com","Terms must keep school academics on the independent domain.");
+requireText(terms,"Learning programs are under construction","Terms must preserve the University closed state.");
+requireText(terms,"No learning payments are accepted","Terms must preserve the University payment closure.");
+requireText(terms,"The independent learning site is hosted at nblschool.com","Terms must keep school academics on the independent domain.");
 // Founder 2026-11-13: .org redirects to the independent school, with no duplicate University page.
 requireText(universityArrival,"url=https://nblschool.com/","University .org landing must redirect to official school.");
 requireText(university,'href="https://nblschool.com/"',"Independent University domain link missing.");
@@ -243,10 +243,10 @@ for(const staleUniversityAccountCopy of [
 forbidText(header,'data-nbl-billing-plan="beans"',"Legacy Starter checkout returned to the public header.");
 requireText(header,'data-nbl-billing-plan="foundation_student_continuation" disabled',"Qualified student continuation checkout must remain held.");
 requireText(header,'button.disabled=initialDisabled.get(button)??true',"Billing failure must not enable held University checkouts.");
-requireText(header,'href="/customer-bank.html#membership-card">Choose in Bank</a>',"Membership checkout must route to NBL Bank.");
+requireText(header,'href="/customer-bank.html#membership-card">Choose in the Account Center</a>',"Membership checkout must route to NBL Bank.");
 forbidText(header,'data-nbl-billing-plan="topup_500"',"Get More checkout bypasses NBL Bank.");
 requireText(header,'/billing/checkout',"Chat checkout is not routed through the server gateway.");
-requireText(header,'Manage billing in Bank',"Billing management must route through NBL Bank.");
+requireText(header,'Manage billing in the Account Center',"Billing management must route through NBL Bank.");
 requireText(support,"free Beans trial lasts seven days or 20 successful replies","Support must show the approved trial.");
 forbidText(support,'href="/university.html#enroll"',"Support must not suggest paid University enrollment is open.");
 requireText(support,'href="https://nblschool.com/"',"Support must link directly to independent NBL University school.");

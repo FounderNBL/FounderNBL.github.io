@@ -1,11 +1,11 @@
 const LIVE="https://tvypdakofcrlvnwporhh.supabase.co";
-const messages={BANK_CLOSED:"The internal Bank is not open.",FORBIDDEN:"Your NBL account does not have Bank access.",BANK_UNAVAILABLE:"Bank is temporarily unavailable.",INSUFFICIENT_BEANIES:"Not enough eligible Beanies to complete this move.",RECIPIENT_UNAVAILABLE:"That receiving code is unavailable.",CONFIRMATION_EXPIRED:"The review expired. Review the move again.",MOVES_DISABLED:"This type of move is not enabled.",TOO_MANY_REQUESTS:"Too many move requests. Try again later."};
+const messages={BANK_CLOSED:"The internal Account Center is not open.",FORBIDDEN:"Your NBL account does not have Account Center access.",BANK_UNAVAILABLE:"Account Center is temporarily unavailable.",INSUFFICIENT_BEANIES:"Not enough eligible Beanies to complete this move.",RECIPIENT_UNAVAILABLE:"That receiving code is unavailable.",CONFIRMATION_EXPIRED:"The review expired. Review the move again.",MOVES_DISABLED:"This type of move is not enabled.",TOO_MANY_REQUESTS:"Too many move requests. Try again later."};
 export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
- const base=new URL(url);if(base.origin!==LIVE||base.username||base.password)throw Error("Bank endpoint unavailable.");
+ const base=new URL(url);if(base.origin!==LIVE||base.username||base.password)throw Error("Account Center endpoint unavailable.");
  async function call(name,data,signal){
   const bearer=await token();
   if(signal?.aborted)throw new DOMException("Aborted","AbortError");
-  if(typeof bearer!=="string"||!bearer||/\s/.test(bearer))throw Error("Sign in to view your Bank.");
+  if(typeof bearer!=="string"||!bearer||/\s/.test(bearer))throw Error("Sign in to view your Account Center.");
   const endpoint=new URL("/functions/v1/nbl-bag",base), post=["bank_prepare_move","bank_confirm_move"].includes(name);
   if(!post){
    endpoint.searchParams.set("view",name);
@@ -16,7 +16,7 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
    ...(post?{body:JSON.stringify({...data,action:name})}:{})});
   const obj=await reply.json().catch(()=>null);
   if(!reply.ok||obj?.ok!==true){
-   const error=Error(Object.hasOwn(messages,obj?.code)?messages[obj.code]:"Bank could not complete this request.");
+   const error=Error(Object.hasOwn(messages,obj?.code)?messages[obj.code]:"Account Center could not complete this request.");
    // Only a recognized terminal rejection from the exact confirm endpoint proves no post.
    // A timeout, malformed body, unknown status or prior ambiguous outcome still requires replay.
    const rejected={INSUFFICIENT_BEANIES:409,RECIPIENT_UNAVAILABLE:409,CONFIRMATION_EXPIRED:409,MOVES_DISABLED:403,WALLET_UNAVAILABLE:409,MOVE_NOT_FOUND:404,INVALID_REQUEST:400,FORBIDDEN:403,SIGN_IN_REQUIRED:401,IDEMPOTENCY_CONFLICT:409};
@@ -30,7 +30,7 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
  async function beanies(action,data,signal){
   const bearer=await token();
   if(signal?.aborted)throw new DOMException("Aborted","AbortError");
-  if(typeof bearer!=="string"||!bearer||/\s/.test(bearer))throw Error("Sign in to view your Bank.");
+  if(typeof bearer!=="string"||!bearer||/\s/.test(bearer))throw Error("Sign in to view your Account Center.");
   const endpoint=new URL("/functions/v1/nbl-billing-link",base);
   const reply=await fetchImpl(endpoint.href,{method:"POST",cache:"no-store",redirect:"error",credentials:"omit",signal,
    headers:{Authorization:"Bearer "+bearer,Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({...data,action})});
@@ -58,7 +58,7 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
   confirm:(confirmationId,s)=>call("bank_confirm_move",{confirmationId},s)
  });
 }
-export const labels=Object.freeze({deposit:"Move to savings",withdraw:"Move from savings",transfer:"Internal transfer"});
+export const labels=Object.freeze({deposit:"Move to reserved credits",withdraw:"Move from reserved credits",transfer:"Internal transfer"});
 export const count=n=>Number.isSafeInteger(n)?new Intl.NumberFormat("en-US").format(n):"Not tracked";
 export const validConfirmation=(r,q)=>typeof r?.id==="string"&&r.kind===q.kind&&r.units===q.units&&
  (r.recipientCode??null)===(q.kind==="transfer"?q.recipient:null)&&Date.parse(r.expiresAt)>Date.now();
