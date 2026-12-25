@@ -111,7 +111,7 @@ function caption(r){
   typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Credit activity";
  const parts=[kind];
  if(typeof r.bucket==="string"&&r.bucket)parts.push(r.bucket.replaceAll("_"," "));
- parts.push(date(r.createdAt),count(r.units)+" Beanies","Balance after: "+count(r.balanceAfterUnits));
+ parts.push(date(r.createdAt),count(r.units)+" NBL Credits","Balance after: "+count(r.balanceAfterUnits));
  return parts.join(" · ");
 }
 function showRows(rows,append=false,filtered=false){
@@ -127,7 +127,7 @@ function showRows(rows,append=false,filtered=false){
    typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Credit activity";
   meta.textContent=[typeof r.bucket==="string"&&r.bucket?r.bucket.replaceAll("_"," "):null,
    date(r.createdAt)].filter(Boolean).join(" · ");
-  amount.textContent=count(r.units)+" Beanies";
+  amount.textContent=count(r.units)+" NBL Credits";
   balance.textContent="Balance after: "+count(r.balanceAfterUnits);
   amount.append(balance);main.append(title,meta);
   button.type="button";button.textContent="View receipt";
@@ -137,7 +137,7 @@ function showRows(rows,append=false,filtered=false){
  }
  say("activity-status",list.children.length?"":filtered?
   "No transactions in this statement period.":
-  "No transactions yet. Activity will appear here after your first Beanies move.");
+  "No transactions yet. Activity will appear here after your first NBL Credits move.");
 }
 async function showReceipt(id){
  const s=scope;if(!live(s))return;const run=++receiptSequence;
@@ -316,7 +316,7 @@ fm.addEventListener("submit",async e=>{
   const data=await api(s).prepare(request,s.ab.signal);if(!live(s))return;
   if(!validConfirmation(data.confirmation,request))throw Error("Review expired or details changed.");
   prepared=data.confirmation;
-  say("confirm-summary",labels[kind]+": "+count(units)+" Beanies"+(kind==="transfer"?" to "+recipient:"")+".");
+  say("confirm-summary",labels[kind]+": "+count(units)+" NBL Credits"+(kind==="transfer"?" to "+recipient:"")+".");
   el("confirm-panel").hidden=false;el("bank-confirm").focus();say("move-status","");
  }catch(e){if(live(s))say("move-status",e.message||"Move review unavailable.");}
  finally{if(live(s)){busy=false;setFormLocked(false);}}

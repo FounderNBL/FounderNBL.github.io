@@ -1,5 +1,5 @@
 const LIVE="https://tvypdakofcrlvnwporhh.supabase.co";
-const messages={BANK_CLOSED:"The internal Account Center is not open.",FORBIDDEN:"Your NBL account does not have Account Center access.",BANK_UNAVAILABLE:"Account Center is temporarily unavailable.",INSUFFICIENT_BEANIES:"Not enough eligible Beanies to complete this move.",RECIPIENT_UNAVAILABLE:"That receiving code is unavailable.",CONFIRMATION_EXPIRED:"The review expired. Review the move again.",MOVES_DISABLED:"This type of move is not enabled.",TOO_MANY_REQUESTS:"Too many move requests. Try again later."};
+const messages={BANK_CLOSED:"The internal Account Center is not open.",FORBIDDEN:"Your NBL account does not have Account Center access.",BANK_UNAVAILABLE:"Account Center is temporarily unavailable.",INSUFFICIENT_BEANIES:"Not enough eligible NBL Credits to complete this move.",RECIPIENT_UNAVAILABLE:"That receiving code is unavailable.",CONFIRMATION_EXPIRED:"The review expired. Review the move again.",MOVES_DISABLED:"This type of move is not enabled.",TOO_MANY_REQUESTS:"Too many move requests. Try again later."};
 export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
  const base=new URL(url);if(base.origin!==LIVE||base.username||base.password)throw Error("Account Center endpoint unavailable.");
  async function call(name,data,signal){
