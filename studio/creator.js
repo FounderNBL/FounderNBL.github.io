@@ -28,17 +28,22 @@
   let latestKind = null;
   let pollTimer = null;
   let pollsLeft = 0;
-  let creating = false;
+  let creating = false, delivery = null, activeOwner = "", ownerListenerSet=false;
+  const clearOutput = () => delivery ? delivery.clearGeneratedOutput(els.output) : els.output.replaceChildren();
 
   function setStatus(message, style = "") {
     els.createStatus.textContent = message;
     els.createStatus.className = "status " + style;
   }
 
-  async function request(url, action, data = {}, signed = false) {
+  async function request(url, action, data = {}, signed = false, expectedOwner = null) {
     const headers = {"Content-Type": "application/json", "Accept": "application/json"};
     if (signed) {
-      const fresh = await window.NBLAccountBridge?.getToken?.();
+      const bridge=window.NBLAccountBridge;
+      const clerk=expectedOwner?await bridge?.getClerk?.():null;
+      if(expectedOwner&&(!clerk?.isSignedIn||clerk.user?.id!==expectedOwner||activeOwner!==expectedOwner))throw new Error("Your NBL account changed.");
+      const fresh = await bridge?.getToken?.();
+      if(expectedOwner&&(!clerk?.isSignedIn||clerk.user?.id!==expectedOwner||activeOwner!==expectedOwner))throw new Error("Your NBL account changed.");
       if (!fresh) throw new Error("Sign in to your NBL account to continue.");
       headers.Authorization = "Bearer " + fresh;
     }
@@ -145,6 +150,9 @@
       if (!bridge) throw new Error("NBL sign-in connection unavailable.");
       const clerk = await bridge.getClerk();
       token = await bridge.getToken();
+      const owner = clerk?.isSignedIn ? String(clerk.user?.id||"") : "";
+      if(activeOwner!==owner){clearPoll();clearOutput();latestTask=null;els.refreshJob.hidden=true;activeOwner=owner;}
+      if(clerk&&!ownerListenerSet){ownerListenerSet=true;clerk.addListener?.(()=>{if(String(clerk.isSignedIn?clerk.user?.id||"": "")!==activeOwner){clearPoll();clearOutput();latestTask=null;token=null;activeOwner="";els.refreshJob.hidden=true;updateControls();void loadAccount();}});}
       if (!clerk?.isSignedIn || !token) {
         token=null; founder=false; accessKnown=false; updateAccess();
         els.accountStatus.textContent = "Sign in to see your credit wallet and submit creations.";
@@ -168,8 +176,14 @@
   async function checkJob() {
     if (!latestTask) return;
     clearPoll();
+    const t=latestTask,owner=activeOwner;
+    const bridge=window.NBLAccountBridge;let clerk;
+    const valid=()=>!!owner&&clerk?.isSignedIn&&clerk.user?.id===owner&&t===latestTask;
     try {
-      const result = await request(STUDIO_API, "status", {taskId: latestTask}, true);
+      clerk=await bridge.getClerk();
+      if(!valid())return;
+      const result = await request(STUDIO_API, "status", {taskId: t}, true,owner);
+      if(!valid())return;
       const state = result.status || "running";
       if (result.wallet) {
         wallet = result.wallet;
@@ -177,20 +191,11 @@
         updateControls();
       }
       if (state === "succeeded") {
-        els.jobStatus.textContent = "Finished! Save your creation.";
-        els.output.replaceChildren();
-        const url = new URL(String(result.outputUrl || ""));
-        if (url.protocol !== "https:") throw new Error("The output link is not available.");
-        const media = document.createElement("video");
-        media.src = url.href;
-        media.controls = true;
-        media.playsInline = true;
-        const link = document.createElement("a");
-        link.href = url.href;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Open generated file";
-        els.output.append(media, link);
+        delivery=await import("/studio/still-save-generated.mjs?v=20261224-private-delivery");
+        if(!valid())return;
+        await delivery.renderOwnedStudioResult(els.output,{taskId:t,kind:"video",getToken:()=>bridge.getToken(),isCurrent:valid});
+        if(!valid())return;
+        els.jobStatus.textContent = "Finished. Save your existing creation now.";
         els.refreshJob.hidden = true;
         return;
       }
@@ -198,6 +203,8 @@
       if (pollsLeft-- > 0) pollTimer = window.setTimeout(checkJob, 10000);
       else els.jobStatus.textContent += " Check status again when you're ready.";
     } catch (e) {
+      if(!valid())return;
+      els.refreshJob.hidden=false;
       els.jobStatus.textContent = e.reason === "generation_failed"
         ? "Generation failed. Any reserved credits should be refunded; refresh your wallet to confirm."
         : e.message;
@@ -208,8 +215,8 @@
   async function submit(e) {
     e.preventDefault();
     if (creating) return;
-    const model = selectedModel();
-    if (!model || !token) return;
+    const model = selectedModel(), submittedOwner=activeOwner;
+    if (!model || !token || !submittedOwner) return;
     const promptText = els.prompt.value.trim();
     if (!promptText) return setStatus("Describe your scene before creating.", "error");
     const promptImage = els.imageUrl.value.trim();
@@ -218,11 +225,12 @@
     updateControls();
     setStatus("Submitting your creation…");
     try {
-      const result = await request(STUDIO_API, "generate", {modelKey: model.model_key, promptText, ...(promptImage ? {promptImage} : {})}, true);
+      const result = await request(STUDIO_API, "generate", {modelKey: model.model_key, promptText, ...(promptImage ? {promptImage} : {})}, true,submittedOwner);
+      if(submittedOwner!==activeOwner)return;
       if (!result.taskId) throw new Error("Generation was submitted without a task ID.");
       latestTask = result.taskId;
       latestKind = mediaKind;
-      els.output.replaceChildren();
+      clearOutput();
       els.jobStatus.textContent = "Submitted. Waiting for production…";
       els.refreshJob.hidden = false;
       if (result.wallet) {
@@ -267,3 +275,4 @@
   els.buy.addEventListener("click", buyCredits);
   void Promise.all([loadCatalog(), loadAccount()]);
 })();
+
