@@ -108,7 +108,7 @@ function clear(){
 const date=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleString():"Date unavailable";
 function caption(r){
  const kind=Object.hasOwn(labels,r.kind)?labels[r.kind]:
-  typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Bank transaction";
+  typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Credit activity";
  const parts=[kind];
  if(typeof r.bucket==="string"&&r.bucket)parts.push(r.bucket.replaceAll("_"," "));
  parts.push(date(r.createdAt),count(r.units)+" Beanies","Balance after: "+count(r.balanceAfterUnits));
@@ -124,7 +124,7 @@ function showRows(rows,append=false,filtered=false){
    button=document.createElement("button");
   main.className="activity-main";amount.className="activity-amount";meta.className="activity-meta";
   title.textContent=Object.hasOwn(labels,r.kind)?labels[r.kind]:
-   typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Bank transaction";
+   typeof r.kind==="string"&&r.kind?r.kind.replaceAll("_"," "):"Credit activity";
   meta.textContent=[typeof r.bucket==="string"&&r.bucket?r.bucket.replaceAll("_"," "):null,
    date(r.createdAt)].filter(Boolean).join(" · ");
   amount.textContent=count(r.units)+" Beanies";
@@ -191,8 +191,8 @@ async function load(s){
   }
   showRecipient();showRows(r.transactions);setList({from:"",to:""},r.nextCursor);
   sayStatus(b.movesEnabled===true?"":"Balance and activity are available. Moves are not enabled.",b.movesEnabled===true?"":"closed");
- }catch(e){if(live(s)&&run===sequence){clear();const msg=e.message||"Bank unavailable.";
-   sayStatus(msg,/not open|does not have Bank access/.test(msg)?"closed":"unavailable");}}
+ }catch(e){if(live(s)&&run===sequence){clear();const msg=e.message||"Account Center unavailable.";
+   sayStatus(msg,/not open|does not have Account Center access/.test(msg)?"closed":"unavailable");}}
 }
 async function signedPost(url,body,s){
  const token=await bridge.getToken();
@@ -345,7 +345,7 @@ el("bank-confirm").addEventListener("click",async()=>{
 });
 function sync(force=false){
  const key=account();if(!force&&scope?.key===key)return;
- clear();if(!key){sayStatus("Sign in to see your Bank records.","signed-out");return;}
+ clear();if(!key){sayStatus("Sign in to see your Account Center records.","signed-out");return;}
  scope={key,ab:new AbortController()};void load(scope);
 }
 addEventListener("pagehide",clear);addEventListener("pageshow",e=>{if(e.persisted&&clerk)sync(true);});

@@ -12,7 +12,7 @@ test("live free Beans copy matches enforced 20 reply / seven-day trial rules",()
  assert.match(price,/20 successful replies during a seven-day free trial/);
  assert.match(terms,/seven-day free Beans trial with up to 20 successful replies/);
  assert.match(plans,/Seven days or up to 20 successful replies/);
- assert.match(account,/Open membership in NBL Bank/);
+ assert.match(account,/Open membership in NBL Account Center/);
  assert.doesNotMatch(account,/data-account-billing-plan="beans"/);
  assert.doesNotMatch(account,/beansAutoStarter/);
 });

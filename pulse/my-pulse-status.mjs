@@ -221,7 +221,9 @@ export function mountMyPulseStatus({ root, onChecked } = {}) {
 export function memberAvatarUrl(raw) {
   try {
     const u = new URL(String(raw || ""));
-    return u.protocol === "https:" && u.hostname.endsWith(".stream-io-cdn.com") &&
+    return u.protocol === "https:" &&
+      (u.hostname.endsWith(".stream-io-cdn.com") ||
+        u.hostname === "newbeansland.org" || u.hostname === "www.newbeansland.org") &&
       !u.username && !u.password ? u.href : null;
   } catch { return null; }
 }

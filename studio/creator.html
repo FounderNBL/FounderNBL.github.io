@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./creator.css"><style>[hidden]{display:none!important}</style>
   <script defer src="/nbl-product-plans.js?v=20261014-studios"></script>
   <script defer src="/nbl-world-header.js?v=20261014-studios"></script>
-  <script defer src="./creator.js?v=20261126-founder-controls"></script>
+  <script defer src="./creator.js?v=20261224-private-delivery"></script>
 </head>
 <body>
   <main class="studio-creator">
@@ -32,7 +32,7 @@
         <form id="createForm">
           <label for="model">Video production model</label>
           <select id="model" required disabled><option value="">Loading models…</option></select>
-          <p id="modelInfo" class="hint">Choose a model to see its NBL Studios Credit cost.</p>
+          <p class="hint">Runway-powered creation: <a href="https://runwayml.com/" target="_blank" rel="noopener noreferrer">Powered by Runway</a>.</p><p id="modelInfo" class="hint">Choose a model to see its NBL Studios Credit cost.</p>
           <label for="prompt">Describe what you want to create</label>
           <textarea id="prompt" required maxlength="32000" rows="5" placeholder="A quiet city street at golden hour, cinematic wide shot…"></textarea>
           <label for="imageUrl">Starting image URL <span class="optional">(optional unless required by model)</span></label>
@@ -65,7 +65,7 @@
           <p id="jobStatus" class="hint">No generation submitted this session.</p>
           <div id="output" class="output" aria-live="polite"></div>
           <button type="button" id="refreshJob" hidden>Check status</button>
-          <p class="hint">Download completed media before it expires.</p>
+          <p class="hint">Download or save the existing result immediately. Runway output may expire in 24–48 hours. Still saves to this browser only, not a cloud backup. Checking status never regenerates or charges for a replacement.</p>
         </section>
       </aside>
     </div>
@@ -73,3 +73,4 @@
   </main>
 </body>
 </html>
+

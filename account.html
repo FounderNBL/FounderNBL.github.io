@@ -74,12 +74,12 @@
             <input id="username" name="username" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_-]{3,30}" placeholder="Choose a username">
             <button type="submit">Save username</button>
           </div>
-          <p class="status">One @NBL handle for Beans, Messenger, and University. Students receive a separate student ID, not another username. 3–30 letters, numbers, underscores or hyphens.</p>
+          <p class="status">One @NBL handle for Beans, Messenger, and Learning. Students receive a separate student ID, not another username. 3–30 letters, numbers, underscores or hyphens.</p>
         </form>
         <p id="profileStatus" class="status"></p>
         <div class="row">
           <button id="securityButton" type="button">Manage sign-in & security</button>
-          <button id="billingButton" type="button">Open Bank &amp; billing</button>
+          <button id="billingButton" type="button">Open Account &amp; billing</button>
           <button id="signOutButton" type="button">Sign out</button>
         </div>
       </section>
@@ -87,14 +87,14 @@
       <section class="card hidden" id="familySelectorCard" aria-label="Family profiles"></section>
       <section class="card" id="membershipCard">
         <h2>Membership &amp; billing</h2>
-        <p class="status">Your seven-day free trial, approved reply allowance, membership, Stripe subscription, and existing purchase credits are shown together in the Bank.</p>
-        <p><a class="button" href="/customer-bank.html#membership-card">Open membership in NBL Bank</a></p>
+        <p class="status">Your seven-day free trial, approved reply allowance, membership, Stripe subscription, and existing purchase credits are shown together in the Account Center.</p>
+        <p><a class="button" href="/customer-bank.html#membership-card">Open membership in NBL Account Center</a></p>
       </section>
 
       <section class="card" id="nblBagCard" aria-labelledby="nblBagTitle">
         <h2 id="nblBagTitle">Your Bag · Beanies &amp; Racks</h2>
-        <p class="status">Balances, savings, Beanies transactions, statements, and receipts now live in the Bank. This keeps My Account focused on profile, security, history, and connected apps.</p>
-        <p><a class="button" href="/customer-bank.html#balances">Open balances and transactions in NBL Bank</a></p>
+        <p class="status">Balances, savings, Beanies transactions, statements, and receipts now live in the Account Center. This keeps My Account focused on profile, security, history, and connected apps.</p>
+        <p><a class="button" href="/customer-bank.html#balances">Open balances and transactions in NBL Account Center</a></p>
       </section>
 
       <section class="card" id="nblConnectCard">
@@ -107,13 +107,13 @@
 
       <section class="card" id="stillImagePack" aria-labelledby="stillImagePackTitle">
         <h2 id="stillImagePackTitle">Beans tools · Included with membership</h2>
-        <details class="account-fine-print"><summary>How NBL tool allowances work</summary><p class="status">Web search, file understanding, code/data work, PDF/file creation, images, and Beans voice use NBL's included monthly tool allowances—not six separate fees. Every tool request costs one included NBL use; NBL covers the service expense. NBL Bank shows the authoritative used-and-left totals.</p></details>
-        <p><a class="button" href="/customer-bank.html#vault-view">Open tool usage in NBL Bank</a></p>
+        <details class="account-fine-print"><summary>How NBL tool allowances work</summary><p class="status">Web search, file understanding, code/data work, PDF/file creation, images, and Beans voice use NBL's included monthly tool allowances—not six separate fees. Every tool request costs one included NBL use; NBL covers the service expense. NBL Account Center shows the authoritative used-and-left totals.</p></details>
+        <p><a class="button" href="/customer-bank.html#vault-view">Open tool usage in NBL Account Center</a></p>
       </section>
 
       <section class="card hidden" id="deliveryCard">
-        <h2>University deliveries</h2>
-        <p id="deliveryStatus" class="status">Checking your University deliveries…</p>
+        <h2>Learning deliveries</h2>
+        <p id="deliveryStatus" class="status">Checking your Learning deliveries…</p>
         <div id="deliveries" class="fulfillment-list"></div>
       </section>
 
@@ -571,7 +571,7 @@
         for(const item of items){
           const card=document.createElement("article");card.className="fulfillment-item";
           const title=document.createElement("h3");
-          title.textContent=item.kind==="payhip_coupon"?"Foundation ebooks · Payhip redemption":String(item.kind||"University delivery").replaceAll("_"," ");
+          title.textContent=item.kind==="payhip_coupon"?"Foundation ebooks · Payhip redemption":String(item.kind||"Learning delivery").replaceAll("_"," ");
           const meta=document.createElement("p");meta.className="fulfillment-meta";
           meta.textContent="Status: "+String(item.status||"pending").replaceAll("_"," ");
           card.append(title,meta);
@@ -585,7 +585,7 @@
                   const redemption=await fulfillmentFetch({operation:"redemption",fulfillmentRequestId:item.id});
                   result.replaceChildren();
                   const code=document.createElement("div");code.className="coupon-code";code.textContent=redemption.couponCode;
-                  const note=document.createElement("p");note.className="fulfillment-meta";note.textContent="Use this 100% coupon at Payhip. LOCKE records it as a one-use University redemption.";
+                  const note=document.createElement("p");note.className="fulfillment-meta";note.textContent="Use this 100% coupon at Payhip. LOCKE records it as a one-use Learning redemption.";
                   result.append(code,note);
                   for(const href of redemption.urls||[]){
                     const a=document.createElement("a");a.className="button";a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open Payhip";
@@ -649,7 +649,7 @@
         const payload=await accountFetch("?action=profile",{method:"POST",body:JSON.stringify({username:usernameInput.value.trim()})});
         usernameInput.value=payload.profile.username;
         identityLine.textContent="NBL identity: @"+payload.profile.username+" · Sign-in email: "+primaryEmail;
-        profileStatus.textContent="NBL handle saved. This same name is used in Beans, Messenger and University.";
+        profileStatus.textContent="NBL handle saved. This same name is used in Beans, Messenger and Learning.";
       }catch(error){profileStatus.textContent=error.message}
     });
 

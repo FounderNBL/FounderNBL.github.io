@@ -29,8 +29,8 @@ test("Grey stays locked while official artwork is displayed only behind protecte
 test("fresh cache keys load new styles and scripts on real entry pages",()=>{
  assert.match(read("account.html"),/nbl-world-header\.js\?v=20261127-beans-nav-menu/);
  assert.match(read("account.html"),/nbl-world-header\.css\?v=20261127-beans-nav-menu/);
- assert.match(read("index.html"),/nbl-world-header\.css\?v=20261213-no-history-3672/);
- assert.match(read("index.html"),/nbl-world-header\.js\?v=20261213-no-history-3672/);
+ assert.match(read("index.html"),/nbl-world-header\.css\?v=20261224-studio-results/);
+ assert.match(read("index.html"),/nbl-world-header\.js\?v=20261224-studio-results/);
  assert.match(read("university-campus.html"),/url=https:\/\/nblschool\.com\//);
 });
 

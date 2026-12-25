@@ -4,6 +4,8 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 const source=readFileSync(new URL("../messenger/social-v1.mjs",import.meta.url),"utf8");
 const stateLine=source.match(/^const friendDirectory=.*;$/m)?.[0];
+const avatarCode=source.slice(source.indexOf("function trustedMediaLink("),source.indexOf("const pulseInitialQuery="));
+assert.ok(avatarCode.startsWith("function trustedMediaLink(")&&avatarCode.includes("function trustedAvatarLink("));
 const memberCode=source.slice(source.indexOf("function friendDirectoryKey("),source.indexOf("// Public profile deep link"));
 const friendsCode=source.slice(source.indexOf("export async function loadFriends("),source.indexOf("async function requestFriend(")).replace("export async","async");
 assert.ok(stateLine&&memberCode.includes("function memberListItem(")&&friendsCode.includes("receiveDirectoryFriendSnapshot"));
@@ -13,10 +15,10 @@ function fixture(){
  function element(tag,cls,text){const n={tag,className:cls,textContent:text||"",children:[],dataset:{},disabled:false,events:{},append(...x){this.children.push(...x)},prepend(...x){this.children.unshift(...x)},addEventListener(k,f){this.events[k]=f}};nodes.push(n);return n}
  const controls=()=>nodes.filter(n=>n.dataset.pulseFriendHandle);
  const ctx={state,accountChanged:false,element,document:{querySelectorAll(s){return s.includes("badge")?badges:controls()}},$:(s)=>s==="#friendItems"?container:s==="#pulseFriendRequestAlert"?alert:s==="#pulseFriendRequestAlertText"?alertText:null,
-     trustedMediaLink:()=>null,location:{pathname:"/pulse/"},showPulseMemberInbox(){},safeError:e=>e.message,status(){},SOCIAL_API:"fixture",
+     URL,location:{pathname:"/pulse/"},showPulseMemberInbox(){},safeError:e=>e.message,status(){},SOCIAL_API:"fixture",
      friendListItem:()=>element("div",null,"fixture friend"),assertCurrentAccount(actor){if(!actor||ctx.accountChanged||state.user?.id!==actor)throw Error("account changed")},
      secured:(_,p)=>{calls.push(p);return new Promise((resolve,reject)=>pending.push({action:p.action,resolve,reject}))}};
- const o=runInNewContext(stateLine+"\n"+memberCode+"\n"+friendsCode+"\n({memberListItem,receiveDirectoryFriendSnapshot,paintAllDirectoryFriendButtons,directoryFriendState,loadFriends,friendDirectory})",ctx);
+ const o=runInNewContext(stateLine+"\n"+avatarCode+"\n"+memberCode+"\n"+friendsCode+"\n({memberListItem,receiveDirectoryFriendSnapshot,paintAllDirectoryFriendButtons,directoryFriendState,loadFriends,friendDirectory,trustedMediaLink,trustedAvatarLink})",ctx);
  const add=(handle)=>{o.memberListItem({handle});return controls().at(-1)};
  const snapshot=(rows)=>o.receiveDirectoryFriendSnapshot(state.user.id,rows);
  return {o,state,ctx,calls,pending,add,snapshot,badges,alert};
@@ -50,4 +52,16 @@ test("account switch cannot reuse old relationship or late result",async()=>{
 });
 test("conflicting duplicate directions fail closed instead of offering Add",()=>{
  const f=fixture(),b=f.add("qa-b");f.snapshot([{handle:"qa-b",direction:"friends"},{handle:"QA-B",direction:"incoming"},{handle:"qa-b",direction:"outgoing"}]);assert.equal(b.disabled,true);
+});
+
+test("directory renders approved first-party and Stream avatars, then falls back for untrusted links",()=>{
+ const f=fixture(),fallback="/NBL%20Pulse_Icon.png";
+ const cases=[["https://newbeansland.org/pulse/shia-avatar.webp","https://newbeansland.org/pulse/shia-avatar.webp"],["https://www.newbeansland.org/pulse/shia-avatar.webp","https://www.newbeansland.org/pulse/shia-avatar.webp"],["https://example.stream-io-cdn.com/photo.webp","https://example.stream-io-cdn.com/photo.webp"],["http://newbeansland.org/pulse/shia-avatar.webp",fallback],["https://newbeansland.org.evil.example/photo.webp",fallback],["https://user:pass@newbeansland.org/pulse/shia-avatar.webp",fallback],["data:image/png;base64,AAAA",fallback],[undefined,fallback]];
+ for(const [avatarUrl,expected] of cases){
+  const card=f.o.memberListItem({handle:"qa-avatar",avatarUrl});
+  const img=card.children[0];assert.equal(img.tag,"img");assert.equal(img.src,expected);assert.equal(img.alt,"Public profile photo for @qa-avatar");
+ }
+ // Avatar exception must never widen the post media allowlist.
+ assert.equal(f.o.trustedMediaLink("https://newbeansland.org/pulse/shia-avatar.webp"),null);
+ assert.equal(f.o.trustedMediaLink("https://example.stream-io-cdn.com/photo.webp"),"https://example.stream-io-cdn.com/photo.webp");
 });

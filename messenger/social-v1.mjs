@@ -49,12 +49,12 @@ function youtubeVideoId(raw){
 }
 async function authorProfile(userId){
   if(userId===state.user?.id)return {handle:state.me?.handle,avatarUrl:state.me?.avatarUrl,verified:state.me?.role==="founder"};
-  if(!/^user_[A-Za-z0-9_-]+$/.test(userId))return null;
+  if(userId!=="nbl:shia"&&!/^user_[A-Za-z0-9_-]+$/.test(userId))return null;
   if(!avatarCache.has(userId))avatarCache.set(userId,secured(SOCIAL_API,{action:"social_profile",userId}).then(x=>x.profile||null).catch(()=>null));
   return avatarCache.get(userId);
 }
 function hydrateAuthorName(userId,label,avatar){
- if(!/^user_[A-Za-z0-9_-]+$/.test(userId))return;
+ if(userId!=="nbl:shia"&&!/^user_[A-Za-z0-9_-]+$/.test(userId))return;
  const viewer=state.clerk?.user?.id;
  void authorProfile(userId).then(profile=>{
    if(state.clerk?.user?.id!==viewer||!label.isConnected)return;
@@ -82,7 +82,7 @@ function hydrateAvatar(userId,img){
   const owner=state.clerk?.user?.id;
   void authorProfile(userId).then(profile=>{
     if(state.clerk?.user?.id!==owner||!img.isConnected)return;
-    const src=trustedMediaLink(profile?.avatarUrl);
+    const src=trustedAvatarLink(profile?.avatarUrl);
     if(src)img.src=src;
   });
 }
@@ -100,6 +100,17 @@ function trustedMediaLink(raw){
   try{
     const url=new URL(String(raw||""));
     return url.protocol==="https:"&&url.hostname.endsWith(".stream-io-cdn.com")?url.href:null;
+  }catch{return null;}
+}
+// Profile pictures additionally trust NBL's own site assets (the resident
+// artist's locked-face avatar is served from newbeansland.org). Post media
+// stays Stream-CDN-only via trustedMediaLink above.
+function trustedAvatarLink(raw){
+  const media=trustedMediaLink(raw);
+  if(media)return media;
+  try{
+    const url=new URL(String(raw||""));
+    return url.protocol==="https:"&&(url.hostname==="newbeansland.org"||url.hostname==="www.newbeansland.org")&&!url.username&&!url.password?url.href:null;
   }catch{return null;}
 }
 const pulseInitialQuery=new URL(location.href).searchParams;
@@ -257,8 +268,8 @@ async function session(){
   if(!api.user?.id||!api.key||!api.token)throw new Error("Stream identity was not verified.");
   state.user=api.user;
   state.me=identity.me;
-  $("#identityAvatar").src=trustedMediaLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png";
-  document.querySelector("#composerAvatar")?.setAttribute("src",trustedMediaLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png");
+  $("#identityAvatar").src=trustedAvatarLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png";
+  document.querySelector("#composerAvatar")?.setAttribute("src",trustedAvatarLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png");
   const composerHandle=document.querySelector("#composerHandle");
   if(composerHandle)composerHandle.textContent=identity.me?.handle?"@"+identity.me.handle:"Your NBL account";
   const handle=String(identity.me?.handle||"").replace(/^@/,"");
@@ -774,7 +785,7 @@ function friendListItem(item){
     });
     controls.append(btn);
   }
-  const picture=element("img","social-avatar");picture.src=trustedMediaLink(item.avatarUrl)||"/NBL%20Pulse_Icon.png";
+  const picture=element("img","social-avatar");picture.src=trustedAvatarLink(item.avatarUrl)||"/NBL%20Pulse_Icon.png";
   picture.alt="@"+item.handle+" profile picture";picture.loading="lazy";line.prepend(picture);
   line.append(who,current,controls);
   return line;
@@ -813,7 +824,7 @@ function receiveDirectoryFriendSnapshot(actor,rows){
 function memberListItem(item){
   const line=element("div","friend-entry");
   const picture=element("img","social-avatar");
-  picture.src=trustedMediaLink(item.avatarUrl)||"/NBL%20Pulse_Icon.png";
+  picture.src=trustedAvatarLink(item.avatarUrl)||"/NBL%20Pulse_Icon.png";
   picture.alt="Public profile photo for @"+item.handle;
   picture.loading="lazy";
   const who=element("strong",null,"@"+item.handle+(item.verified?" ✓":""));
@@ -876,7 +887,7 @@ async function openLinkedProfile(rawHandle){
     document.querySelector("#pulseLinkedProfile")?.remove();
     const card=element("article","friend-entry");card.id="pulseLinkedProfile";
     const picture=element("img","social-avatar");
-    picture.src=trustedMediaLink(profile.avatarUrl)||"/NBL%20Pulse_Icon.png";
+    picture.src=trustedAvatarLink(profile.avatarUrl)||"/NBL%20Pulse_Icon.png";
     picture.alt="Public profile photo for @"+profile.handle;picture.loading="lazy";
     const copy=element("div");
     copy.append(element("strong",null,(profile.displayName?profile.displayName+" ":"")+"@"+profile.handle+(profile.verified?" ✓":"")));
