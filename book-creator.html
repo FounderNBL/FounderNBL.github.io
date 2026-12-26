@@ -43,6 +43,7 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <script type="module" src="/nbl-book-creator.js"></script>
 <script type="module" src="/nbl-book-print-studio.mjs"></script>
 <script type="module" src="/nbl-audiobook-studio.mjs"></script>
+<link rel="stylesheet" href="/nbl-cleanup.css?v=20261224-fold1">
 </head>
 <body>
 <header class="creator-legacy-header"><a href="/books.html">← NBL Books</a><nav><a href="/reader.html">My NBL Reader</a><a href="/lulu/">Our Lulu books</a><a href="/">NBL Home</a></nav></header>
@@ -74,14 +75,14 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <p id="delivery-details" class="note" hidden></p>
 </section>
 <aside class="panel" aria-labelledby="how-heading">
-<h2 id="how-heading">How it works</h2>
+<details class="nbl-fold"><summary><h2 id="how-heading">How it works</h2><span class="nbl-fold-cue">Open</span></summary><div class="nbl-fold-body">
 <div class="step"><strong>1. Write with Beans</strong><p>Ask Beans for a title, outline, chapters, proofreading or ideas. Bring your approved words here to make a digital draft.</p></div>
 <div class="step"><strong>2. Import and review</strong><p>Already have a PDF? Read its text into the editor, edit it and check every page before exporting.</p></div>
 <div class="step"><strong>3. Receive your PDF</strong><p>Download the draft for yourself or save it into <a href="/reader.html">NBL Reader</a> on this device.</p></div>
 <div class="step"><strong>4. Physical books through Lulu</strong><p>Our published books are available through <a href="/lulu/">Lulu</a>. Personalized Lulu orders are not yet enabled. A separately formatted interior PDF and cover PDF, verified costs, and customer approval are required before that service opens.</p></div>
-<p class="badge">Digital draft ready · Lulu orders held</p>
 <ul class="checks"><li>No bank details or payments collected here</li><li>No Lulu printing occurs</li><li>No University entitlement or private files unlocked</li><li>You remain responsible for rights to your submitted content</li></ul>
-<p class="note">The PDF maker uses basic fonts and layout; special glyphs and illustrations need separate review before any commercial production. The reading draft is not guaranteed to meet Lulu specifications.</p>
+<p class="note">The PDF maker uses basic fonts and layout; special glyphs and illustrations need separate review before any commercial production. The reading draft is not guaranteed to meet Lulu specifications.</p></div></details>
+<p class="badge">Digital draft ready · Lulu orders held</p>
 </aside>
 </div>
 <section class="panel" id="print-prep" aria-labelledby="print-prep-title">
@@ -135,11 +136,11 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 </section>
 <section class="panel" id="ebook-credit-policy" aria-labelledby="ebook-credit-title" style="margin-top:26px">
 <p class="eyebrow">NBL Books · Credit-first digital library</p>
-<h2 id="ebook-credit-title">eBooks use NBL credits, not a separate NBL cash checkout</h2>
+<details class="nbl-fold"><summary><h2 id="ebook-credit-title">eBooks use NBL credits, not a separate NBL cash checkout</h2><span class="nbl-fold-cue">Open</span></summary><div class="nbl-fold-body">
 <p>Before a credit redemption, Beans will show the specific eBook, eligible NBL Books credit balance, credits required, balance afterward and the fact that you are receiving digital access. You'll confirm before a verified deduction. Previously purchased books won't be charged twice; eligible enrolled-student eBooks remain included with their verified access.</p>
 <div class="status" id="ebook-credit-status" role="status" aria-live="polite">Checking the credit-system requirements.</div>
-<p class="note"><strong>Not open for redemption yet:</strong> NBL Books credit pricing, account-linked balances, transactional deduction and secure automatic digital delivery need a verified backend. Studio media credits and Beans conversation messages are not automatically interchangeable. Existing Payhip purchases remain separate while the change is prepared.</p>
+<p class="note"><strong>Not open for redemption yet:</strong> NBL Books credit pricing, account-linked balances, transactional deduction and secure automatic digital delivery need a verified backend. Studio media credits and Beans conversation messages are not automatically interchangeable. Existing Payhip purchases remain separate while the change is prepared.</p></div></details>
 </section>
 </main>
-<footer class="creator-legacy-footer">© 2026 New Beansland · NBL Books · <a href="/books.html">Bookstore</a></footer>
+<footer class="creator-legacy-footer">© 2026 New Beansland · NBL Books · <a href="/books.html">Bookstore</a><nav class="nbl-legal-footer" aria-label="Legal"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/account-deletion.html">Account Deletion</a><a href="/nbl-chat-legal.html">Legal</a></nav></footer>
 </body></html>
