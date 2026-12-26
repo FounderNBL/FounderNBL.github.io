@@ -8,7 +8,7 @@
 <title>Pulse Connect · Private video call</title>
 <link rel="stylesheet" href="/messenger/call.css?v=20261103">
 <link rel="stylesheet" href="/messenger/call-skin.css?v=20261113-video-render">
-<script type="module" src="/messenger/call.mjs?v=20261222-end-receipt"></script>
+<script type="module" src="/messenger/call.mjs?v=20261226-owner-bound-media"></script>
 </head><body>
 <header><a href="/messenger/">← Pulse Connect</a><strong>NBL Private · Member-only video</strong></header>
 <main>
@@ -18,8 +18,8 @@
   <p id="callStatus" role="status" aria-live="polite">Preparing your call…</p>
   <div id="participants" class="participants" aria-label="Video call participants" hidden></div>
   <div class="actions">
-   <button id="join" type="button">Join video call</button>
-   <button id="joinAudio" type="button">Join without camera</button>
+   <button id="join" type="button" disabled>Join video call</button>
+   <button id="joinAudio" type="button" disabled>Join without camera</button>
    <button id="camera" type="button" hidden>Turn camera off</button>
    <button id="microphone" type="button" hidden>Mute microphone</button>
    <button id="callSound" type="button" hidden>Enable call sound</button>

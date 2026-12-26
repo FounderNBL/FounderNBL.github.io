@@ -147,8 +147,8 @@ for(const [source,fragment,message] of [
   [js,'if(created)await sub.unsubscribe()',"A failed registration must preserve existing subscriptions"],
   [js,'Video call invitation expired.',"Expired call invitations cannot appear active"],
   [js,'const atBottom=area.scrollHeight',"History position should be preserved"],
-  [callJs,'try{await call.camera.enable();}catch{cameraReady=false;}',"Camera permissions cannot prevent joining"],
-  [callJs,'try{await call.microphone.enable();}catch{microphoneReady=false;}',"Mic permissions cannot prevent joining"]
+  [callJs,'try{await attemptCall.camera.enable();}catch{cameraReady=false;}',"Camera permissions cannot prevent joining"],
+  [callJs,'try{await attemptCall.microphone.enable();}catch{microphoneReady=false;}',"Mic permissions cannot prevent joining"]
 ])assert.ok(source.includes(fragment),message);
 // Video and audio can connect separately; both participants must get a DOM-mounted tile.
 assert.match(callJs,/video\.muted=true/,"Both remote and local video elements must allow mobile autoplay");
@@ -163,7 +163,7 @@ const renderBody=callJs.slice(callJs.indexOf("function renderParticipants("),cal
 assert.ok(renderBody.indexOf("area.append(wrapper);")>=0
   &&renderBody.indexOf("area.append(wrapper);")<renderBody.indexOf('call.bindVideoElement(video,p.sessionId,"videoTrack")'),
  "Stream video must be mounted on the page BEFORE it is bound");
-assert.match(callPage,/call\.mjs\?v=20261222-end-receipt/,"Call must load the fixed JS asset");
+assert.match(callPage,/call\.mjs\?v=20261226-owner-bound-media/,"Call must load the fixed JS asset");
 assert.match(callPage,/call-skin\.css\?v=20261113-video-render/,"Call must load the loading-state CSS");
 assert.match(callJs,/videoRequest\("join"\)/);
 const callBoot=callJs.split("async function boot(){")[1].split('$("#join").addEventListener')[0];
@@ -171,10 +171,12 @@ assert.doesNotMatch(callBoot,/\bjoin\s*\(/,"Opening an outgoing call must not be
 assert.match(callJs,/function endReceiptConfirmed\(result\)\{return result\?\.ok===true&&result\?\.ended===true;\}/,"End/decline must require the exact successful NBL receipt");
 assert.match(callJs,/const PRIVATE_CALL_TYPE="nbl_private"/);
 assert.match(callJs,/access\.callType!==PRIVATE_CALL_TYPE/);
-assert.match(callJs,/client\.call\(PRIVATE_CALL_TYPE,callId\)/);
-assert.doesNotMatch(callJs,/client\.call\(access\.callType,callId\)|client\.call\("default"/);
+assert.match(callJs,/assertCallScope\(version,attemptClient,attemptCall\);\s*mediaWarning=/,"Recheck same account/session before provider join");
+assert.match(callJs,/await attemptCall\.join\(\{create:false\}\);\s*assertCallScope\(version,attemptClient,attemptCall\)/,"Late join cannot reactivate a retired account");
+assert.match(callJs,/attemptClient\.call\(PRIVATE_CALL_TYPE,callId\)/);
+assert.doesNotMatch(callJs,/(?:client|attemptClient)\.call\(access\.callType,callId\)|(?:client|attemptClient)\.call\("default"/);
 assert.match(callPage,/NBL Private · Member-only video/);
-assert.match(callPage,/call\.mjs\?v=20261222-end-receipt/);
+assert.match(callPage,/call\.mjs\?v=20261226-owner-bound-media/);
 assert.doesNotMatch(js,/STREAM_API_SECRET|VIDEO_SECRET/);
 console.log("PASS: Pulse Connect draft video invitation uses direct chats and secured call service.");
 
