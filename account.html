@@ -714,5 +714,29 @@
     }
     })();
   </script>
+  <script type="module">
+    // Real Founder-only permission lane uses the actual signed adult account.
+    // The explicit URL is a presentation choice, not authorization.
+    (async()=>{
+      if(location.origin!=="https://newbeansland.org"||new URLSearchParams(location.search).get("family_setup")!=="1")return;
+      const card=document.getElementById("familySelectorCard");if(!card)return;
+      const wait=async()=>{for(let i=0;i<60;i++){if(window.NBLAccountBridge)return window.NBLAccountBridge;await new Promise(r=>setTimeout(r,100));}return null;};
+      const bridge=await wait();if(!bridge)return;
+      const clerk=await bridge.getClerk().catch(()=>null);if(!clerk)return;
+      const {createLiveParentClient,mountLiveParentPermission}=await import("/family-live-parent.mjs?v=20261226-live-v1");
+      const client=createLiveParentClient({origin:location.origin,apiBase:bridge.api,getToken:()=>bridge.getToken()});
+      if(!client)return;
+      let mountedId=null;
+      const render=()=>{
+        const current=clerk.isSignedIn&&clerk.session?String(clerk.user?.id||""):"";
+        if(!current||mountedId&&mountedId!==current){card.replaceChildren();card.classList.add("hidden");return;}
+        if(mountedId===current)return;
+        mountedId=current;
+        card.classList.remove("hidden");
+        mountLiveParentPermission({root:card,client});
+      };
+      clerk.addListener?.(render);render();
+    })();
+  </script>
 </body>
 </html>
