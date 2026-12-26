@@ -28,13 +28,13 @@ export function mountLiveParentPermission({root,client,clock=Date.now}={}){
  const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
  const button=text=>{const e=el("button",text);e.type="button";return e;};
  const checkbox=text=>{const l=el("label"),input=el("input");input.type="checkbox";l.append(input,document.createTextNode(" "+text));return {l,input};};
- const title=el("h2","Parent permission"),intro=el("p","Optional saved learning progress. Child accounts, payments and AI are not enabled by this form."),message=el("p","Check your permission status."),check=button("Check permission status"),group=el("div"),link=el("a","Read the NBL Kidz privacy notice");
- message.setAttribute("role","status");link.href=NOTICE_URL;link.target="_blank";link.rel="noopener noreferrer";
+ const disclosure=el("details"),title=el("summary","Parent permission"),panel=el("div"),intro=el("p","Optional saved learning progress. Child accounts, payments and AI are not enabled by this form."),message=el("p","Check your permission status."),check=button("Check permission status"),group=el("div"),link=el("a","Read the NBL Kidz privacy notice");
+ disclosure.className="account-disclosure";panel.className="account-disclosure-body";root.classList?.add("disclosure-card");root.setAttribute("aria-label","Parent permission");message.setAttribute("role","status");link.href=NOTICE_URL;link.target="_blank";link.rel="noopener noreferrer";
  const guardian=checkbox("I am the parent or lawful guardian."),consent=checkbox("I consent to the specific internal saved-progress use described in the notice, not AI or public sharing.");
  const start=button("Send my six-digit code"),submit=button("Submit my permission"),confirm=button("Send separate confirmation"),revoke=button("Withdraw unused permission");
  const code=el("input");code.type="text";code.inputMode="numeric";code.maxLength=6;code.autocomplete="one-time-code";code.setAttribute("aria-label","Six-digit permission code");code.placeholder="Six digits";
  const controls=[guardian.l,start,code,consent.l,submit,confirm,revoke];
- group.append(link,el("br"),...controls);root.replaceChildren(title,intro,message,check,group);
+ group.append(link,el("br"),...controls);panel.append(intro,message,check,group);disclosure.append(title,panel);root.replaceChildren(disclosure);
  let state=null,busy=false,timer=null;
  function render(note){
   if(timer)clearTimeout(timer);group.hidden=state===null;check.disabled=busy;
@@ -73,5 +73,6 @@ export function mountLiveParentPermission({root,client,clock=Date.now}={}){
  submit.onclick=()=>{if(!submit.disabled&&state){const v=code.value;code.value="";void run(()=>client.consent(state.challengeId,v),{mutation:true});}};
  confirm.onclick=()=>{if(!confirm.disabled&&state)void run(()=>client.confirm(state.challengeId),{mutation:true});};
  revoke.onclick=()=>{if(!revoke.disabled&&state&&window.confirm("Withdraw this unused permission?"))void run(()=>client.revoke(state.challengeId),{mutation:true});};
- render();void run(async()=>{});return true;
+ let started=false;disclosure.ontoggle=()=>{if(disclosure.open&&!started){started=true;void run(async()=>{});}};
+ render();return true;
 }

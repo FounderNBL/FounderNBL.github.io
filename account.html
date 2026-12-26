@@ -34,7 +34,9 @@
   </style>
   <script defer src="/nbl-product-plans.js?v=20261109-live-memberships"></script>
   <script defer src="/nbl-world-header.js?v=20261127-beans-nav-menu"></script>
-<style id="nbl-account-categories-style">.account-categories{display:grid;gap:10px;margin:14px 0}.account-category{border:1px solid rgba(214,161,75,.40);border-radius:13px;padding:0;overflow:clip;background:rgba(6,19,32,.65)}.account-category>summary{cursor:pointer;padding:16px 18px;list-style:none;display:grid;gap:4px;min-height:56px;color:#f0c56f}.account-category>summary::-webkit-details-marker,.account-fine-print>summary::-webkit-details-marker{display:none}.account-category>summary strong{font-size:1rem}.account-category>summary small{font-size:.78rem;color:#cfc3ad}.account-category[open]>summary{border-bottom:1px solid rgba(214,161,75,.3)}.account-category>.row{padding:14px;display:flex;flex-wrap:wrap;gap:9px}.account-fine-print{margin:10px 0;font-size:.84rem;color:#bba98f}.account-fine-print>summary{cursor:pointer;display:inline-flex;border-bottom:1px dashed #d6a14b;padding:5px 0;color:#efc66f}.account-fine-print .status{line-height:1.6}.account-category>summary:focus-visible,.account-fine-print>summary:focus-visible{outline:2px solid #f0c56f;outline-offset:2px}</style></head>
+<style id="nbl-account-categories-style">.account-categories{display:grid;gap:10px;margin:14px 0}.account-category{border:1px solid rgba(214,161,75,.40);border-radius:13px;padding:0;overflow:clip;background:rgba(6,19,32,.65)}.account-category>summary{cursor:pointer;padding:16px 18px;list-style:none;display:grid;gap:4px;min-height:56px;color:#f0c56f}.account-category>summary::-webkit-details-marker,.account-fine-print>summary::-webkit-details-marker{display:none}.account-category>summary strong{font-size:1rem}.account-category>summary small{font-size:.78rem;color:#cfc3ad}.account-category[open]>summary{border-bottom:1px solid rgba(214,161,75,.3)}.account-category>.row{padding:14px;display:flex;flex-wrap:wrap;gap:9px}.account-fine-print{margin:10px 0;font-size:.84rem;color:#bba98f}.account-fine-print>summary{cursor:pointer;display:inline-flex;border-bottom:1px dashed #d6a14b;padding:5px 0;color:#efc66f}.account-fine-print .status{line-height:1.6}.account-category>summary:focus-visible,.account-fine-print>summary:focus-visible{outline:2px solid #f0c56f;outline-offset:2px}</style><style id="nbl-account-disclosure-style">
+.card.disclosure-card{padding:0;overflow:visible}.account-disclosure{width:100%;min-width:0}.account-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:15px 20px;cursor:pointer;list-style:none;color:var(--gold);font-weight:800;font-size:1.04rem;border-radius:14px}.account-disclosure>summary::-webkit-details-marker{display:none}.account-disclosure>summary::after{content:"+";font-size:1.4rem;line-height:1;flex:none;color:var(--gold)}.account-disclosure[open]>summary::after{content:"−"}.account-disclosure[open]>summary{border-bottom:1px solid var(--line);border-bottom-left-radius:0;border-bottom-right-radius:0}.account-disclosure>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.account-disclosure-body{padding:16px 20px;min-width:0}.account-disclosure-body>:first-child{margin-top:0}.account-disclosure-body>:last-child{margin-bottom:0}.account-disclosure-body input[type=checkbox]{width:auto;min-width:20px;min-height:20px;vertical-align:middle;margin:0 8px 0 0}.account-disclosure-body label{display:block;line-height:1.5;margin:12px 0}.account-disclosure-body [hidden]{display:none!important}@media(max-width:720px){.account-disclosure>summary{padding:14px 16px}.account-disclosure-body{padding:14px 16px}}
+</style></head>
 <body>
   <main>
     <section class="hero">
@@ -56,17 +58,19 @@
         <a class="button" id="createAccountButton" href="https://accounts.newbeansland.org/sign-up">Create account</a>
         <a class="button" id="passwordHelpButton" href="https://accounts.newbeansland.org/sign-in">Forgot password?</a>
       </div>
-      <p class="status">You can create an NBL account with Google when that option is enabled in Clerk. This signs you into NBL; it does not connect your Gmail inbox. After changing your password, return to Beans and sign in with the new password.</p>
+      <details class="account-fine-print"><summary>Sign-in help</summary><p class="status">You can create an NBL account with Google when that option is enabled in Clerk. This signs you into NBL; it does not connect your Gmail inbox. After changing your password, return to Beans and sign in with the new password.</p></details>
     </section>
 
     <div id="accountBody" class="hidden">
-      <section class="card" id="accountMyPulseShortcut">
-        <h2>My Pulse · Private social headquarters</h2>
+      <section class="card disclosure-card" id="accountMyPulseShortcut">
+        <details class="account-disclosure"><summary>My Pulse</summary><div class="account-disclosure-body">
         <p class="status"></p>
         <div class="row"><a class="button" href="/pulse/?view=mypulse">Open My Pulse</a><a class="button" href="/messenger/">Pulse Connect</a></div>
+      
+        </div></details>
       </section>
-      <section class="card">
-        <h2>Profile</h2>
+      <section class="card disclosure-card">
+        <details class="account-disclosure"><summary>Profile</summary><div class="account-disclosure-body">
         <p id="identityLine" class="status">Loading your account…</p>
         <form id="usernameForm">
           <label for="username">Your NBL handle · used everywhere</label>
@@ -82,62 +86,78 @@
           <button id="billingButton" type="button">Open Account &amp; billing</button>
           <button id="signOutButton" type="button">Sign out</button>
         </div>
+      
+        </div></details>
       </section>
 
       <section class="card hidden" id="familySelectorCard" aria-label="Family profiles"></section>
-      <section class="card" id="membershipCard">
-        <h2>Membership &amp; billing</h2>
+      <section class="card disclosure-card" id="membershipCard">
+        <details class="account-disclosure"><summary>Membership &amp; billing</summary><div class="account-disclosure-body">
         <p class="status">Your seven-day free trial, approved reply allowance, membership, Stripe subscription, and existing purchase credits are shown together in the Account Center.</p>
         <p><a class="button" href="/customer-bank.html#membership-card">Open membership in NBL Account Center</a></p>
+      
+        </div></details>
       </section>
 
-      <section class="card" id="nblBagCard" aria-labelledby="nblBagTitle">
-        <h2 id="nblBagTitle">Your Bag · Beanies &amp; Racks</h2>
+      <section class="card disclosure-card" id="nblBagCard" aria-labelledby="nblBagTitle">
+        <details class="account-disclosure"><summary id="nblBagTitle">Your Bag · Beanies &amp; Racks</summary><div class="account-disclosure-body">
         <p class="status">Balances, savings, Beanies transactions, statements, and receipts now live in the Account Center. This keeps My Account focused on profile, security, history, and connected apps.</p>
         <p><a class="button" href="/customer-bank.html#balances">Open balances and transactions in NBL Account Center</a></p>
+      
+        </div></details>
       </section>
 
-      <section class="card" id="nblConnectCard">
-        <h2>Beans · Connected apps</h2>
+      <section class="card disclosure-card" id="nblConnectCard">
+        <details class="account-disclosure"><summary>Connected apps</summary><div class="account-disclosure-body">
         <p class="status">Connect only accounts you choose.</p><details class="account-fine-print"><summary>How connected accounts and permissions work</summary><p class="status">Connect accounts you own. Google sign-in and optional Gmail inbox access are two different permissions. Gmail reading requires your separate consent, and Beans will never send or delete your mail from this read-only connection. GitHub supports repository inspection. Canva uses a separate authorization for each person's own account; design creation remains permission-gated.</p></details>
         <p id="nblConnectStatus" class="status">Checking connected apps…</p>
         <div id="nblConnectApps" class="fulfillment-list"></div>
         <div id="nblConnectRepos" class="fulfillment-list"></div>
+      
+        </div></details>
       </section>
 
-      <section class="card" id="stillImagePack" aria-labelledby="stillImagePackTitle">
-        <h2 id="stillImagePackTitle">Beans tools · Included with membership</h2>
+      <section class="card disclosure-card" id="stillImagePack" aria-labelledby="stillImagePackTitle">
+        <details class="account-disclosure"><summary id="stillImagePackTitle">Beans tools</summary><div class="account-disclosure-body">
         <details class="account-fine-print"><summary>How NBL tool allowances work</summary><p class="status">Web search, file understanding, code/data work, PDF/file creation, images, and Beans voice use NBL's included monthly tool allowances—not six separate fees. Every tool request costs one included NBL use; NBL covers the service expense. NBL Account Center shows the authoritative used-and-left totals.</p></details>
         <p><a class="button" href="/customer-bank.html#vault-view">Open tool usage in NBL Account Center</a></p>
+      
+        </div></details>
       </section>
 
-      <section class="card hidden" id="deliveryCard">
-        <h2>Learning deliveries</h2>
+      <section class="card hidden disclosure-card" id="deliveryCard">
+        <details class="account-disclosure"><summary>Learning deliveries</summary><div class="account-disclosure-body">
         <p id="deliveryStatus" class="status">Checking your Learning deliveries…</p>
         <div id="deliveries" class="fulfillment-list"></div>
+      
+        </div></details>
       </section>
 
-      <section class="grid" aria-label="Account usage">
+      <section class="card disclosure-card" aria-label="Account usage"><details class="account-disclosure"><summary>Account usage</summary><div class="account-disclosure-body grid">
         <div class="card metric"><strong id="conversationCount">0</strong><span>saved conversations</span></div>
         <div class="card metric"><strong id="messageCount">0</strong><span>saved messages</span></div>
         <div class="card metric"><strong id="modelCount">0</strong><span>Beans answers generated</span></div>
-      </section>
+      </div></details></section>
 
-      <section class="card">
-        <h2>Beans history</h2>
+      <section class="card disclosure-card">
+        <details class="account-disclosure"><summary>Beans history</summary><div class="account-disclosure-body">
         <p class="status">Only conversations created while signed in are stored here.</p>
         <div id="history" class="history"><p class="status">Loading conversations…</p></div>
         <div id="conversationViewer" class="messages"></div>
+      
+        </div></details>
       </section>
 
-      <section class="card danger-zone">
-        <h2>Data & account controls</h2>
+      <section class="card danger-zone disclosure-card">
+        <details class="account-disclosure"><summary>Data &amp; account controls</summary><div class="account-disclosure-body">
         <p>You can erase your saved NBL username and Beans history at any time. Your Clerk sign-in account is managed separately through the security panel.</p>
         <div class="row">
           <button id="deleteDataButton" class="danger" type="button">Delete my NBL data</button>
           <button id="deleteAccountButton" class="danger" type="button">Delete account</button>
         </div>
         <p id="deleteStatus" class="status"></p>
+      
+        </div></details>
       </section>
     </div>
   </main>
@@ -723,7 +743,7 @@
       const wait=async()=>{for(let i=0;i<60;i++){if(window.NBLAccountBridge)return window.NBLAccountBridge;await new Promise(r=>setTimeout(r,100));}return null;};
       const bridge=await wait();if(!bridge)return;
       const clerk=await bridge.getClerk().catch(()=>null);if(!clerk)return;
-      const {createLiveParentClient,mountLiveParentPermission}=await import("/family-live-parent.mjs?v=20261226-live-v1");
+      const {createLiveParentClient,mountLiveParentPermission}=await import("/family-live-parent.mjs?v=20261226-live-v2");
       const client=createLiveParentClient({origin:location.origin,apiBase:bridge.api,getToken:()=>bridge.getToken()});
       if(!client)return;
       let mountedId=null;
