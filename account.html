@@ -562,6 +562,8 @@
           :connectParam==="github_failed"||connectParam==="github_expired"
             ?"GitHub sign-in did not finish. You can try again.":connected?"Connected apps are ready for your review.":"No customer GitHub connection is active yet.";
         if(connectParam){
+          // A provider return is actionable status, not optional explanatory text.
+          const disclosure=document.querySelector("#nblConnectCard > details.account-disclosure");if(disclosure)disclosure.open=true;
           const cleanUrl=new URL(location.href);cleanUrl.searchParams.delete("connect");
           window.history.replaceState(window.history.state,"",cleanUrl.href);
         }
@@ -709,7 +711,7 @@
     try{
       await Promise.all([renderSummary(),renderHistory(),renderDeliveries(),renderConnect()]);
     }
-    catch(error){profileStatus.textContent=error.message;history.innerHTML='<p class="status">'+error.message.replace(/[<>&]/g,"")+'</p>'}
+    catch(error){const disclosure=profileStatus.closest("details.account-disclosure");if(disclosure)disclosure.open=true;profileStatus.textContent=error.message;history.innerHTML='<p class="status">'+error.message.replace(/[<>&]/g,"")+'</p>'}
     }
   });
   </script>
