@@ -281,6 +281,48 @@ async function notify(messageId:string){
  const native=await notifyAndroid(ids,callId);
  return {sent,gone,failed,androidSent:native.sent,androidGone:native.gone,androidFailed:native.failed,androidSkipped:native.skipped};
 }
+
+// A Live alert is opt-in, has one verified DB origin, and is claimed at most
+// once per stream. Never use message push subscriptions for a broadcast unless
+// their separate live_alerts flag was enabled by that same member.
+async function notifyPulseLive(callId:string){
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(callId))
+  return {sent:0,reason:"invalid_live_call"};
+ const claimed=await db.from("nbl_live_broadcasts")
+  .update({live_notified_at:new Date().toISOString()})
+  .eq("call_id",callId).eq("status","live").gt("expires_at",new Date().toISOString())
+  .is("live_notified_at",null).select("call_id,host_clerk_user_id,title").maybeSingle();
+ if(claimed.error)throw Error("live_alert_claim_unavailable");
+ if(!claimed.data)return {sent:0,reason:"not_live_or_already_notified"};
+ const host=String(claimed.data.host_clerk_user_id);
+ const recipients=await db.from("nbl_messenger_push_subscriptions")
+  .select("endpoint,p256dh,auth_secret,clerk_user_id")
+  .eq("enabled",true).eq("live_alerts",true).neq("clerk_user_id",host)
+  .order("updated_at",{ascending:false}).limit(100);
+ if(recipients.error)throw Error("live_alert_recipients_unavailable");
+ if(!recipients.data?.length)return {sent:0,gone:0,failed:0};
+ const conf=await config();
+ const title="NBL Pulse is LIVE";
+ const safeTitle=clean(claimed.data.title,90)||"Pulse Live";
+ let sent=0,gone=0,failed=0;
+ for(const sub of recipients.data){
+  if(!validEndpoint(sub.endpoint)){failed++;continue;}
+  try{
+   const alive=await sendPushNotification(
+    {endpoint:sub.endpoint,keys:{p256dh:sub.p256dh,auth:sub.auth_secret}},
+    {type:"pulse_live",callId,title,body:safeTitle+" · Tap to watch.",
+     url:"/pulse/?view=live",tag:"nbl-pulse-live-"+callId},asVapid(conf)
+   );
+   if(alive)sent++;
+   else{
+    gone++;await db.from("nbl_messenger_push_subscriptions").delete()
+      .eq("endpoint",sub.endpoint).eq("clerk_user_id",sub.clerk_user_id);
+   }
+  }catch{failed++;}
+ }
+ return {sent,gone,failed};
+}
+
 Deno.serve(async(req:Request)=>{
  const origin=(req.headers.get("origin")||"").replace(/\/$/,"");
  if(origin&&!TRUSTED.has(origin))return respond(req,{ok:false,reason:"origin_not_allowed"},403);
@@ -289,11 +331,11 @@ Deno.serve(async(req:Request)=>{
  let body:Dict={};
  try{body=await req.json();}catch{return respond(req,{ok:false,reason:"invalid_json"},400);}
  const action=clean(body.action,36).toLowerCase();
- if(action==="deliver"){
+ if(action==="deliver"||action==="live_deliver"){
   const internal=req.headers.get("authorization")||"";
   if(!SERVICE||internal!=="Bearer "+SERVICE)return respond(req,{ok:false,reason:"internal_service_required"},403);
   try{
-   const result=await notify(clean(body.messageId,80));
+   const result=action==="live_deliver"?await notifyPulseLive(clean(body.callId,80)):await notify(clean(body.messageId,80));
    return respond(req,{ok:true,...result});
   }catch{return respond(req,{ok:false,reason:"notification_delivery_unavailable"},503);}
  }
@@ -316,6 +358,45 @@ Deno.serve(async(req:Request)=>{
    return respond(req,{ok:true,unlinked:true});
   }
   if(action==="push_config")return respond(req,uiConfig(await config(),me.role==="founder"));
+  if(action==="live_alert_status"||action==="live_alert_set"){
+   const endpoint=typeof body.endpoint==="string"?body.endpoint:"";
+   if(!validEndpoint(endpoint))return respond(req,{ok:false,reason:"invalid_push_endpoint"},400);
+   const existing=await db.from("nbl_messenger_push_subscriptions").select("endpoint,enabled,live_alerts")
+    .eq("endpoint",endpoint).eq("clerk_user_id",me.id).maybeSingle();
+   if(existing.error)throw Error("live_alert_status_unavailable");
+   if(action==="live_alert_status")
+    return respond(req,{ok:true,registered:existing.data?.enabled===true,enabled:existing.data?.enabled===true&&existing.data?.live_alerts===true});
+   if(!existing.data||existing.data.enabled!==true)
+    return respond(req,{ok:false,reason:"enable_phone_notifications_first"},409);
+   const enabled=body.enabled===true;
+   const changed=await db.from("nbl_messenger_push_subscriptions").update({live_alerts:enabled})
+    .eq("endpoint",endpoint).eq("clerk_user_id",me.id).eq("enabled",true).select("endpoint").maybeSingle();
+   if(changed.error||!changed.data)throw Error("live_alert_settings_unavailable");
+   return respond(req,{ok:true,enabled});
+  }
+  if(action==="push_test"){
+   const endpoint=typeof body.endpoint==="string"?body.endpoint:"";
+   if(!validEndpoint(endpoint))return respond(req,{ok:false,reason:"invalid_push_endpoint"},400);
+   // Claim a single owned, enabled subscription atomically before sending.
+   // No recipient IDs, title/body, URLs, or delivery provider can be supplied by the client.
+   const now=new Date(),cutoff=new Date(now.getTime()-60000).toISOString();
+   const claim=await db.from("nbl_messenger_push_subscriptions").update({last_test_at:now.toISOString()})
+    .eq("endpoint",endpoint).eq("clerk_user_id",me.id).eq("enabled",true)
+    .or("last_test_at.is.null,last_test_at.lt."+cutoff).select("endpoint,p256dh,auth_secret").maybeSingle();
+   if(claim.error)throw Error("push_test_claim_unavailable");
+   if(!claim.data)return respond(req,{ok:false,reason:"enable_phone_alerts_or_wait_one_minute"},409);
+   const conf=await config();
+   let accepted=false;
+   try{
+    accepted=await sendPushNotification(
+     {endpoint:claim.data.endpoint,keys:{p256dh:claim.data.p256dh,auth:claim.data.auth_secret}},
+     {type:"push_test",title:"Pulse Connect",body:"Your phone notifications are working. This is a test.",tag:"nbl-push-test"},
+     asVapid(conf)
+    );
+   }catch{return respond(req,{ok:false,reason:"push_provider_unavailable"},503);}
+   if(!accepted)return respond(req,{ok:false,reason:"push_subscription_expired_reenable_alerts"},410);
+   return respond(req,{ok:true,accepted:true});
+  }
   if(action==="push_subscribe"){
    const sub=body.subscription as any;
    const endpoint=typeof sub?.endpoint==="string"?sub.endpoint:"";
@@ -326,11 +407,27 @@ Deno.serve(async(req:Request)=>{
    if((existing.data||[]).length>=8&&!existing.data?.some((s:any)=>s.endpoint===endpoint)){
     return respond(req,{ok:false,reason:"device_limit_reached"},409);
    }
-   const saved=await db.from("nbl_messenger_push_subscriptions").upsert(
-    {endpoint,clerk_user_id:me.id,p256dh:sub.keys.p256dh,auth_secret:sub.keys.auth,updated_at:new Date().toISOString(),enabled:true},
-    {onConflict:"endpoint"}
-   );
-   if(saved.error)throw Error("push_subscription_unavailable");
+   // A subscription must never move between accounts through an upsert.
+   // On an account switch the browser must unsubscribe and obtain a fresh endpoint.
+   const previous=await db.from("nbl_messenger_push_subscriptions").select("clerk_user_id").eq("endpoint",endpoint).maybeSingle();
+   if(previous.error)throw Error("push_subscription_lookup_failed");
+   if(previous.data&&previous.data.clerk_user_id!==me.id)
+    return respond(req,{ok:false,reason:"phone_alerts_linked_to_another_account"},409);
+   const fields={p256dh:sub.keys.p256dh,auth_secret:sub.keys.auth,updated_at:new Date().toISOString(),enabled:true};
+   if(previous.data){
+    const saved=await db.from("nbl_messenger_push_subscriptions").update(fields)
+     .eq("endpoint",endpoint).eq("clerk_user_id",me.id).select("endpoint").maybeSingle();
+    if(saved.error||!saved.data)throw Error("push_subscription_unavailable");
+   }else{
+    const saved=await db.from("nbl_messenger_push_subscriptions").upsert(
+     {endpoint,clerk_user_id:me.id,...fields,live_alerts:false},
+     {onConflict:"endpoint",ignoreDuplicates:true}
+    );
+    if(saved.error)throw Error("push_subscription_unavailable");
+    const owned=await db.from("nbl_messenger_push_subscriptions").select("endpoint")
+     .eq("endpoint",endpoint).eq("clerk_user_id",me.id).maybeSingle();
+    if(owned.error||!owned.data)return respond(req,{ok:false,reason:"phone_alerts_linked_to_another_account"},409);
+   }
    return respond(req,{ok:true,subscribed:true});
   }
   if(action==="push_unsubscribe"){

@@ -104,6 +104,7 @@ h2{font-size:clamp(1.35rem,2.6vw,1.7rem);margin:.2rem 0;color:var(--emerald)}
 /* Artwork gallery */
 .currency-art{margin:1.35rem 0;border-block:1px solid var(--line);padding:.6rem 0}
 .currency-art summary{display:list-item;min-height:44px;padding:.65rem 0;cursor:pointer;font-weight:700;color:var(--emerald)}
+.legal-note summary{display:list-item;min-height:44px;padding:.65rem 0;cursor:pointer;font-weight:700;color:var(--emerald)}
 .note-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;margin:.5rem 0 1rem}
 .note-gallery figure{margin:0;min-width:0;padding:.65rem;background:var(--white);border:1px solid var(--line);border-radius:.65rem}
 .note-gallery figure:last-child{grid-column:1/-1}
