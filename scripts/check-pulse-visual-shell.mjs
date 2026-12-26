@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const stages = [
-  ["home", "--blue:#0866ff", "/messenger/social-v1.mjs?v=20261224-avatar-fix", "feedItems"],
+  ["home", "--blue:#7c3aed", "/messenger/social-v1.mjs?v=20261224-avatar-fix", "feedItems"],
   ["connect", "--pulse:#7c3aed", "/pulse/connect-bootstrap.mjs?v=20261223-connect-v1", "pulseInboxThreadHost"],
   ["my-pulse", "--pulse:#E8480C", "/pulse/my-pulse-status-adapter.mjs", "checkedAt"]
 ];
