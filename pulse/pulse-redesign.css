@@ -1,6 +1,6 @@
 /* NBL Pulse — Meta-style redesign (2026-11-22), exact prototype tokens
    (2026-12-05, approved prototype ~/workspace/ts-spaces/pulse-redesign):
-   blue accent #0866ff in both themes, neutral dark grey palette.
+   Pulse purple accent #7c3aed in both themes (Founder Dec 20 direction; never Facebook blue), neutral dark grey palette.
    Appearance is chosen in Menu (Auto / Light / Dark) and stored as
    `pulse-appearance` in localStorage; the <html data-theme> attribute
    is set by a tiny inline script in <head> before first paint.
@@ -15,9 +15,9 @@ html[data-theme="light"] {
   --pulse-text: #050505;
   --pulse-muted: #65676b;
   --pulse-border: #e4e6eb;
-  --pulse-accent: #0866ff;
-  --pulse-accent-2: #0757d6;
-  --pulse-accent-soft: rgba(8, 102, 255, .10);
+  --pulse-accent: #7c3aed;
+  --pulse-accent-2: #5b21b6;
+  --pulse-accent-soft: rgba(124, 58, 237, .12);
   --pulse-accent-text: #ffffff;
   --pulse-topbar-bg: rgba(255, 255, 255, .92);
   --pulse-input-bg: #f0f2f5;
@@ -26,7 +26,7 @@ html[data-theme="light"] {
   --pulse-shadow-2: 0 12px 32px rgba(0, 0, 0, .22);
   --pulse-danger: #f02849;
   --pulse-green: #31a24c;
-  --pulse-focus: #0866ff;
+  --pulse-focus: #7c3aed;
   --pulse-radius: 12px;
   color-scheme: light;
 }
@@ -38,9 +38,9 @@ html[data-theme="dark"] {
   --pulse-text: #e4e6eb;
   --pulse-muted: #b0b3b8;
   --pulse-border: #3e4042;
-  --pulse-accent: #0866ff;
-  --pulse-accent-2: #0757d6;
-  --pulse-accent-soft: rgba(8, 102, 255, .18);
+  --pulse-accent: #7c3aed;
+  --pulse-accent-2: #5b21b6;
+  --pulse-accent-soft: rgba(124, 58, 237, .18);
   --pulse-accent-text: #ffffff;
   --pulse-topbar-bg: rgba(36, 37, 38, .92);
   --pulse-input-bg: #3a3b3c;
@@ -49,7 +49,7 @@ html[data-theme="dark"] {
   --pulse-shadow-2: 0 12px 32px rgba(0, 0, 0, .55);
   --pulse-danger: #f02849;
   --pulse-green: #31a24c;
-  --pulse-focus: #0866ff;
+  --pulse-focus: #7c3aed;
   --pulse-radius: 12px;
   color-scheme: dark;
 }
@@ -62,9 +62,9 @@ html[data-theme="dark"] {
     --pulse-text: #e4e6eb;
     --pulse-muted: #b0b3b8;
     --pulse-border: #3e4042;
-    --pulse-accent: #0866ff;
-    --pulse-accent-2: #0757d6;
-    --pulse-accent-soft: rgba(8, 102, 255, .18);
+    --pulse-accent: #7c3aed;
+    --pulse-accent-2: #5b21b6;
+    --pulse-accent-soft: rgba(124, 58, 237, .18);
     --pulse-accent-text: #ffffff;
     --pulse-topbar-bg: rgba(36, 37, 38, .92);
     --pulse-input-bg: #3a3b3c;
@@ -73,7 +73,7 @@ html[data-theme="dark"] {
     --pulse-shadow-2: 0 12px 32px rgba(0, 0, 0, .55);
     --pulse-danger: #f02849;
     --pulse-green: #31a24c;
-    --pulse-focus: #0866ff;
+    --pulse-focus: #7c3aed;
     --pulse-radius: 12px;
     color-scheme: dark;
   }
@@ -2074,10 +2074,10 @@ html[data-theme="dark"] #socialApp #pulseUnifiedInbox{background:#0f0e0c}
 }
 
 
-/* Pulse shell cascade repair — approved blue/neutral theme; legacy component
+/* Pulse shell cascade repair — approved purple/neutral theme; legacy component
    styles remain available but may not override the current shell geometry. */
 html body.pulse-body {
- --pulse-accent:#0866ff; --pulse-accent-strong:#0757d6;
+ --pulse-accent:#7c3aed; --pulse-accent-strong:#5b21b6;
  --pulse-raised:var(--pulse-surface-2); --pulse-warm:var(--pulse-accent);
  --gold:var(--pulse-accent); --gold2:var(--pulse-accent-2);
  --line:var(--pulse-border); --navy:var(--pulse-surface);

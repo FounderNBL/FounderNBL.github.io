@@ -21,9 +21,10 @@ assert.doesNotMatch(ui,/fetch\s*\(/);
 assert.match(css,/html\[data-theme="dark"\]/);
 console.log("Muse Pulse website reconciliation: source invariants PASS");
 
-// Actual desktop regression: old body tokens masked root blue, absolute navigation overlapped search, and the center track clipped content.
-assert.match(html,/pulse-redesign\.css\?v=20261206-shell-cascade-v1/);
-assert.match(css,/html body\.pulse-body\s*\{\s*--pulse-accent:#0866ff/);
+// Actual desktop regression: old body tokens masked root accent, absolute navigation overlapped search, and the center track clipped content.
+assert.match(html,/pulse-redesign\.css\?v=20261225-purple-accent/);
+assert.match(css,/html body\.pulse-body\s*\{\s*--pulse-accent:#7c3aed/);
+assert.doesNotMatch(css,/#0866ff|#0757d6/i,"no Facebook blue accent in Pulse redesign");
 assert.match(css,/\.pulse-topbar \.pulse-tabs \{position:static;transform:none/);
 assert.match(css,/grid-template-columns:minmax\(0,1fr\); min-width:0; max-width:100%; width:100%;/);
 assert.match(css,/\.pulse-grid \{width:100%;min-width:0;block-size:auto/);
