@@ -7,7 +7,7 @@ const CLERK_KEY="pk_live_Y2xlcmsubmV3YmVhbnNsYW5kLm9yZyQ";
 const ACCOUNT="https://accounts.newbeansland.org";
 const $=selector=>document.querySelector(selector);
 let clerk=null,client=null,call=null,owner=null,sub=null,joined=false;
-let mediaWarning="",joining=false,finishing=false;
+let mediaWarning="",joining=false,finishing=false,callGeneration=0,ownerSessionId=null;
 const tracks=new Map();
 function status(message){$("#callStatus").textContent=String(message);}
 function validCallId(value){return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);}
@@ -35,16 +35,19 @@ async function initClerk(){
 }
 async function videoRequest(action){
  const c=await initClerk();
- if(!owner||c.user?.id!==owner||!c.isSignedIn||!c.session)throw Error("Your NBL account changed. Return to Messenger.");
- const token=await c.session.getToken();
+ if(!currentCallOwner())throw Error("Your NBL account changed. Return to Messenger.");
+ const session=c.session;
+ const same=()=>currentCallOwner()&&c.session===session;
+ const token=await session.getToken();
+ if(!same())throw Error("Your account changed.");
  if(!token)throw Error("Sign in to NBL again.");
- if(c.user?.id!==owner||!c.isSignedIn||!c.session)throw Error("Your NBL account changed. Return to Messenger.");
  const response=await fetch(ENDPOINT,{
   method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},
   body:JSON.stringify({action,callId}),cache:"no-store",signal:AbortSignal.timeout(20000)
  });
- if(c.user?.id!==owner||!c.isSignedIn)throw Error("Your account changed.");
+ if(!same())throw Error("Your account changed.");
  const result=await response.json().catch(()=>({}));
+ if(!same())throw Error("Your account changed.");
  if(!response.ok||result.ok!==true)throw Error(result.message||"This NBL call cannot be joined.");
  return result;
 }
@@ -123,54 +126,85 @@ async function enableRemoteSound(){
  status(playing===remote.length?"Call sound enabled."
   :"Sound was blocked by this device. Check volume and permissions, then tap Enable call sound again.");
 }
+// The media permission prompt and Stream join are asynchronous. Account
+// changes must retire the exact old call, even when a pending permission
+// resolves after the first cleanup. Never stop or publish a newer call.
+function assertCallScope(version,expectedClient=null,expectedCall=null){
+ if(version!==callGeneration||!currentCallOwner()||
+   (expectedClient&&client!==expectedClient)||(expectedCall&&call!==expectedCall))
+   throw Error("Your NBL account changed.");
+}
+async function closeCallMedia(oldCall,oldClient){
+ let confirmed=true;
+ if(oldCall){
+  try{await oldCall.camera.disable();}catch{confirmed=false;}
+  try{await oldCall.microphone.disable();}catch{confirmed=false;}
+  try{await oldCall.leave();}catch{confirmed=false;}
+ }
+ try{await oldClient?.disconnectUser();}catch{confirmed=false;}
+ return confirmed;
+}
 async function leave(){
+ const version=++callGeneration,oldCall=call,oldClient=client,oldSub=sub;
+ call=null;client=null;sub=null;joined=false;mediaWarning="";
  let cleanupConfirmed=true;
- try{sub?.unsubscribe();}catch{cleanupConfirmed=false;}sub=null;
+ try{oldSub?.unsubscribe();}catch{cleanupConfirmed=false;}
  try{clearTracks();}catch{cleanupConfirmed=false;}
- try{await call?.leave();}catch{cleanupConfirmed=false;}
- try{await client?.disconnectUser();}catch{cleanupConfirmed=false;}
- call=null;client=null;joined=false;mediaWarning="";
  $("#participants").hidden=true;
  $("#join").hidden=audioIntent;$("#joinAudio").hidden=false;$("#leave").hidden=true;$("#camera").hidden=true;$("#microphone").hidden=true;$("#callSound").hidden=true;
- status(cleanupConfirmed?"Call left. Return to Messenger or rejoin while the invite is active.":"Call view closed. Local media cleanup could not be confirmed.");
+ if(!(await closeCallMedia(oldCall,oldClient)))cleanupConfirmed=false;
+ if(version===callGeneration)status(cleanupConfirmed?"Call left. Return to Messenger or rejoin while the invite is active.":"Call view closed. Local media cleanup could not be confirmed.");
  return cleanupConfirmed;
 }
 async function join({audioOnly=false}={}){
- if(joined||joining||finishing||!owner||!validCallId(callId))return;
+ if(joined||joining||finishing||!currentCallOwner()||!validCallId(callId))return;
  joining=true;
+ const version=++callGeneration;
+ let attemptClient=null,attemptCall=null;
  $("#join").disabled=true;$("#joinAudio").disabled=true;
  status("Checking NBL account and call permissions…");
  try{
   const access=await videoRequest("join");
+  assertCallScope(version);
   if(access.user?.id!==owner||!access.key||!access.token||access.callType!==PRIVATE_CALL_TYPE||access.callId!==callId)
    throw Error("Video session identity verification failed.");
-  client=new StreamVideoClient({apiKey:access.key,user:{id:owner},token:access.token});
-  call=client.call(PRIVATE_CALL_TYPE,callId);
+  attemptClient=new StreamVideoClient({apiKey:access.key,user:{id:owner},token:access.token});
+  attemptCall=attemptClient.call(PRIVATE_CALL_TYPE,callId);
+  client=attemptClient;call=attemptCall;
   // A blocked camera or microphone must not prevent the other participant
   // joining the call. Keep the call available and offer controls to retry.
   let cameraReady=!audioOnly,microphoneReady=true;
   // Audio-only mode never requests camera access or publishes video.
-  if(audioOnly){try{await call.camera.disable();}catch{throw Error("Could not confirm camera is off. Call not joined.");}}
-  else{try{await call.camera.enable();}catch{cameraReady=false;}}
-  try{await call.microphone.enable();}catch{microphoneReady=false;}
+  if(audioOnly){try{await attemptCall.camera.disable();}catch{throw Error("Could not confirm camera is off. Call not joined.");}}
+  else{try{await attemptCall.camera.enable();}catch{cameraReady=false;}}
+  assertCallScope(version,attemptClient,attemptCall);
+  try{await attemptCall.microphone.enable();}catch{microphoneReady=false;}
+  assertCallScope(version,attemptClient,attemptCall);
   mediaWarning=(!microphoneReady||(!audioOnly&&!cameraReady))
    ?"Camera or microphone permission is off. Use the controls to retry, or check your browser settings.":"";
-  await call.join({create:false});
-  if(clerk.user?.id!==owner||!clerk.isSignedIn)throw Error("Your NBL account changed.");
+  await attemptCall.join({create:false});
+  assertCallScope(version,attemptClient,attemptCall);
   joined=true;
   $("#join").hidden=true;$("#joinAudio").hidden=true;$("#leave").hidden=false;$("#camera").hidden=audioIntent;$("#microphone").hidden=false;$("#callSound").hidden=false;
   $("#participants").hidden=false;
   $("#camera").textContent=cameraReady?"Turn camera off":"Turn camera on";
   $("#microphone").textContent=microphoneReady?"Mute microphone":"Unmute microphone";
   // Two-person calls subscribe to BOTH videos regardless of mobile viewport.
-  sub=call.state.participants$.subscribe(renderParticipants);
+  sub=attemptCall.state.participants$.subscribe(rows=>{
+   try{assertCallScope(version,attemptClient,attemptCall);}catch{return;}
+   renderParticipants(rows);
+  });
  }catch(error){
-  status(error?.message||"This call is unavailable.");
-  await leave();
-  status(error?.message||"This call is unavailable.");
+  // A first leave may already have happened while an old permission
+  // prompt or join was pending. Close the captured attempt again so a
+  // late media enable cannot survive after the wrong account is visible.
+  let cleanupConfirmed=true;
+  if(version===callGeneration)cleanupConfirmed=await leave();
+  else cleanupConfirmed=await closeCallMedia(attemptCall,attemptClient);
+  status(cleanupConfirmed?(error?.message||"This call is unavailable."):"Call view closed. Local media cleanup could not be confirmed.");
  }finally{
   joining=false;
-  const signedIn=Boolean(owner&&clerk?.isSignedIn&&clerk.user?.id===owner);
+  const signedIn=currentCallOwner();
   $("#join").disabled=!signedIn;$("#joinAudio").disabled=!signedIn;
  }
 }
@@ -178,7 +212,7 @@ async function join({audioOnly=false}={}){
 // not independent evidence that every remote Stream participant disconnected.
 function endReceiptConfirmed(result){return result?.ok===true&&result?.ended===true;}
 function currentCallOwner(){
- return Boolean(owner&&clerk?.isSignedIn&&clerk?.session&&clerk.user?.id===owner);
+ return Boolean(owner&&ownerSessionId&&clerk?.isSignedIn&&clerk?.session?.id===ownerSessionId&&clerk.user?.id===owner);
 }
 async function finishOwnCall({decline=false}={}){
  if(finishing||!currentCallOwner()||!validCallId(callId))return;
@@ -216,10 +250,11 @@ async function boot(){
    sign.textContent="Sign in to NBL";sign.className="signin";$("#callStatus").after(sign);
    $("#join").disabled=true;return;
   }
-  owner=c.user?.id||null;
+  owner=c.user?.id||null;ownerSessionId=c.session?.id||null;
   c.addListener?.(()=>{
-   if(c.user?.id!==owner||!c.isSignedIn){void leave().then(confirmed=>status(confirmed?"Account changed. Call closed for privacy.":"Account changed. Call view closed; media cleanup not confirmed."));$("#join").disabled=true;$("#joinAudio").disabled=true;}
+   if(!currentCallOwner()){void leave().then(confirmed=>status(confirmed?"Account changed. Call closed for privacy.":"Account changed. Call view closed; media cleanup not confirmed."));$("#join").disabled=true;$("#joinAudio").disabled=true;}
   });
+  $("#join").disabled=!currentCallOwner();$("#joinAudio").disabled=!currentCallOwner();
   const params=new URL(location.href).searchParams;
   if(params.get("decline")==="1"){
    $("#join").disabled=true;$("#joinAudio").disabled=true;
@@ -234,15 +269,24 @@ async function boot(){
 }
 $("#join").addEventListener("click",()=>{void join({audioOnly:audioIntent});});
 $("#joinAudio").addEventListener("click",()=>{void join({audioOnly:true});});
-$("#camera").addEventListener("click",async()=>{
- try{await call.camera.toggle();$("#camera").textContent=call.camera.state.status==="enabled"?"Turn camera off":"Turn camera on";}
- catch{status("Could not change camera.");}
-});
-$("#microphone").addEventListener("click",async()=>{
- try{await call.microphone.toggle();$("#microphone").textContent=call.microphone.state.status==="enabled"?"Mute microphone":"Unmute microphone";}
- catch{status("Could not change microphone.");}
-});
+async function toggleCallMedia(kind){
+ if(!joined||!currentCallOwner()||!call||(kind==="camera"&&audioIntent))return;
+ const version=callGeneration,oldCall=call,oldClient=client;
+ try{
+  await oldCall[kind].toggle();
+  assertCallScope(version,oldClient,oldCall);
+  $(kind==="camera"?"#camera":"#microphone").textContent=kind==="camera"
+   ?(oldCall.camera.state.status==="enabled"?"Turn camera off":"Turn camera on")
+   :(oldCall.microphone.state.status==="enabled"?"Mute microphone":"Unmute microphone");
+ }catch{
+  if(version!==callGeneration||!currentCallOwner())
+   await closeCallMedia(oldCall,oldClient);
+  status(kind==="camera"?"Could not change camera.":"Could not change microphone.");
+ }
+}
+$("#camera").addEventListener("click",()=>{void toggleCallMedia("camera");});
+$("#microphone").addEventListener("click",()=>{void toggleCallMedia("microphone");});
 $("#callSound").addEventListener("click",()=>{void enableRemoteSound();});
 $("#leave").addEventListener("click",()=>{void finishOwnCall({decline:callParams.get("decline")==="1"});});
-window.addEventListener("pagehide",()=>{if(joined)void leave();});
+window.addEventListener("pagehide",()=>{if(joined||joining||call)void leave();});
 void boot();
