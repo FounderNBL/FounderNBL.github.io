@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+// Founder Dec 20: Pulse purple primary, never Facebook blue. The redesign
+// sheet loads late and its --pulse-accent token drives brand/create/focus,
+// so the token itself must be purple in every theme + the shell repair.
+const css = await readFile(new URL("../pulse/pulse-redesign.css", import.meta.url), "utf8");
+assert.doesNotMatch(css, /#0866ff|#0757d6|rgba\(\s*8,\s*102,\s*255/i,
+  "no Facebook blue tokens in pulse-redesign.css");
+assert.ok((css.match(/--pulse-accent:\s*#7c3aed/g) || []).length >= 4,
+  "purple accent token in light/dark/auto themes and shell repair");
+assert.match(css, /--pulse-focus:\s*#7c3aed/);
+for (const page of ["../pulse/index.html", "../pulse/home/index.html", "../pulse/connect/index.html"]) {
+  const html = await readFile(new URL(page, import.meta.url), "utf8");
+  assert.match(html, /pulse-redesign\.css\?v=20261225-purple-accent/,
+    page + " must cache-bust the purple accent sheet");
+}
+console.log("pulse purple accent: ok");
