@@ -36,11 +36,20 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
    headers:{Authorization:"Bearer "+bearer,Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify({...data,action})});
   const result=await reply.json().catch(()=>null);
   if(action==="beanies_topup_quote"&&reply.status===423&&result?.code==="BEANIES_CHECKOUT_HELD")return null;
-  if(!reply.ok||result?.ok!==true)throw Error(result?.code==="QUOTE_CHANGED"?"Beanies price changed. Refresh your quote.":"Beanies checkout is not available.");
+  if(!reply.ok||result?.ok!==true){
+   const error=Error("Beanies checkout is not available.");
+   // The exact 409 is emitted before preparing a checkout. Other failures,
+   // including a mismatched success payload, cannot establish non-creation.
+   if(action==="beanies_topup_checkout"&&reply.status===409&&result?.ok===false&&result?.code==="QUOTE_CHANGED"){
+    error.message="Beanies price changed. Review the new quote.";
+    error.definitiveQuoteChanged=true;
+   }
+   throw error;
+  }
   if(!validBeaniesQuote(result))throw Error("Beanies quote unavailable.");
   if(action==="beanies_topup_checkout"){
    if(result.amountCents!==data.expectedAmountCents||result.units!==data.expectedUnits||result.taxMode!==data.expectedTaxMode)
-    throw Error("Beanies price changed. Refresh your quote.");
+    throw Error("Checkout result did not match your confirmed quote. Retry the same request.");
    const url=new URL(result.checkoutUrl);
    if(url.origin!=="https://checkout.stripe.com"||url.username||url.password)throw Error("Secure checkout unavailable.");
   }
