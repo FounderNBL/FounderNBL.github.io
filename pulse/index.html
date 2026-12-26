@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/messenger/app.css?v=20261020-separation">
 <link rel="stylesheet" href="/messenger/social-v1.css?v=20261119-meta-community-v1">
 <link rel="stylesheet" href="/pulse/pulse-skin.css?v=20261119-independent-columns-v1">
-<script type="module" src="/messenger/social-v1.mjs?v=20261224-avatar-fix"></script>
+<script type="module" src="/messenger/social-v1.mjs?v=20261226-saved-search"></script>
 <script type="module" src="/pulse/ai-image-intake.mjs?v=20261123-image-clipboard-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-studios.css?v=20261123-free-beats-v2">
 <link rel="stylesheet" href="/pulse/my-pulse.css?v=20261205-mobile-exact-v1">
@@ -944,7 +944,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <a href="/chat.html">Beans</a><a href="/pulse/" class="pulse-site-current" aria-current="page"><img class="pulse-mark" src="/NBL%20Pulse_Icon.png" width="32" height="32" alt=""> Pulse</a>
     <a href="/studios.html">Studios</a><a href="/studio/">Music</a><a href="/books.html">Books</a><a href="/games.html" title="NBL Games — coming soon">Games</a>
   </nav><details class="pulse-mobile-more"><summary aria-label="More Pulse options">☰</summary><div class="pulse-mobile-more-options"><button type="button" data-view="mypulse">My Pulse</button><button type="button" data-feed="user">My Beats</button><button type="button" data-feed="friends">People</button><a href="/account.html">My account</a><a href="/pulse/publish.html">Post to social apps</a><a href="#pulseLive">Go Live controls</a><a href="/messenger/">Pulse Connect</a><a href="/messenger/#phone-alerts">Phone alerts</a><a href="/pulse/guide.html">Help, Costs &amp; Privacy</a></div></details></section>
-      <section id="pulseSavedSection"><h3>Saved</h3><p id="pulseSavedStatus" role="status">No saved Beats yet. Tap Save on a Beat to keep it here.</p><div id="pulseSavedList"></div></section>
+      <section id="pulseSavedSection"><h3>Saved</h3><label class="pulse-saved-search">Search your 20 most recent saved Beats<input id="pulseSavedSearch" type="search" autocomplete="off" placeholder="Words in the caption"></label><p id="pulseSavedStatus" role="status">No saved Beats yet. Tap Save on a Beat to keep it here.</p><div id="pulseSavedList"></div></section>
       <section id="pulseAppearance"><h3>Appearance</h3><div role="radiogroup" aria-label="Appearance" class="pulse-appearance-group">
         <button type="button" data-appearance="auto" role="radio" aria-checked="false">Auto</button>
         <button type="button" data-appearance="light" role="radio" aria-checked="true">Light</button>

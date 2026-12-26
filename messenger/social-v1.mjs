@@ -4,6 +4,7 @@
 import { FeedsClient } from "https://esm.sh/@stream-io/feeds-client@2.9.0?bundle";
 import {parsePublicVideo,resolvePublicVideo,mountPublicVideo} from "./social-video-connect.mjs?v=20261120-threads-share-resolve";
 import {createNewBeatTracker,pulseHandle} from "./pulse-new-beat.mjs";
+import {validSavedMarks,filterSavedMarks,savedSearchStatus} from "./pulse-saved-search.mjs";
 import {recentHomeBeats} from "./pulse-home-recent.mjs";
 import {ownPost,mediaCaption,displayedCaption,mutateOwnPost} from "./pulse-post-controls.mjs?v=20261120-own-post";
 import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261216-fb-media";
@@ -123,7 +124,11 @@ const deletedPostIds=new Set(),postMutations=new Set();
 // switching back to a feed re-renders its cached rows instantly, then
 // refreshes in the background, so a visited feed never flashes "Loading…".
 const feedCache=new Map(),cardStates=new WeakMap();
-let feedEpoch=0,savedEpoch=0;
+let feedEpoch=0,savedEpoch=0,savedSearchWired=false;
+// Account-scoped snapshot of the loaded Saved Beats page (20 most recent).
+// Search filters this snapshot locally; typing never calls the provider.
+const savedSnapshot={owner:null,entries:[]};
+function clearSavedSnapshot(){savedSnapshot.owner=null;savedSnapshot.entries=[];savedSnapshot.marks=[];const search=$("#pulseSavedSearch");if(search)search.value="";$("#pulseSavedList")?.replaceChildren();}
 // Only counters and the member's own reaction/bookmark state can refresh
 // without rebuilding handlers. Media, caption, visibility, moderation,
 // author and capabilities changes must rebuild the card.
@@ -144,7 +149,7 @@ function handleNBLAccountChange(){
   accountChanged=true;
   state.unsubscribe?.();state.unsubscribe=null;
   void Promise.resolve(state.client?.disconnectUser?.()).catch(()=>{});
-  state.client=null;state.feed=null;state.user=null;state.me=null;avatarCache.clear();deletedPostIds.clear();postMutations.clear();feedCache.clear();feedEpoch++;savedEpoch++;
+  state.client=null;state.feed=null;state.user=null;state.me=null;avatarCache.clear();deletedPostIds.clear();postMutations.clear();feedCache.clear();feedEpoch++;savedEpoch++;clearSavedSnapshot();
   friendDirectory.owner=null;friendDirectory.ready=false;friendDirectory.byHandle.clear();friendDirectory.inFlight.clear();friendDirectory.sequence++;
   $("#socialApp").hidden=true;$("#identity").hidden=true;$("#guest").hidden=true;
   status("Your NBL account changed. Refreshing to protect your feeds.");
@@ -1064,6 +1069,41 @@ function renderFeed(rows){
 // Saved Beats (Assignment 001 GAP 3): the real list behind Menu → Saved,
 // read from the signed-in member's Stream bookmarks. No local-only copy:
 // the list is only what queryBookmarks returns.
+function applySavedSearch(){
+  const note=$("#pulseSavedStatus"),search=$("#pulseSavedSearch");
+  // Stale/account-switch guard: never show another account's snapshot.
+  if(accountChanged||savedSnapshot.owner!==state.user?.id){clearSavedSnapshot();return;}
+  const query=String(search?.value||"").trim().toLowerCase();
+  const visible=new Set(filterSavedMarks(savedSnapshot.entries.map(entry=>entry.mark),query,activity=>displayedCaption(activity)));
+  let shown=0;
+  for(const entry of savedSnapshot.entries){const show=visible.has(entry.mark);entry.item.hidden=!show;if(show)shown++;}
+  if(note)note.textContent=savedSearchStatus(shown,savedSnapshot.entries.length,query);
+}
+function renderSavedList(){
+  const list=$("#pulseSavedList"),search=$("#pulseSavedSearch");
+  if(search&&!savedSearchWired){savedSearchWired=true;search.addEventListener("input",()=>{applySavedSearch();});}
+  if(!list)return;
+  list.replaceChildren();savedSnapshot.entries=[];
+  for(const mark of validSavedMarks(savedSnapshot.marks||[])){
+    const activity=mark.activity;
+    const item=element("button","pulse-saved-item");item.type="button";
+    const authorId=String(activity.user?.id||activity.user_id||"");
+    const author=element("strong",null,/^user_[A-Za-z0-9_-]+$/.test(authorId)?"NBL member":activity.user?.name||"NBL member");
+    const caption=element("span","pulse-saved-caption",displayedCaption(activity).split("\n")[0].slice(0,90)||"Saved Beat");
+    const thumb=(activity.attachments||[]).find(a=>a?.type==="image"&&trustedMediaLink(a.image_url));
+    if(thumb){
+      const img=element("img","pulse-saved-thumb");img.src=trustedMediaLink(thumb.image_url);img.alt="";img.loading="lazy";
+      item.append(img);
+    }
+    const copy=element("span","pulse-saved-copy");copy.append(author,caption);item.append(copy);
+    item.setAttribute("aria-label","Open saved Beat by "+author.textContent);
+    item.addEventListener("click",()=>{void openSavedBeat(activity.id);});
+    hydrateAuthorName(authorId,author);
+    savedSnapshot.entries.push({mark,item});
+    list.append(item);
+  }
+  applySavedSearch();
+}
 async function refreshSavedList(){
   const list=$("#pulseSavedList"),note=$("#pulseSavedStatus");
   if(!list||!state.client)return;
@@ -1074,34 +1114,13 @@ async function refreshSavedList(){
     assertCurrentAccount(actor);
     if(epoch!==savedEpoch)return;
     if(!Array.isArray(result?.bookmarks))throw Error("Saved Beats response unavailable.");
-    const marks=result.bookmarks;
-    list.replaceChildren();
-    if(!marks.length){
-      if(note)note.textContent="No saved Beats yet. Tap Save on a Beat to keep it here.";
-      return;
-    }
-    if(note)note.textContent=marks.length+" saved Beat"+(marks.length===1?"":"s")+".";
-    for(const mark of marks){
-      const activity=mark?.activity||{};
-      if(!activity.id||activity.deleted_at)continue;
-      const item=element("button","pulse-saved-item");item.type="button";
-      const authorId=String(activity.user?.id||activity.user_id||"");
-      const author=element("strong",null,/^user_[A-Za-z0-9_-]+$/.test(authorId)?"NBL member":activity.user?.name||"NBL member");
-      const caption=element("span","pulse-saved-caption",displayedCaption(activity).split("\n")[0].slice(0,90)||"Saved Beat");
-      const thumb=(activity.attachments||[]).find(a=>a?.type==="image"&&trustedMediaLink(a.image_url));
-      if(thumb){
-        const img=element("img","pulse-saved-thumb");img.src=trustedMediaLink(thumb.image_url);img.alt="";img.loading="lazy";
-        item.append(img);
-      }
-      const copy=element("span","pulse-saved-copy");copy.append(author,caption);item.append(copy);
-      item.setAttribute("aria-label","Open saved Beat by "+author.textContent);
-      item.addEventListener("click",()=>{void openSavedBeat(activity.id);});
-      hydrateAuthorName(authorId,author);
-      list.append(item);
-    }
+    // One provider request per menu open / save / remove refresh. The
+    // snapshot is owner-scoped; search then filters it locally only.
+    savedSnapshot.owner=actor;savedSnapshot.marks=result.bookmarks;
+    renderSavedList();
   }catch(error){
     if(accountChanged||epoch!==savedEpoch)return;
-    list.replaceChildren();
+    clearSavedSnapshot();
     if(note)note.textContent="Saved Beats could not load: "+safeError(error);
   }
 }
