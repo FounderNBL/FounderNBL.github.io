@@ -14,5 +14,10 @@ for (const page of ["../pulse/index.html", "../pulse/home/index.html", "../pulse
   const html = await readFile(new URL(page, import.meta.url), "utf8");
   assert.match(html, /pulse-redesign\.css\?v=20261225-purple-accent/,
     page + " must cache-bust the purple accent sheet");
+  // Inline tokens count too: a late sheet overriding FB blue today does
+  // not make the blue token safe to keep (reorder/new usage revives it).
+  // Connect's --fb source-label blue (#1877f2) is not Pulse's accent.
+  assert.doesNotMatch(html, /#0866ff|#0757d6|#4a90f5|rgba\(\s*8,\s*102,\s*255/i,
+    page + " must not carry Facebook blue tokens inline");
 }
 console.log("pulse purple accent: ok");
