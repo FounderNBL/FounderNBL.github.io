@@ -199,6 +199,17 @@ assert.match(social,/contactNickname:clean\(own\.contact_nickname,48\)/);
 assert.match(push,/privateNicknames\.get\(member\)/);
 assert.match(push,/const title=callId\?"Incoming NBL video call"/);
 assert.match(push,/NBLMember\[a-f0-9\]/);
+// Server parity: the website copy of nbl-messenger-push must implement every
+// action the live frontend calls, or a redeploy from this repo silently
+// breaks phone notification test + Pulse Live alerts (Dec 24 drift).
+for(const action of ['push_test','live_alert_status','live_alert_set','live_deliver']){
+  assert.ok(push.includes('action==="'+action+'"'), `Push server action lost: ${action}`);
+}
+assert.match(push,/\.eq\("endpoint",endpoint\)\.eq\("clerk_user_id",me\.id\)\.eq\("enabled",true\)/);
+assert.match(push,/last_test_at\.is\.null,last_test_at\.lt/);
+assert.match(push,/previous\.data\.clerk_user_id!==me\.id/);
+const pushTestMigration=read("supabase/migrations/20261224074802_nbl_messenger_web_push_test_cooldown.sql");
+assert.match(pushTestMigration,/ADD COLUMN IF NOT EXISTS last_test_at/);
 assert.match(app,/data-chat-rename/);
 assert.match(js,/action:"contact_nickname"/);
 assert.match(js,/row\.contactNickname/);
