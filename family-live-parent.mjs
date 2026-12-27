@@ -54,7 +54,7 @@ export function mountLiveParentPermission({root,client,clock=Date.now}={}){
   }
   if(state.challengeId&&["notice-delivered","code-expired","attempts-exhausted","parent-consented","verified"].includes(state.stage)){revoke.hidden=false;revoke.disabled=busy||!fresh;}
   if(note)return;
-  if(state.stage==="verified"){message.textContent="Your permission is verified. No child account or charge has been created.";return;}
+  if(state.stage==="verified"){message.textContent="Your permission is verified. Manage saved profiles separately.";return;}
   if(!fresh){message.textContent="Sign out and sign back in to refresh adult verification. Your existing request is saved.";return;}
   if(state.stage==="parent-consented"){message.textContent=now>=state.confirmAfter?"Your first permission is recorded. Send the separate confirmation below.":"Separate confirmation available at "+new Date(state.confirmAfter).toLocaleTimeString()+".";return;}
   if(state.stage==="notice-delivered"){message.textContent="Enter the six-digit code from your verified adult inbox.";return;}
