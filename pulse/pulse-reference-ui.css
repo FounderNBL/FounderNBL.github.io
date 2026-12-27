@@ -235,7 +235,7 @@
 .pulse-body .social-author{font-size:.93rem;color:var(--pulse-text);font-weight:800;min-width:0;overflow-wrap:anywhere}
 .pulse-body .social-time,.pulse-body .social-meta{color:var(--pulse-muted);font-size:.74rem}
 .pulse-body .social-body{
-  margin:14px 0;color:#f5f1f9;white-space:pre-wrap;
+  margin:14px 0;color:var(--pulse-text);white-space:pre-wrap;
   overflow-wrap:anywhere;font-size:.94rem;line-height:1.58;
 }
 .pulse-body .social-media{gap:8px;margin:14px 0;min-width:0}
@@ -433,7 +433,7 @@
 .pulse-body #feedPanel{background:transparent;border:none!important;padding:0!important;margin:0!important}
 .pulse-body #feedPanel .social-list-head{background:#1c1729;border:1px solid #433551;border-radius:14px;padding:13px 16px;margin-bottom:12px}
 .pulse-body #feedItems .social-card{background:linear-gradient(145deg,#191823,#101018);border:1px solid #443551;border-radius:17px;box-shadow:0 11px 25px #0007;padding:17px;margin:0}
-.pulse-body .social-body{color:#f5effb}
+.pulse-body .social-body{color:var(--pulse-text)}
 .pulse-body .social-media img,.pulse-body .social-media video{max-height:610px;object-fit:contain;border-radius:12px}
 .pulse-body .social-actions button,.pulse-body .social-actions a{background:transparent;color:#e9dbea;border-radius:10px}
 .pulse-body .pulse-rail{position:sticky;top:87px;display:grid;gap:14px}

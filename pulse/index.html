@@ -21,7 +21,7 @@
 <script>/* Visual-first route; authenticated legacy operations remain explicit. */(()=>{const u=new URL(location.href);if(u.searchParams.has("runtime")||u.hash)return;if(!u.search)location.replace("/pulse/home/");else if(u.search==="?view=mypulse")location.replace("/pulse/my-pulse/");else if(u.search==="?messages=1")location.replace("/pulse/connect/");})();</script>
 <link rel="stylesheet" href="/messenger/app.css?v=20261020-separation">
 <link rel="stylesheet" href="/messenger/social-v1.css?v=20261119-meta-community-v1">
-<link rel="stylesheet" href="/pulse/pulse-skin.css?v=20261119-independent-columns-v1">
+<link rel="stylesheet" href="/pulse/pulse-skin.css?v=20261226-caption-contrast">
 <script type="module" src="/messenger/social-v1.mjs?v=20261226-saved-search"></script>
 <script type="module" src="/pulse/ai-image-intake.mjs?v=20261123-image-clipboard-v1"></script>
 <link rel="stylesheet" href="/pulse/pulse-studios.css?v=20261123-free-beats-v2">
@@ -88,7 +88,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 .pulse-live #pulseLiveSetup button,.pulse-live #pulseLiveHost button{width:100%;margin-top:8px}
 .pulse-live-remote{margin-top:10px}
 </style>
-<link rel="stylesheet" href="/pulse/pulse-reference-ui.css?v=20261109-no-city">
+<link rel="stylesheet" href="/pulse/pulse-reference-ui.css?v=20261226-caption-contrast">
 <link rel="stylesheet" href="/pulse/pulse-live-design.css?v=20261110-visual-release">
 <script type="module" src="/pulse/pulse-live-design.mjs?v=20261110-visual-release"></script>
 <link rel="stylesheet" href="/pulse/pulse-invites.css?v=20261110-cross-app">
