@@ -10,7 +10,14 @@ const slots = document.querySelectorAll("[data-platform]");
 const checked = document.querySelector("#checkedAt");
 async function start() {
   const actor = await stageAccount();
-  if (!actor) { buttons.forEach(button => button.hidden = true); return; }
+  if (!actor) {
+    // Honest signed-out state: never leave the frozen "Not checked"
+    // placeholders looking like a broken signed-in page.
+    buttons.forEach(button => button.hidden = true);
+    slots.forEach(slot => { slot.textContent = "Sign in to check"; slot.classList.replace("st-on", "st-off"); });
+    if (checked) checked.textContent = "Sign in to your NBL account to check your connections.";
+    return;
+  }
   let generation = 0;
   async function refresh() {
     const current = ++generation;
