@@ -235,7 +235,7 @@
 .pulse-body .social-author{font-size:.93rem;color:var(--pulse-text);font-weight:800;min-width:0;overflow-wrap:anywhere}
 .pulse-body .social-time,.pulse-body .social-meta{color:var(--pulse-muted);font-size:.74rem}
 .pulse-body .social-body{
-  margin:14px 0;color:#f5f1f9;white-space:pre-wrap;
+  margin:14px 0;color:var(--pulse-text);white-space:pre-wrap;
   overflow-wrap:anywhere;font-size:.94rem;line-height:1.58;
 }
 .pulse-body .social-media{gap:8px;margin:14px 0;min-width:0}
