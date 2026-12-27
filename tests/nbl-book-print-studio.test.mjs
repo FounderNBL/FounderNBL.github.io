@@ -60,7 +60,7 @@ test("website print UI is opt-in and does not include a print-job or checkout pa
     assert.match(html,new RegExp('id="'+field+'"'));
   assert.match(html,/Lulu validates/);
   assert.match(html,/src="\/nbl-world-header\.js/);
-  assert.match(html,/src="\/nbl-book-print-studio\.mjs"/);
+  assert.match(html,/src="\/nbl-book-print-studio\.mjs\?v=20261226-account-bridge"/);
   assert.match(html,/id="print-cover-preview"/);
   assert.match(js,/renderPrintInterior\(/);assert.match(js,/renderPrintCover\(/);
   assert.doesNotMatch(js,/api\.lulu\.com|\/print-jobs\/|checkout\.sessions|\.upload\(/);
@@ -72,4 +72,12 @@ test("website print UI is opt-in and does not include a print-job or checkout pa
   assert.match(html,/name="adult_confirmed" type="checkbox" required/);
   assert.match(html,/name="sharing_confirmed" type="checkbox" required/);
   assert.match(js,/NOT validated/);
+});
+
+test("uses the actual site account bridge, not the checkout-only billing bridge",()=>{
+ const js=readFileSync(new URL("../nbl-book-print-studio.mjs",import.meta.url),"utf8");
+ const header=readFileSync(new URL("../nbl-world-header.js",import.meta.url),"utf8");
+ assert.match(header,/window\.NBLAccountBridge\s*=\s*\{\s*getClerk:getNblClerk,\s*getToken:getNblBeansAuthToken/);
+ assert.match(js,/const bridge=window\.NBLAccountBridge/);
+ assert.doesNotMatch(js,/window\.NBLBillingBridge/);
 });
