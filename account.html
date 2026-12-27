@@ -763,8 +763,9 @@
         mountLiveParentPermission({root:permissionRoot,client});
         const storage=createFamilyStorageBrowserClient({origin:location.origin,getToken:()=>bridge.getToken()});
         const reauth=createFamilyParentReauthentication({origin:location.origin,clerk,navigate:url=>location.assign(url)});
-        const returnRequested=new URLSearchParams(location.search).get("family_return")==="1";
-        if(!mountFamilyStorageSetup({root:storageRoot,client:storage,returnRequested,
+        const familyQuery=new URLSearchParams(location.search);
+        const returnRequested=familyQuery.get("family_return")==="1", paymentPending=familyQuery.get("family_payment")==="pending";
+        if(!mountFamilyStorageSetup({root:storageRoot,client:storage,returnRequested,paymentPending,onCheckout:url=>location.assign(url),
           readPermission:async()=>validateLiveParentStatus(await client.status()),
           beginReauthentication:reauth,
           confirmAction:message=>window.confirm(message),
@@ -774,7 +775,7 @@
             if(clerk.isSignedIn||clerk.session)throw Error("Adult sign-out is not confirmed. Do not hand over the device.");
             location.assign("/kidz-saved.html");
           }})){details.remove();return;}
-        if(returnRequested)details.open=true;
+        if(returnRequested||paymentPending||familyQuery.get('family_payment')==='canceled')details.open=true;
       };
       clerk.addListener?.(render);render();
     })();
