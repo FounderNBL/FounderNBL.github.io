@@ -232,7 +232,7 @@ assert.match(js,/authorProfile\(userId\)/);
 
 // New member-first NBL Pulse skin is presentation-only: Messenger remains a link, not an iframe.
 const pulseSkin=read("pulse/pulse-skin.css");
-assert.match(pulse,/\/pulse\/pulse-skin\.css\?v=20261119-independent-columns-v1/);
+assert.match(pulse,/\/pulse\/pulse-skin\.css\?v=20261226-caption-contrast/,"Keep the currently reviewed caption-contrast cache pin");
 assert.match(pulseSkin,/#socialApp \.pulse-grid/);
 assert.match(pulseSkin,/overflow-y:auto/);
 assert.match(pulseSkin,/overscroll-behavior-y:contain/);
