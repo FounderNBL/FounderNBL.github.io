@@ -106,8 +106,28 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <p class="print-printwarn">Not Lulu approved · No customer printing enabled</p>
 <p>Interior pages: <strong id="print-pages"></strong>. Preliminary cover dimensions: <strong id="print-size"></strong>.</p>
 <div class="actions"><button type="button" id="download-interior" class="alt">Download interior proof</button><button type="button" id="download-cover" class="alt">Download wrap-cover proof</button></div>
+<details class="step" id="print-estimate-panel"><summary>Get a delivered print estimate</summary>
+<p id="print-quote-status" role="status" aria-live="polite">Sign in to check whether live estimates are available. Your PDFs stay on your device.</p>
+<form id="print-quote-form" hidden autocomplete="off">
+<div class="print-grid">
+<label>Copies <input name="quantity" type="number" min="1" max="100" step="1" value="1" required></label>
+<label>Shipping method <select name="shipping_option"><option value="MAIL">Mail</option><option value="GROUND">Ground</option><option value="EXPEDITED">Expedited</option><option value="EXPRESS">Express</option></select></label>
+<label>Recipient name <input name="name" maxlength="100" autocomplete="shipping name" required></label>
+<label>Street address <input name="street1" maxlength="125" autocomplete="shipping address-line1" required></label>
+<label>Apartment / unit (optional) <input name="street2" maxlength="125" autocomplete="shipping address-line2"></label>
+<label>City <input name="city" maxlength="90" autocomplete="shipping address-level2" required></label>
+<label>State / province code (required for US, CA, AU) <input name="state_code" maxlength="3" autocomplete="shipping address-level1"></label>
+<label>Postal code <input name="postcode" maxlength="24" autocomplete="shipping postal-code" required></label>
+<label>Country code (e.g. US) <input name="country_code" maxlength="2" pattern="[A-Za-z]{2}" autocomplete="shipping country" required></label>
 </div>
-<div class="step"><strong>What happens next?</strong><p>NBL will eventually hand Lulu its separately hosted final PDFs for official asynchronous validation, retrieve exact cover dimensions and error messages, and show you a verified delivered quote with NBL's disclosed service margin. Once payment and order controls are independently proven, Lulu prints and ships. Those remote steps are <strong>not active on this page today</strong>.</p></div>
+<label><input name="adult_confirmed" type="checkbox" required> I am an adult and authorized to request shipping to this address.</label>
+<label><input name="sharing_confirmed" type="checkbox" required> Send these shipping details and print specifications to Lulu for an estimate. Lulu uses address validation. No manuscript or cover is uploaded and no payment or print order is made.</label>
+<button type="submit" id="print-get-quote">Get estimate</button>
+</form>
+<p id="print-quote-result" role="status" aria-live="polite"></p>
+</details>
+</div>
+<div class="step"><strong>What happens next?</strong><p>When available, you can request a delivered estimate above without uploading the book. NBL still needs verified final PDFs, Lulu file validation, exact cover dimensions, and your payment and order approval before printing. Customer printing and checkout are not enabled yet.</p></div>
 <p class="note">The local wrap-cover uses preliminary spine mathematics. Do not treat its dimensions as Lulu-certified or place paid print orders from these previews. Print-production typography, image DPI, bleed, spine, barcode, and embedded fonts need Lulu verification.</p>
 </section>
 <section class="panel" id="audiobook-studio" aria-labelledby="audiobook-title" style="margin-top:26px">

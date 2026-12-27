@@ -63,6 +63,13 @@ test("website print UI is opt-in and does not include a print-job or checkout pa
   assert.match(html,/src="\/nbl-book-print-studio\.mjs"/);
   assert.match(html,/id="print-cover-preview"/);
   assert.match(js,/renderPrintInterior\(/);assert.match(js,/renderPrintCover\(/);
-  assert.doesNotMatch(js,/api\.lulu\.com|\/print-jobs\/|checkout\.sessions|Authorization:\s*"Bearer/);
+  assert.doesNotMatch(js,/api\.lulu\.com|\/print-jobs\/|checkout\.sessions|\.upload\(/);
+  assert.match(js,/const QUOTE_API="https:\/\/tvypdakofcrlvnwporhh\.supabase\.co\/functions\/v1\/nbl-books-lulu"/);
+  assert.match(js,/Authorization:"Bearer "\+token/);
+  assert.match(js,/customer_quote_status/);
+  assert.match(js,/CUSTOMER_ESTIMATE_ONLY/);
+  assert.match(js,/paidOrdersEnabled!==false/);
+  assert.match(html,/name="adult_confirmed" type="checkbox" required/);
+  assert.match(html,/name="sharing_confirmed" type="checkbox" required/);
   assert.match(js,/NOT validated/);
 });
