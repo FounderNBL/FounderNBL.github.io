@@ -745,7 +745,8 @@
       const wait=async()=>{for(let i=0;i<60;i++){if(window.NBLAccountBridge)return window.NBLAccountBridge;await new Promise(r=>setTimeout(r,100));}return null;};
       const bridge=await wait();if(!bridge)return;
       const clerk=await bridge.getClerk().catch(()=>null);if(!clerk)return;
-      const {createLiveParentClient,mountLiveParentPermission}=await import("/family-live-parent.mjs?v=20261226-live-v2");
+      const {createLiveParentClient,mountLiveParentPermission,validateLiveParentStatus}=await import("/family-live-parent.mjs?v=20261226-live-v2");
+      const {createFamilyStorageBrowserClient,mountFamilyStorageSetup,createFamilyParentReauthentication}=await import("/family-live-storage.mjs");
       const client=createLiveParentClient({origin:location.origin,apiBase:bridge.api,getToken:()=>bridge.getToken()});
       if(!client)return;
       let mountedId=null;
@@ -755,7 +756,25 @@
         if(mountedId===current)return;
         mountedId=current;
         card.classList.remove("hidden");
-        mountLiveParentPermission({root:card,client});
+        const permissionRoot=document.createElement("div");
+        const details=document.createElement("details"),heading=document.createElement("summary"),storageRoot=document.createElement("div");
+        details.className="account-disclosure";storageRoot.className="account-disclosure-body";heading.textContent="Saved Kidz profiles";
+        details.append(heading,storageRoot);card.replaceChildren(permissionRoot,details);
+        mountLiveParentPermission({root:permissionRoot,client});
+        const storage=createFamilyStorageBrowserClient({origin:location.origin,getToken:()=>bridge.getToken()});
+        const reauth=createFamilyParentReauthentication({origin:location.origin,clerk,navigate:url=>location.assign(url)});
+        const returnRequested=new URLSearchParams(location.search).get("family_return")==="1";
+        if(!mountFamilyStorageSetup({root:storageRoot,client:storage,returnRequested,
+          readPermission:async()=>validateLiveParentStatus(await client.status()),
+          beginReauthentication:reauth,
+          confirmAction:message=>window.confirm(message),
+          onChildMode:async()=>{
+            // End the adult Clerk session before handing the device to a child.
+            await clerk.signOut();
+            if(clerk.isSignedIn||clerk.session)throw Error("Adult sign-out is not confirmed. Do not hand over the device.");
+            location.assign("/kidz-saved.html");
+          }})){details.remove();return;}
+        if(returnRequested)details.open=true;
       };
       clerk.addListener?.(render);render();
     })();
