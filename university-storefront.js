@@ -67,9 +67,13 @@ function render(){
 select.addEventListener("change",()=>{consent.checked=false;render();});
 consent.addEventListener("change",render);
 render();
-const returned=new URLSearchParams(location.search).get("school_payment");
+const returnParams=new URLSearchParams(location.search);
+const returned=returnParams.get("school_payment");
+const receiptButton=document.getElementById("nblu-receipt");
+const returnSession=returnParams.get("session_id")||"";
 if(returned==="return"||returned==="cancelled"){
   consent.checked=false; consent.disabled=true; button.disabled=true; select.disabled=true;
+  if(receiptButton&&returned==="return"&&/^cs_live_[A-Za-z0-9]+$/.test(returnSession))receiptButton.hidden=false;
   status.textContent=returned==="return"?"Checkout returned. Only a verified NBL payment receipt and enrollment can unlock your class. Open the campus using the same account. Do not pay again; contact NBL if access is missing.":"Checkout was cancelled or interrupted. Do not pay again until NBL confirms the existing attempt status.";
 }
 function signInUrl(){
@@ -100,6 +104,28 @@ function getClerk(){
     }catch(error){reject(error);}
   });
 }
+receiptButton?.addEventListener("click",async()=>{
+  if(returned!=="return"||!/^cs_live_[A-Za-z0-9]+$/.test(returnSession))return;
+  receiptButton.disabled=true;
+  status.textContent="Checking your signed NBL payment receipt…";
+  try{
+    const clerk=await getClerk();
+    if(!clerk.isSignedIn||!clerk.session){
+      // Preserve only the current same-origin return path; no API call until signed in.
+      location.assign(ACCOUNTS+"/sign-in?redirect_url="+encodeURIComponent(location.href));return;
+    }
+    const token=await clerk.session.getToken();
+    if(!token)throw Error("Your account is not ready. Do not pay again.");
+    const response=await fetch(GATEWAY+"/billing/school-payment-status",{
+      method:"POST",headers:{"authorization":"Bearer "+token,"content-type":"application/json"},cache:"no-store",
+      body:JSON.stringify({sessionId:returnSession})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||data.ok!==true)throw Error("Receipt cannot be verified right now. Do not pay again.");
+    status.textContent=data.state==="paid"?(data.enrollmentRecorded?"Verified payment receipt and enrollment are recorded for this account. Open the campus; LOCKE separately verifies classroom access.":"Verified payment receipt is recorded for this account. Enrollment is not confirmed. Contact NBL; do not pay again."):data.state==="reversed"?"This purchase has a recorded reversal. Contact NBL about the receipt; do not pay again.":"No verified payment receipt for this account and session is available yet. Do not pay again; contact NBL if needed.";
+  }catch(error){status.textContent=error?.message||"Receipt verification unavailable. Do not pay again.";}
+  finally{receiptButton.disabled=false;}
+});
 function trustedStripe(url){
   try{
     const u=new URL(url);
