@@ -28,6 +28,7 @@ const MAX_PHOTO_BYTES=8*1024*1024,MAX_VIDEO_BYTES=40*1024*1024,MAX_PHOTOS=4;
 const IMAGE_TYPES=new Set(["image/jpeg","image/png","image/webp"]);
 const VIDEO_TYPES=new Set(["video/mp4","video/webm"]);
 const avatarCache=new Map();
+let commentsAreaSequence=0;
 const newBeatTracker=createNewBeatTracker();
 // Optional Pulse-only statistics event. Google reporting is a separate,
 // consent-first module; no personally identifying payloads cross this boundary.
@@ -167,7 +168,8 @@ function element(tag,className,text){
   if(text!==undefined)el.textContent=String(text);
   return el;
 }
-function status(text){$("#socialStatus").textContent=String(text);}
+function status(text){const node=$("#socialStatus");if(!node)return;if(!node.hasAttribute("role"))node.setAttribute("role","status");if(!node.hasAttribute("aria-live"))node.setAttribute("aria-live","polite");node.textContent=String(text);}
+function focusStatus(){const node=$("#socialStatus");if(!node)return;if(!node.hasAttribute("tabindex"))node.setAttribute("tabindex","-1");node.focus({preventScroll:true});}
 function isValidPostId(id){return typeof id==="string"&&/^[A-Za-z0-9._:-]{1,160}$/.test(id);}
 function isShareablePost(activity){
   return activity?.type==="post"&&activity.visibility==="public"&&isValidPostId(activity.id);
@@ -298,7 +300,7 @@ async function session(){
 }
 function commentForm(activity,feedback){
   const form=element("form","social-comment-form");
-  const id="comment-"+String(activity.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,90);
+  const id="comment-"+String(activity.id).replace(/[^a-zA-Z0-9_-]/g,"").slice(0,90)+"-"+(++commentsAreaSequence);
   const label=element("label",null,"Comment (max 600 characters)");label.htmlFor=id;
   const input=element("textarea");input.id=id;input.required=true;input.maxLength=600;input.rows=2;
   const submit=element("button","btn small","Publish comment");submit.type="submit";
@@ -325,7 +327,7 @@ async function loadComments(activity,area){
     area.replaceChildren();
     if(!comments.length){area.append(element("p","social-meta","No comments yet."));return;}
     for(const c of comments){
-      const line=element("div","social-comment");
+      const line=element("div","social-comment");if(c.id)line.dataset.pulseCommentId=c.id;
       const commenterId=String(c.user?.id||"");
       const who=element("strong",null,/^user_[A-Za-z0-9_-]+$/.test(commenterId)?"NBL member":c.user?.name||"NBL member");
       const words=element("p",null,c.comment||"");
@@ -343,7 +345,12 @@ async function loadComments(activity,area){
             assertCurrentAccount(actor);
           },persist:async()=>{assertCurrentAccount(actor);
             return secured(SOCIAL_API,{action:"hide_reported_content",kind:"comment",id:c.id});}});
-          line.remove();
+          const active=document.activeElement;
+          const copies=[...document.querySelectorAll("[data-pulse-comment-id]")]
+            .filter(node=>node.dataset.pulseCommentId===c.id);
+          const hadFocus=copies.some(node=>node.contains(active));
+          copies.forEach(node=>node.remove());
+          if(hadFocus||(active&&!active.isConnected))focusStatus();
           status(outcome.persisted
             ?"Comment reported and hidden for you. No one else is affected."
             :"Comment reported and hidden for you this session; the hide could not be saved. No one else is affected.");
@@ -375,6 +382,7 @@ function renderActivity(activity){
   const meta=element("div","social-meta",Number(activity.comment_count||0)+" comments");
   const actions=element("div","social-actions");
   const feedback=element("p","social-feedback","");
+  feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");
   if(ownPost(activity,state.user?.id)){
     const menu=element("details","pulse-post-menu");
     const summary=element("summary",null,"⋯");
@@ -464,10 +472,14 @@ function renderActivity(activity){
   });
   const showComments=element("button",null,"Comments");showComments.type="button";
   const commentsArea=element("div","social-comments");commentsArea.hidden=true;
+  commentsArea.id="pulse-comments-"+String(activity.id||"post").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,60)+"-"+(++commentsAreaSequence);
+  showComments.setAttribute("aria-expanded","false");
+  showComments.setAttribute("aria-controls",commentsArea.id);
   const form=commentForm(activity,feedback);form.hidden=true;
   showComments.addEventListener("click",async()=>{
     const reveal=commentsArea.hidden;
     commentsArea.hidden=!reveal;form.hidden=!reveal;
+    showComments.setAttribute("aria-expanded",String(reveal));
     if(reveal)await loadComments(activity,commentsArea);
   });
   actions.append(like,showComments,save);
@@ -486,10 +498,15 @@ function renderActivity(activity){
         // Immediate, reporter-only: every on-screen copy (feed, linked
         // post) goes; Saved re-renders without it. Nothing is deleted
         // globally and the author is not notified.
-        document.querySelectorAll("[data-pulse-post-id]").forEach(node=>{
-          if(node.dataset.pulsePostId===activity.id)node.remove();
-        });
+        const active=document.activeElement;
+        const copies=[...document.querySelectorAll("[data-pulse-post-id]")]
+          .filter(node=>node.dataset.pulsePostId===activity.id);
+        const savedList=$("#pulseSavedList");
+        const hadFocus=copies.some(node=>node.contains(active))||
+          Boolean(savedList&&savedSnapshot.owner===actor&&savedList.contains(active));
+        copies.forEach(node=>node.remove());
         if(savedSnapshot.owner===actor)renderSavedList();
+        if(hadFocus||(active&&!active.isConnected))focusStatus();
         status(outcome.persisted
           ?"Post reported and hidden for you. No one else is affected."
           :"Post reported and hidden for you this session; the hide could not be saved. No one else is affected.");

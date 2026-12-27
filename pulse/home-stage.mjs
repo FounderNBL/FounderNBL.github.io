@@ -1,4 +1,4 @@
-import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261226-saved-search";
+import { loadFriends, loadMembers } from "/messenger/social-v1.mjs?v=20261226-social-a11y";
 const app = document.querySelector("#socialApp");
 function loadRail() {
   if (app.hidden) return;
