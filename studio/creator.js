@@ -89,9 +89,12 @@
     els.cost.textContent = selected ? String(priceFor(selected)) : "—";
     const needImage = selected?.requires_start_image === true;
     els.imageUrl.required = needImage;
+    const guide=selected?.model_key==="muse_video_2_5"&&selected?.metadata?.referenceRole==="guide";
+    const label=document.querySelector('label[for="imageUrl"]');
+    if(label)label.textContent=guide?"Reference image URL (optional; guides the scene)":"Starting image URL (optional unless required by model)";
     els.modelInfo.textContent = selected
       ? ((selected.duration_seconds ? selected.duration_seconds + "-second clip · " : "") +
-         (founder ? "Founder production access" : (selected.metadata?.priceLabel || priceFor(selected) + " NBL Studios Credits")) +
+         (founder ? (guide ? "Founder · 40 provider credits" : "Founder production access") : (selected.metadata?.priceLabel || priceFor(selected) + " NBL Studios Credits")) +
          (needImage ? " · Starting image required" : ""))
       : "Choose a model to see its NBL Studios Credit cost.";
     els.createButton.disabled = creating || !selected || !token || !accessKnown || (!founder && (!wallet || Number(wallet.balanceCredits) < priceFor(selected)));
