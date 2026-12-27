@@ -114,7 +114,12 @@ test("migration lives in Pulse (Pulse-owned tables); website holds only the func
 test("frontend review does not call the agent publish action or impersonate a receipt", () => {
   assert.doesNotMatch(beansSrc, /posted_via: "server"/);
   assert.doesNotMatch(beansSrc, /api\("muse_publish"/);
-  assert.match(beansSrc, /Approve this revision for Muse/);
+  assert.match(beansSrc, /Yes, post it/);
+  assert.match(beansSrc, /Make changes/);
+  assert.match(beansSrc, /api\("muse_chat_approval_decide"/);
+  assert.match(beansSrc, /button\("Check status".*api\("muse_check_status"/);
+  assert.doesNotMatch(beansSrc, /button\("Check status".*api\("muse_publish_now"/);
+  assert.doesNotMatch(beansSrc, /api\("muse_publish_chat_approved"/);
   assert.match(beansSrc, /muse_receipt/);
   assert.match(beansSrc, /no background monitoring/);
 });
