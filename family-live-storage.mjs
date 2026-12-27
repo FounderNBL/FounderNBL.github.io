@@ -25,11 +25,11 @@ export function mountFamilyStorageSetup({root,client,readPermission,beginReauthe
  message.setAttribute('role','status');root.replaceChildren(title,message,leave,finish,check,panel);
  let busy=false,childMode=returnRequested===true;
  async function run(f){if(busy)return;busy=true;check.disabled=leave.disabled=finish.disabled=true;try{await f();}catch(e){message.textContent=e.message;}finally{busy=false;check.disabled=childMode;leave.disabled=finish.disabled=false;}}
- function controls(profiles,paid,permission,checkoutEnabled){
+ function controls(profiles,paid,permission,checkoutEnabled,storageEnabled){
   panel.replaceChildren();
   for(const p of profiles){if(!UUID.test(p.id??'')||!/^kidz_[a-f0-9]{12}$/.test(p.username??''))continue;
    const item=el('div',p.username+' '),open=button('Use saved profile'),review=button('Review progress'),revoke=button('Withdraw permission'),del=button('Delete saved profile');
-   open.disabled=!paid||p.active!==true||p.permissionCurrent!==true;
+   open.disabled=!storageEnabled||!paid||p.active!==true||p.permissionCurrent!==true;
    open.onclick=()=>run(async()=>{const r=await client.open(p.id);if(r.mode!=='child'||r.sessionCookieIssued!==true||r.profileId!==p.id)throw Error('Child session not confirmed.');childMode=true;panel.replaceChildren();await onChildMode({profileId:p.id,client});});
    review.onclick=()=>run(async()=>{const r=await client.review(p.id);message.textContent='Saved progress: '+JSON.stringify(r.progress);});
    revoke.onclick=()=>run(async()=>{if(await confirmAction('Withdraw permission and stop saved progress?')!==true)return;await client.revoke(p.id);await refresh();});
@@ -37,11 +37,11 @@ export function mountFamilyStorageSetup({root,client,readPermission,beginReauthe
    item.append(open,review,revoke,del);panel.append(item);
   }
   if(permission?.stage==='verified'&&UUID.test(permission.challengeId??'')){
-   if(paid){const create=button('Create one saved profile');create.onclick=()=>run(async()=>{if(await confirmAction('Create one anonymous saved profile using this exact verified permission?')!==true)return;await client.enroll(permission.challengeId);await refresh();});panel.append(create);}
-   else if(checkoutEnabled){for(const [plan,label] of [['kidz_basic','Kidz Basic $4.99/month'],['kidz_plus','Kidz Plus $9.99/month'],['nbl_family','NBL Family $19.99/month']]){const b=button(label);b.onclick=()=>run(async()=>{if(await confirmAction('Prepare adult checkout for '+label+'? No payment is made here.')!==true)return;const r=await client.checkout(plan),u=new URL(r.checkoutUrl);if(r.checkoutStatus!=='awaiting_adult_payment'||u.origin!=='https://checkout.stripe.com'||u.username||u.password)throw Error('Checkout not confirmed.');const a=el('a','Continue to Stripe checkout');a.href=u.href;a.rel='noopener noreferrer';panel.append(a);});panel.append(b);}}
+   if(paid&&storageEnabled){const create=button('Create one saved profile');create.onclick=()=>run(async()=>{if(await confirmAction('Create one anonymous saved profile using this exact verified permission?')!==true)return;await client.enroll(permission.challengeId);await refresh();});panel.append(create);}
+   else if(checkoutEnabled&&storageEnabled){for(const [plan,label] of [['kidz_basic','Kidz Basic $4.99/month'],['kidz_plus','Kidz Plus $9.99/month'],['nbl_family','NBL Family $19.99/month']]){const b=button(label);b.onclick=()=>run(async()=>{if(await confirmAction('Prepare adult checkout for '+label+'? No payment is made here.')!==true)return;const r=await client.checkout(plan),u=new URL(r.checkoutUrl);if(r.checkoutStatus!=='awaiting_adult_payment'||u.origin!=='https://checkout.stripe.com'||u.username||u.password)throw Error('Checkout not confirmed.');const a=el('a','Continue to Stripe checkout');a.href=u.href;a.rel='noopener noreferrer';panel.append(a);});panel.append(b);}}
   }
  }
- async function refresh(){if(childMode)return;const [p,b,n]=await Promise.all([client.profiles(),client.billing(),readPermission()]);if(!Array.isArray(p.profiles))throw Error('Profiles not confirmed.');message.textContent=b.paid===true?'Paid storage verified.':'No paid storage verified. Free Kidz activities are still available.';controls(p.profiles,b.paid===true,n,b.checkoutEnabled===true);}
+ async function refresh(){if(childMode)return;const [p,b,n]=await Promise.all([client.profiles(),client.billing(),readPermission()]);if(!Array.isArray(p.profiles))throw Error('Profiles not confirmed.');message.textContent=b.storageEnabled!==true?'Parent controls are ready. Saved learning is not open yet.':b.paid===true?'Paid storage verified.':'No paid storage verified. Free Kidz activities are still available.';controls(p.profiles,b.paid===true,n,b.checkoutEnabled===true,b.storageEnabled===true);}
  leave.onclick=()=>run(async()=>{if(await confirmAction('Sign out and sign back in as the adult to leave saved learning?')!==true)return;await beginReauthentication();});
  finish.onclick=()=>run(async()=>{const a=await client.returnParent();if(a.mode!=='adult')throw Error('Adult session not confirmed. Sign in again.');childMode=false;await refresh();});
  if(childMode){check.disabled=true;message.textContent='Grown-up return: sign in again first, then confirm return. No sign-out happens automatically.';}
