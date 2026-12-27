@@ -168,12 +168,12 @@ test("My Pulse view has the five workspaces and the live-status host", () => {
   assert.match(html, /data-view="watch"/);
   assert.match(html, /data-view="live"/);
   assert.match(html, /data-view="messages"/);
-  assert.match(html, /my-pulse\.mjs\?v=20261223-nova-guide/);
+  assert.match(html, /my-pulse\.mjs\?v=20261227-signed-muse-approval-v1/);
 });
 
 test("my-pulse.mjs keeps the existing behaviour and mounts the integration", () => {
   assert.match(myPulseSrc, /import \{ mountMyPulseStatus \} from "\.\/my-pulse-status\.mjs"/);
-  assert.match(myPulseSrc, /import \{ mountMyPulseDrafts \} from "\.\/my-pulse-beans\.mjs\?v=20261203-native-publish-v3"/);
+  assert.match(myPulseSrc, /import \{ mountMyPulseDrafts \} from "\.\/my-pulse-beans\.mjs\?v=20261227-signed-muse-approval-v1"/);
   assert.match(myPulseSrc, /selectWorkspace/);
   assert.match(myPulseSrc, /pulse:view-change/);
   assert.match(myPulseSrc, /syncIdentity/);

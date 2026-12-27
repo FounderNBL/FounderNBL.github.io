@@ -192,6 +192,10 @@ export function mountMyPulseDrafts({ root } = {}) {
   let drafts = [];
   let museControls;
   const previews = new Set();
+  // Persist in-flight actions across manual/automatic list refreshes.
+  const museBusy = new Set();
+  const museCurrentControls = new Map();
+  let refreshGeneration = 0;
   const button = (label, onClick) => {
     const control = el("button", null, label);
     control.type = "button";
@@ -262,16 +266,64 @@ export function mountMyPulseDrafts({ root } = {}) {
     }
     if (d.muse_claimed_at) {
       actions.append(el("span", null, "Confirmation pending"));
-      const check=button("Check status",async()=>{check.disabled=true;try{await api("muse_publish_now",{draft_id:d.id,revision:d.muse_revision});}catch{say("Confirmation unavailable.");}finally{await refresh();}});
+      const check=button("Check status",async()=>{check.disabled=true;try{await api("muse_check_status",{draft_id:d.id,revision:d.muse_revision});}catch{say("Confirmation unavailable.");}finally{await refresh();}});
       actions.append(check);return;
     }
     const revision = { draft_id: d.id, revision: d.muse_revision };
-    const approve = button("Publish", async () => {
-      approve.disabled=true;
-      try {const result=await api("muse_publish_now",revision);say(result.receipt?.status==="accepted"?"Beat published.":result.receipt?.status==="held"?"Beat is under review.":"Confirmation pending.");}
-      catch{say("Publication could not be confirmed.");}finally{await refresh();}
+    const question = el("p", null, "Is this what you want to post?");
+    item.append(question);
+    // Per-draft serialization: while any decision/action request for
+    // this draft is in flight every control for it is disabled, so a
+    // Yes and a No (or Publish now) can never race from this page.
+    // Media drafts also stay disabled until the exact preview loads.
+    const controls = [];
+    const key = d.id;
+    let previewReady = !d.muse_media_type;
+    // Yes/Publish need the exact preview; No/Changes never wait on it.
+    const syncControls = () => controls.forEach(c => {
+      c.disabled = museBusy.has(key) || ((c === yes || c === approve) && !previewReady);
     });
-    approve.disabled = !!d.muse_media_type;
+    const runExclusive = async (work) => {
+      if (museBusy.has(key)) return;
+      museBusy.add(key); syncControls();
+      try { await work(); }
+      finally {
+        // Keep every newly rendered row locked through the post-action
+        // refresh. The latest row, not only the old detached DOM, is unlocked.
+        try { await refresh(); }
+        finally { museBusy.delete(key); museCurrentControls.get(key)?.(); }
+      }
+    };
+    const decide = (decision, statement) => runExclusive(async () => {
+      try {
+        await api("muse_chat_approval_decide", { ...revision, decision, statement });
+        say(decision === "yes" ? "Yes recorded. Nova will publish this exact Beat."
+          : decision === "no" ? "No recorded. Nothing was posted."
+          : "Changes recorded. Tell Nova what to change in chat.");
+      } catch (error) {
+        // Never claim nothing posted on an ambiguous/already-claimed
+        // result: the claim may already have won. Say what is known.
+        say(error?.reason === "publish_already_claimed"
+          ? "This Beat is already being published. Check its status below — do not tap again."
+          : error?.reason === "muse_grant_required"
+          ? "Connect the Muse key first (Advanced connections below), then tap Yes again. Nothing was recorded yet."
+          : "That decision could not be confirmed. Refresh and check the draft status before tapping again.");
+      }
+    });
+    const yes = button("Yes, post it", () => void decide("yes", "Yes, post it"));
+    const no = button("No", () => void decide("no", "No"));
+    const changes = button("Make changes", () => {
+      const statement = window.prompt("What should Nova change?") || "Make changes";
+      void decide("changes", statement.slice(0, 200));
+    });
+    actions.append(yes, no, changes);
+    const approve = button("Publish now instead", () => void runExclusive(async () => {
+      try {const result=await api("muse_publish_now",revision);say(result.receipt?.status==="accepted"?"Beat published.":result.receipt?.status==="held"?"Beat is under review.":"Confirmation pending.");}
+      catch{say("Publication could not be confirmed. Refresh and check the draft status before tapping again.");}
+    }));
+    controls.push(yes, no, changes, approve);
+    museCurrentControls.set(key, syncControls);
+    syncControls();
     async function changeApproval(action, success) {
       try { await api(action, revision); say(success); await refresh(); }
       catch { say("Approval could not be changed. Check Muse access and refresh the draft."); }
@@ -290,7 +342,7 @@ export function mountMyPulseDrafts({ root } = {}) {
           media.style.maxWidth = "100%";
           if (video) media.controls = true;
           else media.alt = "Draft image";
-          media.addEventListener(video ? "loadeddata" : "load", () => { approve.disabled = false; }, { once: true });
+          media.addEventListener(video ? "loadeddata" : "load", () => { previewReady = true; syncControls(); }, { once: true });
           media.addEventListener("error", () => {
             media.remove();
             URL.revokeObjectURL(url);
@@ -311,16 +363,23 @@ export function mountMyPulseDrafts({ root } = {}) {
 
   }
   function renderList() {
+    museCurrentControls.clear();
     const old = host.querySelector(".my-pulse-draft-list");
     if (old) old.remove();
     for (const url of previews) URL.revokeObjectURL(url);
     previews.clear();
+    const postDrafts = drafts.filter(d => d.kind !== "reply");
     const list = el("ul", "my-pulse-draft-list");
-    if (!drafts.length) {
+    if (!postDrafts.length) {
       list.append(el("li", "my-pulse-empty", "No saved drafts yet. Write one below — it is saved to your account, not just this page."));
     }
-    for (const d of drafts) {
+    const approvalParams = new URLSearchParams(location.search);
+    for (const d of postDrafts) {
       const item = el("li", "my-pulse-draft-row");
+      if (approvalParams.get("approve") === d.id && approvalParams.get("revision") === d.muse_revision) {
+        item.style.outline = "3px solid #7c3aed";
+        requestAnimationFrame(() => item.scrollIntoView({ block: "center" }));
+      }
       const title = el("strong", null, d.title || "(Untitled draft)");
       const meta = el("span", "my-pulse-draft-meta", (DRAFT_STATUS_LABELS[d.status] || d.status) + " · " + d.kind + (d.image_url ? " · has image" : " · no image yet"));
       const pill = el("span", "my-pulse-pill my-pulse-pill--" + d.status, DRAFT_STATUS_LABELS[d.status] || d.status);
@@ -384,11 +443,14 @@ export function mountMyPulseDrafts({ root } = {}) {
     } catch { say("That draft could not be marked posted."); }
   }
   async function refresh() {
+    const generation = ++refreshGeneration;
     try {
       const data = await api("drafts_list", {});
+      if (generation !== refreshGeneration) return drafts;
       drafts = Array.isArray(data.drafts) ? data.drafts : [];
       if(data.can_manage_muse===true) mountMuseControls();
     } catch {
+      if (generation !== refreshGeneration) return drafts;
       drafts = [];
       say("Drafts could not be read. Nothing was changed — the My Pulse service is not answering.");
     }

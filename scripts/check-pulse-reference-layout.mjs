@@ -11,7 +11,7 @@ assert.doesNotMatch(html+css, /the[\s-]*city|thecity|cityworld|phone.mockup/i, "
 assert.match(html,/href="\/pulse\/" class="pulse-site-current" aria-current="page"/);
 assert.match(html,/id="pulseUnifiedInboxNav"[^>]*class="pulse-message-tab"/);
 assert.match(html,/href="\/messenger\/">Calls<\/a>/);
-assert.match(html,/pulse\/pulse-reference-ui\.css\?v=20261109-no-city/);
+assert.match(html,/pulse\/pulse-reference-ui\.css\?v=20261226-caption-contrast/);
 assert.match(html,/class="pulse-rail"/);
 assert.match(html,/id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels"/);
 assert.match(html,/class="pulse-create-shortcut" href="#composeTitle"/);
