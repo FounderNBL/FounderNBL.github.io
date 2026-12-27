@@ -6,10 +6,10 @@ const grants = "nbl_muse_publisher_grants";
 const drafts = "nbl_pulse_drafts";
 const tokenPattern = /^nbl_muse_[0-9a-f]{64}$/;
 const managedFields = "id,clerk_user_id,title,body,status,muse_request_id,muse_revision,muse_media_path,muse_media_type,muse_media_sha,muse_approved_grant,muse_claimed_at,muse_receipt";
-const agentActions = new Set(["muse_submit", "muse_status", "muse_publish"]);
+const agentActions = new Set(["muse_submit", "muse_status", "muse_publish", "muse_publish_chat_approved"]);
 const ownerActions = new Set(["muse_grant_create", "muse_grant_revoke", "muse_preview", "muse_approve", "muse_withdraw", "muse_publish_now"]);
 export const museActions = new Set([...agentActions, ...ownerActions]);
-export const draftFields = "id,title,body,kind,destination,image_url,image_source,status,posted_via,created_at,updated_at,muse_request_id,muse_revision,muse_media_type,muse_claimed_at,muse_receipt";
+export const draftFields = "id,title,body,kind,destination,image_url,image_source,status,posted_via,thread_ref,inbound_ref,reply_claimed_at,reply_receipt,created_at,updated_at,muse_request_id,muse_revision,muse_media_type,muse_claimed_at,muse_receipt";
 
 export async function readRequest(req) {
   const limit = Math.ceil(mediaLimit / 3) * 4 + 12000;
@@ -132,6 +132,23 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
 
   const { draft_id: id, revision } = body;
   if (!uuid.test(id) || !revisionPattern.test(revision)) return fail("invalid_revision");
+  // Founder chat approval (Dec 26 order): Nova shows the exact image+caption,
+  // Jamel answers yes/no/changes in chat, and a yes publishes that exact
+  // revision without hunting the My Pulse approval page. The yes is recorded
+  // verbatim on the receipt. This is never a blanket auto-post: it binds one
+  // draft, one revision, one fresh statement, under the Founder grant.
+  let chatApproval = null;
+  if (action === "muse_publish_chat_approved") {
+    const a = body.chat_approval;
+    const at = Date.parse(a?.approved_at || "");
+    if (a?.decision !== "yes" || typeof a?.statement !== "string" ||
+        !a.statement.trim() || a.statement.length > 200 ||
+        !Number.isFinite(at) || at > Date.now() + 300000 || at < Date.now() - 86400000) {
+      return fail("chat_approval_required", 409);
+    }
+    chatApproval = { channel: "founder_chat", decision: "yes",
+      statement: a.statement.trim(), approved_at: new Date(at).toISOString() };
+  }
   const ownDraft = () => db.from(drafts).select(managedFields).eq("id", id)
     .eq("clerk_user_id", owner).eq("destination", "pulse").eq("muse_revision", revision);
   const row = one(await ownDraft().maybeSingle());
@@ -174,8 +191,9 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
   const expectedId = await plannedActivityId(owner, id, revision);
 
   async function persistReceipt(activity) {
-    const receipt = verifiedReceipt(activity, expectedId, owner, revision);
-    if (!receipt) return fail("provider_receipt_unverified", 503);
+    const verified = verifiedReceipt(activity, expectedId, owner, revision);
+    if (!verified) return fail("provider_receipt_unverified", 503);
+    const receipt = chatApproval ? { ...verified, chat_approval: chatApproval } : verified;
     const saved = one(await db.from(drafts).update({
       muse_receipt: receipt, status: receipt.status === "accepted" ? "posted" : "approved",
       posted_via: receipt.status === "accepted" ? "muse" : null, updated_at: new Date().toISOString(),
@@ -194,7 +212,7 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
     if (!activity) return answer(statusOf(row, grant?.grant_id), 202);
     return persistReceipt(activity);
   }
-  if (!direct && (row.status !== "approved" || row.muse_approved_grant !== grant.grant_id)) return fail("draft_not_approved", 409);
+  if (!direct && !chatApproval && (row.status !== "approved" || row.muse_approved_grant !== grant.grant_id)) return fail("draft_not_approved", 409);
   const client = await streamClient();
   let file;
   if (row.muse_media_path) {
@@ -213,6 +231,13 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
     ? one(await db.from(drafts).update({status:"approved",muse_claimed_at:new Date().toISOString()})
       .eq("id",id).eq("clerk_user_id",owner).eq("destination","pulse").eq("muse_revision",revision)
       .is("muse_claimed_at",null).is("muse_receipt",null).select(managedFields).maybeSingle())
+    : chatApproval && row.status === "pending_approval"
+    // The recorded Founder chat yes approves and claims this exact revision
+    // in one atomic update; a concurrent claim or revision change loses.
+    ? one(await db.from(drafts).update({status:"approved",muse_approved_grant:grant.grant_id,muse_claimed_at:new Date().toISOString(),updated_at:new Date().toISOString()})
+      .eq("id",id).eq("clerk_user_id",owner).eq("destination","pulse").eq("muse_revision",revision)
+      .eq("status","pending_approval")
+      .is("muse_claimed_at",null).is("muse_receipt",null).select(managedFields).maybeSingle())
     : one(await db.rpc("nbl_claim_muse_beat", {
       p_owner: owner, p_grant: grant.grant_id, p_draft: id, p_revision: revision,
     }));
@@ -222,7 +247,12 @@ export async function handleMuse(req, body, { db, identity, reply, streamClient 
       : fail("approval_or_grant_changed", 409);
   }
   async function releaseBeforeSend() {
-    one(await db.from(drafts).update({ muse_claimed_at: null }).eq("id", id)
+    // A failed chat-approved send returns the draft to pending: the yes was
+    // for that attempt, and nothing stays approved without a receipt.
+    const revert = chatApproval && row.status === "pending_approval"
+      ? { muse_claimed_at: null, status: "pending_approval", muse_approved_grant: null }
+      : { muse_claimed_at: null };
+    one(await db.from(drafts).update(revert).eq("id", id)
       .eq("clerk_user_id", owner).eq("muse_revision", revision).is("muse_receipt", null));
   }
   const attachments = [];

@@ -303,7 +303,9 @@ export function mountMyPulseDrafts({ root } = {}) {
         } catch { preview.disabled = false; say("This exact preview could not be loaded."); }
       });
       actions.append(preview);
-      queueMicrotask(()=>{if(item.isConnected)preview.click();});
+      // Auto-load the exact preview so Publish enables without hunting:
+      // retry across frames until the row is actually connected.
+      let previewTries=0;const autoPreview=()=>{if(item.isConnected){preview.click();}else if(++previewTries<120){requestAnimationFrame(autoPreview);}};requestAnimationFrame(autoPreview);
     }
     actions.append(approve);
 
