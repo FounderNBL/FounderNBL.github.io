@@ -1,6 +1,7 @@
 // NBL Books Print Studio — candidate files only. Lulu is final authority.
 // No API keys, customer upload, checkout, remote file validation or print orders.
 import {prepareManuscript} from "./nbl-book-creator-core.mjs";
+import {renderStillCoverPdf} from "./studio/still-cover-core.mjs";
 
 export const NBL_PRINT_PACKAGES=Object.freeze([
   Object.freeze({id:"bw_matte",name:"6 × 9 Paperback · Black & white · Matte",pod_package_id:"0600X0900.BW.STD.PB.060UW444.MXX",trimWidth:6,trimHeight:9,pagesPerInch:444}),
@@ -17,9 +18,9 @@ export function selectPrintPackage(id){
 }
 export function draftCoverDimensions(packageId,pageCount){
   const pack=selectPrintPackage(packageId);
-  if(!Number.isInteger(pageCount)||pageCount<2||pageCount>2000)throw Error("Lulu needs a valid final page count before cover sizing.");
+  if(!Number.isInteger(pageCount)||pageCount<32||pageCount>800)throw Error("Choose a final paperback page count between 32 and 800.");
   // Planning dimension ONLY. Verify exact width/height with Lulu Cover Dimensions API.
-  const spineIn=pageCount/pack.pagesPerInch;
+  const spineIn=pageCount/pack.pagesPerInch+0.06;
   return Object.freeze({widthIn:round(pack.trimWidth*2+spineIn+BLEED*2),
     heightIn:round(pack.trimHeight+BLEED*2),spineIn:round(spineIn),
     bleedIn:BLEED,pageCount,podPackageId:pack.pod_package_id,
@@ -28,16 +29,17 @@ export function draftCoverDimensions(packageId,pageCount){
 export function checkPrintFiles({interior,cover,pageCount,packageId}={}){
   const errors=[];
   try{selectPrintPackage(packageId);}catch(e){errors.push(e.message);}
-  if(!Number.isInteger(pageCount)||pageCount<2)errors.push("Interior needs at least two pages for Lulu file review.");
+  if(!Number.isInteger(pageCount)||pageCount<32||pageCount>800)errors.push("A paperback print candidate needs 32–800 interior pages.");
   if(!interior?.blob||interior.blob.type!=="application/pdf")errors.push("Print interior PDF is missing.");
   if(!cover?.blob||cover.blob.type!=="application/pdf")errors.push("Full-wrap cover PDF is missing.");
   if(interior?.pages!==pageCount)errors.push("Interior page count changed; regenerate the matching cover.");
+  if(cover&&(cover.geometry?.pageCount!==pageCount||cover.packageId!==packageId))errors.push("Cover dimensions or package no longer match the interior.");
   return {candidateReady:errors.length===0,luluValidated:false,luluStatus:"NOT_SUBMITTED",errors,
     message:errors.length?errors.join(" "):"Your print candidates are prepared. Lulu has NOT checked the files; no print order or payment has occurred."};
 }
 export function prepareBookPrintQuoteRequest({packageId,pageCount,quantity=1,shippingAddress,shippingOption="MAIL"}={}){
   const pack=selectPrintPackage(packageId);
-  if(!Number.isInteger(pageCount)||pageCount<2||pageCount>2000)throw Error("Finish pagination before requesting a print quote.");
+  if(!Number.isInteger(pageCount)||pageCount<32||pageCount>800)throw Error("Finish pagination before requesting a print quote.");
   if(!Number.isInteger(quantity)||quantity<1||quantity>100)throw Error("Choose 1–100 copies.");
   if(!shippingAddress||typeof shippingAddress!=="object")throw Error("An actual shipping address is required for a Lulu quote.");
   return {action:"quote",line_items:[{pod_package_id:pack.pod_package_id,page_count:pageCount,quantity}],
@@ -98,38 +100,7 @@ export function renderPrintInterior(manuscript,JsPdf,packageId){
   return {blob:doc.output("blob"),pages,filename:"nbl-interior-candidate.pdf",
     printReady:false,luluValidated:false,packageId,trimIn:[pack.trimWidth,pack.trimHeight]};
 }
-export function renderPrintCover(manuscript,JsPdf,packageId,pageCount,{backText="",coverColor="#0d3550",artworkDataUrl=""}={}){
-  const m=prepareManuscript(manuscript),pack=selectPrintPackage(packageId);
-  if(typeof JsPdf!=="function")throw Error("PDF cover maker unavailable.");
-  const g=draftCoverDimensions(packageId,pageCount);
-  const doc=new JsPdf({unit:"in",format:[g.widthIn,g.heightIn],orientation:"landscape",compress:true});
-  doc.setProperties({title:m.title+" cover",author:m.author,subject:"NBL cover candidate — Lulu dimensions not verified"});
-  const rgb=/^#[0-9a-f]{6}$/i.test(coverColor)?coverColor:"#0d3550";
-  const [r,gg,b]=[1,3,5].map(i=>parseInt(rgb.slice(i,i+2),16));
-  doc.setFillColor(r,gg,b);doc.rect(0,0,g.widthIn,g.heightIn,"F");
-  const frontX=BLEED+pack.trimWidth+g.spineIn;
-  if(artworkDataUrl&&/^data:image\/(png|jpe?g|webp);base64,/.test(artworkDataUrl)){
-    // Picture is laid over the front panel. A production export must check
-    // effective image DPI, crop, ICC profile and licensed rights.
-    const format=artworkDataUrl.startsWith("data:image/png")?"PNG":"JPEG";
-    doc.addImage(artworkDataUrl,format,frontX,BLEED,pack.trimWidth,pack.trimHeight);
-    doc.setFillColor(0,0,0);doc.rect(frontX,BLEED,pack.trimWidth,1.8,"F");
-  }
-  doc.setTextColor(255,255,255);
-  doc.setFont("helvetica","bold");doc.setFontSize(21);
-  const titleLines=doc.splitTextToSize(m.title,pack.trimWidth-1.5).slice(0,5);
-  let y=BLEED+0.82;
-  for(const line of titleLines){doc.text(line,frontX+pack.trimWidth/2,y,{align:"center"});y+=0.37;}
-  doc.setFont("helvetica","normal");doc.setFontSize(13);
-  doc.text(m.author.slice(0,72),frontX+pack.trimWidth/2,BLEED+pack.trimHeight-0.80,{align:"center"});
-  doc.setFontSize(12);
-  const description=String(backText||"").trim().slice(0,900);
-  if(description){
-    let backY=BLEED+0.85;const lines=doc.splitTextToSize(description,pack.trimWidth-1.6).slice(0,42);
-    for(const line of lines){if(backY>BLEED+pack.trimHeight-1.25)break;doc.text(line,BLEED+0.75,backY);backY+=0.24;}
-  }
-  // Intentionally leave barcode and spine text off the preliminary cover until
-  // barcode/ISBN entitlement, approved template and exact width are resolved.
-  return {blob:doc.output("blob"),pages:1,filename:"nbl-cover-candidate.pdf",
-    printReady:false,luluValidated:false,packageId,geometry:g};
+export function renderPrintCover(manuscript,JsPdf,packageId,pageCount,options={},makeCanvas){
+  const m=prepareManuscript(manuscript),g=draftCoverDimensions(packageId,pageCount);
+  return {...renderStillCoverPdf({...options,title:m.title,author:m.author,color:options.color||options.coverColor},JsPdf,g,makeCanvas),packageId};
 }

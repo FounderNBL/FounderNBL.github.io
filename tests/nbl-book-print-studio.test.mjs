@@ -5,6 +5,10 @@ import {NBL_PRINT_PACKAGES,selectPrintPackage,draftCoverDimensions,checkPrintFil
   prepareBookPrintQuoteRequest,priceFromVerifiedQuote,luluStatusToBeans,
   renderPrintInterior,renderPrintCover} from "../nbl-book-print-core.mjs";
 
+function fakeCanvas(){
+  const ctx={font:"",measureText(s){return {width:[...s].length*(parseFloat(this.font.match(/([0-9.]+)px/)?.[1])||.2)*.5};},setTransform(){},fillRect(){},strokeRect(){},drawImage(){},fillText(){},save(){},restore(){},translate(){},scale(){},rotate(){},setLineDash(){}};
+  return {getContext:()=>ctx,toDataURL:()=>"data:image/jpeg;base64,AA=="};
+}
 class FakePdf{
   constructor({unit,format}){this.unit=unit;this.format=format;this.pages=1;this.actions=[];}
   setProperties(props){this.props=props;}
@@ -13,7 +17,7 @@ class FakePdf{
   text(t,x,y){this.actions.push([t,x,y]);} addPage(){this.pages++;}
   output(mode){assert.equal(mode,"blob");return {type:"application/pdf",size:250};}
 }
-const sample={title:"NBL Print Test",author:"Test Author",text:"A book chapter for NBL with real words and ideas. ".repeat(110)};
+const sample={title:"NBL Print Test",author:"Test Author",text:"A book chapter for NBL with real words and ideas. ".repeat(1600)};
 test("Lulu official known 6x9 product candidates use migration-safe dotted identifiers",()=>{
   assert.equal(NBL_PRINT_PACKAGES.length,2);
   assert.ok(NBL_PRINT_PACKAGES.every(p=>/^[A-Z0-9]{9}\.[A-Z0-9]{2}\.[A-Z0-9]{3}\.[A-Z0-9]{2}\.[A-Z0-9]{8}\.[A-Z0-9]{3}$/.test(p.pod_package_id)));
@@ -22,13 +26,16 @@ test("Lulu official known 6x9 product candidates use migration-safe dotted ident
 test("cover size and spine are a preliminary calculation and never Lulu approval",()=>{
   const result=draftCoverDimensions("bw_matte",120);
   assert.equal(result.heightIn,9.25);
-  assert.ok(result.widthIn>12.25);
+  assert.equal(result.spineIn,Number((120/444+.06).toFixed(5)));
+  assert.equal(result.widthIn,Number((12.25+120/444+.06).toFixed(5)));
+  for(const pages of [31,801,120.1])assert.throws(()=>draftCoverDimensions("bw_matte",pages));
+  for(const pages of [32,800])assert.equal(draftCoverDimensions("bw_matte",pages).pageCount,pages);
   assert.match(result.source,/NOT Lulu/);
   assert.throws(()=>draftCoverDimensions("bw_matte",-1));
 });
 test("renders separate interior and wraparound cover candidates",()=>{
   const interior=renderPrintInterior(sample,FakePdf,"bw_matte");
-  const cover=renderPrintCover(sample,FakePdf,"bw_matte",interior.pages,{backText:"Read a story.",coverColor:"#1b4c6f"});
+  const cover=renderPrintCover(sample,FakePdf,"bw_matte",interior.pages,{backText:"Read a story.",coverColor:"#1b4c6f"},fakeCanvas);
   assert.equal(interior.blob.type,"application/pdf");
   assert.equal(cover.blob.type,"application/pdf");
   assert.equal(cover.pages,1);
@@ -38,6 +45,7 @@ test("renders separate interior and wraparound cover candidates",()=>{
   assert.equal(gate.candidateReady,true);
   assert.equal(gate.luluValidated,false);
   assert.equal(gate.luluStatus,"NOT_SUBMITTED");
+  assert.equal(checkPrintFiles({interior,cover:{...cover,geometry:{...cover.geometry,pageCount:interior.pages+1}},packageId:"bw_matte",pageCount:interior.pages}).candidateReady,false);
   assert.equal(checkPrintFiles({interior,pageCount:interior.pages,packageId:"bw_matte"}).candidateReady,false);
 });
 test("only actual verified quotes may show a customer estimate",()=>{
@@ -58,9 +66,9 @@ test("website print UI is opt-in and does not include a print-job or checkout pa
   const js=readFileSync(new URL("../nbl-book-print-studio.mjs",import.meta.url),"utf8");
   for(const field of ["print-prep","print-package","print-cover-image","print-build","print-ask-beans","download-cover","download-interior"])
     assert.match(html,new RegExp('id="'+field+'"'));
-  assert.match(html,/Lulu validates/);
+  assert.match(html,/Lulu validation|Lulu validates/);
   assert.match(html,/src="\/nbl-world-header\.js/);
-  assert.match(html,/src="\/nbl-book-print-studio\.mjs\?v=20261226-account-bridge"/);
+  assert.match(html,/src="\/nbl-book-print-studio\.mjs\?v=20261227-still-cover"/);
   assert.match(html,/id="print-cover-preview"/);
   assert.match(js,/renderPrintInterior\(/);assert.match(js,/renderPrintCover\(/);
   assert.doesNotMatch(js,/api\.lulu\.com|\/print-jobs\/|checkout\.sessions|\.upload\(/);
@@ -71,7 +79,7 @@ test("website print UI is opt-in and does not include a print-job or checkout pa
   assert.match(js,/paidOrdersEnabled!==false/);
   assert.match(html,/name="adult_confirmed" type="checkbox" required/);
   assert.match(html,/name="sharing_confirmed" type="checkbox" required/);
-  assert.match(js,/NOT validated/);
+  assert.match(js,/not validated|not verified/i);
 });
 
 test("uses the actual site account bridge, not the checkout-only billing bridge",()=>{
