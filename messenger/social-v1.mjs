@@ -5,6 +5,7 @@ import { FeedsClient } from "https://esm.sh/@stream-io/feeds-client@2.9.0?bundle
 import {parsePublicVideo,resolvePublicVideo,mountPublicVideo} from "./social-video-connect.mjs?v=20261120-threads-share-resolve";
 import {createNewBeatTracker,pulseHandle} from "./pulse-new-beat.mjs";
 import {validSavedMarks,filterSavedMarks,savedSearchStatus} from "./pulse-saved-search.mjs";
+import {createHiddenOnReport} from "./pulse-hide-on-report.mjs";
 import {recentHomeBeats} from "./pulse-home-recent.mjs";
 import {ownPost,mediaCaption,displayedCaption,mutateOwnPost} from "./pulse-post-controls.mjs?v=20261120-own-post";
 import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261216-fb-media";
@@ -120,6 +121,10 @@ const state={clerk:null,client:null,user:null,me:null,selected:"foryou",feed:nul
 let initialNBLUserId=null,accountChanged=false;
 const friendDirectory={owner:null,ready:false,byHandle:new Map(),inFlight:new Set(),sequence:0};
 const deletedPostIds=new Set(),postMutations=new Set();
+// Hide-on-report (Desk #170): owner-scoped IDs, hydrated from and persisted
+// to the private nbl-social hide preference (Pulse #147); cleared on
+// account/session change. Unavailable persistence = honestly session-only.
+const hiddenOnReport=createHiddenOnReport();
 // Per-feed in-memory cache of the last rendered rows (Assignment 001 GAP 1):
 // switching back to a feed re-renders its cached rows instantly, then
 // refreshes in the background, so a visited feed never flashes "Loading…".
@@ -149,7 +154,7 @@ function handleNBLAccountChange(){
   accountChanged=true;
   state.unsubscribe?.();state.unsubscribe=null;
   void Promise.resolve(state.client?.disconnectUser?.()).catch(()=>{});
-  state.client=null;state.feed=null;state.user=null;state.me=null;avatarCache.clear();deletedPostIds.clear();postMutations.clear();feedCache.clear();feedEpoch++;savedEpoch++;clearSavedSnapshot();
+  state.client=null;state.feed=null;state.user=null;state.me=null;avatarCache.clear();hiddenOnReport.clear();deletedPostIds.clear();postMutations.clear();feedCache.clear();feedEpoch++;savedEpoch++;clearSavedSnapshot();
   friendDirectory.owner=null;friendDirectory.ready=false;friendDirectory.byHandle.clear();friendDirectory.inFlight.clear();friendDirectory.sequence++;
   $("#socialApp").hidden=true;$("#identity").hidden=true;$("#guest").hidden=true;
   status("Your NBL account changed. Refreshing to protect your feeds.");
@@ -271,7 +276,13 @@ async function session(){
   assertCurrentAccount(actorId);
   if(api.user?.id!==actorId)throw new Error("Social identity mismatch.");
   if(!api.user?.id||!api.key||!api.token)throw new Error("Stream identity was not verified.");
-  state.user=api.user;
+  state.user=api.user;hiddenOnReport.bind(api.user.id);
+  // Complete durable hide set before any feed/Saved/comment render; a
+  // failed/incomplete list never blocks sign-in and is never claimed whole.
+  try{await hiddenOnReport.hydrate({forOwner:api.user.id,fetchPage:(cursor,limit)=>
+    secured(SOCIAL_API,{action:"list_report_hides",cursor,limit})});}
+  catch{/* session-only until the paired backend is reachable */}
+  assertCurrentAccount(actorId);
   state.me=identity.me;
   $("#identityAvatar").src=trustedAvatarLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png";
   document.querySelector("#composerAvatar")?.setAttribute("src",trustedAvatarLink(identity.me?.avatarUrl)||"/NBL%20Pulse_Icon.png");
@@ -310,7 +321,7 @@ async function loadComments(activity,area){
   area.replaceChildren(element("p","social-meta","Loading comments…"));
   try{
     const result=await state.client.getComments({object_type:"activity",object_id:activity.id,limit:15,sort:"last"});
-    const comments=result.comments||[];
+    const comments=hiddenOnReport.visibleRows(state.user?.id,"comment",result.comments||[]);
     area.replaceChildren();
     if(!comments.length){area.append(element("p","social-meta","No comments yet."));return;}
     for(const c of comments){
@@ -324,10 +335,19 @@ async function loadComments(activity,area){
       report.type="button";
       report.addEventListener("click",async()=>{
         report.disabled=true;
+        const actor=state.user?.id,client=state.client;
         try{
-          await state.client.moderation.flag({entity_type:"stream:feeds:v3:comment",entity_id:c.id,reason:"member_safety_review"});
-          feedback.textContent="Comment reported to the NBL review queue.";
-        }catch(error){feedback.textContent="Report failed: "+safeError(error);}
+          assertCurrentAccount(actor);
+          const outcome=await hiddenOnReport.reportAndHide({forOwner:actor,kind:"comment",id:c.id,report:async()=>{
+            await client.moderation.flag({entity_type:"stream:feeds:v3:comment",entity_id:c.id,reason:"member_safety_review"});
+            assertCurrentAccount(actor);
+          },persist:async()=>{assertCurrentAccount(actor);
+            return secured(SOCIAL_API,{action:"hide_reported_content",kind:"comment",id:c.id});}});
+          line.remove();
+          status(outcome.persisted
+            ?"Comment reported and hidden for you. No one else is affected."
+            :"Comment reported and hidden for you this session; the hide could not be saved. No one else is affected.");
+        }catch(error){if(!accountChanged)status("Report failed: "+safeError(error));}
         finally{report.disabled=false;}
       });
       line.append(report);
@@ -455,10 +475,25 @@ function renderActivity(activity){
     const reportPost=element("button",null,"Report post");reportPost.type="button";
     reportPost.addEventListener("click",async()=>{
       reportPost.disabled=true;
+      const actor=state.user?.id,client=state.client;
       try{
-        await state.client.moderation.flag({entity_type:"stream:feeds:v3:activity",entity_id:activity.id,reason:"member_safety_review"});
-        feedback.textContent="Post reported to the NBL review queue.";
-      }catch(error){feedback.textContent="Report failed: "+safeError(error);}
+        assertCurrentAccount(actor);
+        const outcome=await hiddenOnReport.reportAndHide({forOwner:actor,kind:"post",id:activity.id,report:async()=>{
+          await client.moderation.flag({entity_type:"stream:feeds:v3:activity",entity_id:activity.id,reason:"member_safety_review"});
+          assertCurrentAccount(actor);
+        },persist:async()=>{assertCurrentAccount(actor);
+          return secured(SOCIAL_API,{action:"hide_reported_content",kind:"post",id:activity.id});}});
+        // Immediate, reporter-only: every on-screen copy (feed, linked
+        // post) goes; Saved re-renders without it. Nothing is deleted
+        // globally and the author is not notified.
+        document.querySelectorAll("[data-pulse-post-id]").forEach(node=>{
+          if(node.dataset.pulsePostId===activity.id)node.remove();
+        });
+        if(savedSnapshot.owner===actor)renderSavedList();
+        status(outcome.persisted
+          ?"Post reported and hidden for you. No one else is affected."
+          :"Post reported and hidden for you this session; the hide could not be saved. No one else is affected.");
+      }catch(error){if(!accountChanged)feedback.textContent="Report failed: "+safeError(error);}
       finally{reportPost.disabled=false;}
     });
     actions.append(reportPost);
@@ -761,7 +796,7 @@ async function loadLinkedPost(){
     const response=await state.client.getActivity({id:linkedPostId});
     assertCurrentAccount(actorId);
     const activity=response.activity;
-    if(!isShareablePost(activity)||activity.id!==linkedPostId||deletedPostIds.has(activity.id))
+    if(!isShareablePost(activity)||activity.id!==linkedPostId||deletedPostIds.has(activity.id)||hiddenOnReport.isHidden(actorId,"post",activity.id))
       throw new Error("This post is not publicly shareable.");
     content.replaceChildren(renderActivity(activity));
     announcePulseMetric("pulse_linked_post_opened");
@@ -1019,7 +1054,7 @@ function updateCardInPlace(card,activity){
   return true;
 }
 function renderFeed(rows){
-  rows=rows.filter(row=>!deletedPostIds.has(row.id)&&!row.deleted_at);
+  rows=hiddenOnReport.visibleRows(state.user?.id,"post",rows).filter(row=>!deletedPostIds.has(row.id)&&!row.deleted_at);
   const out=$("#feedItems");
   const emptyMessage=state.selected==="foryou"?"The For You feed is quiet. It needs real community activity to get started.":
     state.selected==="timeline"?"Follow NBL creators to see their posts here.":
@@ -1086,6 +1121,7 @@ function renderSavedList(){
   list.replaceChildren();savedSnapshot.entries=[];
   for(const mark of validSavedMarks(savedSnapshot.marks||[])){
     const activity=mark.activity;
+    if(hiddenOnReport.isHidden(state.user?.id,"post",activity.id))continue;
     const item=element("button","pulse-saved-item");item.type="button";
     const authorId=String(activity.user?.id||activity.user_id||"");
     const author=element("strong",null,/^user_[A-Za-z0-9_-]+$/.test(authorId)?"NBL member":activity.user?.name||"NBL member");
@@ -1128,7 +1164,7 @@ async function refreshSavedList(){
 // card when it is in the current feed; otherwise say so honestly instead
 // of pretending the post opened.
 function openSavedBeat(id){
-  if(!isValidPostId(id))return;
+  if(!isValidPostId(id)||hiddenOnReport.isHidden(state.user?.id,"post",id))return;
   document.querySelector('[data-view="home"][data-feed="foryou"]')?.click();
   const scrollToCard=()=>{
     const card=document.querySelector('[data-pulse-post-id="'+CSS.escape(id)+'"]');

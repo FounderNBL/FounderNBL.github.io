@@ -47,5 +47,5 @@ test("Pulse Connect message deletion is sender-only, explicitly confirmed and ba
  assert.match(panel,/removed\.add\(actor\+":"\+m\.id\)/);
  assert.match(panel,/version!==readVersion/);
  assert.match(app,/accountChanged\?null:state\.clerk\?\.user\?\.id/);
- assert.match(app,/rows=rows\.filter\(row=>!deletedPostIds\.has\(row\.id\)&&!row\.deleted_at\)/);
+ assert.match(app,/rows=hiddenOnReport\.visibleRows\(state\.user\?\.id,"post",rows\)\.filter\(row=>!deletedPostIds\.has\(row\.id\)&&!row\.deleted_at\)/);
 });
