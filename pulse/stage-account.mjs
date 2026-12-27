@@ -45,23 +45,36 @@ async function boot() {
   let initial = actor();
   if (!initial) {
     initial = await new Promise((resolve) => {
-      const timer = setTimeout(() => resolve(actor()), 2500);
-      const stop = clerk.addListener(() => {
+      let stop;
+      let settled = false;
+      const finish = (current) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (typeof stop === "function") stop();
+        resolve(current);
+      };
+      const timer = setTimeout(() => finish(actor()), 2500);
+      stop = clerk.addListener(() => {
         const current = actor();
-        if (current) {
-          clearTimeout(timer);
-          if (typeof stop === "function") stop();
-          resolve(current);
-        }
+        if (current) finish(current);
       });
+      // Clerk may call the listener synchronously during subscription.
+      if (settled && typeof stop === "function") stop();
+      else if (actor()) finish(actor());
     });
   }
-  clerk.addListener(() => {
-    if (initial !== actor()) {
+  let invalidated = false;
+  const invalidate = () => {
+    if (!invalidated && initial !== actor()) {
+      invalidated = true;
       document.body.hidden = true;
       location.reload();
     }
-  });
+  };
+  clerk.addListener(invalidate);
+  // Cover a session transition between restore and listener registration.
+  invalidate();
   return { actor, initial };
 }
 

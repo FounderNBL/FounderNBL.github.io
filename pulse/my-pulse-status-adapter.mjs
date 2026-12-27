@@ -1,5 +1,5 @@
 import * as pulseStatus from "./my-pulse-status.mjs";
-import { stageAccount } from "./stage-account.mjs";
+import { stageAccount } from "./stage-account.mjs?v=20261227-account-retry-v2";
 const { authedPost, checkAllStatuses, STATE_LABELS } = pulseStatus;
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
@@ -45,4 +45,16 @@ async function start() {
   buttons.forEach(button => button.addEventListener("click", refresh));
   await refresh();
 }
-start().catch(() => { checked.textContent = "NBL account service could not load."; buttons.forEach(button => button.hidden = true); });
+start().catch(() => {
+  // A failed boot is not a signed-out verdict. Re-check reloads the page
+  // so all account consumers, including the Shia control, retry together.
+  slots.forEach(slot => {
+    slot.textContent = STATE_LABELS.unknown;
+    slot.classList.replace("st-on", "st-off");
+  });
+  if (checked) checked.textContent = "NBL account service could not load. Re-check to retry.";
+  buttons.forEach(button => {
+    button.hidden = false;
+    button.addEventListener("click", () => location.reload(), { once: true });
+  });
+});
