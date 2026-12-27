@@ -12,7 +12,7 @@
 // Shia's exact Jamel-approved welcome DM server-side, exactly once; this
 // card only reports its state and offers the idempotent Founder retry
 // ("shia_welcome_send") if that send ever failed.
-import { stageAccount } from "./stage-account.mjs";
+import { stageAccount } from "./stage-account.mjs?v=20261227-account-retry-v2";
 import { authedPost, SOCIAL_API } from "./my-pulse-status.mjs";
 
 const WELCOME_LABELS = {

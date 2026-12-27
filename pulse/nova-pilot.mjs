@@ -58,6 +58,13 @@ function mount() {
     list.append(card);
   }
   root.append(list);
+  const inbox = el("article", "card nova-card nova-inbox-state");
+  inbox.append(el("h3", null, "Message Nova"),
+    el("p", null, "Nova chat is not open yet — guides first, no fake inbox. Messages sent to other people in Connect (including Shia) do not reach Nova. When Nova chat opens here, this is where your private thread with her will live, and nothing will post, message, or spend without your exact approval."));
+  const inboxLink = el("a", "stage-link", "Open Connect");
+  inboxLink.href = "/pulse/connect/";
+  inbox.append(inboxLink);
+  root.append(inbox);
   root.append(el("p", "nova-note", "Fallback always on: if Nova chat is ever unavailable, these guides and templates still work. Nothing here posts, messages, or spends for you. These guides run on this page — they do not send your words to an AI or save a memory of you."));
   if (location.hash === "#nova") {
     document.querySelector('[data-nav="nova"]')?.click();
