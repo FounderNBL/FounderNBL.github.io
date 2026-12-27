@@ -31,7 +31,7 @@ test("Studios now has an independent film/video door and protected creator",()=>
  assert.match(studioClient,/NBLAccountBridge/);
  assert.doesNotMatch(studioClient,/RUNWAY_API_KEY|SUPABASE_SERVICE_ROLE_KEY/);
 });
-test("Active services retain approved prices; closed University rates stay out of public offers",()=>{
+test("Active services retain approved prices; only verified adult Guided Foundation may offer tuition",()=>{
  for(const value of ["$24.99/month","$40/month","$100/month","$9.99 one-time","$10 minimum top-up","$8.99 one-time"])assert.ok(plans.includes(value),value);
  assert.match(plans,/name:"Legacy Beans Starter".*status:"LEGACY"/);
  assert.match(plans,/studiosCredits:Object.freeze/);
@@ -41,7 +41,19 @@ test("Active services retain approved prices; closed University rates stay out o
  for(const id of ["allInOne.price","getMore.price","nblPlus.price","nblUsage.price","studiosCredits.price","studiosSupport.price"]){
    assert.ok(pricing.includes('data-nbl-plan-value="'+id+'"'),id);
  }
- assert.match(pricing,/Learning is under construction/);
+ assert.match(pricing,/Guided Foundation — \$54\.99 USD once/);
+ assert.match(pricing,/id="nblu-school-consent" required/);
+ assert.match(pricing,/I am an adult using my own NBL account, have completed free school registration/);
+ assert.match(pricing,/Check eligibility &amp; continue to payment/);
+ for(const plan of ["foundation_university","beans_university_monthly","full_nblu_diy","full_nblu","foundation_student_continuation","nblu_continuation"]){
+   assert.match(pricing,new RegExp('<option value="'+plan+'">[^<]*\\(held\\)<\\/option>'));
+ }
+ const schoolCheckout=read("university-storefront.js");
+ assert.deepEqual([...schoolCheckout.matchAll(/plan:"([^"]+)"/g)].map(m=>m[1]),["full_foundation"]);
+ assert.match(schoolCheckout,/item\.plan!=="full_foundation"\|\|!consent\.checked/);
+ assert.match(schoolCheckout,/schoolConsent:consent\.checked===true/);
+ assert.match(schoolCheckout,/state==="paid".*enrollmentRecorded/);
+ assert.match(schoolCheckout,/u\.hostname!=="checkout\.stripe\.com"/);
 });
 test("University is a separate public tour domain; no .org campus cashier",()=>{
  const arrival=read("university.html");
