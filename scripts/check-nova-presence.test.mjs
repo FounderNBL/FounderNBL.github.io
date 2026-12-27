@@ -1,0 +1,55 @@
+// Nova presence regression: honest states only, no fake inbox/dispatch.
+// Static guard — no network, no provider call.
+import assert from "node:assert/strict";
+import { readFile, stat } from "node:fs/promises";
+
+const mjs = await readFile(new URL("../pulse/nova-pilot.mjs", import.meta.url), "utf8");
+const css = await readFile(new URL("../pulse/nova-pilot.css", import.meta.url), "utf8");
+const html = await readFile(new URL("../pulse/my-pulse/index.html", import.meta.url), "utf8");
+
+// All 8 honest states + 3 sizes exist in the state map / size list.
+for (const s of ["greeting", "listening", "thinking", "speaking", "working", "done", "boundary", "away"]) {
+  assert.ok(mjs.includes(s + ":"), "state present: " + s);
+  assert.ok(css.includes('[data-state="' + s + '"]') || ["thinking", "speaking", "working"].includes(s), "state styled or pose-only: " + s);
+}
+for (const size of ["porch", "companion", "chip"]) {
+  assert.ok(mjs.includes('"' + size + '"'), "size present: " + size);
+  assert.ok(css.includes('[data-size="' + size + '"]'), "size styled: " + size);
+}
+
+// Only real local events drive states today; reserved states never auto-fire.
+assert.ok(mjs.includes('setNovaState("away")'), "away settles while chat closed");
+assert.ok(mjs.includes('setNovaState("done"'), "done only on real copy");
+assert.ok(mjs.includes('setNovaState("boundary"'), "boundary on closed-inbox explanation");
+assert.ok(!mjs.includes('setNovaState("thinking")'), "thinking reserved for backend feed");
+assert.ok(!mjs.includes('setNovaState("working")'), "working reserved for backend feed");
+assert.ok(!mjs.includes('setNovaState("listening")'), "listening reserved for backend feed");
+
+// No fake input, typing, provider call, or charge path in the pilot surface.
+for (const banned of ["textarea", "contentEditable", "fetch(", "XMLHttpRequest", "isTyping"]) {
+  assert.ok(!mjs.includes(banned), "no fake surface: " + banned);
+}
+assert.ok(mjs.includes("no fake inbox"), "honest inbox copy kept");
+
+// Accessibility + motion + brand.
+assert.ok(mjs.includes('aria-live'), "state label announced");
+assert.ok(mjs.includes('aria-pressed'), "size toggle pressed state");
+assert.ok(css.includes("prefers-reduced-motion"), "reduced-motion stills");
+assert.ok(css.includes("2.2s"), "ring pulse 2.2s");
+assert.ok(css.includes("#7C3AED"), "Pulse purple");
+assert.ok(!css.toLowerCase().includes("#0866ff"), "never FB blue");
+
+// Cache-busted entry points match.
+assert.ok(html.includes("nova-pilot.mjs?v=20261227-nova-presence"));
+assert.ok(html.includes("nova-pilot.css?v=20261227-nova-presence"));
+
+// Pose assets exist and stay inside the size budget (<450KB total).
+let total = 0;
+for (const pose of ["nova-idle.webp", "nova-thinking.webp", "nova-speaking.webp", "nova-working.webp"]) {
+  const info = await stat(new URL("../pulse/assets/nova/" + pose, import.meta.url));
+  assert.ok(info.size > 0, "asset present: " + pose);
+  total += info.size;
+}
+assert.ok(total < 450_000, "presence assets under 450KB, got " + total);
+
+console.log("nova-presence: PASS (8 states, 3 sizes, honest-only wiring, assets " + total + "B)");
