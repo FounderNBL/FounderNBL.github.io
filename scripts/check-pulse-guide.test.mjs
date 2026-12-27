@@ -23,14 +23,16 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  "no AI call",
  "save no memory of you",
  "text-only and capped",
- "Nova launches alongside Beans on the same AI provider family Beans uses today, OpenAI",
- "a later Nova update may change the provider",
+ "verified adults (18 and older)",
+ "Nova is being built on Meta AI models, while Beans stays on OpenAI",
+ "disclosed here and in the Privacy Policy",
  "not for sale",
  "Not yet available:",
  "Facebook Login for an NBL account does not grant posting privileges."
  ])assert.ok(guide.includes(phrase),phrase);
  assert.ok(guide.includes('Facebook Live or Instagram Live'));
  assert.ok(guide.includes('13 and older'));
+ assert.ok(!guide.includes('same AI provider family Beans uses today'));
  assert.ok(!guide.includes('sk_live_'));
  assert.ok(!guide.includes('FB_PAGE_ACCESS_TOKEN'));
  assert.ok(!guide.includes('STREAM_API_SECRET'));
