@@ -8,6 +8,8 @@ export function createFamilyStorageBrowserClient({origin,getToken,fetcher=fetch}
   if(!child){const t=await getToken();if(typeof t!=='string'||!/^\S+$/.test(t))throw Error('Sign in as your adult first.');headers.authorization='Bearer '+t;}
   const r=await fetcher(ORIGIN+PREFIX+action,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',headers,body:JSON.stringify(b)});
   const x=await r.json().catch(()=>null);
+  if(r.status===401)throw Error(action==='delete'||action==='return-parent'?'For this protected action, sign in again.':'Sign in to your own adult account.');
+  if(r.status===423)throw Error('Saved learning is not open yet. Free Kidz activities remain available.');
   if(!r.ok||x?.ok!==true||x.storageOnly!==true||x.aiEnabled!==false||Object.hasOwn(x,'sessionToken'))throw Error('Family storage is not confirmed. Free Kidz activities remain available.');
   return x;
  }
@@ -24,28 +26,34 @@ export function mountFamilyStorageSetup({root,client,readPermission,beginReauthe
  const leave=button('Grown-up: sign in again'),finish=button('Confirm return to adult');
  message.setAttribute('role','status');root.replaceChildren(title,message,leave,finish,check,panel);
  let busy=false,childMode=returnRequested===true;
- async function run(f){if(busy)return;busy=true;check.disabled=leave.disabled=finish.disabled=true;try{await f();}catch(e){message.textContent=e.message;}finally{busy=false;check.disabled=childMode;leave.disabled=finish.disabled=false;}}
+ function updateReturn(){leave.hidden=finish.hidden=!childMode;check.disabled=busy||childMode;} updateReturn();
+ async function run(f){if(busy)return;busy=true;check.disabled=leave.disabled=finish.disabled=true;try{await f();}catch(e){message.textContent=e.message;}finally{busy=false;leave.disabled=finish.disabled=false;updateReturn();}}
  function controls(profiles,paid,permission,checkoutEnabled,storageEnabled){
   panel.replaceChildren();
   for(const p of profiles){if(!UUID.test(p.id??'')||!/^kidz_[a-f0-9]{12}$/.test(p.username??''))continue;
    const item=el('div',p.username+' '),open=button('Use saved profile'),review=button('Review progress'),revoke=button('Withdraw permission'),del=button('Delete saved profile');
    open.disabled=!storageEnabled||!paid||p.active!==true||p.permissionCurrent!==true;
-   open.onclick=()=>run(async()=>{const r=await client.open(p.id);if(r.mode!=='child'||r.sessionCookieIssued!==true||r.profileId!==p.id)throw Error('Child session not confirmed.');childMode=true;panel.replaceChildren();await onChildMode({profileId:p.id,client});});
+   open.onclick=()=>run(async()=>{const r=await client.open(p.id);if(r.mode!=='child'||r.sessionCookieIssued!==true||r.profileId!==p.id)throw Error('Child session not confirmed.');childMode=true;panel.replaceChildren();updateReturn();await onChildMode({profileId:p.id,client});});
    review.onclick=()=>run(async()=>{const r=await client.review(p.id);message.textContent='Saved progress: '+JSON.stringify(r.progress);});
    revoke.onclick=()=>run(async()=>{if(await confirmAction('Withdraw permission and stop saved progress?')!==true)return;await client.revoke(p.id);await refresh();});
    del.onclick=()=>run(async()=>{if(await confirmAction('Delete this child profile and its saved progress?')!==true)return;await client.delete(p.id);await refresh();});
    item.append(open,review,revoke,del);panel.append(item);
   }
   if(permission?.stage==='verified'&&UUID.test(permission.challengeId??'')){
-   if(paid&&storageEnabled){const create=button('Create one saved profile');create.onclick=()=>run(async()=>{if(await confirmAction('Create one anonymous saved profile using this exact verified permission?')!==true)return;await client.enroll(permission.challengeId);await refresh();});panel.append(create);}
+   if(paid&&storageEnabled){const create=button('Start saved learning');create.onclick=()=>run(async()=>{if(await confirmAction('Create and open one anonymous saved profile using your verified permission?')!==true)return;const created=await client.enroll(permission.challengeId),id=created.profile?.id;if(!UUID.test(id??''))throw Error('Saved profile was not confirmed.');const r=await client.open(id);if(r.mode!=='child'||r.sessionCookieIssued!==true||r.profileId!==id)throw Error('Saved profile created. Check saved profiles to open it.');childMode=true;panel.replaceChildren();updateReturn();await onChildMode({profileId:id,client});});panel.append(create);}
    else if(checkoutEnabled&&storageEnabled){for(const [plan,label] of [['kidz_basic','Kidz Basic $4.99/month'],['kidz_plus','Kidz Plus $9.99/month'],['nbl_family','NBL Family $19.99/month']]){const b=button(label);b.onclick=()=>run(async()=>{if(await confirmAction('Prepare adult checkout for '+label+'? No payment is made here.')!==true)return;const r=await client.checkout(plan),u=new URL(r.checkoutUrl);if(r.checkoutStatus!=='awaiting_adult_payment'||u.origin!=='https://checkout.stripe.com'||u.username||u.password)throw Error('Checkout not confirmed.');const a=el('a','Continue to Stripe checkout');a.href=u.href;a.rel='noopener noreferrer';panel.append(a);});panel.append(b);}}
   }
  }
  async function refresh(){if(childMode)return;const [p,b,n]=await Promise.all([client.profiles(),client.billing(),readPermission()]);if(!Array.isArray(p.profiles))throw Error('Profiles not confirmed.');message.textContent=b.storageEnabled!==true?'Parent controls are ready. Saved learning is not open yet.':b.paid===true?'Paid storage verified.':'No paid storage verified. Free Kidz activities are still available.';controls(p.profiles,b.paid===true,n,b.checkoutEnabled===true,b.storageEnabled===true);}
  leave.onclick=()=>run(async()=>{if(await confirmAction('Sign out and sign back in as the adult to leave saved learning?')!==true)return;await beginReauthentication();});
- finish.onclick=()=>run(async()=>{const a=await client.returnParent();if(a.mode!=='adult')throw Error('Adult session not confirmed. Sign in again.');childMode=false;await refresh();});
- if(childMode){check.disabled=true;message.textContent='Grown-up return: sign in again first, then confirm return. No sign-out happens automatically.';}
- check.onclick=()=>run(refresh);return true;
+ const completeReturn=async()=>{const a=await client.returnParent();if(a.mode!=='adult')throw Error('Adult session not confirmed. Sign in again.');childMode=false;updateReturn();await refresh();};
+ finish.onclick=()=>run(completeReturn);
+ if(childMode){message.textContent='Returning to parent controls…';void run(completeReturn);}
+ check.onclick=()=>run(refresh);
+ // Read-only status is loaded once when the parent intentionally opens this disclosure.
+ const disclosure=root.closest?.('details');let looked=false;
+ const initial=()=>{if(!looked&&!childMode&&disclosure?.open){looked=true;void run(refresh);}};
+ disclosure?.addEventListener?.('toggle',initial);initial();return true;
 }
 
 // Use only from adult account mount, after explicit sign-out confirmation.
