@@ -4,7 +4,7 @@ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8"
 const stages = [
   ["home", "--blue:#7c3aed", "/messenger/social-v1.mjs?v=20261226-social-a11y", "feedItems"],
   ["connect", "--pulse:#7c3aed", "/pulse/connect-bootstrap.mjs?v=20261223-connect-v1", "pulseInboxThreadHost"],
-  ["my-pulse", "--pulse:#E8480C", "/pulse/my-pulse-status-adapter.mjs", "checkedAt"]
+  ["my-pulse", "--pulse:#E8480C", "/pulse/my-pulse-status-adapter.mjs?v=20261227-account-retry-v2", "checkedAt"]
 ];
 for (const [page, color, entry, target] of stages) {
   const html = read("pulse/" + page + "/index.html");
