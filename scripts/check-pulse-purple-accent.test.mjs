@@ -19,5 +19,10 @@ for (const page of ["../pulse/index.html", "../pulse/home/index.html", "../pulse
   // Connect's --fb source-label blue (#1877f2) is not Pulse's accent.
   assert.doesNotMatch(html, /#0866ff|#0757d6|#4a90f5|rgba\(\s*8,\s*102,\s*255/i,
     page + " must not carry Facebook blue tokens inline");
+  // Same rule for the old orange primary: inline styles win over the
+  // purple sheet, so an inline orange dot/token renders orange today,
+  // not just after a reorder. Source-label colors are unaffected.
+  assert.doesNotMatch(html, /#e8480c|#ffe9de|#3a1e12/i,
+    page + " must not carry old orange primary tokens inline");
 }
 console.log("pulse purple accent: ok");
