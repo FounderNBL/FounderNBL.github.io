@@ -23,6 +23,7 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  "no AI call",
  "save no memory of you",
  "text-only and capped",
+ "verified adults (18 and older)",
  "Nova is being built on Meta AI models, while Beans stays on OpenAI",
  "disclosed here and in the Privacy Policy",
  "not for sale",
