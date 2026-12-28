@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Nova — Bring It To Life (DEV)</title>
+<style>
+:root{--purple:#7c3aed;--deep:#5b21b6;--gold:#d4af37;--bg:#12081f;--card:#1e1033;--text:#f5f0ff;--muted:#c9b8e8}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+.dev{background:#3a2a00;color:#ffd970;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14px}
+.chip{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--purple);border-radius:20px;padding:14px;margin:18px 0}
+.face{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a78bfa,var(--deep));display:grid;place-items:center;font-size:26px;flex:none;animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,.55)}50%{box-shadow:0 0 0 12px rgba(124,58,237,0)}}
+@media(prefers-reduced-motion:reduce){.face,.alive img{animation:none}}
+button{min-height:48px;border-radius:14px;border:1px solid var(--purple);background:transparent;color:var(--text);padding:10px 16px;font-size:16px;cursor:pointer}
+button.primary{background:var(--purple);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}.card{background:var(--card);border-radius:20px;padding:18px;margin:16px 0}
+.tier{display:block;width:100%;text-align:left;margin:8px 0}.tier[aria-pressed=true]{border-color:var(--gold);background:#2a1a4a}
+.alive{overflow:hidden;border-radius:16px;aspect-ratio:1;background:#000;display:grid;place-items:center;color:var(--muted)}
+.alive img{width:100%;height:100%;object-fit:cover;animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+label{display:block;margin:12px 0;line-height:1.45}input[type=file]{width:100%;padding:12px 0}
+.deal{white-space:pre-wrap;background:#12081f;border:1px solid var(--gold);border-radius:14px;padding:14px;font-size:14px;line-height:1.55}
+small{color:var(--muted)}[hidden]{display:none!important}
+</style></head><body><main>
+<p class="dev"><strong>DEV prototype — not live for residents.</strong> No charges. Generation is gated until provider proof, pricing, and Founder production word.</p>
+<h1>Bring It To Life 💜</h1>
+
+<section class="chip" id="prompt-card" aria-label="Nova prompt">
+  <div class="face" aria-hidden="true">💜</div>
+  <div><strong>Nova</strong><br>Want me to bring that to life?
+  <div class="row" style="margin-top:10px">
+    <button class="primary" id="btn-yes-ask">Bring it to life</button>
+    <button id="btn-not-now">Not now</button>
+    <button id="btn-never">Don't ask again</button>
+  </div></div>
+</section>
+<p id="ask-state" role="status"></p>
+
+<section class="card" id="builder" hidden>
+  <h2>Your photo</h2>
+  <p><small>Your own photo or cover. Preview stays on this device in DEV — nothing uploads.</small></p>
+  <input type="file" id="photo" accept="image/*" aria-label="Upload your own photo or cover">
+  <div class="alive" id="preview"><span>Your photo preview</span></div>
+  <p><small>Moving preview is a style sample, not your generated result.</small></p>
+
+  <h2>Pick a style</h2>
+  <div id="tiers"></div>
+
+  <h2>Before anything happens</h2>
+  <label><input type="checkbox" class="gate"> This is my own photo/cover, or I have the adult subject's documented consent.</label>
+  <label><input type="checkbox" class="gate"> No minors and no public figures in this image.</label>
+  <label><input type="checkbox" class="gate"> Any song/cover I use is mine or licensed.</label>
+  <label><input type="checkbox" class="gate"> I am 18+ and not in Illinois or Texas (Meta Muse Video API restriction).</label>
+
+  <h2>The exact deal</h2>
+  <div class="deal" id="deal"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="primary" id="btn-approve" disabled>Yes, make it</button>
+    <button id="btn-no">No</button>
+    <button id="btn-changes">Make changes</button>
+  </div>
+  <p id="queue" role="status"></p>
+</section>
+
+<section class="card" id="delivery" hidden>
+  <h2>My Pulse delivery</h2>
+  <p id="delivery-text"></p>
+</section>
+</main>
+<script>
+const PROVIDER={model:"muse-video-2.0",endpoint:"POST https://api.meta.ai/v1/videos",usdPerSecond:0.08};
+const TIERS=[
+ {id:"photo-alive",name:"Photo Alive",seconds:5,ratio:"1:1",prompt:"Animate @Image1 with natural gentle motion: blink, soft smile, hair and light move, slow push-in. Keep the person and cover text exactly recognizable. No letterbox, no fade to black."},
+ {id:"living-cover",name:"Living Cover",seconds:15,ratio:"1:1",prompt:"Bring the cover in @Image1 alive: rain and gold light move, faces blink and smile, panels glow and breathe, slow push-in, cover text stays readable. Copy the audio from @Audio1 as is. No letterbox, no fade to black."},
+ {id:"cinematic",name:"Cinematic Short",seconds:15,ratio:"9:16",prompt:"Cinematic short from @Image1: small story arc, richer lighting, slow push-in, subject stays recognizable, own song hook underneath. No letterbox, no fade to black."}
+];
+let tier=TIERS[1],decision=null;
+const $=id=>document.getElementById(id);
+function providerCost(t){return +(t.seconds*PROVIDER.usdPerSecond).toFixed(2)}
+function renderTiers(){$("tiers").innerHTML=TIERS.map(t=>
+ `<button class="tier" data-id="${t.id}" aria-pressed="${t.id===tier.id}"><strong>${t.name}</strong> — ${t.seconds}s · ${t.ratio}<br><small>Provider cost $${providerCost(t).toFixed(2)} · DEV test credits, resident price not set</small></button>`).join("");
+ document.querySelectorAll(".tier").forEach(b=>b.onclick=()=>{tier=TIERS.find(t=>t.id===b.dataset.id);renderTiers();renderDeal()});}
+function gatesOk(){return [...document.querySelectorAll(".gate")].every(c=>c.checked)}
+function renderDeal(){$("deal").textContent=
+`Style: ${tier.name}\nLength: ${tier.seconds} seconds · Format: ${tier.ratio} · 720p\nModel: ${PROVIDER.model} via Meta Model API\nExact prompt Nova will send:\n"${tier.prompt}"\nProvider cost: $${providerCost(tier).toFixed(2)} (${tier.seconds}s × $0.08/s, verified Dec 28 2026)\nYou pay: DEV test credits — no resident charge, price not set yet\nFailure: automatic full refund. Nothing posts automatically.`;
+ $("btn-approve").disabled=!gatesOk();}
+document.querySelectorAll(".gate").forEach(c=>c.onchange=renderDeal);
+$("btn-yes-ask").onclick=()=>{$("builder").hidden=false;$("ask-state").textContent="Nova: pick your photo and style. Nothing charges without your exact Yes."};
+$("btn-not-now").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textContent="Not now — Nova won't re-ask on this photo for 30 days."};
+$("btn-never").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textContent="Don't ask again saved. Re-enable anytime in My Pulse settings."};
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=document.createElement("img");img.alt="Your photo, moving preview";img.src=URL.createObjectURL(f);$("preview").replaceChildren(img)};
+$("btn-no").onclick=()=>{decision="no";$("queue").textContent="No — nothing generated, nothing charged."};
+$("btn-changes").onclick=()=>{decision="changes";$("queue").textContent="Make changes — pick a different style above; latest decision wins."};
+$("btn-approve").onclick=()=>{decision="yes";
+ $("queue").textContent="Yes recorded for this exact deal. DEV queue: generation route is gated (provider proof + Founder production word), so no provider call and no charge happened.";
+ $("delivery").hidden=false;$("delivery-text").textContent="When live, your finished video lands here privately in My Pulse. Posting as a Beat always needs a separate exact Yes.";};
+renderTiers();renderDeal();
+</script></body></html>
