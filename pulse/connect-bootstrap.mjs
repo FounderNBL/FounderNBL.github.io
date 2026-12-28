@@ -1,7 +1,7 @@
 import { stageAccount } from "./stage-account.mjs";
 import { authedPost, SOCIAL_API, INSTAGRAM_API } from "./my-pulse-status.mjs";
 import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261223-connect-v1";
-import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261220-diagnostics";
+import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261228-ig-diagnostics";
 import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261223-connect-v1";
 
 async function openConnect() {
