@@ -1005,7 +1005,7 @@
 
   const appendBeansInline=(host,value)=>{
     const text=String(value||"");
-    const pattern=/(`[^`\n]+`|https?:\/\/[^\s<]+)/g;
+    const pattern=/(`[^`\n]+`|\*\*(?=\S)[^*\n]+?(?<=\S)\*\*|https?:\/\/[^\s<]+)/g;
     let cursor=0;
     for(const match of text.matchAll(pattern)){
       const index=match.index??0;
@@ -1015,6 +1015,11 @@
         const code=document.createElement("code");
         code.textContent=token.slice(1,-1);
         host.append(code);
+      }else if(token.startsWith("**")&&token.endsWith("**")){
+        // Limited Markdown only: create real text/semantic elements, never parse HTML.
+        const strong=document.createElement("strong");
+        appendBeansInline(strong,token.slice(2,-2));
+        host.append(strong);
       }else{
         try{
           const url=new URL(token);
@@ -3137,7 +3142,7 @@
   // No screenshot-as-a-background, no generated wardrobe, no change to the AI runtime.
   const beansExperienceScript=document.createElement("script");
   beansExperienceScript.src="/nbl-beans-experience.js?v=20261212-simple-composer";
-  beansExperienceScript.src += "&bag=20261118";
+  beansExperienceScript.src += "&bag=20261118&mirror=20261228";
   beansExperienceScript.async=true;
   document.body.appendChild(beansExperienceScript);
   // Account-bound Bag assistance is separate from the privacy-preserving
