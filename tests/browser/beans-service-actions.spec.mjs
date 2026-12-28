@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 
 // Exercise the real website composer and renderer. Sessions and responses are
 // fixtures; this suite never contacts Clerk, a model, billing or customer data.
-async function prepare(page,{signedIn=true,reply={},chatHandler=null,connectHandler=null}={}){
+async function prepare(page,{signedIn=true,reply={},chatHandler=null,connectHandler=null,locale="en"}={}){
   const calls=[];
   await page.addInitScript(({signedIn})=>{
     let userId=signedIn?"user_service_fixture":null;
@@ -30,7 +30,7 @@ async function prepare(page,{signedIn=true,reply={},chatHandler=null,connectHand
     }
     return route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({messages:[],conversations:[],meter:{},providers:[],knowledge:{}})});
   });
-  await page.goto("/",{waitUntil:"domcontentloaded"});
+  await page.goto(locale==="es"?"/?lang=es":"/",{waitUntil:"domcontentloaded"});
   await page.getByRole("button",{name:"Open Beans",exact:true}).click();
   await expect(page.locator("[data-nbl-drawer-account-action]")).toHaveText(signedIn?"Sign out":"Sign in");
   return calls;
@@ -178,4 +178,57 @@ test("composer Tools stays open after its opening click and Canva does not block
  await expect(page.locator("[data-nbl-tools-menu]")).toBeVisible();
  await page.locator('[data-nbl-tool="voice-settings"]').click();
  await expect(page.locator("[data-nbl-voice-settings]")).toBeVisible();
+});
+
+
+test("Beans conversation renders safe bold, wraps desktop replies, and keeps reply controls usable",async({page})=>{
+  await page.setViewportSize({width:1440,height:960});
+  const literal='<img src=x onerror="window.__unsafeReply=true">';
+  const message="Here is **a clear answer** for you. "+("We can walk through this together without making guesses. ").repeat(12)+"\n\n- Try **one step** and `code **literal**`\n- "+literal+"\nhttps://example.test/beans";
+  const calls=await prepare(page,{reply:{message,toolsUsed:[],actions:[]}});
+  const prompt="Keep **my original wording**.";
+  await send(page,prompt);
+  const log=page.locator("[data-nbl-beans-log]");
+  const reply=log.locator(".nbl-beans-message.is-beans").last();
+  const author=reply.locator(":scope > strong");
+  const strong=reply.locator(".nbl-beans-message-body strong").first();
+  await expect(strong).toHaveText("a clear answer");
+  await expect(strong).toHaveCSS("display","inline");
+  await expect(strong).toHaveCSS("text-transform","none");
+  await expect(author).toHaveCSS("display","block");
+  await expect(reply.locator(".nbl-beans-message-body strong").last()).toHaveText("one step");
+  await expect(reply.locator(".nbl-beans-message-body code")).toHaveText("code **literal**");
+  await expect(reply.locator(".nbl-beans-message-body")).toContainText(literal);
+  await expect(reply.locator(".nbl-beans-message-body img, .nbl-beans-message-body script")).toHaveCount(0);
+  expect(await page.evaluate(()=>window.__unsafeReply)).toBeUndefined();
+  const url=reply.getByRole("link",{name:"https://example.test/beans"});
+  await expect(url).toHaveAttribute("rel","noopener noreferrer");
+  const user=log.locator(".nbl-beans-message.is-user").last();
+  await expect(user.locator(".nbl-beans-message-body")).toHaveText(prompt);
+  const widths=await log.evaluate(el=>[el.clientWidth,...Array.from(el.querySelectorAll(".nbl-beans-message")).slice(-2).map(node=>node.getBoundingClientRect().width)]);
+  expect(widths[2]).toBeLessThanOrEqual(widths[0]*.89);
+  expect(widths[1]).toBeLessThan(widths[2]);
+  const read=reply.getByRole("button",{name:"Read Beans reply aloud"});
+  await expect(read).toHaveAttribute("aria-pressed","false");
+  await read.focus();
+  await expect(read).toHaveCSS("outline-style","solid");
+  await expect(reply.getByRole("button",{name:"Copy Beans reply"})).toBeVisible();
+  expect(calls.filter(call=>call.path.endsWith("/nbl-core/chat"))).toHaveLength(1);
+});
+
+test("Beans Spanish reply on a 320px phone stays readable with 44px controls",async({page})=>{
+  await page.setViewportSize({width:320,height:740});
+  const message="¡Hola! **Buenos días**. Estoy aquí para ayudarte. "+("áéíóú_").repeat(30);
+  await prepare(page,{locale:"es",reply:{message,toolsUsed:[],actions:[]}});
+  await expect(page.locator("html")).toHaveAttribute("lang","es");
+  await send(page,"¿Podemos trabajar juntos?");
+  const log=page.locator("[data-nbl-beans-log]");
+  const reply=log.locator(".nbl-beans-message.is-beans").last();
+  await expect(reply.locator(".nbl-beans-message-body strong")).toHaveText("Buenos días");
+  await expect(reply.locator(".nbl-beans-message-body")).toContainText("¡Hola!");
+  const fits=await reply.evaluate(el=>el.scrollWidth<=el.clientWidth+1);
+  expect(fits).toBe(true);
+  const control=reply.getByRole("button",{name:"Copy Beans reply"});
+  await expect(control).toBeVisible();
+  expect((await control.boundingBox()).height).toBeGreaterThanOrEqual(44);
 });
