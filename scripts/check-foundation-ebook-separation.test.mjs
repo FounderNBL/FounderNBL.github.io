@@ -16,7 +16,9 @@ const musicPage=read("studio/index.html");
 const reader=read("reader.html");
 
 test("$29.99 Foundation Materials contains only 2 physical books and first month Beans; ebooks are separate",()=>{
- assert.match(pricing,/Learning is under construction/);
+ assert.match(pricing,/Free Homeroom is open\. Adult Guided Foundation checkout remains held until payment, enrollment and refund protections are verified\./);
+ assert.match(pricing,/<option value="full_foundation">Guided Foundation — \$54\.99 USD once<\/option>/);
+ assert.match(pricing,/A payment receipt alone does not authorize classroom access/);
  assert.match(cashier,/No ebooks, digital course materials, coursework, or University enrollment are included\./);
  assert.match(header,/Two physical books and one month of Beans; no ebooks or Learning materials included/);
  assert.match(terms,/Learning programs are under construction; tuition and general enrollment remain closed\. No learning payments are accepted/);
