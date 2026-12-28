@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const guide=readFileSync(new URL("../pulse/guide.html",import.meta.url),"utf8");
 const pulse=readFileSync(new URL("../pulse/index.html",import.meta.url),"utf8");
+const privacy=readFileSync(new URL("../privacy.html",import.meta.url),"utf8");
+const terms=readFileSync(new URL("../terms.html",import.meta.url),"utf8");
 test("Pulse information and legal guide is public and discoverable",()=>{
  for(const href of [
  'https://newbeansland.org/pulse/guide.html',
@@ -42,4 +44,10 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  assert.ok(!guide.includes('sk_live_'));
  assert.ok(!guide.includes('FB_PAGE_ACCESS_TOKEN'));
  assert.ok(!guide.includes('STREAM_API_SECRET'));
+});
+
+test("Nova disclosure dates match the December 27, 2026 update",()=>{
+ assert.ok(privacy.includes("December 27, 2026 (Nova AI text-pilot disclosure)"));
+ assert.ok(terms.includes("Nova AI text-pilot disclosure updated:</strong> December 27, 2026"));
+ assert.ok(guide.includes("Last reviewed December 27, 2026"));
 });
