@@ -2223,3 +2223,51 @@ body.pulse-body #socialStatus:empty {display:none}
 @media (max-width: 380px) {
   #socialApp #pulseUnifiedInbox { margin-inline: 0; padding-inline: 6px; }
 }
+
+/* Founder mobile IG readability repair (Desk #170, Dec 28): the IG panel
+   is light in light/auto theme, so every label inside it must use the
+   panel's own text tokens — never inherited light-on-dark shell text. */
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox :is(.pulse-thread-back,label,.pulse-connect-chat-status,.social-feedback,.pulse-connect-composer-hint,.pulse-connect-window-bar,.pulse-day-divider) {
+  color: var(--pulse-text);
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-thread-back {
+  background: var(--pulse-surface-2);
+  border: 1px solid var(--pulse-border);
+  font-size: 16px;
+  font-weight: 700;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox form label {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox :is(.social-feedback,.pulse-connect-window-bar,.pulse-connect-composer-hint) {
+  font-size: 16px !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-connect-chat-status {
+  color: var(--pulse-muted);
+  font-size: 14px;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-message :is(strong,small,p) {
+  color: var(--pulse-text);
+  overflow-wrap: anywhere;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-message small {
+  display: block;
+  color: var(--pulse-muted);
+  font-size: 14px;
+  margin-top: 2px;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-outgoing :is(strong,small,p) { color: #fff; }
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-connect-chat-who h3 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox textarea {
+  font-size: 16px;
+  color: var(--pulse-text);
+  background: var(--pulse-surface);
+}
