@@ -1,4 +1,4 @@
-// Founder-only Instagram Direct inbox embedded in Pulse.
+// Owner-scoped Instagram Direct inbox (Founder + allowlisted business/reviewer) embedded in Pulse.
 // The signed-in Pulse shell supplies authenticated Clerk requests. No tokens,
 // DM bodies, private participant IDs or message content go into telemetry.
 function el(tag,className,text){
@@ -29,8 +29,8 @@ export function errorText(error){
  const messages={
   instagram_dm_permission_or_token_required:"Meta denied this request. If Standard Access is active, test with an accepted app-role account; do not reconnect a working inbox unless the token has expired.",
   instagram_dm_permission_missing:"Meta authorization completed, but the Login for Business configuration did not grant instagram_manage_messages. Add that permission to the existing Meta login configuration, then reconnect Instagram DMs in Pulse.",
-  instagram_dm_page_access_required:"The saved Instagram grant must include access to the linked New Beansland Facebook Page. Check pages_manage_metadata, pages_show_list, and pages_messaging in the existing Meta login configuration, and approve the Page once.",
-  instagram_dm_connection_required:"Connect Instagram to @nbl_world, then refresh the inbox.",
+  instagram_dm_page_access_required:"The saved Instagram grant must include access to the linked Facebook Page for your Instagram professional account. Check pages_manage_metadata, pages_show_list, and pages_messaging in the existing Meta login configuration, and approve the Page once.",
+  instagram_dm_connection_required:"Connect your Instagram professional account, then refresh the inbox.",
   instagram_dm_oauth_expired:"The Instagram DM connection has expired. Press Connect Instagram to authorize it again.",
   instagram_dm_connection_unavailable:"The saved Instagram authorization could not be read. Press Connect Instagram again.",
   instagram_meta_secrets_not_configured:"Meta Instagram authorization is not configured for this app. Check the existing Meta app ID, login configuration and encryption secret.",
@@ -83,7 +83,7 @@ export function mountInstagramInbox(invoke){
  const detailName=panel.querySelector("#pulseIgDetailName");
  const detailHandle=panel.querySelector("#pulseIgDetailHandle");
  const detailProfileLink=panel.querySelector("#pulseIgDetailProfileLink");
- let selected=null,loading=false,pending=false,lastReadAt=0,readGeneration=0,canReply=false;
+ let accountLabel="@your Instagram";let selected=null,loading=false,pending=false,lastReadAt=0,readGeneration=0,canReply=false;
  const connected=new URL(location.href).searchParams.get("instagram_connect");
  const say=s=>{status.textContent=s;if(hint)hint.textContent="";};
  const call=(path,payload)=>invoke("/inbox/"+path,payload);
@@ -101,7 +101,7 @@ export function mountInstagramInbox(invoke){
   try{
    const result=await call("check",{action:"check"});
    if(result.ready===true&&result.pageAccess==="verified"&&result.inboxRead==="verified"){
-    checkStatus.textContent="Meta verified @nbl_world inbox access. "+(result.hasAccessibleConversations?"At least one conversation is accessible.":"No conversations in the checked result.")+" No message sent. An eligible incoming message is still needed before replying.";
+    accountLabel=result.account||accountLabel;checkStatus.textContent="Meta verified "+accountLabel+" inbox access. "+(result.hasAccessibleConversations?"At least one conversation is accessible.":"No conversations in the checked result.")+" No message sent. An eligible incoming message is still needed before replying.";
    }else{
     checkStatus.textContent="Instagram inbox NOT ready: "+errorText({message:result.reason||"instagram_dm_meta_unavailable"})+" No message sent.";
    }
@@ -111,7 +111,7 @@ export function mountInstagramInbox(invoke){
  });
  connect.addEventListener("click",async()=>{
    connect.disabled=true;
-   say("Opening official Meta authorization for @nbl_world…");
+   say("Opening Meta authorization to connect your Instagram professional account…");
    try{
      const auth=await invoke("/begin",{});
      const url=new URL(auth.authorization_url);
@@ -138,6 +138,9 @@ export function mountInstagramInbox(invoke){
  close.addEventListener("click",()=>{panel.hidden=true;panel.classList.remove("pulse-show-thread");nav.focus();});
  back?.addEventListener("click",()=>{panel.classList.remove("pulse-show-thread");conversations.scrollIntoView({behavior:"smooth",block:"start"});});
  refresh.addEventListener("click",()=>{void loadList(false);});
+ const disconnect=document.createElement("button");disconnect.type="button";disconnect.className="btn small";disconnect.textContent="Disconnect Instagram";
+ connect.after(disconnect);
+ disconnect.addEventListener("click",async()=>{if(!window.confirm("Disconnect "+accountLabel+" from Pulse? This removes the Pulse grant; revoke in Meta settings to fully withdraw access."))return;disconnect.disabled=true;try{await call("disconnect",{action:"disconnect"});say("Instagram disconnected from Pulse. Revoke in Meta settings to fully withdraw access.");conversations.replaceChildren();thread.replaceChildren();}catch(e){say(errorText(e));}finally{disconnect.disabled=false;}});
  function updateReply(allowed){
   canReply=allowed;
   form.hidden=!selected;
@@ -149,13 +152,13 @@ export function mountInstagramInbox(invoke){
   selected=data.conversation_id;
   const participant=data.participant||{};
   const username=participant.username||"Instagram user";
-  title.textContent="@"+username+" · @nbl_world";title.title=title.textContent;
+  accountLabel=data.account||accountLabel;title.textContent="@"+username+" · "+accountLabel;title.title=title.textContent;
   if(chatAvatar)chatAvatar.textContent=initial(username);
   if(detailProfile){
    detailProfile.hidden=false;
    if(detailAvatar)detailAvatar.textContent=initial(username);
    if(detailName)detailName.textContent="@"+username;
-   if(detailHandle)detailHandle.textContent="Instagram · @nbl_world";
+   if(detailHandle)detailHandle.textContent="Instagram · "+accountLabel;
    if(detailProfileLink&&/^[A-Za-z0-9._]{1,80}$/.test(username))detailProfileLink.href="https://www.instagram.com/"+username+"/";
   }
   thread.replaceChildren();
@@ -168,7 +171,7 @@ export function mountInstagramInbox(invoke){
    if(day&&day!==lastDay){thread.append(el("div","pulse-day-divider",day));lastDay=day;}
    const line=el("article","pulse-ig-message"+(incoming?"":" pulse-ig-outgoing"));
    const body=el("div","pulse-ig-message-body");
-   const who=el("strong",null,incoming?"@"+username:"@nbl_world");
+   const who=el("strong",null,incoming?"@"+username:accountLabel);
    const stamp=el("small","social-meta",readableTime(m.created_at));
    body.append(who,stamp);
    if(m.text)body.append(el("p",null,m.text));
@@ -228,12 +231,12 @@ export function mountInstagramInbox(invoke){
  async function loadList(quiet=false){
   if(loading||panel.hidden||pending)return;
   loading=true;
-  if(!quiet)say("Loading @nbl_world Instagram messages…");
+  if(!quiet)say("Loading "+accountLabel+" Instagram messages…");
   try{
    const result=await call("list",{action:"list"});
    if(panel.hidden)return;
    conversations.replaceChildren();
-   const entries=Array.isArray(result.conversations)?result.conversations:[];
+   accountLabel=result.account||accountLabel;const entries=Array.isArray(result.conversations)?result.conversations:[];
    if(!entries.length)conversations.append(el("p","social-meta","Meta returned no accessible Instagram conversations. Refresh after checking for incoming messages."));
    for(const item of entries){
     if(!/^[A-Za-z0-9_=-]{6,512}$/.test(String(item.id||"")))continue;
@@ -262,7 +265,7 @@ export function mountInstagramInbox(invoke){
   if(pending||!selected||!canReply)return;
   const message=field.value.trim();
   if(!message||new TextEncoder().encode(message).length>1000){replyStatus.textContent="Enter a message of up to 1,000 UTF-8 bytes.";return;}
-  if(!window.confirm("Send this private reply from @nbl_world on Instagram?"))return;
+  if(!window.confirm("Send this private reply from "+accountLabel+" on Instagram?"))return;
   pending=true;++readGeneration;updateReply(canReply);
   replyStatus.textContent="Sending reply to Instagram…";
   say("Sending reply to Instagram…");

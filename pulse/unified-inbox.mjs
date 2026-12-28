@@ -3,7 +3,7 @@
 // access tokens, or message identifiers are copied to analytics or storage.
 import * as pulseStatus from "./my-pulse-status.mjs";
 import {showPulseMemberThread} from "./member-inbox.mjs?v=20261223-connect-v1";
-import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261228-ig-diagnostics";
+import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261228-reviewer-connect";
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
   if (host) host.textContent = fallback;
@@ -41,7 +41,7 @@ export function normalizeInstagramThreads(data) {
     .map(thread => ({
       provider: "instagram", id: String(thread.id),
       label: "@" + String(thread.people?.[0]?.username || "Instagram user").slice(0,80),
-      updated: String(thread.updated_at || ""), source: "Instagram · @nbl_world"
+      updated: String(thread.updated_at || ""), source: "Instagram · connected"
     }));
 }
 export function sortConversations(entries) {
@@ -160,9 +160,9 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     const verified = text.indexOf("Meta verified") === 0;
     const failed = text.indexOf("Instagram inbox NOT ready") === 0 || text.indexOf("Instagram check failed") === 0;
     if (pill) pill.dataset.state = verified ? "ok" : "warn";
-    if (pillText) pillText.textContent = verified ? "Instagram · @nbl_world" : failed ? "Instagram · check needed" : "Instagram · not checked";
+    if (pillText) pillText.textContent = verified ? "Instagram · connected" : failed ? "Instagram · check needed" : "Instagram · not checked";
     for (const state of document.querySelectorAll('[data-health="instagram"]')) {
-      state.textContent = verified ? "Verified · @nbl_world" : failed ? "Check needed" : "Not checked";
+      state.textContent = verified ? "Verified" : failed ? "Check needed" : "Not checked";
     }
   }
 

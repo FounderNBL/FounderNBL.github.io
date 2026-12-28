@@ -1,4 +1,4 @@
-// NBL Pulse: Meta Instagram API Unified Login — Founder-only business authorization.
+// NBL Pulse: Meta Instagram API Unified Login — owner-scoped business authorization (Founder + allowlisted reviewer/business accounts).
 // DOES NOT replace Clerk sign-in, authorize public Pulse accounts, or publish content.
 // Meta app configuration/secret and existing encrypted NBL Connect key stay server-side.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -23,6 +23,14 @@ const CALLBACK=PROJECT+"/functions/v1/nbl-instagram-connect/callback";
 // a hand-built Instagram Login scope URL. Meta Dashboard's configuration
 // must grant this exact permission for Graph API Instagram DMs.
 const REQUIRED_DM_PERMISSION="instagram_manage_messages";
+// Meta v27 Page Conversations requires all three on the linked-Page route
+// (Desk #170 Dec 28). Parent-grant absence is evidence to surface, not
+// proof of the effective Page-token scope or of a provider denial cause.
+const REQUIRED_DM_SCOPES=["instagram_basic","instagram_manage_messages","pages_manage_metadata"];
+const EXPECTED_META_APP_ID="1167499339147411";
+// Reviewer/business connect gate: comma-separated Clerk user IDs set server-side
+// only. Founder is implicit. Empty = Founder-only (current live behavior).
+const CONNECT_ALLOWLIST=new Set((Deno.env.get("NBL_IG_BUSINESS_CONNECT_ALLOWLIST")||"").split(",").map(v=>v.trim()).filter(Boolean));
 const ORIGINS=new Set(["https://newbeansland.org","https://www.newbeansland.org"]);
 const enc=new TextEncoder();
 const db=createClient(PROJECT,SERVICE,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -62,7 +70,7 @@ async function encryptToken(raw:string){
 }
 // Founder-only OAuth grant lookup. No Instagram credentials leave this service.
 type InboxToken={token:string|null,reason?:string,source?:"oauth"|"legacy"};
-async function founderInboxToken(userId:string):Promise<InboxToken>{
+async function ownerInboxToken(userId:string,isFounder=false):Promise<InboxToken>{
  const {data,error}=await db.from("nbl_connected_accounts")
   .select("token_ciphertext,token_nonce,token_expires_at,permissions")
   .eq("clerk_user_id",userId).eq("provider","instagram").maybeSingle();
@@ -84,10 +92,10 @@ async function founderInboxToken(userId:string):Promise<InboxToken>{
    return {token,source:"oauth"};
   }catch{return {token:null,reason:"instagram_dm_connection_unavailable"};}
  }
- return INSTAGRAM_TOKEN?{token:INSTAGRAM_TOKEN,source:"legacy"}:
+ return isFounder&&INSTAGRAM_TOKEN?{token:INSTAGRAM_TOKEN,source:"legacy"}:
   {token:null,reason:"instagram_dm_connection_required"};
 }
-async function founderUser(req:Request){
+async function signedUser(req:Request){
  const authorization=req.headers.get("authorization")||"";
  const token=authorization.replace(/^Bearer\s+/i,"").trim();
  if(!/^Bearer\s+/i.test(authorization)||!token)return null;
@@ -96,14 +104,18 @@ async function founderUser(req:Request){
   const id=typeof payload.sub==="string"?payload.sub:"";
   if(!id)return null;
   const r=await db.from("nbl_chat_usage_accounts").select("role").eq("clerk_user_id",id).maybeSingle();
-  return !r.error&&r.data?.role==="founder"?id:null;
+  const founder=!r.error&&r.data?.role==="founder";
+  return {id,founder,eligible:founder||CONNECT_ALLOWLIST.has(id)};
  }catch{return null;}
 }
+async function founderUser(req:Request){const u=await signedUser(req);return u?.founder?u.id:null;}
+async function eligibleUser(req:Request){const u=await signedUser(req);return u?.eligible?u:null;}
 async function begin(req:Request){
  const origin=req.headers.get("origin")||"";
  if(origin&&!ORIGINS.has(origin))return response(req,{ok:false,reason:"origin_not_allowed"},403);
- const id=await founderUser(req);
- if(!id)return response(req,{ok:false,reason:"founder_access_required"},403);
+ const actor=await eligibleUser(req);
+ if(!actor)return response(req,{ok:false,reason:"instagram_connect_not_enabled"},403);
+ const id=actor.id;
  if(!configured())return response(req,{ok:false,reason:"instagram_meta_secrets_not_configured"},503);
  const state=randomState(),hashed=await stateHash(state);
  // Business-asset selection can take longer than a normal login. Keep
@@ -121,7 +133,14 @@ async function begin(req:Request){
  return response(req,{ok:true,authorization_url:url.toString(),redirect_uri:CALLBACK});
 }
 type MessagingGrantStatus="granted"|"missing"|"unverified";
-async function inspectMessagingGrant(token:string):Promise<{status:MessagingGrantStatus,granted:string[]}>{
+type ScopeProof=Record<string,MessagingGrantStatus>;
+function scopeProof(granted:string[]|null):ScopeProof{
+ const proof:ScopeProof={};
+ for(const scope of REQUIRED_DM_SCOPES)
+  proof[scope]=granted===null?"unverified":granted.includes(scope)?"granted":"missing";
+ return proof;
+}
+async function inspectMessagingGrant(token:string):Promise<{status:MessagingGrantStatus,granted:string[],scopes:ScopeProof,scopeComplete:boolean}>{
  // Facebook Login for Business configuration determines the permissions.
  // Read the issued user/system-user token permissions; never expose it in
  // URLs, telemetry, browser responses, or application logs.
@@ -131,13 +150,26 @@ async function inspectMessagingGrant(token:string):Promise<{status:MessagingGran
   const res=await fetch(url.toString(),{method:"GET",
    headers:{"authorization":"Bearer "+token,"accept":"application/json"},
    redirect:"error",signal:AbortSignal.timeout(9000)});
-  if(!res.ok)return {status:"unverified",granted:[]};
+  if(!res.ok)return {status:"unverified",granted:[],scopes:scopeProof(null),scopeComplete:false};
   const body=await res.json();
-  if(!Array.isArray(body?.data)||body?.paging?.next)return {status:"unverified",granted:[]};
+  if(!Array.isArray(body?.data)||body?.paging?.next)return {status:"unverified",granted:[],scopes:scopeProof(null),scopeComplete:false};
   const granted=body.data.filter((v:any)=>typeof v?.permission==="string"&&v.status==="granted")
    .map((v:any)=>String(v.permission).slice(0,100)).slice(0,100);
-  return {status:granted.includes(REQUIRED_DM_PERMISSION)?"granted":"missing",granted};
- }catch{return {status:"unverified",granted:[]};}
+  const scopes=scopeProof(granted);return {status:granted.includes(REQUIRED_DM_PERMISSION)?"granted":"missing",granted,scopes,scopeComplete:REQUIRED_DM_SCOPES.every(scope=>scopes[scope]==="granted")};
+ }catch{return {status:"unverified",granted:[],scopes:scopeProof(null),scopeComplete:false};}
+}
+async function discoverConnectedAsset(token:string){
+ try{
+  const u=new URL("https://graph.facebook.com/"+VERSION+"/me/accounts");
+  u.searchParams.set("fields","id,name,instagram_business_account{id,username}");u.searchParams.set("limit","100");
+  const res=await fetch(u,{headers:{authorization:"Bearer "+token,accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(9000)});
+  if(!res.ok)return null;const body=await res.json();
+  for(const page of Array.isArray(body?.data)?body.data:[]){
+   const ig=page?.instagram_business_account;
+   if(/^\d{6,50}$/.test(String(page?.id||""))&&/^\d{6,50}$/.test(String(ig?.id||""))&&/^[A-Za-z0-9._]{1,80}$/.test(String(ig?.username||"")))
+    return {pageId:String(page.id),igId:String(ig.id),username:String(ig.username)};
+  }
+ }catch{} return null;
 }
 async function callback(req:Request){
  if(!configured())return finish("instagram_not_configured");
@@ -165,6 +197,7 @@ async function callback(req:Request){
   if(typeof grant?.access_token!=="string"||grant.access_token.length<10)return finish("instagram_exchange_failed");
   const encrypted=await encryptToken(grant.access_token);
   const dmGrant=await inspectMessagingGrant(grant.access_token);
+  const asset=await discoverConnectedAsset(grant.access_token);
   // Meta's Unified Login returns a business/system-user grant. It is NOT an
   // NBL member login, and this is not yet proof that an IG asset can publish.
   const expires=Number(grant.expires_in);
@@ -172,18 +205,18 @@ async function callback(req:Request){
    ?new Date(Date.now()+Math.min(expires,315360000)*1000).toISOString():null;
   const saved=await db.from("nbl_connected_accounts").upsert({
    clerk_user_id:user,provider:"instagram",
-   external_account_id:"meta_business_authorization",
-   external_label:"Instagram — NBL Pulse business authorization",
+   external_account_id:asset?.igId||"meta_business_authorization",
+   external_label:asset?("Instagram — @"+asset.username):"Instagram — business authorization",
    ...encrypted,token_expires_at:exp,refresh_ciphertext:null,refresh_nonce:null,refresh_expires_at:null,
    permissions:{flow:"meta_unified_login",asset_access:"unverified",publishing:"not_verified",
     messaging:dmGrant.status,required_messaging_permission:REQUIRED_DM_PERMISSION,
-    granted_scopes:dmGrant.granted},
+    granted_scopes:dmGrant.granted,required_messaging_scopes:REQUIRED_DM_SCOPES,messaging_scope_status:dmGrant.scopes,messaging_scope_complete:dmGrant.scopeComplete,selected_page_id:asset?.pageId||null,selected_ig_id:asset?.igId||null,selected_username:asset?.username||null},
    connected_at:now,updated_at:now
   },{onConflict:"clerk_user_id,provider"});
   if(saved.error)return finish("instagram_save_failed");
   // Do not claim that an inbox works merely because a token was returned.
   // Meta dashboard must grant instagram_manage_messages in the config_id.
-  return finish(dmGrant.status==="missing"?"instagram_dm_permission_missing":"instagram_authorization_received");
+  return finish(dmGrant.status==="missing"?"instagram_dm_permission_missing":!asset?"instagram_dm_page_access_required":"instagram_authorization_received");
  }catch{return finish("instagram_exchange_failed");}
 }
 
@@ -258,7 +291,7 @@ async function probeInstagram():Promise<InstagramProbe>{
 // Instagram business/system-user account discovery is rechecked before EVERY write.
 // Restrict integration to the official NBL asset, never the first arbitrary shared account.
 type InstagramTarget={
- id:string,host:"graph.facebook.com"|"graph.instagram.com",token:string,via:"assigned"|"page"|"instagram_login",pageId?:string
+ id:string,host:"graph.facebook.com"|"graph.instagram.com",token:string,via:"assigned"|"page"|"instagram_login",pageId?:string,username?:string
 };
 async function officialInstagramAccount(accessToken=INSTAGRAM_TOKEN):Promise<InstagramTarget|null>{
  if(!accessToken)return null;
@@ -361,7 +394,7 @@ async function instagramPublishingCheck(req:Request){
   // A scope list isn't proof that an individual operation will work.
   const limit=await metaGet(ig.id+"/content_publishing_limit",{"fields":"config,quota_usage"},ig.host,ig.token);
   return response(req,{
-   ok:true,account_verified:true,account:"@nbl_world",access_mode:ig.via,publish_permission:grant,
+   ok:true,account_verified:true,account:"@"+(ig.username||"nbl_world"),access_mode:ig.via,publish_permission:grant,
    publishing_limit_accessible:limit.ok,publishing_status:"not_live_tested"
   });
  }catch{return response(req,{ok:false,reason:"meta_unavailable"},503);}
@@ -430,7 +463,7 @@ async function founderPublish(req:Request,kind:"prepare"|"confirm"|"status"){
    const created=await metaPost(ig.id+"/media",media,ig.host,ig.token);
    if(!created.ok||!/^\d{6,30}$/.test(String(created.body?.id||"")))
     return response(req,{ok:false,reason:"meta_media_prepare_rejected"},502);
-   return response(req,{ok:true,container_id:String(created.body.id),published:false,account:"@nbl_world"});
+   return response(req,{ok:true,container_id:String(created.body.id),published:false,account:"@"+(ig.username||"nbl_world")});
   }
   const creation=body.creation_id;
   if(typeof creation!=="string"||!/^\d{6,30}$/.test(creation))
@@ -468,7 +501,7 @@ async function founderPublish(req:Request,kind:"prepare"|"confirm"|"status"){
      permalink=u.href;
    }
   }catch{}
-  return response(req,{ok:true,published:true,media_id:String(published.body.id),permalink,account:"@nbl_world"});
+  return response(req,{ok:true,published:true,media_id:String(published.body.id),permalink,account:"@"+(ig.username||"nbl_world")});
  }catch{return response(req,{ok:false,reason:"meta_unavailable"},503);}
 }
 // Founder-only genuine Meta inbox readiness check. No messages are read or
@@ -476,8 +509,8 @@ async function founderPublish(req:Request,kind:"prepare"|"confirm"|"status"){
 async function checkInstagramInboxAccess(req:Request){
  const origin=req.headers.get("origin")||"";
  if(!ORIGINS.has(origin))return response(req,{ok:false,reason:"origin_not_allowed"},403);
- const actor=await founderUser(req);
- if(!actor)return response(req,{ok:false,reason:"founder_access_required"},403);
+ const actor=await eligibleUser(req);
+ if(!actor)return response(req,{ok:false,reason:"instagram_connect_not_enabled"},403);
  if(Number(req.headers.get("content-length")||0)>1000)return response(req,{ok:false,reason:"invalid_request"},413);
  try{
   const raw=await req.text();
@@ -485,51 +518,64 @@ async function checkInstagramInboxAccess(req:Request){
   const b=JSON.parse(raw);
   if(!b||typeof b!=="object"||b.action!=="check"||Array.isArray(b))return response(req,{ok:false,reason:"invalid_action"},400);
  }catch{return response(req,{ok:false,reason:"invalid_json"},400);}
- const grant=await founderInboxToken(actor);
+ const grant=await ownerInboxToken(actor.id,actor.founder);
  if(!grant.token)return response(req,{ok:false,reason:grant.reason||"instagram_dm_connection_required"},409);
  const permissions=await inspectMessagingGrant(grant.token);
+ // Sanitized read-only proof: scope names/statuses + app-id match boolean
+ // only. No token, DM body, participant or raw Meta response leaves here.
+ const proof={requiredScopes:REQUIRED_DM_SCOPES,scopeStatus:permissions.scopes,
+  scopeComplete:permissions.scopeComplete,appIdMatches:APP_ID===EXPECTED_META_APP_ID,
+  scopeNote:"Parent-grant scope absence does not prove effective Page-token scope or denial cause."};
  if(permissions.status==="missing")return response(req,{
-  ok:true,ready:false,reason:"instagram_dm_permission_missing",permission:"missing",pageAccess:"unverified"},200);
+  ok:true,ready:false,reason:"instagram_dm_permission_missing",permission:"missing",pageAccess:"unverified",...proof},200);
  try{
-  const ig=await officialInstagramInboxAccount(grant.token);
+  const ig=await connectedInstagramInboxAccount(grant.token,actor);
   if(!ig)return response(req,{ok:true,ready:false,
    reason:"instagram_dm_page_access_required",permission:permissions.status,
-   pageAccess:"unverified"},200);
+   pageAccess:"unverified",...proof},200);
   const inboxId=ig.host==="graph.facebook.com"?ig.pageId:ig.id;
   if(!inboxId)return response(req,{ok:true,ready:false,
    reason:"instagram_dm_page_access_required",permission:permissions.status,
-   pageAccess:"unverified"},200);
+   pageAccess:"unverified",...proof},200);
   const params:Record<string,string>={fields:"id",limit:"1"};
   if(ig.host==="graph.facebook.com")params.platform="instagram";
   const result=await graphInboxRead(inboxId+"/conversations",params,ig);
-  if(!result.ok)return privateGraphError(req,result.status,result.data);
+  if(!result.ok)return privateGraphError(req,result.status,result.data,ig.via);
   if(!Array.isArray(result.data?.data))return response(req,{
    ok:true,ready:false,reason:"instagram_dm_provider_response_unverified",
-   permission:permissions.status,pageAccess:"verified",inboxRead:"unverified"},200);
-  return response(req,{ok:true,ready:true,account:"@nbl_world",
+   permission:permissions.status,pageAccess:"verified",inboxRead:"unverified",route:ig.via,...proof},200);
+  return response(req,{ok:true,ready:true,account:"@"+(ig.username||"nbl_world"),
    permission:permissions.status,pageAccess:"verified",inboxRead:"verified",
-   hasAccessibleConversations:result.data.data.length>0,
+   hasAccessibleConversations:result.data.data.length>0,route:ig.via,...proof,
    note:"Actual Meta inbox read completed. No message or reply was sent."},200);
  }catch{return response(req,{ok:true,ready:false,
   reason:"instagram_dm_meta_unavailable",permission:permissions.status,
-  pageAccess:"unverified",inboxRead:"unverified"},200);}
+  pageAccess:"unverified",inboxRead:"unverified",...proof},200);}
 }
 // Founder-only Instagram Direct inbox. Meta is the source of truth: we do not
 // copy DM bodies into NBL databases, logs, analytics or public feeds. Polling
 // refreshes incoming messages while the Pulse inbox is open.
 // Messaging with Facebook Login requires the linked Page's own token, not
 // the assigned Instagram publishing token. Keep publishing discovery unchanged.
-async function officialInstagramInboxAccount(accessToken:string):Promise<InstagramTarget|null>{
- const pageId="1249164184954203"; // Existing official New Beansland Page.
+async function connectedInstagramInboxAccount(accessToken:string,actor:{id:string,founder:boolean}):Promise<InstagramTarget|null>{
+ const officialPageId="1249164184954203";
+ let selectedPageId="",selectedIgId="";
+ if(!actor.founder){
+  const row=await db.from("nbl_connected_accounts").select("permissions").eq("clerk_user_id",actor.id).eq("provider","instagram").maybeSingle();
+  selectedPageId=String(row.data?.permissions?.selected_page_id||"");selectedIgId=String(row.data?.permissions?.selected_ig_id||"");
+ }
+ const pageId=actor.founder?officialPageId:selectedPageId;
  const valid=(v:unknown)=>/^\d{6,50}$/.test(String(v||""));
  function fromPage(page:any):InstagramTarget|null{
   const ig=page?.instagram_business_account;
-  if(String(page?.id)!==pageId||!valid(ig?.id)||String(ig?.username||"").toLowerCase()!=="nbl_world"||
+  if(!valid(page?.id)||!valid(ig?.id)||!/^[A-Za-z0-9._]{1,80}$/.test(String(ig?.username||""))||
     typeof page?.access_token!=="string"||page.access_token.length<10)return null;
-  return {id:String(ig.id),host:"graph.facebook.com",token:page.access_token,via:"page",pageId};
+  if(actor.founder&&(String(page.id)!==officialPageId||String(ig.username).toLowerCase()!=="nbl_world"))return null;
+  if(!actor.founder&&selectedPageId&&(String(page.id)!==selectedPageId||String(ig.id)!==selectedIgId))return null;
+  return {id:String(ig.id),host:"graph.facebook.com",token:page.access_token,via:"page",pageId:String(page.id),username:String(ig.username)};
  }
  // Direct lookup avoids losing a linked Page beyond /me/accounts pagination.
- for(const path of [pageId,"me/accounts"]){
+ for(const path of [...(pageId?[pageId]:[]),"me/accounts"]){
   let after:string|undefined;
   const seen=new Set<string>();
   for(let i=0;i<10;i++){
@@ -549,8 +595,9 @@ async function officialInstagramInboxAccount(accessToken:string):Promise<Instagr
    }catch{break;}
   }
  }
+ if(!actor.founder)return null;
  const alternate=await officialInstagramAccount(accessToken);
- return alternate?.host==="graph.instagram.com"?alternate:null;
+ return alternate?.host==="graph.instagram.com"?{...alternate,username:"nbl_world"}:null;
 }
 const IG_CONVERSATION_ID=/^[A-Za-z0-9_=-]{6,512}$/;
 const IG_PARTICIPANT_ID=/^\d{6,50}$/;
@@ -564,7 +611,7 @@ function safeMessage(record:any){
   created_at:typeof record?.created_time==="string"?record.created_time:""
  };
 }
-function privateGraphError(req:Request,status:number,body:any){
+function privateGraphError(req:Request,status:number,body:any,route?:string){
  const code=Number(body?.error?.code)||0;
  const subcode=Number(body?.error?.error_subcode)||0;
  const permission=[10,190,200,201,250].includes(code)||status===401||status===403;
@@ -575,7 +622,7 @@ function privateGraphError(req:Request,status:number,body:any){
   status===429?"instagram_dm_rate_limited":"instagram_dm_meta_unavailable";
  // Only bounded provider diagnostics, never Meta's raw response or private content.
  const trace=typeof body?.error?.fbtrace_id==="string"&&/^[A-Za-z0-9_-]{6,100}$/.test(body.error.fbtrace_id)?body.error.fbtrace_id:null;
- return response(req,{ok:false,reason,meta_error_code:code||null,meta_error_subcode:subcode||null,meta_trace_id:trace},permission?403:status===429?429:503);
+ return response(req,{ok:false,reason,denial_source:"provider",route:route||null,meta_error_code:code||null,meta_error_subcode:subcode||null,meta_trace_id:trace},permission?403:status===429?429:503);
 }
 async function graphInboxRead(path:string,params:Record<string,string>,ig:InstagramTarget){
  const u=new URL("https://"+ig.host+"/"+VERSION+"/"+path);
@@ -588,18 +635,18 @@ async function graphInboxRead(path:string,params:Record<string,string>,ig:Instag
 async function privateInbox(req:Request,action:"list"|"thread"|"reply"){
  const origin=req.headers.get("origin")||"";
  if(!ORIGINS.has(origin))return response(req,{ok:false,reason:"origin_not_allowed"},403);
- const actor=await founderUser(req);
- if(!actor)return response(req,{ok:false,reason:"founder_access_required"},403);
+ const actor=await eligibleUser(req);
+ if(!actor)return response(req,{ok:false,reason:"instagram_connect_not_enabled"},403);
  if(Number(req.headers.get("content-length")||0)>5000)return response(req,{ok:false,reason:"invalid_request"},413);
  let body:any;
  try{const raw=await req.text();if(raw.length>5000)throw Error();body=JSON.parse(raw);
   if(!body||Array.isArray(body)||typeof body!=="object")throw Error();
  }catch{return response(req,{ok:false,reason:"invalid_json"},400);}
  if(body.action!==action)return response(req,{ok:false,reason:"invalid_action"},400);
- const grant=await founderInboxToken(actor);
+ const grant=await ownerInboxToken(actor.id,actor.founder);
  if(!grant.token)return response(req,{ok:false,reason:grant.reason||"instagram_dm_connection_required"},409);
  try{
-  const ig=await officialInstagramInboxAccount(grant.token);
+  const ig=await connectedInstagramInboxAccount(grant.token,actor);
   if(!ig)return response(req,{ok:false,reason:"instagram_dm_page_access_required"},403);
   const ownIds=new Set([ig.id,...(ig.pageId?[ig.pageId]:[])]);
   if(action==="list"){
@@ -608,14 +655,14 @@ async function privateInbox(req:Request,action:"list"|"thread"|"reply"){
    const inboxId=ig.host==="graph.facebook.com"?ig.pageId:ig.id;
    if(!inboxId)return response(req,{ok:false,reason:"instagram_dm_page_access_required"},403);
    const list=await graphInboxRead(inboxId+"/conversations",params,ig);
-   if(!list.ok)return privateGraphError(req,list.status,list.data);
+   if(!list.ok)return privateGraphError(req,list.status,list.data,ig.via);
    const conversations=(Array.isArray(list.data?.data)?list.data.data:[]).map((c:any)=>({
     id:String(c.id||""),updated_at:String(c.updated_time||"").slice(0,60),
     people:(Array.isArray(c.participants?.data)?c.participants.data:[])
      .filter((p:any)=>p&&p.id&&!ownIds.has(String(p.id)))
      .map((p:any)=>({id:String(p.id).slice(0,80),username:typeof p.username==="string"?p.username.slice(0,80):""}))
    })).filter((c:any)=>IG_CONVERSATION_ID.test(c.id));
-   return response(req,{ok:true,account:"@nbl_world",conversations,has_more:!!list.data?.paging?.next,
+   return response(req,{ok:true,account:"@"+(ig.username||"nbl_world"),conversations,has_more:!!list.data?.paging?.next,
     mode:ig.via});
   }
   const conversationId=String(body.conversation_id||"");
@@ -623,7 +670,7 @@ async function privateInbox(req:Request,action:"list"|"thread"|"reply"){
   // Verify the conversation belongs to @nbl_world, never trust a client ID.
   const details=await graphInboxRead(encodeURIComponent(conversationId),
    {fields:"id,participants{id,username},updated_time"},ig);
-  if(!details.ok)return privateGraphError(req,details.status,details.data);
+  if(!details.ok)return privateGraphError(req,details.status,details.data,ig.via);
   const members=Array.isArray(details.data?.participants?.data)?details.data.participants.data:[];
   const owner=members.some((p:any)=>ownIds.has(String(p?.id||"")));
   const others=members.filter((p:any)=>IG_PARTICIPANT_ID.test(String(p?.id||""))&&!ownIds.has(String(p.id)));
@@ -631,7 +678,7 @@ async function privateInbox(req:Request,action:"list"|"thread"|"reply"){
    return response(req,{ok:false,reason:"conversation_not_owned"},403);
   const thread=await graphInboxRead(encodeURIComponent(conversationId)+"/messages",
    {fields:"id,message,created_time,from{id,username},to{id,username}",limit:"20"},ig);
-  if(!thread.ok)return privateGraphError(req,thread.status,thread.data);
+  if(!thread.ok)return privateGraphError(req,thread.status,thread.data,ig.via);
   const messages=(Array.isArray(thread.data?.data)?thread.data.data:[]).map(safeMessage)
    .filter((m:any)=>m.id&&m.created_at).sort((a:any,b:any)=>Date.parse(a.created_at)-Date.parse(b.created_at));
   const lastInbound=messages.filter((m:any)=>m.sender_id===String(others[0].id))
@@ -643,9 +690,9 @@ async function privateInbox(req:Request,action:"list"|"thread"|"reply"){
   const latestInbound=messages.filter((m:any)=>m.sender_id===String(others[0].id)&&Number.isFinite(Date.parse(m.created_at))).at(-1);
   const [routing,profile,tokenIdentity,kindInfo]=await Promise.all([
    optionalRead(encodeURIComponent(conversationId),"is_owner"),
-   action==="thread"?optionalRead(String(others[0].id),"username"):Promise.resolve(null),
-   action==="thread"?optionalRead("me","id"):Promise.resolve(null),
-   action==="thread"&&latestInbound&&!latestInbound.text?optionalRead(encodeURIComponent(latestInbound.id),"attachments{type},shares,sticker"):Promise.resolve(null)
+   optionalRead(String(others[0].id),"username"),
+   optionalRead("me","id"),
+   latestInbound&&!latestInbound.text?optionalRead(encodeURIComponent(latestInbound.id),"attachments{type},shares,sticker"):Promise.resolve(null)
   ]);
   const threadOwner=routing?.ok&&typeof routing.data?.is_owner==="boolean"?routing.data.is_owner:null;
   const a=kindInfo?.ok?kindInfo.data?.attachments:null;
@@ -654,15 +701,23 @@ async function privateInbox(req:Request,action:"list"|"thread"|"reply"){
   const expectedUsername=String(others[0].username||"").toLowerCase();
   const recipientIdentity=profile?.ok&&typeof profile.data?.username==="string"&&expectedUsername?profile.data.username.toLowerCase()===expectedUsername:null;
   const pageTokenIdentity=tokenIdentity?.ok&&tokenIdentity.data?.id!=null?String(tokenIdentity.data.id)===(ig.pageId||ig.id):null;
-  if(action==="thread")return response(req,{ok:true,conversation_id:conversationId,account:"@nbl_world",
+  // Bounded diagnostics only: route/age/identity flags, never message
+  // text, participant IDs, handles or tokens. Shared by thread + reply
+  // so a local stop can always be told apart from a provider denial.
+  const diagnostics={route:ig.via,reply_window_open:replyWindowOpen,
+   last_inbound_age_ms:lastInbound>0?Math.max(0,Date.now()-lastInbound):null,
+   last_inbound_kind:lastKind,is_owner:threadOwner,
+   recipient_identity_matches:recipientIdentity,token_identity_matches:pageTokenIdentity};
+  if(action==="thread")return response(req,{ok:true,conversation_id:conversationId,account:"@"+(ig.username||"nbl_world"),
    participant:{id:String(others[0].id),username:String(others[0].username||"").slice(0,80)},
-   messages,reply_window_open:replyWindowOpen,is_owner:threadOwner,last_inbound_kind:lastKind,recipient_identity_matches:recipientIdentity,token_identity_matches:pageTokenIdentity});
+   messages,...diagnostics});
   const message=body.message;
   if(body.confirm!=="send"||typeof message!=="string"||message.trim().length<1||new TextEncoder().encode(message.trim()).length>1000)
    return response(req,{ok:false,reason:"invalid_or_unconfirmed_reply"},400);
   // Meta requires the customer to initiate and imposes a standard reply window.
-  if(!replyWindowOpen)return response(req,{ok:false,reason:"instagram_dm_reply_window_closed"},403);
-  if(threadOwner===false)return response(req,{ok:false,reason:"instagram_dm_routing_not_owner"},403);
+  if(!replyWindowOpen)return response(req,{ok:false,reason:"instagram_dm_reply_window_closed_local",denial_source:"local",...diagnostics},403);
+  if(threadOwner===false)return response(req,{ok:false,reason:"instagram_dm_routing_not_owner",denial_source:"local",...diagnostics},403);
+  if(pageTokenIdentity===false)return response(req,{ok:false,reason:"instagram_dm_token_identity_mismatch",denial_source:"local",...diagnostics},403);
   // Facebook Login sends through the linked Page's messages endpoint;
   // Instagram Login sends through the verified Instagram business user.
   const sendId=ig.host==="graph.facebook.com"?ig.pageId:ig.id;
@@ -674,19 +729,24 @@ async function privateInbox(req:Request,action:"list"|"thread"|"reply"){
   // messaging_type; the Page route (graph.facebook.com) does — omitting it
   // leaves the send unclassified and Meta rejects it as outside the window
   // (10/2534022) even when the customer messaged minutes ago.
-  const payload={recipient:{id:String(others[0].id)},message:{text:message.trim()}};
+  // Send the documented JSON body on both routes (Desk #170 Dec 28):
+  // {recipient:{id},messaging_type:"RESPONSE",message:{text}} to the
+  // linked Page /messages with the existing Page token. The prior
+  // form-encoded Page body was a concrete format discrepancy; JSON is
+  // Meta's published example. No endpoint/recipient/token change, and
+  // exactly one provider attempt — never an automatic retry.
   const pageLogin=ig.host==="graph.facebook.com";
-  const sendBody=pageLogin?new URLSearchParams({recipient:JSON.stringify(payload.recipient),messaging_type:"RESPONSE",message:JSON.stringify(payload.message)}):JSON.stringify(payload);
+  const payload=pageLogin?{recipient:{id:String(others[0].id)},messaging_type:"RESPONSE",message:{text:message.trim()}}:{recipient:{id:String(others[0].id)},message:{text:message.trim()}};
   const outbound=await fetch("https://"+ig.host+"/"+VERSION+"/"+sendId+"/messages",{
-   method:"POST",headers:{"authorization":"Bearer "+ig.token,"content-type":pageLogin?"application/x-www-form-urlencoded":"application/json","accept":"application/json"},
-   body:sendBody,
+   method:"POST",headers:{"authorization":"Bearer "+ig.token,"content-type":"application/json","accept":"application/json"},
+   body:JSON.stringify(payload),
    redirect:"error",signal:AbortSignal.timeout(12000)
   });
   const sent=await outbound.json().catch(()=>null);
-  if(!outbound.ok||sent?.error)return privateGraphError(req,outbound.status,sent);
+  if(!outbound.ok||sent?.error)return privateGraphError(req,outbound.status,sent,ig.via);
   if(typeof sent?.message_id!=="string"||!sent.message_id||(sent.recipient_id!=null&&String(sent.recipient_id)!==String(others[0].id)))
-   return response(req,{ok:false,reason:"instagram_dm_send_unconfirmed"},502);
-  return response(req,{ok:true,sent:true,conversation_id:conversationId,message_id:String(sent.message_id||sent.id).slice(0,120)});
+   return response(req,{ok:false,reason:"instagram_dm_send_unconfirmed",denial_source:"provider_unconfirmed",...diagnostics},502);
+  return response(req,{ok:true,sent:true,route:ig.via,conversation_id:conversationId,message_id:String(sent.message_id).slice(0,120)});
  }catch{return response(req,{ok:false,reason:"instagram_dm_meta_unavailable"},503);}
 }
 // Verified Meta webhook transport; the Pulse inbox reads the latest messages directly.
@@ -720,12 +780,33 @@ async function webhook(req:Request){
  return response(req,{ok:true,received:true,processing:"inbox_polling"});
 }
 
+async function inboxAccess(req:Request){
+ const origin=req.headers.get("origin")||"";
+ if(!ORIGINS.has(origin))return response(req,{ok:false,reason:"origin_not_allowed"},403);
+ const actor=await eligibleUser(req);
+ if(!actor)return response(req,{ok:false,eligible:false,reason:"instagram_connect_not_enabled"},403);
+ const row=await db.from("nbl_connected_accounts").select("external_label,permissions,connected_at").eq("clerk_user_id",actor.id).eq("provider","instagram").maybeSingle();
+ return response(req,{ok:true,eligible:true,founder:actor.founder,connected:!!row.data,
+  account:row.data?.permissions?.selected_username?("@"+row.data.permissions.selected_username):null,
+  requiredScopes:REQUIRED_DM_SCOPES,scopeComplete:row.data?.permissions?.messaging_scope_complete===true});
+}
+async function disconnectInstagram(req:Request){
+ const origin=req.headers.get("origin")||"";
+ if(!ORIGINS.has(origin))return response(req,{ok:false,reason:"origin_not_allowed"},403);
+ const actor=await eligibleUser(req);
+ if(!actor)return response(req,{ok:false,reason:"instagram_connect_not_enabled"},403);
+ const del=await db.from("nbl_connected_accounts").delete().eq("clerk_user_id",actor.id).eq("provider","instagram");
+ if(del.error)return response(req,{ok:false,reason:"instagram_disconnect_failed"},503);
+ return response(req,{ok:true,disconnected:true,note:"Pulse grant removed. Revoke in Meta settings to fully withdraw access."});
+}
 Deno.serve(async(req:Request)=>{
  const pathname=new URL(req.url).pathname;
  if(req.method==="OPTIONS")return response(req,{ok:true},200);
  if(pathname.endsWith("/webhook"))return webhook(req);
  if(req.method==="GET"&&pathname.endsWith("/callback"))return callback(req);
  if(req.method==="GET"&&pathname.endsWith("/publishing-check"))return instagramPublishingCheck(req);
+ if(req.method==="POST"&&pathname.endsWith("/inbox/access"))return inboxAccess(req);
+ if(req.method==="POST"&&pathname.endsWith("/inbox/disconnect"))return disconnectInstagram(req);
  if(req.method==="POST"&&pathname.endsWith("/inbox/check"))return checkInstagramInboxAccess(req);
  if(req.method==="POST"&&pathname.endsWith("/inbox/list"))return privateInbox(req,"list");
  if(req.method==="POST"&&pathname.endsWith("/inbox/thread"))return privateInbox(req,"thread");
@@ -745,12 +826,12 @@ Deno.serve(async(req:Request)=>{
   const actor=await founderUser(req);
   if(!actor)return response(req,{ok:false,reason:"founder_access_required"},403);
   const legacy=await probeInstagram();
-  const grant=await founderInboxToken(actor);
+  const grant=await ownerInboxToken(actor,true);
   if(!grant.token)return response(req,{ok:true,ready:false,reason:grant.reason||"instagram_dm_connection_required",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
   const permissions=await inspectMessagingGrant(grant.token);
   if(permissions.status==="missing")return response(req,{ok:true,ready:false,reason:"instagram_dm_permission_missing",permission:"missing",pageAccess:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
   try{
-   const ig=await officialInstagramInboxAccount(grant.token);
+   const ig=await connectedInstagramInboxAccount(grant.token,{id:actor,founder:true});
    if(!ig)return response(req,{ok:true,ready:false,reason:"instagram_dm_page_access_required",permission:permissions.status,pageAccess:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
    const inboxId=ig.host==="graph.facebook.com"?ig.pageId:ig.id;
    if(!inboxId)return response(req,{ok:true,ready:false,reason:"instagram_dm_page_access_required",permission:permissions.status,pageAccess:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
@@ -759,9 +840,10 @@ Deno.serve(async(req:Request)=>{
    const result=await graphInboxRead(inboxId+"/conversations",params,ig);
    if(!result.ok)return response(req,{ok:true,ready:false,reason:"instagram_dm_meta_unavailable",permission:permissions.status,pageAccess:"verified",inboxRead:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
    if(!Array.isArray(result.data?.data))return response(req,{ok:true,ready:false,reason:"instagram_dm_provider_response_unverified",permission:permissions.status,pageAccess:"verified",inboxRead:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);
-   return response(req,{ok:true,ready:true,account:"@nbl_world",permission:permissions.status,pageAccess:"verified",inboxRead:"verified",hasAccessibleConversations:result.data.data.length>0,legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy,note:"DM readiness probe. Publishing readiness is reported by /publishing-check, not here."},200);
+   return response(req,{ok:true,ready:true,account:"@"+(ig.username||"nbl_world"),permission:permissions.status,pageAccess:"verified",inboxRead:"verified",hasAccessibleConversations:result.data.data.length>0,legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy,note:"DM readiness probe. Publishing readiness is reported by /publishing-check, not here."},200);
   }catch{return response(req,{ok:true,ready:false,reason:"instagram_dm_meta_unavailable",permission:permissions.status,pageAccess:"unverified",inboxRead:"unverified",legacy_token_present:!!INSTAGRAM_TOKEN,legacy_token_probe:legacy},200);}
  }
+
  if(req.method==="GET")return response(req,{
   ok:true,service:"nbl_instagram_unified_login",callback_url:CALLBACK,
   configuration_ready:configured(),instagram_token_secret_present:!!INSTAGRAM_TOKEN,member_login:"clerk_unchanged",

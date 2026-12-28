@@ -9,7 +9,7 @@ import {createHiddenOnReport} from "./pulse-hide-on-report.mjs";
 import {recentHomeBeats} from "./pulse-home-recent.mjs";
 import {ownPost,mediaCaption,displayedCaption,mutateOwnPost} from "./pulse-post-controls.mjs?v=20261120-own-post";
 import {initMetaCommunity,founderFacebookShareButton} from "../pulse/meta-community.mjs?v=20261216-fb-media";
-import {mountInstagramInbox} from "../pulse/instagram-inbox.mjs?v=20261228-ig-diagnostics";
+import {mountInstagramInbox} from "../pulse/instagram-inbox.mjs?v=20261228-reviewer-connect";
 import {mountMemberInbox,showPulseMemberInbox} from "../pulse/member-inbox.mjs?v=20261205-exact-blue-v1";
 import {mountUnifiedInbox} from "../pulse/unified-inbox.mjs?v=20261220-inbox-parity";
 
@@ -1425,14 +1425,16 @@ async function boot(){
     $("#guest").hidden=true;$("#identity").hidden=false;$("#socialApp").hidden=false;
     selectTab();
     if(location.pathname.startsWith("/pulse"))mountMemberInbox(payload=>secured(SOCIAL_API,payload),()=>accountChanged?null:state.clerk?.user?.id);
-    if(state.me?.role==="founder"&&location.pathname.startsWith("/pulse")){
-      initMetaCommunity((path,payload)=>secured(META_COMMUNITY_API+path,payload));
-      mountInstagramInbox((path,payload)=>secured(INSTAGRAM_API+path,payload));
+    let igEligible=state.me?.role==="founder";
+    if(location.pathname.startsWith("/pulse")){
+      if(state.me?.role==="founder")initMetaCommunity((path,payload)=>secured(META_COMMUNITY_API+path,payload));
+      try{igEligible=(await secured(INSTAGRAM_API+"/inbox/access",{action:"access"})).eligible===true;}catch{}
+      if(igEligible)mountInstagramInbox((path,payload)=>secured(INSTAGRAM_API+path,payload));
     }
     if(location.pathname.startsWith("/pulse"))mountUnifiedInbox({
        social:payload=>secured(SOCIAL_API,payload),
        instagram:(path,payload)=>secured(INSTAGRAM_API+path,payload),
-       founder:state.me?.role==="founder"
+       founder:igEligible
      });
      void loadFriends();
      await loadFeed();
@@ -1441,7 +1443,7 @@ async function boot(){
       const parameters=new URL(location.href).searchParams;
       const target=parameters.get("dm")||"";
       if(parameters.get("profile"))await openLinkedProfile(parameters.get("profile"));
-      else if(parameters.get("instagram_dm")==="1"&&state.me?.role==="founder")
+      else if(parameters.get("instagram_dm")==="1"&&igEligible)
         document.querySelector('[data-pulse-inbox="instagram"]')?.click();
       else if(parameters.get("messages")==="1"||/^@?[A-Za-z0-9_-]{2,64}$/.test(target))
         showPulseMemberInbox(/^@?[A-Za-z0-9_-]{2,64}$/.test(target)?target:"");
