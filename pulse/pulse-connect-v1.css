@@ -37,3 +37,4 @@ body[data-visual-page="connect"] .btn.primary{background:linear-gradient(135deg,
    Outgoing purple/white is untouched. */
 body[data-visual-page="connect"] #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-message:not(.pulse-ig-outgoing) .pulse-ig-message-body :is(strong,p){color:var(--connect-text)}
 body[data-visual-page="connect"] #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-message:not(.pulse-ig-outgoing) .pulse-ig-message-body small{color:var(--connect-muted)}
+body[data-visual-page="connect"] #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-outgoing .pulse-ig-message-body :is(strong,small,p){color:#fff}
