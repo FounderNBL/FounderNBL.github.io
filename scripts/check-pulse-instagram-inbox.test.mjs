@@ -6,6 +6,7 @@ const api=read("server/supabase/functions/nbl-instagram-connect/index.ts");
 const ui=read("pulse/index.html");
 const panel=read("pulse/instagram-inbox.mjs");
 const social=read("messenger/social-v1.mjs");
+const redesign=read("pulse/pulse-redesign.css");
 test("Instagram Direct API stays founder-only and requires browser Origin",()=>{
  assert.match(api,/async function privateInbox\(/);
  assert.match(api,/if\(!ORIGINS\.has\(origin\)\)/);
@@ -153,4 +154,11 @@ test("Instagram token-check is founder-only and probes the DM grant path",()=>{
  assert.match(tokenCheck,/legacy_token_probe:legacy/);
  assert.doesNotMatch(tokenCheck,/publishing_status:"not_verified"/);
  assert.doesNotMatch(tokenCheck,/\.\.\.check,publishing_status/);
+});
+
+test("IG thread title ellipsizes instead of wrapping letter-by-letter on phones",()=>{
+ assert.match(redesign,/\.pulse-ig-inbox \.pulse-connect-chat-who h3 \{[^}]*white-space: nowrap;[^}]*text-overflow: ellipsis;/s);
+ assert.doesNotMatch(redesign,/\.pulse-ig-inbox \.pulse-connect-chat-who h3 \{[^}]*overflow-wrap: anywhere/s);
+ assert.match(redesign,/\.pulse-ig-inbox \.pulse-connect-chat-head \{\s*flex-wrap: wrap;/);
+ assert.match(ui,/pulse-redesign\.css\?v=20261228-ig-title-fix/);
 });
