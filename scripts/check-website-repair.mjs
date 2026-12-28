@@ -160,9 +160,9 @@ requireText(header,"const shouldConsumeHistory=!fromPopState","Closing Chat does
 requireText(header,"if(shouldConsumeHistory) window.history.back();","Closing Chat leaves a duplicate same-page history entry behind.");
 
 requireText(home,"Free Campus Tours Open","Homepage must show the approved free University tour.");
-requireText(home,"Tuition, enrollment and classes remain closed.","Homepage must preserve the tuition, enrollment and classes hold.");
+requireText(home,"Authorized learner access is separate.","Homepage must preserve separate learner authorization.");
 requireText(home,"Enter the Hall","Homepage must route visitors into the public school campus.");
-requireText(university,"The University is coming soon. Classes, tuition, and enrollment are closed.","University must explicitly refuse tuition while closed.");
+requireText(university,"Public campus and free Homeroom are open. Authorized learner access is separate.","University must distinguish public campus from authorized learner access.");
 requireText(books,"https://books.newbeansland.org/","Connected NBL Books Payhip custom domain is missing from the bookstore.");
 requireText(books,"Digital · Payhip","Books no longer states the digital Payhip route.");
 requireText(books,"Physical · Lulu","Books no longer states the physical Lulu route.");
