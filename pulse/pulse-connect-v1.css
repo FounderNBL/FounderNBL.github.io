@@ -28,3 +28,12 @@ body[data-visual-page="connect"] textarea,body[data-visual-page="connect"] input
 body[data-visual-page="connect"] :focus-visible{outline:3px solid var(--connect-gold);outline-offset:2px}
 body[data-visual-page="connect"] .btn.primary{background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;border:1px solid var(--connect-gold2)!important;color:#fff!important;border-radius:999px;min-height:44px;padding:0 20px;font-weight:800}
 @media(max-width:760px){body[data-visual-page="connect"] #socialApp{padding:6px}.pulse-connect-pill{display:none}.pulse-connect-brand h1{font-size:19px}}
+/* Incoming-bubble foreground pairing (Desk #170, Counsel follow-up on #920):
+   standalone Connect incoming bubbles are fixed dark (#241939), but the
+   #920 readability rules paint descendant text with the light-pane tokens
+   (--pulse-text #17130E / --pulse-muted #5C554B in light theme = 1.12:1 /
+   2.24:1 on that bubble). Pair the text with this file's own dark bubble:
+   --connect-text #f7f2ff = 15.0:1, --connect-muted #c9b8e8 = 9.04:1.
+   Outgoing purple/white is untouched. */
+body[data-visual-page="connect"] #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-message:not(.pulse-ig-outgoing) .pulse-ig-message-body :is(strong,p){color:var(--connect-text)}
+body[data-visual-page="connect"] #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-message:not(.pulse-ig-outgoing) .pulse-ig-message-body small{color:var(--connect-muted)}
