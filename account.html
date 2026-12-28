@@ -91,6 +91,12 @@
       </section>
 
       <section class="card hidden" id="familySelectorCard" aria-label="Family profiles"></section>
+      <section class="card hidden" id="novaFounderPilot" aria-label="Private Nova text pilot">
+        <h2>Nova · private test</h2>
+        <p class="status">Founder-only, text only. Uses the existing NBL allowance and Meta pilot cap. One synthetic test; no private or child information.</p>
+        <button id="novaPilotSend" type="button" disabled>Send one Nova test</button>
+        <p id="novaPilotResult" class="status" role="status" aria-live="polite"></p>
+      </section>
       <section class="card disclosure-card" id="membershipCard">
         <details class="account-disclosure"><summary>Membership &amp; billing</summary><div class="account-disclosure-body">
         <p class="status">Your seven-day free trial, approved reply allowance, membership, Stripe subscription, and existing purchase credits are shown together in the Account Center.</p>
@@ -577,6 +583,13 @@
       document.getElementById("conversationCount").textContent=String(payload?.usage?.conversations||0);
       document.getElementById("messageCount").textContent=String(payload?.usage?.messages||0);
       document.getElementById("modelCount").textContent=String(payload?.usage?.modelResponses||0);
+      if(new URLSearchParams(location.search).get("nova_pilot")==="1"){
+        const pilot=document.getElementById("novaFounderPilot");
+        try{
+          const {mountNovaFounderPilot}=await import("/nova-founder-pilot.mjs?v=20261228");
+          mountNovaFounderPilot({root:pilot,summary:payload,subject:initializedAccountId,currentSubject:()=>clerk.isSignedIn&&clerk.session?String(clerk.user?.id||clerk.session?.user?.id||""):"",token});
+        }catch{pilot.classList.add("hidden");}
+      }
     };
 
     const renderDeliveries=async()=>{
