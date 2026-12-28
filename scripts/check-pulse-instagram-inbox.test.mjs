@@ -6,6 +6,7 @@ const api=read("server/supabase/functions/nbl-instagram-connect/index.ts");
 const ui=read("pulse/index.html");
 const panel=read("pulse/instagram-inbox.mjs");
 const social=read("messenger/social-v1.mjs");
+const connectBootstrap=read("pulse/connect-bootstrap.mjs");
 const redesign=read("pulse/pulse-redesign.css");
 test("Instagram Direct API stays founder-only and requires browser Origin",()=>{
  assert.match(api,/async function privateInbox\(/);
@@ -126,6 +127,24 @@ test("Provider error codes remain visible",async()=>{
  const error=Object.assign(new Error("instagram_dm_permission_or_token_required"),{metaCode:10,metaSubcode:2018001});
  assert.match(errorText(error),/Meta code 10\/2018001/);
  assert.match(errorText(error),/app-role account/);
+});
+test("Standalone Connect preserves the same safe IG error fields as regular Pulse",async()=>{
+ // Both invoke paths copy the same allowlisted display fields; neither
+ // may drop them (Counsel #924 review) or pass raw provider payloads.
+ for(const source of [social,connectBootstrap]){
+  assert.match(source,/error\.metaTrace=/);
+  assert.match(source,/error\.metaCode=Number\(data\.meta_error_code\)/);
+  assert.match(source,/error\.metaSubcode=Number\(data\.meta_error_subcode\)/);
+  assert.match(source,/error\.denialSource=\["local","provider","provider_unconfirmed"\]\.includes\(data\.denial_source\)/);
+  assert.match(source,/error\.route=\["page","instagram_login"\]\.includes\(data\.route\)/);
+ }
+ const {errorText}=await import("../pulse/instagram-inbox.mjs");
+ const error=Object.assign(new Error("instagram_dm_reply_window_closed"),{metaCode:10,metaSubcode:2534022,metaTrace:"APMaOuV_2JbGxAPLiEDsYSH",denialSource:"provider",route:"page"});
+ const text=errorText(error);
+ assert.match(text,/Meta code 10\/2534022/);
+ assert.match(text,/Trace: APMaOuV_2JbGxAPLiEDsYSH/);
+ assert.match(text,/Denied by: provider/);
+ assert.match(text,/Route: linked Page/);
 });
 
  test("Optional diagnostics cannot replace required inbox fields and expose only bounded results",()=>{

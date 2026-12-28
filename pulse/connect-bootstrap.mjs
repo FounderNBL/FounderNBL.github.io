@@ -11,7 +11,19 @@ async function openConnect() {
   async function invoke(url, payload) {
     if (!actor()) throw new Error("sign_in_required");
     const result = await authedPost(url, payload);
-    if (!actor() || !result.ok) throw new Error(result.reason || "unavailable");
+    if (!actor() || !result.ok) {
+      const error = new Error(result.reason || "unavailable");
+      // Preserve the same safe display fields regular Pulse keeps
+      // (messenger/social-v1.mjs secured()), so standalone Connect
+      // shows Meta code/trace/source/route instead of dropping them.
+      const data = !result.ok && result.data && typeof result.data === "object" ? result.data : {};
+      error.metaTrace=typeof data.meta_trace_id==="string"?data.meta_trace_id:"";
+      error.metaCode=Number(data.meta_error_code)||0;
+      error.metaSubcode=Number(data.meta_error_subcode)||0;
+      error.denialSource=["local","provider","provider_unconfirmed"].includes(data.denial_source)?data.denial_source:"";
+      error.route=["page","instagram_login"].includes(data.route)?data.route:"";
+      throw error;
+    }
     return result.data;
   }
   const social = payload => invoke(SOCIAL_API, payload);
