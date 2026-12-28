@@ -195,3 +195,44 @@
   font:400 .72rem/1.35 system-ui,sans-serif;
 }
 .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-tools-menu button{min-height:40px}
+
+/* Desk #181: conversational replies, not full-width desktop report cards.
+   Preserve the approved canvas, white/cream cards, avatar and custom theme. */
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-body strong{
+  display:inline;margin:0;color:inherit;font:inherit;font-weight:700;
+  letter-spacing:normal;text-transform:none;
+}
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-message-body strong{color:inherit}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-body{overflow-wrap:anywhere}
+@media(min-width:1200px){
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message{
+    width:fit-content;min-width:0;max-width:min(88%,72ch);
+    margin-bottom:14px;box-sizing:border-box;
+  }
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message.is-user{max-width:min(82%,62ch)}
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-actions{gap:8px;margin-top:8px}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-actions button{
+  color:#365267;background:transparent;border:1px solid #a9b9c4;
+  min-height:36px;min-width:44px;padding:6px 10px;font:700 .75rem/1.2 system-ui,sans-serif;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-actions button:hover,
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-actions button[aria-pressed="true"]{
+  color:#163d60;background:#eef4fa;border-color:#235786;
+}
+.nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-actions button:focus-visible{
+  outline:2px solid #235786;outline-offset:2px;
+}
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-message-actions button{
+  color:#e0ecf8;border-color:#819db5;background:transparent;
+}
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-message-actions button:hover,
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-message-actions button[aria-pressed="true"]{
+  color:#fff;background:#234564;border-color:#c3ddf4;
+}
+.nbl-beans-panel .nbl-beans-card.nbl-beans-dark-chat #nbl-chat-panel-beans .nbl-beans-message-actions button:focus-visible{
+  outline-color:#afcfea;
+}
+@media(pointer:coarse),(max-width:600px){
+  .nbl-beans-panel #nbl-chat-panel-beans .nbl-beans-message-actions button{min-height:44px}
+}
