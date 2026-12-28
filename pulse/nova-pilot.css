@@ -24,8 +24,9 @@
 .shia-friend-state{font-weight:800;color:#7C3AED}
 .shia-friend-status{font-size:14px;line-height:1.55;margin:10px 0 0}
 
-/* Nova presence — Porch/Companion/Chip, honest states, Pulse purple +
-   black-and-gold Nova. Mobile-first; reduced-motion stills. */
+/* Nova presence — Chip by default, tap to expand Companion/Porch.
+   Honest states, Pulse purple + black-and-gold Nova. Mobile-first;
+   reduced-motion stills. */
 .nova-stage{position:relative;margin:0 0 10px;background:radial-gradient(circle at 50% 82%,#5B21B6 0,#2A1152 46%,#170A33 78%);border:2px solid #7C3AED;border-radius:24px;min-height:340px;overflow:hidden;text-align:center;transition:min-height .4s}
 .nova-ring{position:absolute;left:50%;bottom:40px;width:min(260px,72vw);height:56px;transform:translateX(-50%);border:5px solid #A78BFA;border-radius:50%;box-shadow:0 0 30px #7C3AED,inset 0 0 22px #7C3AED;animation:nova-ring-pulse 2.2s ease-in-out infinite;pointer-events:none}
 @keyframes nova-ring-pulse{50%{transform:translateX(-50%) scale(1.07);opacity:.65}}
@@ -53,4 +54,19 @@
 .nova-size[aria-pressed="true"]{background:#7C3AED;border-color:#D4AF37;color:#fff}
 @media (prefers-reduced-motion: reduce){
   .nova-stage,.nova-figure,.nova-ring{animation:none!important;transition:none!important}
+}
+
+.nova-presence{margin:0 0 12px}
+.nova-chipbar{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px 8px 8px;background:linear-gradient(135deg,#170A33,#2A1152);border:2px solid #7C3AED;border-radius:999px;color:#fff;cursor:pointer;text-align:left;box-shadow:0 6px 22px rgba(91,33,182,.35)}
+.nova-chipbar:focus-visible{outline:3px solid #D4AF37;outline-offset:2px}
+.nova-chip-face{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top center;border:2px solid #D4AF37;flex:0 0 auto;background:#2A1152}
+.nova-chipbar[data-state="away"] .nova-chip-face{filter:grayscale(.75) brightness(.7)}
+.nova-chipbar[data-state="boundary"] .nova-chip-face{filter:saturate(.75)}
+.nova-chip-text{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.nova-chip-text strong{font-size:16px;letter-spacing:.02em}
+.nova-chip-label{font-size:13px;line-height:1.35;color:#EDE9FE;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nova-chevron{font-size:20px;color:#D4AF37;flex:0 0 auto;padding:0 4px}
+.nova-stage[hidden],.nova-sizes[hidden]{display:none}
+@media (prefers-reduced-motion: reduce){
+  .nova-chipbar{transition:none!important}
 }

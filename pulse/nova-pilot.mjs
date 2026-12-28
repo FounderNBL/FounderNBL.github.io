@@ -7,6 +7,8 @@
 // template copy, boundary on the closed-inbox explanation). Listening /
 // thinking / working stay reserved until A.B.'s backend state feed can
 // drive them from real jobs — never fake typing or presence.
+// Compact by default (Founder Dec 28): Nova sits as a small Chip bar,
+// Beans-style; tap her to expand to Companion/Porch, tap Chip to fold.
 const NOVA_ASSETS = "/pulse/assets/nova/";
 const NOVA_STATES = {
   greeting: ["nova-idle.webp", "Hey, I'm Nova. Welcome to Pulse.", "Nova greeting with a wave"],
@@ -43,19 +45,47 @@ function setNovaState(name, labelOverride) {
   const s = NOVA_STATES[name];
   if (!presence || !s) return false;
   presence.stage.dataset.state = name;
-  presence.img.src = NOVA_ASSETS + s[0];
-  presence.img.alt = s[2];
+  presence.chip.dataset.state = name;
+  for (const img of [presence.img, presence.chipImg]) {
+    img.src = NOVA_ASSETS + s[0];
+    img.alt = s[2];
+  }
   presence.label.textContent = labelOverride || s[1];
+  presence.chipLabel.textContent = labelOverride || s[1];
   return true;
 }
 function buildPresence(root) {
+  const wrap = el("div", "nova-presence");
+  // Chip bar — the default, compact face. One tap expands her.
+  const chip = el("button", "nova-chipbar");
+  chip.type = "button";
+  chip.dataset.size = "chip";
+  chip.dataset.state = "greeting";
+  chip.setAttribute("aria-expanded", "false");
+  chip.setAttribute("aria-controls", "novaStage");
+  chip.setAttribute("aria-label", "Nova — tap to expand. Guides first, chat not open yet");
+  const chipImg = el("img", "nova-chip-face");
+  chipImg.src = NOVA_ASSETS + NOVA_STATES.greeting[0];
+  chipImg.alt = NOVA_STATES.greeting[2];
+  chipImg.loading = "eager";
+  chipImg.decoding = "async";
+  const chipText = el("span", "nova-chip-text");
+  const chipName = el("strong", null, "Nova");
+  const chipLabel = el("span", "nova-chip-label", NOVA_STATES.greeting[1]);
+  chipLabel.setAttribute("role", "status");
+  chipLabel.setAttribute("aria-live", "polite");
+  chipText.append(chipName, chipLabel);
+  const chevron = el("span", "nova-chevron", "▾");
+  chevron.setAttribute("aria-hidden", "true");
+  chip.append(chipImg, chipText, chevron);
+
   const stage = el("section", "nova-stage");
+  stage.id = "novaStage";
   stage.dataset.size = "companion";
   stage.dataset.state = "greeting";
+  stage.hidden = true;
   stage.setAttribute("aria-label", "Nova presence — guides first, chat not open yet");
   const bubble = el("div", "nova-bubble");
-  bubble.setAttribute("role", "status");
-  bubble.setAttribute("aria-live", "polite");
   const dot = el("span", "nova-dot");
   dot.setAttribute("aria-hidden", "true");
   const label = el("span", null, NOVA_STATES.greeting[1]);
@@ -65,25 +95,45 @@ function buildPresence(root) {
   const img = el("img", "nova-figure");
   img.src = NOVA_ASSETS + NOVA_STATES.greeting[0];
   img.alt = NOVA_STATES.greeting[2];
-  img.loading = "eager";
+  img.loading = "lazy";
   img.decoding = "async";
   stage.append(bubble, ring, img);
+
   const sizes = el("div", "nova-sizes");
   sizes.setAttribute("role", "group");
   sizes.setAttribute("aria-label", "Nova size");
+  sizes.hidden = true;
+  const sizeButtons = {};
+  function setSize(size) {
+    const expanded = size !== "chip";
+    stage.hidden = !expanded;
+    sizes.hidden = !expanded;
+    if (expanded) stage.dataset.size = size;
+    chip.dataset.size = size;
+    chip.setAttribute("aria-expanded", expanded ? "true" : "false");
+    chip.setAttribute("aria-label", expanded
+      ? "Nova — tap to fold back to chip. Guides first, chat not open yet"
+      : "Nova — tap to expand. Guides first, chat not open yet");
+    chevron.textContent = expanded ? "▴" : "▾";
+    for (const [name, b] of Object.entries(sizeButtons)) {
+      b.setAttribute("aria-pressed", name === size ? "true" : "false");
+    }
+  }
   for (const size of NOVA_SIZES) {
     const b = el("button", "nova-size", size[0].toUpperCase() + size.slice(1));
     b.type = "button";
     b.dataset.size = size;
-    b.setAttribute("aria-pressed", size === "companion" ? "true" : "false");
-    b.addEventListener("click", () => {
-      stage.dataset.size = size;
-      sizes.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
-    });
+    b.setAttribute("aria-pressed", size === "chip" ? "true" : "false");
+    b.addEventListener("click", () => setSize(size));
+    sizeButtons[size] = b;
     sizes.append(b);
   }
-  root.append(stage, sizes);
-  presence = { stage, img, label };
+  chip.addEventListener("click", () => {
+    setSize(chip.getAttribute("aria-expanded") === "true" ? "chip" : "companion");
+  });
+  wrap.append(chip, stage, sizes);
+  root.append(wrap);
+  presence = { stage, img, label, chip, chipImg, chipLabel };
   // Chat is closed today: greet, then settle honestly into away.
   setTimeout(() => { if (stage.dataset.state === "greeting") setNovaState("away"); }, 3500);
 }

@@ -40,8 +40,8 @@ assert.ok(css.includes("#7C3AED"), "Pulse purple");
 assert.ok(!css.toLowerCase().includes("#0866ff"), "never FB blue");
 
 // Cache-busted entry points match.
-assert.ok(html.includes("nova-pilot.mjs?v=20261227-nova-presence"));
-assert.ok(html.includes("nova-pilot.css?v=20261227-nova-presence"));
+assert.ok(html.includes("nova-pilot.mjs?v=20261228-nova-chip"));
+assert.ok(html.includes("nova-pilot.css?v=20261228-nova-chip"));
 
 // Pose assets exist and stay inside the size budget (<450KB total).
 let total = 0;
@@ -52,4 +52,14 @@ for (const pose of ["nova-idle.webp", "nova-thinking.webp", "nova-speaking.webp"
 }
 assert.ok(total < 450_000, "presence assets under 450KB, got " + total);
 
-console.log("nova-presence: PASS (8 states, 3 sizes, honest-only wiring, assets " + total + "B)");
+// Compact Chip default, tap to expand (Founder Dec 28 rework).
+assert.ok(mjs.includes('chip.dataset.size = "chip"'), "chip is the default size");
+assert.ok(!mjs.includes('stage.dataset.size = "companion";\n  stage.dataset.state') || mjs.includes("stage.hidden = true"), "stage starts folded");
+assert.ok(mjs.includes("stage.hidden = true"), "expanded stage hidden until tap");
+assert.ok(mjs.includes('setAttribute("aria-expanded", "false")'), "chip starts collapsed for AT");
+assert.ok(mjs.includes('setSize(chip.getAttribute("aria-expanded") === "true" ? "chip" : "companion")'), "tap toggles chip/companion");
+assert.ok(css.includes(".nova-chipbar"), "chip bar styled");
+assert.ok(css.includes("min-height:68px"), "chip tap target >=44px");
+assert.ok(css.includes(".nova-stage[hidden]"), "hidden stage really hidden");
+
+console.log("nova-presence: PASS (8 states, chip default + tap expand, honest-only wiring, assets " + total + "B)");
