@@ -3,8 +3,8 @@
 // access tokens, or message identifiers are copied to analytics or storage.
 import * as pulseStatus from "./my-pulse-status.mjs";
 import {showPulseMemberThread} from "./member-inbox.mjs?v=20261223-connect-v1";
-import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261228-ig-diagnostics";
-import {normalizeFacebookThreads, showPulseFacebookThread} from "./facebook-page-inbox.mjs?v=20261228-facebook-page-inbox";
+import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261228-reviewer-connect";
+import {normalizeFacebookThreads, showPulseFacebookThread} from "./facebook-page-inbox.mjs?v=20261228-fb-page-reviewer";
 export {normalizeFacebookThreads};
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
@@ -43,7 +43,7 @@ export function normalizeInstagramThreads(data) {
     .map(thread => ({
       provider: "instagram", id: String(thread.id),
       label: "@" + String(thread.people?.[0]?.username || "Instagram user").slice(0,80),
-      updated: String(thread.updated_at || ""), source: "Instagram · @nbl_world"
+      updated: String(thread.updated_at || ""), source: "Instagram · connected"
     }));
 }
 export function sortConversations(entries) {
@@ -53,12 +53,16 @@ export function sortConversations(entries) {
   });
 }
 
-export function mountUnifiedInbox({social, instagram, facebook = null, founder = false}) {
+// founder = IG-eligible (Founder or allowlisted reviewer-connect account).
+// facebookFounder is separate and Founder-only: IG eligibility alone must
+// never show, list, or open Facebook Page conversations.
+export function mountUnifiedInbox({social, instagram, facebook = null, founder = false, facebookFounder = false}) {
   const hub = $("#pulseUnifiedInbox");
   const nav = $("#pulseUnifiedInboxNav");
   const member = $("#pulseMemberInbox");
   const ig = $("#pulseInstagramInbox");
   const fb = $("#pulseFacebookInbox");
+  const fbAllowed = facebookFounder && facebook && fb;
   const host = $("#pulseInboxThreadHost");
   const list = $("#pulseInboxList");
   const summary = $("#pulseInboxStatus");
@@ -110,15 +114,15 @@ export function mountUnifiedInbox({social, instagram, facebook = null, founder =
     all.hidden = name !== "all";
     member.hidden = name !== "pulse";
     ig.hidden = name !== "instagram";
-    if (fb) fb.hidden = !(name === "facebook" && founder && facebook);
+    if (fb) fb.hidden = !(name === "facebook" && fbAllowed);
     // Facebook requires pages_messaging; TikTok requires TikTok Business Messaging API approval.
-    note.hidden = !(name === "tiktok") && !(name === "facebook" && !(founder && facebook && fb)) && !(name === "instagram" && !founder);
+    note.hidden = !(name === "tiktok") && !(name === "facebook" && !(fbAllowed)) && !(name === "instagram" && !founder);
     for (const tab of tabs) {
       const active = tab.dataset.pulseInbox === name;
       tab.setAttribute("aria-selected", String(active));
       tab.tabIndex = active ? 0 : -1;
     }
-    if (name === "facebook" && !(founder && facebook && fb)) {
+    if (name === "facebook" && !(fbAllowed)) {
       note.textContent = "Facebook messages unavailable.";
     } else if (name === "tiktok") {
       note.textContent = "TikTok messages unavailable.";
@@ -126,7 +130,7 @@ export function mountUnifiedInbox({social, instagram, facebook = null, founder =
       note.textContent = "Instagram inbox unavailable for this account.";
       ig.hidden = true;
     }
-    if (name === "pulse" || name === "instagram" && founder || name === "facebook" && founder && facebook && fb) note.hidden = true;
+    if (name === "pulse" || name === "instagram" && founder || name === "facebook" && fbAllowed) note.hidden = true;
     if (name !== "all") message("");
     member.classList.remove("pulse-new-message");
     // The chat columns stay empty while no panel is visible (All,
@@ -166,9 +170,9 @@ export function mountUnifiedInbox({social, instagram, facebook = null, founder =
     const verified = text.indexOf("Meta verified") === 0;
     const failed = text.indexOf("Instagram inbox NOT ready") === 0 || text.indexOf("Instagram check failed") === 0;
     if (pill) pill.dataset.state = verified ? "ok" : "warn";
-    if (pillText) pillText.textContent = verified ? "Instagram · @nbl_world" : failed ? "Instagram · check needed" : "Instagram · not checked";
+    if (pillText) pillText.textContent = verified ? "Instagram · connected" : failed ? "Instagram · check needed" : "Instagram · not checked";
     for (const state of document.querySelectorAll('[data-health="instagram"]')) {
-      state.textContent = verified ? "Verified · @nbl_world" : failed ? "Check needed" : "Not checked";
+      state.textContent = verified ? "Verified" : failed ? "Check needed" : "Not checked";
     }
   }
 
@@ -201,7 +205,7 @@ export function mountUnifiedInbox({social, instagram, facebook = null, founder =
         } else if (entry.provider === "instagram" && founder) {
           setTab("instagram");
           void showPulseInstagramThread(entry.id);
-        } else if (entry.provider === "facebook" && founder && facebook && fb) {
+        } else if (entry.provider === "facebook" && fbAllowed) {
           setTab("facebook");
           showPulseFacebookThread(entry.id);
         }
@@ -221,8 +225,11 @@ export function mountUnifiedInbox({social, instagram, facebook = null, founder =
     refresh.disabled = true;
     message("Checking your connected messages…");
     const requested = [social({action:"list_threads"})];
-    if (founder) requested.push(instagram("/inbox/list",{action:"list"}));
-    if (founder && facebook && fb) requested.push(facebook("?action=threads"));
+    // Track positions: IG eligibility and Facebook Founder access are
+    // separate flags now, so either request may be absent.
+    let igIndex = -1, fbIndex = -1;
+    if (founder) { igIndex = requested.length; requested.push(instagram("/inbox/list",{action:"list"})); }
+    if (fbAllowed) { fbIndex = requested.length; requested.push(facebook("?action=threads")); }
     try {
       const results = await Promise.allSettled(requested);
       if (hub.hidden || current !== "all" || generation !== refreshGeneration) return;
@@ -231,11 +238,11 @@ export function mountUnifiedInbox({social, instagram, facebook = null, founder =
       if (results[0].status === "fulfilled") entries.push(...normalizePulseThreads(results[0].value));
       else errors.push("Pulse member messages could not load.");
       if (founder) {
-        if (results[1].status === "fulfilled") entries.push(...normalizeInstagramThreads(results[1].value));
+        if (results[igIndex].status === "fulfilled") entries.push(...normalizeInstagramThreads(results[igIndex].value));
         else errors.push("Instagram DMs could not load.");
       }
-      if (founder && facebook && fb) {
-        if (results[2].status === "fulfilled") entries.push(...normalizeFacebookThreads(results[2].value));
+      if (fbAllowed) {
+        if (results[fbIndex].status === "fulfilled") entries.push(...normalizeFacebookThreads(results[fbIndex].value));
         else errors.push("Facebook Page messages could not load.");
       }
       recent = sortConversations(entries);

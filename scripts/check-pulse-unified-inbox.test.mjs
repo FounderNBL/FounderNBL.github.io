@@ -37,7 +37,8 @@ test("One Messages navigation entry retains old authenticated inbox transports",
 test("Unified inbox only calls authorized existing services; unavailable providers are not simulated",()=>{
  assert.match(hub,/social\(\{action:"list_threads"\}\)/);
  assert.match(hub,/instagram\("\/inbox\/list",\{action:"list"\}\)/);
- assert.match(hub,/if \(founder\) requested\.push\(/);
+ assert.match(hub,/if \(founder\) \{ igIndex = requested\.length; requested\.push\(/);
+ assert.match(hub,/if \(fbAllowed\) \{ fbIndex = requested\.length; requested\.push\(facebook\("\?action=threads"\)\); \}/);
  assert.match(hub,/pages_messaging/);
  assert.match(hub,/TikTok Business Messaging API/);
  assert.doesNotMatch(hub,/localStorage|sessionStorage|innerHTML|console\.(?:log|warn)|access_token|client_secret|fakeMessage/);
@@ -60,7 +61,7 @@ test("New UI stays private and does not add public message storage",()=>{
  assert.match(page,/id="pulseUnifiedInboxNav"[^>]*hidden/);
  assert.match(client,/if\(!initialNBLUserId\)/);
  assert.match(client,/await session\(\)/);
- assert.match(client,/founder:state\.me\?\.role==="founder"/);
+ assert.match(client,/founder:igEligible/);
  assert.doesNotMatch(hub,/\.innerHTML\s*=|localStorage|sessionStorage|sendBeacon|analytics\.track|window\.open/);
 });
 

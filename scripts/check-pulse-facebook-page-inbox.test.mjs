@@ -53,8 +53,9 @@ test("Connect wires the panel Founder-only through the existing backend", () => 
     assert.ok(page.includes('id="' + id + '"'), id);
   assert.match(status, /FACEBOOK_PAGE_API = FUNCTIONS_BASE \+ "\/nbl-meta-page-inbox"/);
   assert.match(status, /export async function authedGet/);
-  assert.match(bootstrap, /if \(founder\) \{ mountInstagramInbox\(instagram\); mountFacebookPageInbox\(facebook\); \}/);
-  assert.match(bootstrap, /mountUnifiedInbox\(\{social, instagram, facebook, founder\}\)/);
+  assert.match(bootstrap, /if \(igEligible\) mountInstagramInbox\(instagram\);/);
+  assert.match(bootstrap, /if \(founder\) mountFacebookPageInbox\(facebook\);/);
+  assert.match(bootstrap, /facebook: founder \? facebook : null, founder: igEligible, facebookFounder: founder/);
   assert.match(hub, /facebook\("\?action=threads"\)/);
   assert.match(hub, /showPulseFacebookThread\(entry\.id\)/);
   // Non-founder / no-panel shells keep the honest unavailable note.
@@ -63,4 +64,14 @@ test("Connect wires the panel Founder-only through the existing backend", () => 
   const hubPin = hub.match(/facebook-page-inbox\.mjs\?v=([A-Za-z0-9_-]+)/);
   assert.ok(pin && hubPin);
   assert.equal(pin[1], hubPin[1], "Mounted inbox and unified opener must be the same module instance");
+});
+
+test("IG reviewer eligibility cannot unlock the Founder-only Facebook panel", () => {
+  // Main passes IG eligibility as `founder` to the unified hub; Facebook
+  // must gate on its own Founder-only flag, never on IG eligibility.
+  assert.match(hub, /facebookFounder = false/);
+  assert.match(hub, /const fbAllowed = facebookFounder && facebook && fb;/);
+  assert.doesNotMatch(hub, /founder && facebook/);
+  assert.match(hub, /if \(fbAllowed\) \{ fbIndex = requested\.length; requested\.push\(facebook\("\?action=threads"\)\); \}/);
+  assert.match(bootstrap, /instagram-inbox\.mjs\?v=20261228-reviewer-connect/);
 });

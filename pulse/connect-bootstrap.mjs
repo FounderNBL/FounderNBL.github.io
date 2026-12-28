@@ -1,9 +1,9 @@
 import { stageAccount } from "./stage-account.mjs";
 import { authedPost, authedGet, SOCIAL_API, INSTAGRAM_API, FACEBOOK_PAGE_API } from "./my-pulse-status.mjs";
 import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261223-connect-v1";
-import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261228-ig-diagnostics";
-import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261228-facebook-page-inbox";
-import { mountFacebookPageInbox } from "./facebook-page-inbox.mjs?v=20261228-facebook-page-inbox";
+import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261228-reviewer-connect";
+import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261228-fb-page-reviewer";
+import { mountFacebookPageInbox } from "./facebook-page-inbox.mjs?v=20261228-fb-page-reviewer";
 
 async function openConnect() {
   const actor = await stageAccount();
@@ -43,21 +43,26 @@ async function openConnect() {
   // A failed identity read must not kill the whole inbox: mount as a
   // regular resident (no Founder-only IG panel) and let each panel
   // surface its own real error.
-  let founder = false;
+  let founder = false, igEligible = false;
   try {
     const identity = await social({action:"me"});
     founder = identity.me?.role === "founder";
   } catch { /* panels report their own load errors */ }
+  try { igEligible = (await instagram("/inbox/access",{action:"access"})).eligible === true; } catch { igEligible = founder; }
   mountMemberInbox(social, actor);
-  if (founder) { mountInstagramInbox(instagram); mountFacebookPageInbox(facebook); }
-  mountUnifiedInbox({social, instagram, facebook, founder});
+  if (igEligible) mountInstagramInbox(instagram);
+  // Facebook Page inbox stays Founder-only: an IG reviewer/reviewer-connect
+  // eligibility must never unlock it, so it gets its own flag and the
+  // transport itself is only handed over for the Founder.
+  if (founder) mountFacebookPageInbox(facebook);
+  mountUnifiedInbox({social, instagram, facebook: founder ? facebook : null, founder: igEligible, facebookFounder: founder});
   // Bell is wired once in unified-inbox (global notifications view).
   document.querySelector("#socialApp").hidden = false;
   status.hidden = true;
   const params = new URLSearchParams(location.search);
   const handle = params.get("dm") || "";
   if (/^@?[A-Za-z0-9_-]{2,64}$/.test(handle)) showPulseMemberInbox(handle);
-  else document.querySelector(founder && params.get("instagram_dm") === "1" ?
+  else document.querySelector(igEligible && params.get("instagram_dm") === "1" ?
     '[data-pulse-inbox="instagram"]' : '[data-pulse-inbox="all"]').click();
 }
 openConnect().catch(() => {
