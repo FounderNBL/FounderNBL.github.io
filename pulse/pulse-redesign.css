@@ -2262,9 +2262,28 @@ body.pulse-body #socialStatus:empty {display:none}
   margin-top: 2px;
 }
 #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-ig-outgoing :is(strong,small,p) { color: #fff; }
+/* Thread title must ellipsize, never wrap letter-by-letter: the wide
+   back button + avatar + info button squeezed this flex child to ~1ch
+   on phones (Founder screenshot Dec 28, @r3dbon3mango vertical). */
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-connect-chat-who {
+  flex: 1 1 120px;
+  min-width: 0;
+}
 #socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-connect-chat-who h3 {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-connect-chat-head {
+  flex-wrap: wrap;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox .pulse-thread-back {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+#socialApp #pulseUnifiedInbox .pulse-ig-inbox :is(.pulse-connect-chat-avatar,.pulse-connect-head-actions) {
+  flex-shrink: 0;
 }
 #socialApp #pulseUnifiedInbox .pulse-ig-inbox textarea {
   font-size: 16px;
