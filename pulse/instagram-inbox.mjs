@@ -36,7 +36,9 @@ export function errorText(error){
   instagram_meta_secrets_not_configured:"Meta Instagram authorization is not configured for this app. Check the existing Meta app ID, login configuration and encryption secret.",
   official_instagram_not_accessible:"Pulse cannot verify the official @nbl_world Instagram account. Check the existing Meta business connection.",
   instagram_token_secret_missing:"The official Instagram API token is not configured.",
-  instagram_dm_reply_window_closed:"Meta rejected the reply as outside its 24-hour window. This can happen even when Pulse sees a recent inbound.",
+  instagram_dm_reply_window_closed:"Meta (provider) rejected the reply as outside its 24-hour window. This can happen even when Pulse sees a recent inbound.",
+  instagram_dm_reply_window_closed_local:"Pulse stopped this reply locally: the last inbound from this person is outside the 24-hour window, so nothing was sent to Meta.",
+  instagram_dm_token_identity_mismatch:"Pulse stopped this reply locally: the connected token does not match the linked Page/Instagram account, so nothing was sent.",
   conversation_not_owned:"This conversation does not belong to the connected Instagram account.",
   instagram_dm_meta_unavailable:"Instagram messaging is temporarily unavailable.",
   instagram_dm_routing_not_owner:"Meta reports that another app owns this conversation. Check Conversation Routing in Meta Business Suite.",
@@ -45,7 +47,9 @@ export function errorText(error){
   instagram_dm_send_unconfirmed:"Meta did not confirm the reply. Refresh before trying again."
  };
  const code=Number(error?.metaCode)||0,subcode=Number(error?.metaSubcode)||0;
- return (messages[name]||"Instagram: "+name.replace(/_/g," ")||"Instagram inbox unavailable.")+(code?" (Meta code "+code+(subcode?"/"+subcode:"")+")":"")+(typeof error?.metaTrace==="string"&&/^[A-Za-z0-9_-]{6,100}$/.test(error.metaTrace)?" · Trace: "+error.metaTrace:"");
+ const source=["local","provider","provider_unconfirmed"].includes(error?.denialSource)?error.denialSource:"";
+ const routeLabel=error?.route==="page"?"linked Page":error?.route==="instagram_login"?"Instagram Login":"";
+ return (messages[name]||"Instagram: "+name.replace(/_/g," ")||"Instagram inbox unavailable.")+(code?" (Meta code "+code+(subcode?"/"+subcode:"")+")":"")+(typeof error?.metaTrace==="string"&&/^[A-Za-z0-9_-]{6,100}$/.test(error.metaTrace)?" · Trace: "+error.metaTrace:"")+(source?" · Denied by: "+source:"")+(routeLabel?" · Route: "+routeLabel:"");
 }
 let openInstagramThread=null;
 export function showPulseInstagramThread(id){
@@ -145,7 +149,7 @@ export function mountInstagramInbox(invoke){
   selected=data.conversation_id;
   const participant=data.participant||{};
   const username=participant.username||"Instagram user";
-  title.textContent="@"+username+" · @nbl_world";
+  title.textContent="@"+username+" · @nbl_world";title.title=title.textContent;
   if(chatAvatar)chatAvatar.textContent=initial(username);
   if(detailProfile){
    detailProfile.hidden=false;
@@ -185,9 +189,9 @@ export function mountInstagramInbox(invoke){
   }
   const flag=v=>v===true?"yes":v===false?"no":"unknown";
   const kind=["text","sticker","share","attachment","unknown","none"].includes(data.last_inbound_kind)?data.last_inbound_kind:"unknown";
-  const details=el("details","pulse-ig-diagnostics");
-  details.append(el("summary",null,"Connection details"),el("p","social-meta","App owns thread: "+flag(data.is_owner)+" · Last inbound: "+kind+" · Recipient identity matches: "+flag(data.recipient_identity_matches)+" · Token identity matches: "+flag(data.token_identity_matches)));
-  thread.append(details);
+  const routeLabel=data.route==="page"?"linked Page":data.route==="instagram_login"?"Instagram Login":"unknown";
+  const ageLabel=Number.isFinite(data.last_inbound_age_ms)?" · Last inbound age: "+(data.last_inbound_age_ms/3600000).toFixed(1)+"h":"";
+  thread.append(el("p","social-meta","Diagnostics · Route: "+routeLabel+" · App owns thread: "+flag(data.is_owner)+" · Last inbound: "+kind+ageLabel+" · Recipient identity matches: "+flag(data.recipient_identity_matches)+" · Token identity matches: "+flag(data.token_identity_matches)));
   // Mark the open conversation in the list so it tints in the network color.
   for(const item of conversations.querySelectorAll(".pulse-ig-conversation"))item.setAttribute("aria-current",String(item.dataset.threadId===selected));
   updateReply(data.reply_window_open===true&&data.is_owner!==false);
@@ -201,7 +205,7 @@ export function mountInstagramInbox(invoke){
    "Reply available":
    rawKind!=="text"?
    "Reply unavailable: "+kindLabel+". Ask for a text message.":
-   "Reply window closed — Meta allows replies for 24 hours after their last text. Ask them to message @nbl_world again to reopen it.";
+   "Reply window closed.";
   say("");
   // The same window state drives the bar above the thread.
   if(windowBar){
