@@ -60,7 +60,7 @@ test("New UI stays private and does not add public message storage",()=>{
  assert.match(page,/id="pulseUnifiedInboxNav"[^>]*hidden/);
  assert.match(client,/if\(!initialNBLUserId\)/);
  assert.match(client,/await session\(\)/);
- assert.match(client,/founder:state\.me\?\.role==="founder"/);
+ assert.match(client,/founder:igEligible/);
  assert.doesNotMatch(hub,/\.innerHTML\s*=|localStorage|sessionStorage|sendBeacon|analytics\.track|window\.open/);
 });
 

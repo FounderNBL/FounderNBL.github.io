@@ -16,8 +16,8 @@ test("actual Meta inbox check is Founder-only, read-only and returns bounded rea
  assert.ok(start>=0&&end>start,"Check function must precede the normal inbox handler");
  const check=igBackend.slice(start,end);
  for(const expected of [
-  "ORIGINS.has(origin)","founderUser(req)","founderInboxToken(actor)",
-  "inspectMessagingGrant(grant.token)","officialInstagramInboxAccount(grant.token)",
+  "ORIGINS.has(origin)","eligibleUser(req)","ownerInboxToken(actor.id,actor.founder)",
+  "inspectMessagingGrant(grant.token)","connectedInstagramInboxAccount(grant.token,actor)",
   'fields:"id",limit:"1"',"graphInboxRead(inboxId+","pageAccess:"
  ])assert.ok(check.includes(expected),expected);
  for(const forbidden of ["metaPost(", '"/messages"','client_secret']){
