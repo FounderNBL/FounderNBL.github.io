@@ -31,7 +31,7 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  "store:false",
  "does not mean zero data retention",
  "no automatic top-up",
- "disclosed here and in the Privacy Policy",
+ "disclosed in the Nova section below and in the Privacy Policy",
  "not for sale",
  "Not yet available:",
  "Facebook Login for an NBL account does not grant posting privileges."
