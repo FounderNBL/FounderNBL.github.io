@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Moment — DEV prototype</title>
+<style>
+:root{--purple:#7c3aed;--deep:#5b21b6;--gold:#d4af37;--ink:#17111f;--paper:#faf8ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--ink);color:var(--paper)}
+main{max-width:520px;margin:0 auto;padding:16px}
+.chip{display:flex;gap:10px;align-items:center;background:#241733;border:1px solid var(--purple);border-radius:16px;padding:12px}
+.face{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3d9b0,#8a5a33);border:2px solid var(--gold);flex:none}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:16px;margin-top:14px}
+.tag{display:inline-block;background:var(--purple);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.caption{white-space:pre-wrap;background:#efe9fb;border-radius:12px;padding:12px;font-size:15px;line-height:1.45}
+img.final{width:100%;border-radius:14px;display:block}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{flex:1;min-height:48px;border-radius:12px;border:2px solid var(--deep);font-weight:700;font-size:15px;cursor:pointer;background:#fff;color:var(--deep)}
+button.yes{background:var(--purple);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.meta{font-size:13px;color:#4b4062}
+.dev{font-size:12px;color:#ffd97a}
+[hidden]{display:none!important}
+</style></head><body><main>
+<div class="chip"><div class="face" aria-hidden="true"></div>
+<div><strong>Nova</strong> · <span id="state">spotted a moment</span><br>
+<span class="meta" style="color:#cdbcf5">Kwanzaa Day 3 · Ujima · your string-cutter line</span></div></div>
+
+<section class="card" id="concept">
+<span class="tag">Concept card · free</span>
+<h2>Habari Gani? Ujima. 💜</h2>
+<p class="meta">Why now: Day 1 Umoja is live, Day 4 Ujamaa is queued — today is the open slot. Your 8:04 line fits Ujima exactly.</p>
+<div class="caption">Habari Gani? Ujima. 💜
+
+Day 3 of Kwanzaa is collective work and responsibility — we build our community together, and we solve our problems together. Not waiting on somebody to save us. Not working alone and calling it strength.
+
+That's New Beansland. J-Melo ain't a puppet master, he's a string cutter. If your AI got you stuck in the before, come build with us — family style, everybody got a job, everybody eats.
+
+Ujima. We work. Together.
+
+#Kwanzaa #Ujima #NewBeansland #Pulse</div>
+<p class="meta"><strong>Visual:</strong> Shia, locked face, honey-blonde, black-and-gold + Pulse purple, kinara three candles lit, town building behind her, no crown.<br>
+<strong>Destinations:</strong> SHIA Facebook + Pulse Beat<br>
+<strong>Price:</strong> concept $0 · image 1 credit (provider $0.01) — DEV: no charge</p>
+<div class="row">
+<button class="yes" id="conceptYes">Yes — make it</button>
+<button id="conceptNo">No</button>
+<button id="conceptChange">Make changes</button>
+</div>
+<p class="meta" id="conceptMsg" aria-live="polite"></p>
+</section>
+
+<section class="card" id="final" hidden>
+<span class="tag">Final card · exact thing</span>
+<h2>Post this exact Beat?</h2>
+<img class="final" src="ujima-example.webp" alt="Shia Ujima Day 3 final image">
+<p class="meta">Caption exactly as approved on the concept card. Changing anything sends it back — an old yes never covers a new version.</p>
+<div class="row">
+<button class="yes" id="finalYes">Yes, post it</button>
+<button id="finalNo">No</button>
+<button id="finalChange">Make changes</button>
+</div>
+<p class="meta" id="finalMsg" aria-live="polite"></p>
+</section>
+
+<section class="card">
+<h3>Your controls</h3>
+<p class="meta">Max 1 card/day · 3/week · No = 30-day cooldown · nothing ever auto-posts. Publish needs your authenticated yes (signed receipt), not a chat message.</p>
+<div class="row"><button id="optOut">Don't ask again</button></div>
+<p class="meta" id="optMsg" aria-live="polite"></p>
+</section>
+<p class="dev">DEV prototype — no publish, no charge, resident dispatch OFF. Production needs credits backend, Jamel prices + production word.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$('conceptYes').onclick=()=>{$('state').textContent='making it…';
+ $('conceptMsg').textContent='Concept approved. Generating image (DEV simulation)…';
+ setTimeout(()=>{$('final').hidden=false;$('state').textContent='ready for your yes';
+  $('final').scrollIntoView({behavior:'smooth'});},600);};
+$('conceptNo').onclick=()=>{$('conceptMsg').textContent='Passed. 30-day cooldown on this trigger. Nothing generated, nothing charged.';$('state').textContent='standing by';};
+$('conceptChange').onclick=()=>{$('conceptMsg').textContent='Tell Nova what to change — caption, visual, destinations. New exact concept comes back for a fresh yes.';};
+$('finalYes').onclick=()=>{$('finalMsg').textContent='DEV: authenticated receipt would publish here (#152 pattern). Nothing posted from this prototype.';$('state').textContent='done — receipt sent';};
+$('finalNo').onclick=()=>{$('finalMsg').textContent='Not posted. Draft kept private in My Pulse.';};
+$('finalChange').onclick=()=>{$('final').hidden=true;$('conceptMsg').textContent='Changes requested — old yes invalidated. Revised exact concept returns for approval.';};
+$('optOut').onclick=()=>{$('optMsg').textContent='Opted out of proactive Moment cards. Turn back on anytime in My Pulse.';};
+</script></body></html>
