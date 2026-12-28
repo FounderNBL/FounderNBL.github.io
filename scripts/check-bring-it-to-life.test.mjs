@@ -22,4 +22,9 @@ assert(!/fetch\(|XMLHttpRequest/.test(html), "prototype makes no network calls")
 assert(html.includes("#7c3aed") && !html.toLowerCase().includes("#0866ff"));
 // README gates + spend
 for (const s of ["not ZDR-covered","Illinois","Spent so far: **$0.00**","$5 build"]) assert(readme.includes(s), s);
+// exact-deal integrity (Dec 28 hourly audit): photo required, deal change kills old Yes,
+// opt-out copy honest about DEV non-persistence, @Audio1 only when audio chosen
+for (const s of ["photoName","not chosen yet","Deal changed — your previous Yes no longer counts","not saved yet","promptFor","revokeObjectURL",':focus-visible']) assert(html.includes(s), s);
+assert(html.includes("return !!photoName"), "Yes requires a chosen photo");
+assert(!html.includes("Don't ask again saved"), "no fake saved claim");
 console.log("bring-it-to-life checks PASS");

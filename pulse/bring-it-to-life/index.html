@@ -22,6 +22,8 @@ button.primary{background:var(--purple);color:#fff}button:disabled{opacity:.45;c
 label{display:block;margin:12px 0;line-height:1.45}input[type=file]{width:100%;padding:12px 0}
 .deal{white-space:pre-wrap;background:#12081f;border:1px solid var(--gold);border-radius:14px;padding:14px;font-size:14px;line-height:1.55}
 small{color:var(--muted)}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=checkbox]{width:22px;height:22px;vertical-align:-5px;margin-right:8px}
 </style></head><body><main>
 <p class="dev"><strong>DEV prototype — not live for residents.</strong> No charges. Generation is gated until provider proof, pricing, and Founder production word.</p>
 <h1>Bring It To Life 💜</h1>
@@ -41,6 +43,8 @@ small{color:var(--muted)}[hidden]{display:none!important}
   <h2>Your photo</h2>
   <p><small>Your own photo or cover. Preview stays on this device in DEV — nothing uploads.</small></p>
   <input type="file" id="photo" accept="image/*" aria-label="Upload your own photo or cover">
+  <p><small>Optional: your own song hook (Living Cover / Cinematic). Stays on this device in DEV.</small></p>
+  <input type="file" id="audio" accept="audio/*" aria-label="Upload your own song hook (optional)">
   <div class="alive" id="preview"><span>Your photo preview</span></div>
   <p><small>Moving preview is a style sample, not your generated result.</small></p>
 
@@ -72,27 +76,30 @@ small{color:var(--muted)}[hidden]{display:none!important}
 const PROVIDER={model:"muse-video-2.0",endpoint:"POST https://api.meta.ai/v1/videos",usdPerSecond:0.08};
 const TIERS=[
  {id:"photo-alive",name:"Photo Alive",seconds:5,ratio:"1:1",prompt:"Animate @Image1 with natural gentle motion: blink, soft smile, hair and light move, slow push-in. Keep the person and cover text exactly recognizable. No letterbox, no fade to black."},
- {id:"living-cover",name:"Living Cover",seconds:15,ratio:"1:1",prompt:"Bring the cover in @Image1 alive: rain and gold light move, faces blink and smile, panels glow and breathe, slow push-in, cover text stays readable. Copy the audio from @Audio1 as is. No letterbox, no fade to black."},
- {id:"cinematic",name:"Cinematic Short",seconds:15,ratio:"9:16",prompt:"Cinematic short from @Image1: small story arc, richer lighting, slow push-in, subject stays recognizable, own song hook underneath. No letterbox, no fade to black."}
+ {id:"living-cover",name:"Living Cover",seconds:15,ratio:"1:1",prompt:"Bring the cover in @Image1 alive: rain and gold light move, faces blink and smile, panels glow and breathe, slow push-in, cover text stays readable. No letterbox, no fade to black."},
+ {id:"cinematic",name:"Cinematic Short",seconds:15,ratio:"9:16",prompt:"Cinematic short from @Image1: small story arc, richer lighting, slow push-in, subject stays recognizable. No letterbox, no fade to black."}
 ];
-let tier=TIERS[1],decision=null;
+let tier=TIERS[1],decision=null,photoName="",audioName="",photoUrl="";
+function promptFor(t){return audioName&&t.id!=="photo-alive"?t.prompt.replace(" No letterbox"," Copy the audio from @Audio1 as is. No letterbox"):t.prompt}
+function invalidate(){if(decision!=="yes")return;decision=null;$("delivery").hidden=true;$("queue").textContent="Deal changed — your previous Yes no longer counts. Review the exact deal and tap Yes again if you still want it."}
 const $=id=>document.getElementById(id);
 function providerCost(t){return +(t.seconds*PROVIDER.usdPerSecond).toFixed(2)}
 function renderTiers(){$("tiers").innerHTML=TIERS.map(t=>
  `<button class="tier" data-id="${t.id}" aria-pressed="${t.id===tier.id}"><strong>${t.name}</strong> — ${t.seconds}s · ${t.ratio}<br><small>Provider cost $${providerCost(t).toFixed(2)} · DEV test credits, resident price not set</small></button>`).join("");
- document.querySelectorAll(".tier").forEach(b=>b.onclick=()=>{tier=TIERS.find(t=>t.id===b.dataset.id);renderTiers();renderDeal()});}
-function gatesOk(){return [...document.querySelectorAll(".gate")].every(c=>c.checked)}
+ document.querySelectorAll(".tier").forEach(b=>b.onclick=()=>{tier=TIERS.find(t=>t.id===b.dataset.id);invalidate();renderTiers();renderDeal()});}
+function gatesOk(){return !!photoName&&[...document.querySelectorAll(".gate")].every(c=>c.checked)}
 function renderDeal(){$("deal").textContent=
-`Style: ${tier.name}\nLength: ${tier.seconds} seconds · Format: ${tier.ratio} · 720p\nModel: ${PROVIDER.model} via Meta Model API\nExact prompt Nova will send:\n"${tier.prompt}"\nProvider cost: $${providerCost(tier).toFixed(2)} (${tier.seconds}s × $0.08/s, verified Dec 28 2026)\nYou pay: DEV test credits — no resident charge, price not set yet\nFailure: automatic full refund. Nothing posts automatically.`;
+`Photo: ${photoName||"not chosen yet — Yes stays off until you pick one"}\nSong hook: ${audioName||"none"}\nStyle: ${tier.name}\nLength: ${tier.seconds} seconds · Format: ${tier.ratio} · 720p\nModel: ${PROVIDER.model} via Meta Model API\nExact prompt Nova will send:\n"${promptFor(tier)}"\nProvider cost: $${providerCost(tier).toFixed(2)} (${tier.seconds}s × $0.08/s, verified Dec 28 2026)\nYou pay: DEV test credits — no resident charge, price not set yet\nFailure: automatic full refund. Nothing posts automatically.`;
  $("btn-approve").disabled=!gatesOk();}
-document.querySelectorAll(".gate").forEach(c=>c.onchange=renderDeal);
+document.querySelectorAll(".gate").forEach(c=>c.onchange=()=>{invalidate();renderDeal()});
 $("btn-yes-ask").onclick=()=>{$("builder").hidden=false;$("ask-state").textContent="Nova: pick your photo and style. Nothing charges without your exact Yes."};
-$("btn-not-now").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textContent="Not now — Nova won't re-ask on this photo for 30 days."};
-$("btn-never").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textContent="Don't ask again saved. Re-enable anytime in My Pulse settings."};
-$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=document.createElement("img");img.alt="Your photo, moving preview";img.src=URL.createObjectURL(f);$("preview").replaceChildren(img)};
+$("btn-not-now").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textContent="Not now. DEV only: this choice is not saved yet — the 30-day cooldown is gated backend work, so Nova cannot promise it from this page."};
+$("btn-never").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textContent="Don't ask again noted for this page only. DEV only: it is not saved yet — permanent opt-out + My Pulse re-enable are gated backend work."};
+$("photo").onchange=e=>{const f=e.target.files[0];photoName=f?f.name:"";invalidate();if(photoUrl)URL.revokeObjectURL(photoUrl);if(f){const img=document.createElement("img");img.alt="Your photo, moving preview";photoUrl=URL.createObjectURL(f);img.src=photoUrl;$("preview").replaceChildren(img)}renderDeal()};
+$("audio").onchange=e=>{const f=e.target.files[0];audioName=f?f.name:"";invalidate();renderDeal()};
 $("btn-no").onclick=()=>{decision="no";$("queue").textContent="No — nothing generated, nothing charged."};
 $("btn-changes").onclick=()=>{decision="changes";$("queue").textContent="Make changes — pick a different style above; latest decision wins."};
-$("btn-approve").onclick=()=>{decision="yes";
+$("btn-approve").onclick=()=>{if(!gatesOk()){$("queue").textContent="Pick your photo and check every consent box first — Yes stays off until then.";return}decision="yes";
  $("queue").textContent="Yes recorded for this exact deal. DEV queue: generation route is gated (provider proof + Founder production word), so no provider call and no charge happened.";
  $("delivery").hidden=false;$("delivery-text").textContent="When live, your finished video lands here privately in My Pulse. Posting as a Beat always needs a separate exact Yes.";};
 renderTiers();renderDeal();
