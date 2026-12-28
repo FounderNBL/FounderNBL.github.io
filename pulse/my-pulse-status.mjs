@@ -32,6 +32,7 @@
 export const FUNCTIONS_BASE = "https://tvypdakofcrlvnwporhh.supabase.co/functions/v1";
 export const SOCIAL_API = FUNCTIONS_BASE + "/nbl-social";
 export const INSTAGRAM_API = FUNCTIONS_BASE + "/nbl-instagram-connect";
+export const FACEBOOK_PAGE_API = FUNCTIONS_BASE + "/nbl-meta-page-inbox";
 export const META_BUSINESS_API = FUNCTIONS_BASE + "/nbl-meta-business";
 export const TIKTOK_API = FUNCTIONS_BASE + "/nbl-tiktok-connect";
 export const NBL_CONNECT_API = FUNCTIONS_BASE + "/nbl-connect";
@@ -153,6 +154,39 @@ export async function authedPost(url, body) {
       method: "POST",
       headers: { authorization: "Bearer " + token, "content-type": "application/json" },
       body: JSON.stringify(body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
+    });
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.ok === false) {
+    return { ok: false, status: response.status, reason: typeof data.reason === "string" ? data.reason : "unavailable", data };
+  }
+  return { ok: true, status: response.status, data };
+}
+
+// Authenticated GET twin of authedPost for read-only Founder endpoints
+// (Facebook Page inbox status/threads/messages). Same Clerk session, no
+// key minted or stored, no-store, bounded timeout.
+export async function authedGet(url) {
+  const clerk = typeof window !== "undefined" ? window.Clerk : undefined;
+  if (!clerk || !clerk.isSignedIn || !clerk.session) {
+    return { ok: false, reason: "sign_in_required" };
+  }
+  let token = "";
+  try {
+    token = await clerk.session.getToken();
+  } catch {
+    return { ok: false, reason: "sign_in_required" };
+  }
+  if (!token) return { ok: false, reason: "sign_in_required" };
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: { authorization: "Bearer " + token },
       cache: "no-store",
       signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
     });

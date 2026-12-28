@@ -1,8 +1,9 @@
 import { stageAccount } from "./stage-account.mjs";
-import { authedPost, SOCIAL_API, INSTAGRAM_API } from "./my-pulse-status.mjs";
+import { authedPost, authedGet, SOCIAL_API, INSTAGRAM_API, FACEBOOK_PAGE_API } from "./my-pulse-status.mjs";
 import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261223-connect-v1";
 import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261228-ig-diagnostics";
-import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261223-connect-v1";
+import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261228-facebook-page-inbox";
+import { mountFacebookPageInbox } from "./facebook-page-inbox.mjs?v=20261228-facebook-page-inbox";
 
 async function openConnect() {
   const actor = await stageAccount();
@@ -28,6 +29,17 @@ async function openConnect() {
   }
   const social = payload => invoke(SOCIAL_API, payload);
   const instagram = (path, payload) => invoke(INSTAGRAM_API + path, payload);
+
+  // Facebook Page inbox: reads are GET, the one reply is POST. Errors throw
+  // with the backend reason only — no raw provider payload reaches the UI.
+  async function facebook(path, options = {}) {
+    if (!actor()) throw new Error("sign_in_required");
+    const result = options.method === "POST"
+      ? await authedPost(FACEBOOK_PAGE_API + path, options.body || {})
+      : await authedGet(FACEBOOK_PAGE_API + path);
+    if (!actor() || !result.ok) throw new Error(result.reason || "unavailable");
+    return result.data;
+  }
   // A failed identity read must not kill the whole inbox: mount as a
   // regular resident (no Founder-only IG panel) and let each panel
   // surface its own real error.
@@ -37,8 +49,8 @@ async function openConnect() {
     founder = identity.me?.role === "founder";
   } catch { /* panels report their own load errors */ }
   mountMemberInbox(social, actor);
-  if (founder) mountInstagramInbox(instagram);
-  mountUnifiedInbox({social, instagram, founder});
+  if (founder) { mountInstagramInbox(instagram); mountFacebookPageInbox(facebook); }
+  mountUnifiedInbox({social, instagram, facebook, founder});
   // Bell is wired once in unified-inbox (global notifications view).
   document.querySelector("#socialApp").hidden = false;
   status.hidden = true;

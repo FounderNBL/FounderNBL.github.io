@@ -352,6 +352,29 @@
         </aside>
       </div>
     </section>
+    <section class="social-list pulse-ig-inbox" id="pulseFacebookInbox" data-net="facebook" aria-labelledby="pulseFbHeading" hidden>
+      <div class="pulse-connect-panel-head">
+        <div class="social-list-head"><h2 id="pulseFbHeading">Facebook Page messages</h2><button id="pulseFbClose" type="button" class="btn small">Close</button></div>
+        <p class="social-feedback" role="status" aria-live="polite" id="pulseFbStatus">Not checked</p>
+      </div>
+      <div class="pulse-ig-grid">
+        <section aria-label="Facebook Page conversations"><h3>Conversations</h3><button class="btn small" type="button" id="pulseFbRefresh">Refresh</button><div id="pulseFbConversations" class="pulse-ig-conversations"></div></section>
+        <section aria-label="Facebook Page message thread" class="pulse-connect-thread-col">
+          <div class="pulse-connect-chat-head">
+            <button class="btn small pulse-thread-back" type="button" id="pulseFbBack">← Conversations</button>
+            <span class="pulse-net-avatar pulse-connect-chat-avatar" data-provider="facebook" aria-hidden="true">F</span>
+            <div class="pulse-connect-chat-who"><h3 id="pulseFbThreadTitle">Choose a conversation</h3><span class="pulse-connect-chat-status">Facebook Page</span></div>
+          </div>
+          <div class="pulse-connect-window-bar" id="pulseFbWindowBar" hidden></div>
+          <div id="pulseFbThread" class="pulse-ig-thread" aria-live="polite"></div>
+          <form id="pulseFbReplyForm" hidden><label for="pulseFbReplyText">Reply</label>
+            <textarea id="pulseFbReplyText" rows="3" maxlength="2000" placeholder="Write a reply"></textarea>
+            <label><input type="checkbox" id="pulseFbReplyConfirm"> Send this exact reply to this Facebook Page conversation</label>
+            <button class="btn primary" type="submit">Send</button><p id="pulseFbReplyStatus" class="social-feedback" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+    </section>
     <div id="pulseToasts" aria-live="polite"></div>
 <div hidden><button id="pulseUnifiedInboxNav" type="button" class="pulse-message-tab" hidden aria-label="Open Pulse Connect private messaging" data-view="messages" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
     </div><div hidden><button id="pulseMemberInboxNav" type="button" class="pulse-message-tab pulse-legacy-message-tab" hidden aria-label="Open private NBL member messages inside Pulse"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
@@ -361,6 +384,6 @@
 
 
 
-<script type="module" src="/pulse/connect-bootstrap.mjs?v=20261228-connect-diagnostics"></script></body>
+<script type="module" src="/pulse/connect-bootstrap.mjs?v=20261228-facebook-page-inbox"></script></body>
 
 </html>

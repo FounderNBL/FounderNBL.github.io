@@ -4,6 +4,8 @@
 import * as pulseStatus from "./my-pulse-status.mjs";
 import {showPulseMemberThread} from "./member-inbox.mjs?v=20261223-connect-v1";
 import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261228-ig-diagnostics";
+import {normalizeFacebookThreads, showPulseFacebookThread} from "./facebook-page-inbox.mjs?v=20261228-facebook-page-inbox";
+export {normalizeFacebookThreads};
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
   if (host) host.textContent = fallback;
@@ -51,11 +53,12 @@ export function sortConversations(entries) {
   });
 }
 
-export function mountUnifiedInbox({social, instagram, founder = false}) {
+export function mountUnifiedInbox({social, instagram, facebook = null, founder = false}) {
   const hub = $("#pulseUnifiedInbox");
   const nav = $("#pulseUnifiedInboxNav");
   const member = $("#pulseMemberInbox");
   const ig = $("#pulseInstagramInbox");
+  const fb = $("#pulseFacebookInbox");
   const host = $("#pulseInboxThreadHost");
   const list = $("#pulseInboxList");
   const summary = $("#pulseInboxStatus");
@@ -77,6 +80,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   // Move the two existing, authenticated inboxes into ONE Pulse section.
   // Their proven sending/receiving logic remains the sole message transport.
   host.append(member, ig);
+  if (fb) host.append(fb);
   nav.hidden = false;
   const tabs = Array.from(hub.querySelectorAll("[data-pulse-inbox]"));
   let current = "pulse", loading = false, refreshGeneration = 0;
@@ -106,14 +110,15 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     all.hidden = name !== "all";
     member.hidden = name !== "pulse";
     ig.hidden = name !== "instagram";
+    if (fb) fb.hidden = !(name === "facebook" && founder && facebook);
     // Facebook requires pages_messaging; TikTok requires TikTok Business Messaging API approval.
-    note.hidden = !["facebook","tiktok"].includes(name) && !(name === "instagram" && !founder);
+    note.hidden = !(name === "tiktok") && !(name === "facebook" && !(founder && facebook && fb)) && !(name === "instagram" && !founder);
     for (const tab of tabs) {
       const active = tab.dataset.pulseInbox === name;
       tab.setAttribute("aria-selected", String(active));
       tab.tabIndex = active ? 0 : -1;
     }
-    if (name === "facebook") {
+    if (name === "facebook" && !(founder && facebook && fb)) {
       note.textContent = "Facebook messages unavailable.";
     } else if (name === "tiktok") {
       note.textContent = "TikTok messages unavailable.";
@@ -121,13 +126,13 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
       note.textContent = "Instagram inbox unavailable for this account.";
       ig.hidden = true;
     }
-    if (name === "pulse" || name === "instagram" && founder) note.hidden = true;
+    if (name === "pulse" || name === "instagram" && founder || name === "facebook" && founder && facebook && fb) note.hidden = true;
     if (name !== "all") message("");
     member.classList.remove("pulse-new-message");
     // The chat columns stay empty while no panel is visible (All,
     // Facebook, TikTok, or Instagram for non-founders): show the
     // placeholder instead of a blank shell.
-    if (placeholder) placeholder.hidden = !(member.hidden && ig.hidden);
+    if (placeholder) placeholder.hidden = !(member.hidden && ig.hidden && (!fb || fb.hidden));
     applySearch();
   }
 
@@ -136,7 +141,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   // bodies are never rendered in the lists, so they are never searched.
   function applySearch() {
     const query = (search?.value || "").trim().toLowerCase();
-    const containers = [list, member.querySelector("#pulseMemberThreads"), ig.querySelector("#pulseIgConversations")];
+    const containers = [list, member.querySelector("#pulseMemberThreads"), ig.querySelector("#pulseIgConversations"), fb?.querySelector("#pulseFbConversations")];
     for (const container of containers) {
       if (!container) continue;
       for (const row of container.querySelectorAll("button")) {
@@ -146,7 +151,8 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     }
     const active = current === "all" ? list :
       current === "pulse" ? member.querySelector("#pulseMemberThreads") :
-      current === "instagram" ? ig.querySelector("#pulseIgConversations") : null;
+      current === "instagram" ? ig.querySelector("#pulseIgConversations") :
+      current === "facebook" ? fb?.querySelector("#pulseFbConversations") : null;
     let visible = 0;
     if (active) for (const row of active.querySelectorAll("button")) if (row.style.display !== "none") visible++;
     if (searchEmpty) searchEmpty.hidden = !(query && visible === 0);
@@ -195,6 +201,9 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
         } else if (entry.provider === "instagram" && founder) {
           setTab("instagram");
           void showPulseInstagramThread(entry.id);
+        } else if (entry.provider === "facebook" && founder && facebook && fb) {
+          setTab("facebook");
+          showPulseFacebookThread(entry.id);
         }
       });
       list.append(button);
@@ -213,6 +222,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     message("Checking your connected messages…");
     const requested = [social({action:"list_threads"})];
     if (founder) requested.push(instagram("/inbox/list",{action:"list"}));
+    if (founder && facebook && fb) requested.push(facebook("?action=threads"));
     try {
       const results = await Promise.allSettled(requested);
       if (hub.hidden || current !== "all" || generation !== refreshGeneration) return;
@@ -223,6 +233,10 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
       if (founder) {
         if (results[1].status === "fulfilled") entries.push(...normalizeInstagramThreads(results[1].value));
         else errors.push("Instagram DMs could not load.");
+      }
+      if (founder && facebook && fb) {
+        if (results[2].status === "fulfilled") entries.push(...normalizeFacebookThreads(results[2].value));
+        else errors.push("Facebook Page messages could not load.");
       }
       recent = sortConversations(entries);
       renderOverview(recent,errors);
@@ -255,6 +269,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
   });
   member.querySelector("#pulseMemberClose")?.addEventListener("click", () => open("pulse"));
   ig.querySelector("#pulseIgClose")?.addEventListener("click", () => open("pulse"));
+  fb?.querySelector("#pulseFbClose")?.addEventListener("click", () => open("pulse"));
   // A member's profile Message action and ?dm= links must land in the unified section.
   document.addEventListener("pulse:member-inbox-open", () => {
     setTab("pulse");
@@ -267,7 +282,7 @@ export function mountUnifiedInbox({social, instagram, founder = false}) {
     // The inbox modules re-render their lists on load and poll; re-apply
     // the active search instead of letting filtered rows come back.
     const listObserver = new MutationObserver(() => { if (search?.value) applySearch(); });
-    for (const container of [list, member.querySelector("#pulseMemberThreads"), ig.querySelector("#pulseIgConversations")]) {
+    for (const container of [list, member.querySelector("#pulseMemberThreads"), ig.querySelector("#pulseIgConversations"), fb?.querySelector("#pulseFbConversations")]) {
       if (container) listObserver.observe(container, { childList: true });
     }
     if (checkStatus) new MutationObserver(renderIgHealth).observe(checkStatus, { childList: true, characterData: true, subtree: true });
