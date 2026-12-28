@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const guide=readFileSync(new URL("../pulse/guide.html",import.meta.url),"utf8");
 const pulse=readFileSync(new URL("../pulse/index.html",import.meta.url),"utf8");
+const privacy=readFileSync(new URL("../privacy.html",import.meta.url),"utf8");
+const terms=readFileSync(new URL("../terms.html",import.meta.url),"utf8");
 test("Pulse information and legal guide is public and discoverable",()=>{
  for(const href of [
  'https://newbeansland.org/pulse/guide.html',
@@ -24,8 +26,14 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  "save no memory of you",
  "text-only and capped",
  "verified adults (18 and older)",
- "Nova is being built on Meta AI models, while Beans stays on OpenAI",
- "disclosed here and in the Privacy Policy",
+ "Meta Model API, Muse Ember 1.1 on Standard Services",
+ "while Beans stays on OpenAI",
+ "in the United States during the initial member rollout",
+ "withdraw Nova text permission",
+ "store:false",
+ "does not mean zero data retention",
+ "no automatic top-up",
+ "disclosed in the Nova section below and in the Privacy Policy",
  "not for sale",
  "Not yet available:",
  "Facebook Login for an NBL account does not grant posting privileges."
@@ -36,4 +44,10 @@ test("Pulse guide is accurate about the release boundary and real pricing",()=>{
  assert.ok(!guide.includes('sk_live_'));
  assert.ok(!guide.includes('FB_PAGE_ACCESS_TOKEN'));
  assert.ok(!guide.includes('STREAM_API_SECRET'));
+});
+
+test("Nova disclosure dates match the December 27, 2026 update",()=>{
+ assert.ok(privacy.includes("December 27, 2026 (Nova AI text-pilot disclosure)"));
+ assert.ok(terms.includes("Nova AI text-pilot disclosure updated:</strong> December 27, 2026"));
+ assert.ok(guide.includes("Last reviewed December 27, 2026"));
 });

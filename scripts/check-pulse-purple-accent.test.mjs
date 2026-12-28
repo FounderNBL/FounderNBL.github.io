@@ -25,4 +25,14 @@ for (const page of ["../pulse/index.html", "../pulse/home/index.html", "../pulse
   assert.doesNotMatch(html, /#e8480c|#ffe9de|#3a1e12/i,
     page + " must not carry old orange primary tokens inline");
 }
+// My Pulse carries its own inline tokens and loads pulse-purple.css late;
+// the inline values must already be purple so a sheet reorder/removal
+// cannot revive the old orange primary (same latent-token rule as #885).
+const myPulse = await readFile(new URL("../pulse/my-pulse/index.html", import.meta.url), "utf8");
+assert.match(myPulse, /pulse-purple\.css\?v=20261220-universal-purple/,
+  "my-pulse must load the universal purple sheet");
+assert.doesNotMatch(myPulse, /#e8480c|#ffe9de|#3a1e12/i,
+  "my-pulse must not carry latent orange primary tokens inline");
+assert.match(myPulse, /--pulse:\s*#7c3aed/i, "my-pulse inline --pulse is Pulse purple");
+
 console.log("pulse purple accent: ok");
