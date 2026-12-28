@@ -67,3 +67,15 @@ No resident charges, no public launch, Nova dispatch unchanged.
 Credit prices per tier (provider $0.40/$1.20/$1.20 + margin), free taste
 or none, caps, retention window, IL/TX + 18+ eligibility wording,
 production word.
+
+## #715 Nova part (Dec 28 17:43 ET)
+
+Founder correction: Still is shared NBL Studios visual equipment, not
+Nova-exclusive. Nova part done here: Pulse creative workflow now names
+Still, one Bring It To Life action, route choice with total provider quote
+before exact Yes (Runway reference included vs Meta input-video seconds
+extra), provider details on demand, reference-video length in the deal,
+no auto-fallback/second charge. Counsel owns Foundation registry/routing +
+authenticated Studios host/reservation/settlement (Beans #715); A.B.
+independent evidence + Founder final approval before live promotion.
+Still DEV, no provider call, no charge. Spent so far: **$0.00**.

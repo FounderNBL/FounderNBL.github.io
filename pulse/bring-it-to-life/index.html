@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Nova — Bring It To Life (DEV)</title>
+<title>Nova + Still — Bring It To Life (DEV)</title>
 <style>
 :root{--purple:#7c3aed;--deep:#5b21b6;--gold:#d4af37;--bg:#12081f;--card:#1e1033;--text:#f5f0ff;--muted:#c9b8e8}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
@@ -27,6 +27,7 @@ input[type=checkbox]{width:22px;height:22px;vertical-align:-5px;margin-right:8px
 </style></head><body><main>
 <p class="dev"><strong>DEV prototype — not live for residents.</strong> No charges. Generation is gated until provider proof, pricing, and Founder production word.</p>
 <h1>Bring It To Life 💜</h1>
+<p><small>Nova runs the creative workflow. <strong>Still</strong> is NBL Studios shared visual equipment (image, edit, design, animation, video) — same equipment Beans and authorized adult Grey can request, routed by Foundation/LOCKE. Not Nova-exclusive, no extra app.</small></p>
 
 <section class="chip" id="prompt-card" aria-label="Nova prompt">
   <div class="face" aria-hidden="true">💜</div>
@@ -45,17 +46,23 @@ input[type=checkbox]{width:22px;height:22px;vertical-align:-5px;margin-right:8px
   <input type="file" id="photo" accept="image/*" aria-label="Upload your own photo or cover">
   <p><small>Optional: your own song hook (Living Cover / Cinematic). Stays on this device in DEV.</small></p>
   <input type="file" id="audio" accept="audio/*" aria-label="Upload your own song hook (optional)">
+  <p><small>Optional: reference video (motion to copy). Stays on this device in DEV. Its length changes the Meta-route price, never the Runway-route price.</small></p>
+  <input type="file" id="refvideo" accept="video/*" aria-label="Upload reference video (optional)">
+  <label>Reference video length (seconds, 0 if none) <input type="number" id="refseconds" min="0" max="30" step="1" value="0" style="min-height:48px;width:90px"></label>
   <div class="alive" id="preview"><span>Your photo preview</span></div>
   <p><small>Moving preview is a style sample, not your generated result.</small></p>
 
   <h2>Pick a style</h2>
   <div id="tiers"></div>
 
+  <h2>Route</h2>
+  <div id="routes"></div>
+  <details><summary>Provider details</summary><p><small>Same Muse Video 2 model, two routes. Meta direct: $0.08/output second + $0.08/input-video second. Runway: $0.08/output second, reference image/video/audio included. Still picks only an already-funded, authorized route whose features fit — no auto-fallback that could charge twice. Final route is locked in your exact deal before Yes.</small></p></details>
   <h2>Before anything happens</h2>
   <label><input type="checkbox" class="gate"> This is my own photo/cover, or I have the adult subject's documented consent.</label>
   <label><input type="checkbox" class="gate"> No minors and no public figures in this image.</label>
   <label><input type="checkbox" class="gate"> Any song/cover I use is mine or licensed.</label>
-  <label><input type="checkbox" class="gate"> I am 18+ and not in Illinois or Texas (Meta Muse Video API restriction).</label>
+  <label><input type="checkbox" class="gate"> I am 18+. On the Meta direct route I am also not in Illinois or Texas (Meta Muse Video API restriction).</label>
 
   <h2>The exact deal</h2>
   <div class="deal" id="deal"></div>
@@ -73,7 +80,11 @@ input[type=checkbox]{width:22px;height:22px;vertical-align:-5px;margin-right:8px
 </section>
 </main>
 <script>
-const PROVIDER={model:"muse-video-2.0",endpoint:"POST https://api.meta.ai/v1/videos",usdPerSecond:0.08};
+const ROUTES=[
+ {id:"runway",name:"Runway route",model:"muse_video_2",outPerSecond:0.08,inPerSecond:0,note:"reference image/video/audio included"},
+ {id:"meta",name:"Meta direct route",model:"muse-video-2.0",outPerSecond:0.08,inPerSecond:0.08,note:"input-video seconds bill extra; 18+, not IL/TX; video kept 30 days, not zero-retention"}
+];
+let route=ROUTES[0],refVideoName="",refSeconds=0;
 const TIERS=[
  {id:"photo-alive",name:"Photo Alive",seconds:5,ratio:"1:1",prompt:"Animate @Image1 with natural gentle motion: blink, soft smile, hair and light move, slow push-in. Keep the person and cover text exactly recognizable. No letterbox, no fade to black."},
  {id:"living-cover",name:"Living Cover",seconds:15,ratio:"1:1",prompt:"Bring the cover in @Image1 alive: rain and gold light move, faces blink and smile, panels glow and breathe, slow push-in, cover text stays readable. No letterbox, no fade to black."},
@@ -83,13 +94,17 @@ let tier=TIERS[1],decision=null,photoName="",audioName="",photoUrl="";
 function promptFor(t){return audioName&&t.id!=="photo-alive"?t.prompt.replace(" No letterbox"," Copy the audio from @Audio1 as is. No letterbox"):t.prompt}
 function invalidate(){if(decision!=="yes")return;decision=null;$("delivery").hidden=true;$("queue").textContent="Deal changed — your previous Yes no longer counts. Review the exact deal and tap Yes again if you still want it."}
 const $=id=>document.getElementById(id);
-function providerCost(t){return +(t.seconds*PROVIDER.usdPerSecond).toFixed(2)}
+function effRef(){return refVideoName?refSeconds:0}
+function providerCost(t,r=route){return +(t.seconds*r.outPerSecond+effRef()*r.inPerSecond).toFixed(2)}
+function renderRoutes(){$("routes").innerHTML=ROUTES.map(r=>
+ `<button class="tier" data-route="${r.id}" aria-pressed="${r.id===route.id}"><strong>${r.name}</strong><br><small>Total provider quote $${providerCost(tier,r).toFixed(2)} for ${tier.name}${effRef()?` + ${effRef()}s reference video`:""} · ${r.note}</small></button>`).join("");
+ document.querySelectorAll("[data-route]").forEach(b=>b.onclick=()=>{route=ROUTES.find(r=>r.id===b.dataset.route);invalidate();renderRoutes();renderDeal()});}
 function renderTiers(){$("tiers").innerHTML=TIERS.map(t=>
  `<button class="tier" data-id="${t.id}" aria-pressed="${t.id===tier.id}"><strong>${t.name}</strong> — ${t.seconds}s · ${t.ratio}<br><small>Provider cost $${providerCost(t).toFixed(2)} · DEV test credits, resident price not set</small></button>`).join("");
- document.querySelectorAll(".tier").forEach(b=>b.onclick=()=>{tier=TIERS.find(t=>t.id===b.dataset.id);invalidate();renderTiers();renderDeal()});}
+ document.querySelectorAll(".tier[data-id]").forEach(b=>b.onclick=()=>{tier=TIERS.find(t=>t.id===b.dataset.id);invalidate();renderTiers();renderRoutes();renderDeal()});}
 function gatesOk(){return !!photoName&&[...document.querySelectorAll(".gate")].every(c=>c.checked)}
 function renderDeal(){$("deal").textContent=
-`Photo: ${photoName||"not chosen yet — Yes stays off until you pick one"}\nSong hook: ${audioName||"none"}\nStyle: ${tier.name}\nLength: ${tier.seconds} seconds · Format: ${tier.ratio} · 720p\nModel: ${PROVIDER.model} via Meta Model API\nExact prompt Nova will send:\n"${promptFor(tier)}"\nProvider cost: $${providerCost(tier).toFixed(2)} (${tier.seconds}s × $0.08/s, verified Dec 28 2026)\nYou pay: DEV test credits — no resident charge, price not set yet\nFailure: automatic full refund. Nothing posts automatically.`;
+`Photo: ${photoName||"not chosen yet — Yes stays off until you pick one"}\nSong hook: ${audioName||"none"}\nReference video: ${refVideoName||"none"}${effRef()?` (${effRef()}s)`:""}\nStyle: ${tier.name}\nLength: ${tier.seconds} seconds · Format: ${tier.ratio} · 720p\nEquipment: Still (shared NBL Studios), Nova creative workflow\nRoute locked for this deal: ${route.name} · ${route.model} · ${route.note}\nExact prompt Nova will send:\n"${promptFor(tier)}"\nTotal provider quote: $${providerCost(tier).toFixed(2)} (${tier.seconds}s output × $0.08${route.inPerSecond&&effRef()?` + ${effRef()}s input video × $0.08`:""}, verified Dec 28 2026)\nYou pay: DEV test credits — no resident charge, resident price not set yet\nFailure: automatic full refund. No auto-fallback, no second charge. Nothing posts automatically.`;
  $("btn-approve").disabled=!gatesOk();}
 document.querySelectorAll(".gate").forEach(c=>c.onchange=()=>{invalidate();renderDeal()});
 $("btn-yes-ask").onclick=()=>{$("builder").hidden=false;$("ask-state").textContent="Nova: pick your photo and style. Nothing charges without your exact Yes."};
@@ -97,10 +112,12 @@ $("btn-not-now").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textCo
 $("btn-never").onclick=()=>{$("prompt-card").hidden=true;$("ask-state").textContent="Don't ask again noted for this page only. DEV only: it is not saved yet — permanent opt-out + My Pulse re-enable are gated backend work."};
 $("photo").onchange=e=>{const f=e.target.files[0];photoName=f?f.name:"";invalidate();if(photoUrl)URL.revokeObjectURL(photoUrl);if(f){const img=document.createElement("img");img.alt="Your photo, moving preview";photoUrl=URL.createObjectURL(f);img.src=photoUrl;$("preview").replaceChildren(img)}renderDeal()};
 $("audio").onchange=e=>{const f=e.target.files[0];audioName=f?f.name:"";invalidate();renderDeal()};
+$("refvideo").onchange=e=>{const f=e.target.files[0];refVideoName=f?f.name:"";if(!f){refSeconds=0;$("refseconds").value=0}invalidate();renderRoutes();renderDeal()};
+$("refseconds").onchange=e=>{refSeconds=Math.max(0,Math.min(30,Number(e.target.value)||0));e.target.value=refSeconds;invalidate();renderRoutes();renderDeal()};
 $("btn-no").onclick=()=>{decision="no";$("queue").textContent="No — nothing generated, nothing charged."};
 $("btn-changes").onclick=()=>{decision="changes";$("queue").textContent="Make changes — pick a different style above; latest decision wins."};
 $("btn-approve").onclick=()=>{if(!gatesOk()){$("queue").textContent="Pick your photo and check every consent box first — Yes stays off until then.";return}decision="yes";
  $("queue").textContent="Yes recorded for this exact deal. DEV queue: generation route is gated (provider proof + Founder production word), so no provider call and no charge happened.";
  $("delivery").hidden=false;$("delivery-text").textContent="When live, your finished video lands here privately in My Pulse. Posting as a Beat always needs a separate exact Yes.";};
-renderTiers();renderDeal();
+renderTiers();renderRoutes();renderDeal();
 </script></body></html>
