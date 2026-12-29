@@ -5,7 +5,7 @@ const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const source=readFileSync(new URL("../assets/js/nbl-home-language.js",import.meta.url),"utf8");
 const covers=readFileSync(new URL("../nbl-live-book-covers.js",import.meta.url),"utf8");
 function run({query="",saved=null,denyStorage=false}={}){
-  const nodes=["Home","Books","Free Campus Tours Open","Explore the independent campus at nblschool.com for free. Tuition, enrollment and classes remain closed.","NBL Pulse™","A private value"].map(nodeValue=>({nodeValue,parentElement:{closest:()=>false}}));
+  const nodes=["Home","Books","Free Campus Tours Open","Explore the independent campus and free Homeroom at nblschool.com. Authorized learner access is separate.","NBL Pulse™","A private value"].map(nodeValue=>({nodeValue,parentElement:{closest:()=>false}}));
   const listeners={},attrs={},stored={},events=[];
   const control={hidden:true,textContent:"Español",setAttribute:(k,v)=>attrs[k]=v,addEventListener:(k,fn)=>listeners[k]=fn};
   const kidz={getAttribute:()=> "https://kidz.newbeansland.org/#color",href:""};
@@ -17,16 +17,17 @@ function run({query="",saved=null,denyStorage=false}={}){
   return {nodes,attrs,stored,control,document,kidz,click:()=>listeners.click(),events,loc};
 }
 assert.match(html,/<\/header>\s*<div class="nbl-language-bar"><button[^>]*data-nbl-language-toggle hidden/);
-assert.match(html,/\/assets\/js\/nbl-home-language\.js\?v=20261224-branding/);
+assert.match(html,/\/assets\/js\/nbl-home-language\.js\?v=20261229-campus/);
 assert.match(html,/href="https:\/\/nblschool\.com\/"/);
-assert.match(html,/Tuition, enrollment and classes remain closed\./);
+assert.ok(html.includes("Explore the independent campus and free Homeroom at nblschool.com. Authorized learner access is separate."));
+assert.ok(!html.includes("Explore the independent campus at nblschool.com for free. Tuition, enrollment and classes remain closed."));
 let a=run();
 assert.equal(a.document.documentElement.lang,"en");
 assert.equal(a.control.hidden,false);
 a.click();
 assert.equal(a.nodes[0].nodeValue,"Inicio");
 assert.equal(a.nodes[2].nodeValue,"Visitas gratuitas al campus");
-assert.match(a.nodes[3].nodeValue,/siguen cerradas/);
+assert.equal(a.nodes[3].nodeValue,"Explora el campus independiente y el aula de acceso gratuito en nblschool.com. El acceso para estudiantes autorizados se gestiona por separado.");
 assert.equal(a.nodes[4].nodeValue,"NBL Pulse™");
 assert.equal(a.nodes[5].nodeValue,"A private value");
 assert.equal(a.attrs.main,"Navegación principal");
@@ -36,6 +37,7 @@ assert.equal(a.document.documentElement.lang,"es");
 assert.equal(a.control.textContent,"English");
 a.click();
 assert.equal(a.nodes[0].nodeValue,"Home");
+assert.equal(a.nodes[3].nodeValue,"Explore the independent campus and free Homeroom at nblschool.com. Authorized learner access is separate.");
 assert.equal(a.document.documentElement.lang,"en");
 assert.equal(a.kidz.href,"https://kidz.newbeansland.org/?lang=en#color");
 assert.equal(a.events.length,3);
