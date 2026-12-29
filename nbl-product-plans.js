@@ -6,7 +6,7 @@
     allInOne:Object.freeze({name:"NBL Basic",price:"$24.99/month",status:"LIVE",replies:"Beans and eligible NBL services within monthly plan allowances",images:"Included where enabled under plan allowances",videos:"Included where enabled under plan allowances",searches:"Included within plan limits, not billed per ordinary search",voice:"Included where enabled under plan allowances"}),
     nblPlus:Object.freeze({name:"NBL Plus",price:"$40/month",status:"LIVE",benefits:"Higher allowances, targeted at twice NBL Basic for eligible services."}),
     foundersDeluxe:Object.freeze({name:"Founder’s Deluxe",price:"$100/month",status:"LIVE",benefits:"Highest membership tier with generous eligible-service use, subject to fair-use and provider caps."}),
-    beansUniversity:Object.freeze({name:"Beans + University",price:"$14.99/month"}),
+    beansUniversity:Object.freeze({name:"NBL University + Grey",price:"$14.99/month"}),
     foundationStudentContinuation:Object.freeze({name:"Foundation Student Continuation",price:"$9.99/month"}),
     foundationUniversity:Object.freeze({name:"Foundation + University (first month)",price:"$34.99 one-time"}),
     getMore:Object.freeze({name:"Get More",price:"$9.99 one-time",replies:"+500 successful replies",expiry:"Purchased reply balance does not expire."}),

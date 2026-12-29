@@ -241,7 +241,8 @@ for(const staleUniversityAccountCopy of [
   forbidText(header,staleUniversityAccountCopy,"University account panel still describes enrollment identity as optional.");
 }
 forbidText(header,'data-nbl-billing-plan="beans"',"Legacy Starter checkout returned to the public header.");
-requireText(header,'data-nbl-billing-plan="foundation_student_continuation" disabled',"Qualified student continuation checkout must remain held.");
+for(const plan of ['beans_university','foundation_student_continuation','foundation_university','full_foundation','full_nblu_diy','full_nblu','nblu_continuation']) forbidText(header,`data-nbl-billing-plan="${plan}"`,"School payment control must not exist in Beans: "+plan);
+requireText(header,'href="/pricing.html#university"',"School pricing link must remain readable.");
 requireText(header,'button.disabled=initialDisabled.get(button)??true',"Billing failure must not enable held University checkouts.");
 requireText(header,'href="/customer-bank.html#membership-card">Choose in the Account Center</a>',"Membership checkout must route to NBL Bank.");
 forbidText(header,'data-nbl-billing-plan="topup_500"',"Get More checkout bypasses NBL Bank.");

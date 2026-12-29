@@ -61,10 +61,10 @@ requireText(js,'data-nbl-drawer-plans',"Membership & plans drawer action is miss
 requireText(js,'?action=conversations',"Recent saved conversations are not loaded into the NBL drawer.");
 requireText(js,'Seven-day free trial · Basic · Plus · Deluxe · Get More',"Beans drawer must use the current free and paid offers.");
 requireText(js,'${NBL_PRODUCT_PLANS.beansUniversity.name} · ${NBL_PRODUCT_PLANS.beansUniversity.price}',"Combined Beans + University price is missing.");
-requireText(js,'data-nbl-billing-plan="beans_university" disabled',"University checkout must remain held.");
-requireText(js,'data-nbl-billing-plan="foundation_student_continuation" disabled',"Student continuation checkout must remain held.");
+for(const plan of ['beans_university','foundation_student_continuation','foundation_university','full_foundation','full_nblu_diy','full_nblu','nblu_continuation']) forbidText(js,`data-nbl-billing-plan="${plan}"`,"School checkout must not be callable from Beans: "+plan);
+requireText(js,'href="/pricing.html#university"',"Beans must link to separate school pricing.");
 requireText(plans,'foundationUniversity:Object.freeze',"Canonical Foundation + University first month price is missing.");
-for(const plan of ['foundation','full_foundation','full_nblu','nblu_continuation']) requireText(js,`data-nbl-billing-plan="${plan}"`,`Pricing drawer action missing: ${plan}`);
+requireText(js,'data-nbl-billing-plan="foundation"',"Standalone Foundation materials offer must remain separate.");
 requireText(js,'${NBL_PRODUCT_PLANS.getMore.name} · ${NBL_PRODUCT_PLANS.getMore.price}',"Get More drawer price is missing.");
 for(const value of ['$4.99 / 7 days','$24.99/month','$40/month','$100/month','$14.99/month','$9.99/month','$34.99 one-time','$9.99 one-time','+500 successful replies','$29.99 one-time','$54.99 one-time','$449.99 one-time']){
   requireText(plans,value,`Canonical locked product value is missing: ${value}`);
