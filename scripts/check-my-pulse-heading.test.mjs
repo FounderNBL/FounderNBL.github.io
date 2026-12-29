@@ -27,3 +27,8 @@ for (const page of [html, connect]) {
   assert.ok(!page.includes("#0866ff"), "no FB blue token");
 }
 console.log("pulse landmarks: ok");
+for (const page of [html, connect]) {
+  assert.match(page, /<meta name="robots" content="noindex">/, "robots noindex meta intact");
+  assert.ok(!page.includes('<meta name="robots">'), "no broken robots meta tag");
+}
+console.log("pulse robots meta: ok");
