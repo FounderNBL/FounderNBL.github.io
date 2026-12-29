@@ -77,7 +77,7 @@ assert.doesNotMatch(html+founderCss,/href="[^"]*(?:the-city|thecity)|>The City</
 assert.match(html,/data-feed="friends" aria-label="Explore NBL members"/,"Real member discovery in header");
 assert.match(html,/data-feed="notification" aria-label="View Pulse notifications"/,"Real notifications in header");
 assert.match(html,/class="pulse-nav-stories" href="#pulseStories"/,"Stories must open the active highlights section");
-assert.match(html,/Stories <small>Video highlights/,"Stories navigation must not advertise a retired placeholder");
+assert.match(html,/Highlights <small>Video from Pulse posts/,"Highlights navigation must not claim Stories is an active feature");
 assert.match(html,/class="pulse-nav-live" href="#pulseLive"/,"Real Live nav points to actual Pulse controls");
 assert.match(html,/Live <small id="pulseLiveNavStatus">Checking…<\/small>/,"Nav Live status must come from actual server state, not misleading static OFF/LIVE text");
 assert.match(html,/id="pulseLiveAdmin" hidden/,"Founder-only switch is hidden until server authorization");
