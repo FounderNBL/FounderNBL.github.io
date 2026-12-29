@@ -69,7 +69,13 @@ test("member pages automatically load the feed, private overview and connection 
   requests.length = 0;
   await page.goto("/pulse/connect/");
   await expect.poll(() => requests.some(row => row.action === "list_threads")).toBe(true);
-  expect(requests.some(row => row.url.includes("nbl-instagram-connect"))).toBe(false);
+  // Signed-in Connect checks Instagram eligibility once (read-only
+  // /inbox/access, reviewer-connect); no inbox read, DM, or publish call
+  // may fire on load. The fixture omits `eligible`, so the IG panel stays off.
+  const igCalls = requests.filter(row => row.url.includes("nbl-instagram-connect"));
+  expect(igCalls).toHaveLength(1);
+  expect(igCalls[0].url).toContain("/nbl-instagram-connect/inbox/access");
+  expect(igCalls[0].action).toBe("access");
   await page.locator('[data-pulse-inbox="facebook"]').click();
   await expect(page.locator("#pulseInboxProviderNote")).toContainText("unavailable");
   await page.goto("/pulse/my-pulse/");
