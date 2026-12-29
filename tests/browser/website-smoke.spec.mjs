@@ -63,7 +63,7 @@ test.describe("New Beansland web app browser smoke", () => {
       ["about.html","About_NBLWorld_Card.png"],
       ["customer-bank.html","assets/site/homepage/nbl-account-center-world-card.png"],
       ["https://kidz.newbeansland.org/?lang=en","NBL_Kidz_Worldcard.png"],
-      ["https://nblschool.com/","assets/site/homepage/nbl-grey-hall-world-card.png"]
+      ["https://nblschool.com/","assets/site/homepage/nbl-school-world-card.png"]
     ];
     await expect(page.locator(".world-card.official-art")).toHaveCount(9);
     for(const [href,name] of cards) {
