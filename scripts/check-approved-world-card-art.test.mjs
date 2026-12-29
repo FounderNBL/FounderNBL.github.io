@@ -42,7 +42,7 @@ test("all nine World Cards have equal 4:3 frames and uncropped artwork",()=>{
 });
 test("Founder's nine homepage destinations preserve the approved order with University last",()=>{
  const grid=source.slice(source.indexOf('<div class="world-grid">'),source.indexOf('</div></section>',source.indexOf('<div class="world-grid">')));
- const names=["NBL Community Affairs","NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","NBL Account Center","NBL Kidz","NBL Unreasonable Doubts: Professor Grey’s Hall of Enlightenment"];
+ const names=["NBL Community Affairs","NBL Clothing Co.","NBL Books","NBL Music Productions","NBL Studios","About New Beansland","NBL Account Center","NBL Kidz","Professor Grey’s Hall of Enlightenment"];
  const actual=grid.split('<h3>').slice(1).map(part=>part.split('</h3>')[0]);
  assert.deepEqual(actual,names,"no extra homepage destinations or reordered cards");
  assert.ok(!grid.includes("The City"),"The City belongs inside Stories, not as a homepage card");

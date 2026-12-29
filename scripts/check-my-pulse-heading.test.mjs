@@ -46,3 +46,29 @@ assert.match(home, /<meta name="robots" content="noindex">/, "pulse home robots 
 assert.ok(!home.includes('<meta name="robots">'), "pulse home no broken robots meta");
 assert.ok(!home.includes("#0866ff"), "pulse home no FB blue token");
 console.log("pulse home heading/landmarks: ok");
+
+// Remaining Pulse pages use the same skip-link + main landmark pattern, so
+// keyboard/screen-reader users are not forced through header/nav every visit.
+const skipPages = [
+  ["../pulse/guide.html", "Skip to Pulse Guide"],
+  ["../pulse/publish.html", "Skip to posting"],
+  ["../pulse/embed-preview.html", "Skip to post preview"],
+  ["../pulse/tiktok-callback.html", "Skip to TikTok sharing"],
+  ["../pulse/bring-it-to-life/index.html", "Skip to Bring It To Life"],
+  ["../pulse/nova-moment/index.html", "Skip to Nova Moment"],
+];
+for (const [path, label] of skipPages) {
+  const page = await readFile(new URL(path, import.meta.url), "utf8");
+  assert.equal((page.match(/<main[\s>]/g) || []).length, 1, `${path} exactly one main`);
+  assert.match(page, /<main id="main" tabindex="-1">/, `${path} main landmark`);
+  assert.ok(page.includes(`<a class="skip-link" href="#main">${label}</a>`), `${path} skip link`);
+  assert.match(page, /\.skip-link:focus\{left:0\}/, `${path} skip link visible on focus`);
+  assert.ok(!page.includes("#0866ff"), `${path} no FB blue token`);
+}
+const publish = await readFile(new URL("../pulse/publish.html", import.meta.url), "utf8");
+assert.ok(!/<h3>/.test(publish), "publish network titles do not skip h1 -> h3");
+for (const network of ["Facebook", "Instagram", "TikTok", "X (Twitter)"]) {
+  assert.ok(publish.includes(`<h2>${network}</h2>`), `publish network title is h2: ${network}`);
+}
+assert.match(publish, /\.social-network h2\{/, "publish network heading styling covers h2");
+console.log("pulse skip links: ok");
