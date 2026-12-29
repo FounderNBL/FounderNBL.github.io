@@ -72,3 +72,31 @@ for (const network of ["Facebook", "Instagram", "TikTok", "X (Twitter)"]) {
 }
 assert.match(publish, /\.social-network h2\{/, "publish network heading styling covers h2");
 console.log("pulse skip links: ok");
+
+// Every Pulse page carries exactly one unique meta description, so a shared
+// link or browser tab says what the page is instead of only its bare title.
+// Gated pages say so in their description; none claim a live feature.
+const describedPages = [
+  "../pulse/index.html",
+  "../pulse/home/index.html",
+  "../pulse/my-pulse/index.html",
+  "../pulse/connect/index.html",
+  "../pulse/guide.html",
+  "../pulse/publish.html",
+  "../pulse/embed-preview.html",
+  "../pulse/tiktok-callback.html",
+  "../pulse/bring-it-to-life/index.html",
+  "../pulse/nova-moment/index.html",
+  "../pulse/@ShiaNBL/index.html",
+];
+const descriptions = new Set();
+for (const path of describedPages) {
+  const page = await readFile(new URL(path, import.meta.url), "utf8");
+  const found = [...page.matchAll(/<meta name="description" content="([^"]+)">/g)];
+  assert.equal(found.length, 1, `${path} exactly one meta description`);
+  const text = found[0][1];
+  assert.ok(text.length >= 50 && text.length <= 170, `${path} description 50-170 chars (got ${text.length})`);
+  assert.ok(!descriptions.has(text), `${path} description is unique`);
+  descriptions.add(text);
+}
+console.log("pulse meta descriptions: ok");
