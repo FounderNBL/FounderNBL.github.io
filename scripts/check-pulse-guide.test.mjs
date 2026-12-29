@@ -51,3 +51,22 @@ test("Nova disclosure dates match the December 27, 2026 update",()=>{
  assert.ok(terms.includes("Nova AI text-pilot disclosure updated:</strong> December 27, 2026"));
  assert.ok(guide.includes("Last reviewed December 27, 2026"));
 });
+
+test("Nova gated-clear copy matches guide (Dec 29)",()=>{
+ const read=(p)=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+ const home=read("pulse/home/index.html"),connect=read("pulse/connect/index.html"),
+  myPulse=read("pulse/my-pulse/index.html"),bitl=read("pulse/bring-it-to-life/index.html"),
+  moment=read("pulse/nova-moment/index.html"),publish=read("pulse/publish.html");
+ assert.ok(!home.includes("Create story")&&home.includes("Stories is not an active Pulse feature"));
+ assert.ok(home.includes('id="novaStaticPresence"')&&home.includes('href="/pulse/guide.html#nova"'));
+ assert.ok(home.includes("resident dispatch is OFF"));
+ assert.ok(connect.includes("private member DMs and calls")&&connect.includes('href="/pulse/guide.html"'));
+ assert.ok(myPulse.includes('id="novaStaticStatus"')&&myPulse.includes("Nova chat is not open yet and resident dispatch is OFF"));
+ assert.ok(!guide.includes("<summary><h2>")&&!guide.includes("**##"));
+ assert.ok(guide.includes("not a Pulse or Nova price list"));
+ assert.ok(bitl.includes("Resident dispatch is OFF")&&bitl.includes("Credits are coming, not for sale yet"));
+ assert.ok(bitl.includes("likeness")&&bitl.includes("music rights"));
+ assert.equal((moment.match(/<h1[\s>]/g)||[]).length,1);
+ assert.ok(moment.includes("Nothing ever auto-posts."));
+ assert.ok(publish.includes("External posting is gated, not automatic"));
+});
