@@ -43,7 +43,7 @@
   "Free learning and coloring.": "Aprender y colorear gratis.",
   "Enter Kidz →": "Entrar a Kidz →",
   "Free Campus Tours Open": "Visitas gratuitas al campus",
-  "Explore the independent campus at nblschool.com for free. Tuition, enrollment and classes remain closed.": "Explora gratis el campus independiente en nblschool.com. Las matrículas, inscripciones y clases siguen cerradas.",
+  "Explore the independent campus and free Homeroom at nblschool.com. Authorized learner access is separate.": "Explora el campus independiente y el aula de acceso gratuito en nblschool.com. El acceso para estudiantes autorizados se gestiona por separado.",
   "Enter the Hall →": "Entrar al salón →",
   "View all NBL services and approved prices →": "Ver los servicios y precios aprobados de NBL →",
   "Governing Maxims →": "Principios rectores →",
