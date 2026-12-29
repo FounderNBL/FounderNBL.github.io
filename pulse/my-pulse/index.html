@@ -325,10 +325,12 @@
       @media (prefers-reduced-motion: reduce){
         *{ transition:none !important; }
       }
+      .skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:#7c3aed;color:#fff;padding:10px 16px;border-radius:0 0 10px 0;font-weight:700}.skip-link:focus{left:0}
     </style>
   <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><link rel="stylesheet" href="/pulse/nova-pilot.css?v=20261228-nova-chip"><link rel="stylesheet" href="/pulse/pulse-purple.css?v=20261220-universal-purple"><link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
 </head>
   <body data-visual-page="my">
+    <a class="skip-link" href="#main">Skip to My Pulse</a>
     <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
   <div class="app">
       <!-- Desktop rail -->
@@ -364,7 +366,7 @@
         <a class="rail-foot stage-link" href="/pulse/home/">Back to Pulse</a>
       </nav>
 
-      <div class="main">
+      <main class="main" id="main" tabindex="-1">
         <!-- Mobile top bar -->
         <div class="topbar">
           <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38">
@@ -597,7 +599,7 @@
 
           
         </section>
-      </div>
+      </main>
     </div>
 
     <!-- Bottom tab bar (mobile) -->

@@ -186,16 +186,18 @@
     .composer-row{gap:5px}
     .chat-head{padding:11px 12px;gap:9px}
   }
+  .skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:#7c3aed;color:#fff;padding:10px 16px;border-radius:0 0 10px 0;font-weight:700}.skip-link:focus{left:0}
 </style>
-<meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1">
+<meta name="robots"> content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1">
 <link rel="stylesheet" href="/pulse/pulse-purple.css?v=20261220-universal-purple">
 <link rel="stylesheet" href="/pulse/pulse-connect-v1.css?v=20261228-incoming-contrast"><style>[hidden]{display:none!important} #socialApp{width:100%;max-width:none} #pulseUnifiedInbox{min-height:85vh}</style>
 <link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
 </head>
 <body data-visual-page="connect">
+<a class="skip-link" href="#socialApp">Skip to Pulse Connect</a>
 <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
   <p class="status" id="socialStatus" role="status" aria-live="polite">Checking your NBL account…</p>
-  <div class="app" id="socialApp" hidden="">
+  <main class="app" id="socialApp" hidden="" tabindex="-1">
   
 
   <section class="social-list pulse-unified-inbox" id="pulseUnifiedInbox" aria-labelledby="pulseUnifiedInboxHeading" hidden>
@@ -356,7 +358,7 @@
 <div hidden><button id="pulseUnifiedInboxNav" type="button" class="pulse-message-tab" hidden aria-label="Open Pulse Connect private messaging" data-view="messages" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
     </div><div hidden><button id="pulseMemberInboxNav" type="button" class="pulse-message-tab pulse-legacy-message-tab" hidden aria-label="Open private NBL member messages inside Pulse"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
     </div><div hidden><button id="pulseInstagramInboxNav" type="button" class="pulse-message-tab pulse-legacy-message-tab" hidden aria-label="Open Instagram Direct messages inside Pulse"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Instagram DMs</span></button>
-    </div></div>
+    </div></main>
 <div class="toast" id="toast" role="status"></div>
 
 
