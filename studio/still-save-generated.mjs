@@ -14,11 +14,12 @@ async function detectType(blob){
   if(bytes.length>=4&&[26,69,223,163].every((b,i)=>bytes[i]===b))return "video/webm";
   return "";
 }
-export async function fetchOwnedStudioOutput(taskId,getToken,isCurrent=()=>true,fetcher=fetch){
+export async function fetchOwnedStudioOutput(taskId,getToken,isCurrent=()=>true,fetcher=fetch,action="my_creation_download"){
+  if(!["my_creation_download","still_download"].includes(action))throw Error("Unverified download route.");
   if(!UUID.test(taskId||"")||!isCurrent())throw Error("Select your own existing creation.");
   const token=await getToken();if(!token||!isCurrent())throw Error("Sign in again.");
   const r=await fetcher(API,{method:"POST",credentials:"omit",cache:"no-store",redirect:"error",
-    headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({action:"my_creation_download",taskId})});
+    headers:{"content-type":"application/json","authorization":"Bearer "+token},body:JSON.stringify({action,taskId})});
   if(!isCurrent()){try{await r.body?.cancel()}catch{}throw Error("Your NBL account changed.");}
   return r;
 }
@@ -46,11 +47,11 @@ export function clearGeneratedOutput(container){
   }
   container.replaceChildren();
 }
-export async function renderOwnedStudioResult(container,{taskId,kind,getToken,isCurrent=()=>true,fetcher=fetch,saveMedia}={}){
+export async function renderOwnedStudioResult(container,{taskId,kind,getToken,isCurrent=()=>true,fetcher=fetch,saveMedia,downloadAction="my_creation_download"}={}){
   const valid=()=>container.isConnected&&isCurrent();
   if(!valid())throw Error("Your NBL account changed.");
   clearGeneratedOutput(container);
-  const blob=await mediaBlob(await fetchOwnedStudioOutput(taskId,getToken,valid,fetcher),kind,valid);
+  const blob=await mediaBlob(await fetchOwnedStudioOutput(taskId,getToken,valid,fetcher,downloadAction),kind,valid);
   if(!valid())throw Error("Your NBL account changed.");
   const href=URL.createObjectURL(blob);previews.set(container,href);
   const media=document.createElement(kind==="image"?"img":"video");

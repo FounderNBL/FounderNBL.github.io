@@ -26,6 +26,7 @@
   }
   let latestTask = null;
   let latestKind = null;
+  let latestStill = false;
   let pollTimer = null;
   let pollsLeft = 0;
   let creating = false, delivery = null, activeOwner = "", ownerListenerSet=false;
@@ -89,6 +90,7 @@
     els.cost.textContent = selected ? String(priceFor(selected)) : "—";
     const needImage = selected?.requires_start_image === true;
     els.imageUrl.required = needImage;
+    const withdraw=$("withdrawStill"); if(withdraw)withdraw.hidden=!(selected?.model_key==="muse_video_2_5"&&token&&accessKnown);
     const guide=selected?.model_key==="muse_video_2_5"&&selected?.metadata?.referenceRole==="guide";
     const label=document.querySelector('label[for="imageUrl"]');
     if(label)label.textContent=guide?"Reference image URL (optional; guides the scene)":"Starting image URL (optional unless required by model)";
@@ -185,24 +187,24 @@
     try {
       clerk=await bridge.getClerk();
       if(!valid())return;
-      const result = await request(STUDIO_API, "status", {taskId: t}, true,owner);
+      const result = await request(STUDIO_API, latestStill?"still_job_status":"status", {taskId: t}, true,owner);
       if(!valid())return;
-      const state = result.status || "running";
+      const state = (latestStill?result.state:result.status) || "running";
       if (result.wallet) {
         wallet = result.wallet;
         els.balance.textContent = founder ? "Founder" : String(Number(wallet.balanceCredits || 0));
         updateControls();
       }
       if (state === "succeeded") {
-        delivery=await import("/studio/still-save-generated.mjs?v=20261224-private-delivery");
+        delivery=await import("/studio/still-save-generated.mjs?v=20261229-still-funded");
         if(!valid())return;
-        await delivery.renderOwnedStudioResult(els.output,{taskId:t,kind:"video",getToken:()=>bridge.getToken(),isCurrent:valid});
+        await delivery.renderOwnedStudioResult(els.output,{taskId:t,kind:"video",getToken:()=>bridge.getToken(),isCurrent:valid,downloadAction:latestStill?"still_download":"my_creation_download"});
         if(!valid())return;
         els.jobStatus.textContent = "Finished. Save your existing creation now.";
         els.refreshJob.hidden = true;
         return;
       }
-      els.jobStatus.textContent = "Your job is " + state + ".";
+      els.jobStatus.textContent = latestStill&&state==="held"?"Still is waiting for a verified receipt. No replacement will be generated.":"Your job is " + state + ".";
       if (pollsLeft-- > 0) pollTimer = window.setTimeout(checkJob, 10000);
       else els.jobStatus.textContent += " Check status again when you're ready.";
     } catch (e) {
@@ -226,13 +228,28 @@
     if (promptImage && !/^https:\/\//i.test(promptImage)) return setStatus("Starting image URL must use HTTPS.", "error");
     creating = true;
     updateControls();
-    setStatus("Submitting your creation…");
+    setStatus(model.model_key==="muse_video_2_5"?"Checking Still consent and price…":"Submitting your creation…");
     try {
-      const result = await request(STUDIO_API, "generate", {modelKey: model.model_key, promptText, ...(promptImage ? {promptImage} : {})}, true,submittedOwner);
+      let result, protectedStill=false;
+      if(model.model_key==="muse_video_2_5"){
+        const still=await import("/studio/still-paid-video.mjs?v=20261229-funded");
+        const call=(action,fields)=>request(STUDIO_API,action,fields,true,submittedOwner);
+        const mode=await still.readStillMode(call);
+        if(submittedOwner!==activeOwner)return;
+        if(mode.mode==="protected"){
+          protectedStill=true;
+          result=await still.createStillVideo(call,{status:mode.status,prompt:promptText,reference:promptImage,ask:message=>window.confirm(message)});
+          if(result.cancelled){setStatus("Cancelled. No generation was submitted.");return;}
+        }else{
+          // Explicit held mode preserves the existing legacy product, never a retry after paid confirmation.
+          result=await request(STUDIO_API,"generate",{modelKey:model.model_key,promptText,...(promptImage?{promptImage}:{})},true,submittedOwner);
+        }
+      }else result=await request(STUDIO_API,"generate",{modelKey:model.model_key,promptText,...(promptImage?{promptImage}:{})},true,submittedOwner);
       if(submittedOwner!==activeOwner)return;
       if (!result.taskId) throw new Error("Generation was submitted without a task ID.");
       latestTask = result.taskId;
       latestKind = mediaKind;
+      latestStill=protectedStill;
       clearOutput();
       els.jobStatus.textContent = "Submitted. Waiting for production…";
       els.refreshJob.hidden = false;
@@ -240,8 +257,14 @@
         wallet = result.wallet;
         els.balance.textContent = founder ? "Founder" : String(Number(wallet.balanceCredits || 0));
       }
-      setStatus(founder?"Generation submitted.":"Generation submitted. Reserved " + Number(result.chargedStudioCredits || 0) + " credits.", "success");
-      pollsLeft = 36;
+      if(protectedStill&&result.state==="uncertain"){
+        setStatus("Submission receipt uncertain. Check this existing job; do not create a replacement.","error");
+        els.jobStatus.textContent="Waiting for Still receipt. No automatic retry.";
+        pollsLeft=0;await refreshWallet();return;
+      }
+      setStatus(protectedStill?"Still submitted. 40 credits reserved.":founder?"Generation submitted.":"Generation submitted. Reserved " + Number(result.chargedStudioCredits || 0) + " credits.", "success");
+      if(protectedStill)await refreshWallet();
+      pollsLeft = protectedStill?6:36;
       pollTimer = window.setTimeout(checkJob, 8000);
     } catch (error) {
       setStatus(error.message, "error");
@@ -276,6 +299,14 @@
   els.refreshWallet.addEventListener("click", refreshWallet);
   els.refreshJob.addEventListener("click", checkJob);
   els.buy.addEventListener("click", buyCredits);
+  $("withdrawStill")?.addEventListener("click",async ()=>{
+    const owner=activeOwner,button=$("withdrawStill");if(!owner||!token||button.disabled)return;button.disabled=true;
+    try{const still=await import("/studio/still-paid-video.mjs?v=20261229-funded");
+      const r=await still.withdrawStillVisual((action,fields)=>request(STUDIO_API,action,fields,true,owner),{ask:m=>window.confirm(m)});
+      if(owner!==activeOwner)return;
+      if(r.revoked){clearPoll();clearOutput();latestTask=null;latestStill=false;els.refreshJob.hidden=true;setStatus("Still visual consent withdrawn. Existing jobs won't regenerate.");}
+    }catch(e){if(owner===activeOwner)setStatus(e.message,"error");}finally{button.disabled=false;}
+  });
   void Promise.all([loadCatalog(), loadAccount()]);
 })();
 
