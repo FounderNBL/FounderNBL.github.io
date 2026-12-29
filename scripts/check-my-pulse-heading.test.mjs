@@ -32,3 +32,17 @@ for (const page of [html, connect]) {
   assert.ok(!page.includes('<meta name="robots">'), "no broken robots meta tag");
 }
 console.log("pulse robots meta: ok");
+
+// Pulse Home: the visible brand is the one h1; one main landmark + skip link,
+// same pattern as My Pulse/Connect above.
+const home = await readFile(new URL("../pulse/home/index.html", import.meta.url), "utf8");
+assert.equal((home.match(/<h1[\s>]/g) || []).length, 1, "pulse home must have exactly one h1");
+assert.match(home, /<h1 class="brand-name">pulse<\/h1>/, "pulse home h1 is the visible brand");
+assert.equal((home.match(/<main[\s>]/g) || []).length, 1, "pulse home must have exactly one main");
+assert.match(home, /<main class="col-center" id="main" tabindex="-1">/, "pulse home main landmark");
+assert.match(home, /<a class="skip-link" href="#main">Skip to Pulse Home<\/a>/, "pulse home skip link");
+assert.match(home, /\.skip-link:focus\{left:0\}/, "pulse home skip link visible on focus");
+assert.match(home, /<meta name="robots" content="noindex">/, "pulse home robots noindex intact");
+assert.ok(!home.includes('<meta name="robots">'), "pulse home no broken robots meta");
+assert.ok(!home.includes("#0866ff"), "pulse home no FB blue token");
+console.log("pulse home heading/landmarks: ok");
