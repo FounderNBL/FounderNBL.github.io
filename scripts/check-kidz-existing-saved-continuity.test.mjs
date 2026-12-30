@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStoredKidzClient,validCheckpoint,decodeProgress,practiceKey,resumePractice,resumeStory,getPractice,getStoryPage,mountStoredKidzLearning} from '../kidz-saved-learning.mjs';
+import {createStoredKidzClient,validCheckpoint,decodeProgress,practiceKey,resumePractice,resumeStory,getPractice,getExplorerStories,getStoryPage,mountStoredKidzLearning} from '../kidz-saved-learning.mjs';
 const origin='https://newbeansland.org';
 function fixture(){
  class Node {
@@ -21,7 +21,7 @@ test('canonical 42 practices and 15 story pages; only existing ledger keys',()=>
   assert.ok(validCheckpoint(practiceKey(g,d),{complete:true}));assert.equal(getPractice(g,d).titles.length,2);assert.equal(getPractice(g,d).tasks.length,2);
  }
  assert.equal(getPractice('K',1).titles[0],'Name letters in your name');assert.equal(getStoryPage(1),'The night is dark and quiet.');assert.equal(getStoryPage(15),'You never really left at all.');assert.equal(getStoryPage(16),null);
- assert.equal(practiceKey('3',1),null);assert.equal(practiceKey('K',15),null);
+ assert.deepEqual(getExplorerStories().map(x=>x.title),['Ducks at the park','Pigeons on the plaza','The city bird count']);assert.equal(practiceKey('3',1),null);assert.equal(practiceKey('K',15),null);
  for(const [k,p] of [['child.name',{complete:true}],['letters.a',{name:'abc'}],['story.morning-moon',{page:65}],['letters.a',{complete:true,completed:true}],['letters.a',{message:'x'}]])assert.equal(validCheckpoint(k,p),false);
 });
 test('strict decode and bounded resume',()=>{
