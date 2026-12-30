@@ -3,7 +3,7 @@ import {NBL_PRINT_PACKAGES,renderPrintInterior,renderPrintCover,checkPrintFiles,
 import {drawCover,renderStillCoverPdf,coverPanels} from "./studio/still-cover-core.mjs";
 import {layoutBoxes,adjustLayerBox,layerPanel,hitLayer,templateGeometry} from "./studio/still-cover-layout.mjs";
 
-import {mountBookOrderReview} from "./nbl-book-order-review.mjs";
+import {mountBookOrderReview} from "./nbl-book-order-review.mjs?v=20261230-nbl-print";
 const $=id=>document.getElementById(id);
 const $status=$("print-status"),ready=$("print-candidates"),downloadInterior=$("download-interior"),downloadCover=$("download-cover");
 const select=$("print-package");
@@ -33,7 +33,7 @@ const orderReview=mountBookOrderReview({root:$("print-final-review"),call:bookQu
  const data=await response.json().catch(()=>null);return {ok:response.ok&&data?.ok===true,data};
 }});
 quoteForm.addEventListener("input",()=>{quoteEpoch++;quoteResult.textContent="";orderReview.shippingChanged();});
-quoteForm.addEventListener("submit",async e=>{e.preventDefault();if(!current||quoteForm.hidden||!quoteOwner||quoteButton.disabled)return;const book=current,epoch=++quoteEpoch;const f=new FormData(quoteForm);const address={};for(const k of ["name","street1","street2","city","state_code","country_code","postcode"])address[k]=String(f.get(k)||"");if(f.get("adult_confirmed")!=="on"||f.get("sharing_confirmed")!=="on")return;quoteButton.disabled=true;quoteResult.textContent="Getting your delivered print estimate…";try{const auth=await signedQuoteSession();if(epoch!==quoteEpoch||book!==current)return;if(!auth||quoteOwner!==auth.owner){clearQuote();quoteStatus.textContent="Sign in again and prepare the book before requesting a quote.";return;}const body=prepareBookPrintQuoteRequest({packageId:select.value,pageCount:book.interior.pages,quantity:Number(f.get("quantity")),shippingAddress:address,shippingOption:String(f.get("shipping_option"))});const result=await bookQuotePost(auth.token,{...body,action:"customer_quote",adultConfirmed:true,shareAddressWithLulu:true});if(epoch!==quoteEpoch||book!==current||auth.clerk.user?.id!==auth.owner)return;const p=result.data?.priceEstimate;if(!result.ok){quoteResult.textContent=result.data?.code==="customer_address_review_required"?"Lulu could not verify the address. Review it and try again.":result.data?.code==="customer_quote_limit_or_unavailable"?"The estimate limit was reached or the service is unavailable. Try later.":"Print estimate unavailable. No order or payment was made.";return;}if(result.data.mode!=="CUSTOMER_ESTIMATE_ONLY"||result.data.paidOrdersEnabled!==false||p?.estimate!==true||p?.finalCheckoutAllowed!==false||p?.currency!=="USD"||!Number.isFinite(p.retailPriceUsd)||p.retailPriceUsd<3)throw Error("invalid_quote");const usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});quoteResult.textContent="Estimated total: "+usd.format(p.retailPriceUsd)+". Includes printing and delivery and estimated domestic processing; final fees, sales tax and PDF validation may change the confirmed total. No payment or order."; }catch{if(epoch===quoteEpoch)quoteResult.textContent="Print estimate unavailable. Nothing was ordered or charged.";}finally{quoteButton.disabled=false;}});
+quoteForm.addEventListener("submit",async e=>{e.preventDefault();if(!current||quoteForm.hidden||!quoteOwner||quoteButton.disabled)return;const book=current,epoch=++quoteEpoch;const f=new FormData(quoteForm);const address={};for(const k of ["name","street1","street2","city","state_code","country_code","postcode"])address[k]=String(f.get(k)||"");if(f.get("adult_confirmed")!=="on"||f.get("sharing_confirmed")!=="on")return;quoteButton.disabled=true;quoteResult.textContent="Getting your delivered print estimate…";try{const auth=await signedQuoteSession();if(epoch!==quoteEpoch||book!==current)return;if(!auth||quoteOwner!==auth.owner){clearQuote();quoteStatus.textContent="Sign in again and prepare the book before requesting a quote.";return;}const body=prepareBookPrintQuoteRequest({packageId:select.value,pageCount:book.interior.pages,quantity:Number(f.get("quantity")),shippingAddress:address,shippingOption:String(f.get("shipping_option"))});const result=await bookQuotePost(auth.token,{...body,action:"customer_quote",adultConfirmed:true,shareAddressWithLulu:true});if(epoch!==quoteEpoch||book!==current||auth.clerk.user?.id!==auth.owner)return;const p=result.data?.priceEstimate;if(!result.ok){quoteResult.textContent=result.data?.code==="customer_address_review_required"?"The print service could not verify the address. Review it and try again.":result.data?.code==="customer_quote_limit_or_unavailable"?"The estimate limit was reached or the service is unavailable. Try later.":"Print estimate unavailable. No order or payment was made.";return;}if(result.data.mode!=="CUSTOMER_ESTIMATE_ONLY"||result.data.paidOrdersEnabled!==false||p?.estimate!==true||p?.finalCheckoutAllowed!==false||p?.currency!=="USD"||!Number.isFinite(p.retailPriceUsd)||p.retailPriceUsd<3)throw Error("invalid_quote");const usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});quoteResult.textContent="Estimated total: "+usd.format(p.retailPriceUsd)+". Includes printing and delivery and estimated domestic processing; final fees, sales tax and PDF validation may change the confirmed total. No payment or order."; }catch{if(epoch===quoteEpoch)quoteResult.textContent="Print estimate unavailable. Nothing was ordered or charged.";}finally{quoteButton.disabled=false;}});
 const preview=$("print-cover-preview"),coverDetails=$("print-cover-details"),coverOnly=$("print-cover-only");
 const coverOptions=()=>({
   title:$("title").value.trim(),author:$("author").value.trim(),
@@ -108,7 +108,7 @@ function updateCoverPreview(){
   }catch(error){lastGeometry=null;lastBoxes=null;updateInteractiveControls();preview.hidden=true;coverDetails.textContent=error.message;}
 }
 const notify=(text,kind="info")=>{$status.textContent=text;$status.dataset.kind=kind;};
-const invalidate=()=>{current=null;reviewBook=null;orderReview.reset();clearQuote();ready.hidden=true;notify("Print files need a fresh preparation before Lulu can review them.");};
+const invalidate=()=>{current=null;reviewBook=null;orderReview.reset();clearQuote();ready.hidden=true;notify("Print files need a fresh preparation before NBL Print can review them.");};
 for(const id of ["title","author","manuscript","print-package","print-final-pages","print-blurb","print-subtitle","print-cover-color","print-cover-accent","print-cover-font","print-cover-layout","print-cover-x","print-cover-y","print-cover-zoom","print-cover-spine"]){
   $(id)?.addEventListener("input",()=>{invalidate();updateCoverPreview();});
 }
@@ -161,7 +161,7 @@ $("print-build").addEventListener("click",()=>{
     ready.hidden=false;void checkQuoteAvailability();void orderReview.check();
     $("print-pages").textContent=String(interior.pages);
     $("print-size").textContent=cover.geometry.widthIn.toFixed(3)+" × "+cover.geometry.heightIn.toFixed(3)+" in (estimate)";
-    notify("Interior and Still cover candidates prepared. Lulu has not validated them. Review both files before printing.","success");
+    notify("Interior and Still cover candidates prepared. NBL Print has not validated them. Review both files before printing.","success");
   }catch(e){notify(e instanceof Error?e.message:"Print preparation failed.","error");}
 });
 const download=(blob,name)=>{
@@ -174,16 +174,16 @@ coverOnly.addEventListener("click",()=>{
   try{
     const result=renderStillCoverPdf(coverOptions(),window.jspdf?.jsPDF,selectedGeometry());
     download(result.blob,result.filename);
-    notify("Cover candidate downloaded. Lulu has not verified dimensions or files.","success");
+    notify("Cover candidate downloaded. NBL Print has not verified dimensions or files.","success");
   }catch(e){notify(e.message||"Cover PDF could not be created.","error");}
 });
 downloadInterior.addEventListener("click",()=>{
   if(!current)return;download(current.interior.blob,current.interior.filename);
-  notify("Interior candidate downloaded. Still pending Lulu's official file validation.");
+  notify("Interior candidate downloaded. Still pending NBL Print file validation.");
 });
 downloadCover.addEventListener("click",()=>{
   if(!current)return;download(current.cover.blob,current.cover.filename);
-  notify("Cover candidate downloaded. Dimensions are preliminary until Lulu's exact cover template is checked.");
+  notify("Cover candidate downloaded. Dimensions are preliminary until the exact print cover template is checked.");
 });
 $("print-ask-beans").addEventListener("click",()=>{
   const beansButton=document.querySelector('button[aria-label="Open Beans"]');
@@ -192,7 +192,7 @@ $("print-ask-beans").addEventListener("click",()=>{
   const input=$("nbl-beans-input");
   if(input){
     const title=$("title").value.trim().slice(0,130);
-    input.value="Help me develop ORIGINAL cover art for my "+(title?'book called "'+title+'"':"book")+". Ask about genre, audience, color and visual direction before making the image. I need an original full-wrap paperback design plan. Direct me to Still’s existing book-cover maker at /book-creator.html#print-prep for layout, artwork and export. Do not generate anything without my explicit approval or claim Lulu approved it.";
+    input.value="Help me develop ORIGINAL cover art for my "+(title?'book called "'+title+'"':"book")+". Ask about genre, audience, color and visual direction before making the image. I need an original full-wrap paperback design plan. Direct me to Still’s existing book-cover maker at /book-creator.html#print-prep for layout, artwork and export. Do not generate anything without my explicit approval or claim print approval.";
     input.focus();
     input.dispatchEvent(new Event("input",{bubbles:true}));
   }
