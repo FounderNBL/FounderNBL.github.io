@@ -252,7 +252,7 @@ requireText(support,"free Beans trial lasts seven days or 20 successful replies"
 forbidText(support,'href="/university.html#enroll"',"Support must not suggest paid University enrollment is open.");
 requireText(support,'href="https://nblschool.com/"',"Support must link directly to independent NBL University school.");
 forbidText(support,"and Full Foundation at","Chat support still markets the retired Full Foundation name.");
-requireText(support,"checkout and billing management are available in NBL Bank","Support does not document verified signed-in Beans checkout.");
+requireText(support,"checkout and billing management are available in the NBL Account Center","Support does not document verified signed-in Beans checkout.");
 requireText(terms,"Stripe processes card payments through NBL","Terms must explain Stripe card processing.");
 requireText(privacy,"signed-in website checkout is handed off to Stripe","Privacy does not document Stripe checkout handling.");
 requireText(deletion,"Deleting NBL application data does not cancel an active Stripe subscription","Account deletion does not explain active subscription cancellation.");

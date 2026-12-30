@@ -33,8 +33,8 @@ bagDetails.addEventListener("toggle",async()=>{
   }
   const status=bagDetails.querySelector("[data-nbl-beans-bag-status]");
   status.textContent=window.Clerk?.isSignedIn
-    ?"Open NBL Bank for your signed-in balances, Beanies usage and membership. Beans does not duplicate private account records."
-    :"Sign in, then open NBL Bank for your balances, usage and membership. No money is moved from this guide.";
+    ?"Open NBL Account Center for your signed-in balances, Beanies usage and membership. Beans does not duplicate private account records."
+    :"Sign in, then open NBL Account Center for your balances, usage and membership. No money is moved from this guide.";
 });
 
 

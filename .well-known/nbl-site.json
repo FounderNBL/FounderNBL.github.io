@@ -1,7 +1,7 @@
 {
   "name": "New Beansland",
   "canonical_url": "https://newbeansland.org/",
-  "description": "An independent creative world featuring books, television and film, music, the Founder's Office, AI-assisted experiences, and New Beansland University.",
+  "description": "An independent creative world featuring books, television and film, music, the Founder's Office, AI-assisted experiences, and NBL Unreasonable Doubts.",
   "language": "en",
   "publisher": {
     "name": "New Beansland",
@@ -21,7 +21,7 @@
       "url": "https://newbeansland.org/stories.html"
     },
     {
-      "name": "New Beansland University entry",
+      "name": "NBL Unreasonable Doubts entry",
       "url": "https://newbeansland.org/university.html"
     },
     {
