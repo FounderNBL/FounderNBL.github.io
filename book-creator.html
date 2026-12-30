@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Write, import, read, download and save your own book as a PDF with NBL Books. Your draft stays on your device; Lulu print orders remain unavailable.">
+<meta name="description" content="Write, import, read, download and save your own book as a PDF with NBL Books. Your draft stays on your device; custom print orders remain unavailable.">
 <link rel="canonical" href="https://newbeansland.org/book-creator.html">
 <title>Create a Book | NBL Books</title>
 <style>
@@ -41,12 +41,12 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script type="module" src="/nbl-book-creator.js"></script>
-<script type="module" src="/nbl-book-print-studio.mjs?v=20261230-review-checkout"></script>
+<script type="module" src="/nbl-book-print-studio.mjs?v=20261230-nbl-print"></script>
 <script type="module" src="/nbl-audiobook-studio.mjs"></script>
 <link rel="stylesheet" href="/nbl-cleanup.css?v=20261224-fold1">
 </head>
 <body>
-<header class="creator-legacy-header"><a href="/books.html">← NBL Books</a><nav><a href="/reader.html">My NBL Reader</a><a href="/lulu/">Our Lulu books</a><a href="/">NBL Home</a></nav></header>
+<header class="creator-legacy-header"><a href="/books.html">← NBL Books</a><nav><a href="/reader.html">My NBL Reader</a><a href="/books.html">Published books</a><a href="/">NBL Home</a></nav></header>
 <main>
 <p class="eyebrow">NBL Books · Your words, your story</p>
 <h1>Create Your Own Book</h1>
@@ -62,7 +62,7 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <p class="note">Your writing stays in this browser session. Save a copy before closing this page. Imported PDF text may lose visual formatting; review it before export.</p>
 <label for="import-file">Import existing text or PDF (max 12 MB for PDF)</label>
 <input id="import-file" type="file" accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" aria-describedby="import-note">
-<p class="note" id="import-note">Text and PDFs are read locally; files are not sent to NBL or Lulu. Image-only scans cannot be converted to editable text automatically.</p>
+<p class="note" id="import-note">Text and PDFs are read locally; files are not sent to NBL or its print provider. Image-only scans cannot be converted to editable text automatically.</p>
 <div class="actions"><button type="submit" id="make-pdf">Create reading PDF</button>
 <button type="button" id="clear-form" class="alt">Clear editor</button></div>
 </form>
@@ -79,16 +79,16 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <div class="step"><strong>1. Write with Beans</strong><p>Ask Beans for a title, outline, chapters, proofreading or ideas. Bring your approved words here to make a digital draft.</p></div>
 <div class="step"><strong>2. Import and review</strong><p>Already have a PDF? Read its text into the editor, edit it and check every page before exporting.</p></div>
 <div class="step"><strong>3. Receive your PDF</strong><p>Download the draft for yourself or save it into <a href="/reader.html">NBL Reader</a> on this device.</p></div>
-<div class="step"><strong>4. Physical books through Lulu</strong><p>Our published books are available through <a href="/lulu/">Lulu</a>. Personalized Lulu orders are not yet enabled. A separately formatted interior PDF and cover PDF, verified costs, and customer approval are required before that service opens.</p></div>
-<ul class="checks"><li>No bank details or payments collected here</li><li>No Lulu printing occurs</li><li>No University entitlement or private files unlocked</li><li>You remain responsible for rights to your submitted content</li></ul>
-<p class="note">The PDF maker uses basic fonts and layout; special glyphs and illustrations need separate review before any commercial production. The reading draft is not guaranteed to meet Lulu specifications.</p></div></details>
-<p class="badge">Digital draft ready · Lulu orders held</p>
+<div class="step"><strong>4. NBL physical books</strong><p>Browse our <a href="/books.html">published books</a>. Personalized print orders are not yet enabled. A separately formatted interior PDF and cover PDF, verified costs, and customer approval are required before that service opens.</p></div>
+<ul class="checks"><li>No bank details or payments collected here</li><li>No print order is placed</li><li>No University entitlement or private files unlocked</li><li>You remain responsible for rights to your submitted content</li></ul>
+<p class="note">The PDF maker uses basic fonts and layout; special glyphs and illustrations need separate review before any commercial production. The reading draft is not guaranteed to meet print specifications.</p></div></details>
+<p class="badge">Digital draft ready · custom print orders held</p>
 </aside>
 </div>
 <section class="panel" id="print-prep" aria-labelledby="print-prep-title">
 <p class="eyebrow">NBL Books × Still</p>
 <div class="cover-nav"><h2 id="print-prep-title">Book cover &amp; print studio</h2><a href="/still.html">← Still</a></div>
-<p>Design the entire paperback cover for free. Use the book title and author above, or enter those fields for a cover-only project. Printing remains pending Lulu validation.</p>
+<p>Design the entire paperback cover for free. Use the book title and author above, or enter those fields for a cover-only project. Printing remains pending print validation.</p>
 <div class="cover-layout">
 <div>
 <label for="print-package">Book format</label><select id="print-package"></select>
@@ -108,8 +108,8 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <label for="print-cover-zoom">Artwork zoom</label><input id="print-cover-zoom" type="range" min="100" max="200" value="100">
 </div></div>
 <div class="cover-guides"><label><input id="print-cover-guides" type="checkbox" checked> Show trim and safe guides</label><label><input id="print-cover-spine" type="checkbox"> Spine title (100+ pages, sufficient width)</label></div>
-<details class="step"><summary>Exact Lulu cover template size</summary>
-<p class="note">Use Lulu’s official cover dimensions for the selected format and page count. Enter both measurements in inches. A matching template is not the same as file approval. <a href="https://developers.lulu.com/price-calculator" target="_blank" rel="noopener">Find exact template</a>.</p>
+<details class="step"><summary>Exact NBL print cover dimensions</summary>
+<p class="note">Enter verified full-wrap dimensions for the selected format and page count, if available. Otherwise prepare your files below, submit the interior for review when available, and use the dimensions returned by NBL Print. A matching template is not file approval.</p>
 <div class="row"><label>Full wrap width (in)<input id="print-template-width" type="number" min="1" step=".001" placeholder="17.391"></label><label>Full wrap height (in)<input id="print-template-height" type="number" min="1" step=".001" placeholder="8.750"></label></div></details>
 <div id="print-freeform-controls"><label for="print-back-image">Back artwork (PNG/JPEG, up to 6 MB)</label><input id="print-back-image" type="file" accept="image/png,image/jpeg">
 <label for="print-selected-layer">Element to move or resize</label><select id="print-selected-layer"><option value="title">Title</option><option value="subtitle">Subtitle</option><option value="author">Author</option><option value="frontArtwork">Front artwork</option><option value="backArtwork">Back artwork</option><option value="backText">Back description</option></select>
@@ -118,10 +118,10 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <canvas id="print-cover-preview" tabindex="0" role="application" aria-label="Interactive cover layout, left back cover, middle spine, right front cover" aria-describedby="print-drag-help" style="touch-action:none"></canvas>
 <p id="print-cover-details" class="note" role="status" aria-live="polite"></p>
 <div class="actions"><button type="button" id="print-ask-beans" class="alt">Ask Beans for cover ideas</button><a class="action alt" href="/still.html" target="_blank" rel="noopener">Make artwork in Still</a><button type="button" id="print-cover-only">Download cover PDF</button><button type="button" id="print-build">Prepare interior + cover candidates</button></div>
-<details class="step"><summary>Print requirements</summary><p>Use artwork you own or have permission to print. Our preview uses 300 PPI raster output; low-resolution art and unverified typography, trim, color and barcode placement may need adjustment. Guides are excluded from exported art. A supplied page count and prototype cover geometry are not Lulu approval. No files are uploaded or charged for by this editor.</p></details>
-<p class="status" role="status" aria-live="polite" id="print-status">Prepare your book before requesting Lulu's independent file checks. This local preview does not send files or accept money.</p>
+<details class="step"><summary>Print requirements</summary><p>Use artwork you own or have permission to print. Our preview uses 300 PPI raster output; low-resolution art and unverified typography, trim, color and barcode placement may need adjustment. Guides are excluded from exported art. A supplied page count and prototype cover geometry are not print approval. No files are uploaded or charged for by this editor.</p></details>
+<p class="status" role="status" aria-live="polite" id="print-status">Prepare your book before requesting NBL Print's independent file checks. This local preview does not send files or accept money.</p>
 <div id="print-candidates" hidden>
-<p class="print-printwarn">Not Lulu approved · No customer printing enabled</p>
+<p class="print-printwarn">Print files not yet approved · No customer printing enabled</p>
 <p>Interior pages: <strong id="print-pages"></strong>. Preliminary cover dimensions: <strong id="print-size"></strong>.</p>
 <div class="actions"><button type="button" id="download-interior" class="alt">Download interior proof</button><button type="button" id="download-cover" class="alt">Download wrap-cover proof</button></div>
 <details class="step" id="print-estimate-panel"><summary>Get a delivered print estimate</summary>
@@ -139,15 +139,15 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <label>Country code (e.g. US) <input name="country_code" maxlength="2" pattern="[A-Za-z]{2}" autocomplete="shipping country" required></label>
 </div>
 <label><input name="adult_confirmed" type="checkbox" required> I am an adult and authorized to request shipping to this address.</label>
-<label><input name="sharing_confirmed" type="checkbox" required> Send these shipping details and print specifications to Lulu for an estimate. Lulu uses address validation. No manuscript or cover is uploaded and no payment or print order is made.</label>
+<label><input name="sharing_confirmed" type="checkbox" required> I approve sharing these shipping details and print specifications for an NBL Print estimate (fulfilled by our print provider, Lulu, which validates addresses). No manuscript or cover is uploaded and no payment or print order is made.</label>
 <button type="submit" id="print-get-quote">Get estimate</button>
 </form>
 <p id="print-quote-result" role="status" aria-live="polite"></p>
 </details>
 <div class="step" id="print-final-review"></div>
 </div>
-<div class="step"><strong>What happens next?</strong><p>When available, you can request a delivered estimate above without uploading the book. NBL still needs verified final PDFs, Lulu file validation, exact cover dimensions, and your payment and order approval before printing. Customer printing and checkout are not enabled yet.</p></div>
-<p class="note">The cover uses preliminary paperback geometry. Lulu must confirm dimensions and validate the final PDFs before printing.</p>
+<div class="step"><strong>What happens next?</strong><p>When available, you can request a delivered estimate above without uploading the book. NBL still needs verified final PDFs, print file validation, exact cover dimensions, and your payment and order approval before printing. Customer printing and checkout are not enabled yet.</p></div>
+<p class="note">The cover uses preliminary paperback geometry. NBL Print must confirm dimensions and validate the final PDFs before printing.</p>
 </section>
 <section class="panel" id="audiobook-studio" aria-labelledby="audiobook-title" style="margin-top:26px">
 <p class="eyebrow">NBL Books · Narration studio</p>

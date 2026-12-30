@@ -25,7 +25,7 @@ export function draftCoverDimensions(packageId,pageCount){
   return Object.freeze({widthIn:round(pack.trimWidth*2+spineIn+BLEED*2),
     heightIn:round(pack.trimHeight+BLEED*2),spineIn:round(spineIn),
     bleedIn:BLEED,trimWidth:pack.trimWidth,trimHeight:pack.trimHeight,pageCount,podPackageId:pack.pod_package_id,
-    source:"NBL preliminary math; NOT Lulu cover dimensions approval"});
+    source:"NBL preliminary math; NOT print dimensions approval"});
 }
 export function checkPrintFiles({interior,cover,pageCount,packageId}={}){
   const errors=[];
@@ -36,14 +36,14 @@ export function checkPrintFiles({interior,cover,pageCount,packageId}={}){
   if(interior?.pages!==pageCount)errors.push("Interior page count changed; regenerate the matching cover.");
   if(cover&&(cover.geometry?.pageCount!==pageCount||cover.packageId!==packageId))errors.push("Cover dimensions or package no longer match the interior.");
   return {candidateReady:errors.length===0,luluValidated:false,luluStatus:"NOT_SUBMITTED",errors,
-    message:errors.length?errors.join(" "):"Your print candidates are prepared. Lulu has NOT checked the files; no print order or payment has occurred."};
+    message:errors.length?errors.join(" "):"Your print candidates are prepared. NBL Print has not checked the files; no print order or payment has occurred."};
 }
 export function prepareBookPrintQuoteRequest({packageId,pageCount,quantity=1,shippingAddress,shippingOption="MAIL"}={}){
   const pack=selectPrintPackage(packageId);
   if(pack.coverOnly)throw Error("Square book cover design is local-only; estimates are not yet available.");
   if(!Number.isInteger(pageCount)||pageCount<32||pageCount>800)throw Error("Finish pagination before requesting a print quote.");
   if(!Number.isInteger(quantity)||quantity<1||quantity>100)throw Error("Choose 1–100 copies.");
-  if(!shippingAddress||typeof shippingAddress!=="object")throw Error("An actual shipping address is required for a Lulu quote.");
+  if(!shippingAddress||typeof shippingAddress!=="object")throw Error("An actual shipping address is required for an NBL Print quote.");
   return {action:"quote",line_items:[{pod_package_id:pack.pod_package_id,page_count:pageCount,quantity}],
     shipping_address:shippingAddress,shipping_option:shippingOption};
 }
@@ -52,21 +52,21 @@ export function priceFromVerifiedQuote(quote){
   if(quote?.ok!==true||quote?.priceEstimate?.finalCheckoutAllowed!==false||
     !Number.isFinite(quote?.priceEstimate?.retailPriceUsd))return null;
   return {amount:quote.priceEstimate.retailPriceUsd,currency:quote.priceEstimate.currency,
-    estimate:true,source:quote.source||"Lulu cost calculation",checkoutAllowed:false};
+    estimate:true,source:quote.source||"NBL Print cost calculation",checkoutAllowed:false};
 }
 export function luluStatusToBeans(data={}){
   const status=String(data.status||"").toUpperCase();
   const details=Array.isArray(data.errors)?data.errors.filter(x=>typeof x==="string").slice(0,8):[];
   switch(status){
     case "VALIDATED":case "NORMALIZED":
-      return {state:"passed_file_validation",message:"Lulu checked that file and says it passed. That isn't a print order yet.",problems:[]};
+      return {state:"passed_file_validation",message:"NBL Print checked that file and it passed. That isn't a print order yet.",problems:[]};
     case "VALIDATING":case "NORMALIZING":
-      return {state:"still_checking",message:"Lulu is still checking the pages. No need to guess—let's use the result when it arrives.",problems:[]};
+      return {state:"still_checking",message:"NBL Print is still checking the pages. No need to guess—let's use the result when it arrives.",problems:[]};
     case "ERROR":case "REJECTED":
       return {state:"needs_repair",message:details.length
-        ?"Lulu found a problem: "+details.join("; ")+". Fix that before we offer printing."
-        :"Lulu rejected this file. We need its detailed error before guessing at the fix.",problems:details};
-    default:return {state:"unverified",message:"Lulu hasn't confirmed this file. Don't call it print-ready yet.",problems:[]};
+        ?"Print review found a problem: "+details.join("; ")+". Fix that before we offer printing."
+        :"Print review rejected this file. We need its detailed error before guessing at the fix.",problems:details};
+    default:return {state:"unverified",message:"NBL Print hasn't confirmed this file. Don't call it print-ready yet.",problems:[]};
   }
 }
 export function renderPrintInterior(manuscript,JsPdf,packageId){
@@ -74,7 +74,7 @@ export function renderPrintInterior(manuscript,JsPdf,packageId){
   if(pack.coverOnly)throw Error("This square format supports the cover editor only. Prepare the matching illustrated interior separately.");
   if(typeof JsPdf!=="function")throw Error("PDF export is not available in this browser.");
   const doc=new JsPdf({unit:"in",format:[pack.trimWidth,pack.trimHeight],compress:true});
-  doc.setProperties({title:m.title,author:m.author,subject:"NBL print candidate — pending Lulu validation"});
+  doc.setProperties({title:m.title,author:m.author,subject:"NBL print candidate — pending print validation"});
   const left=RENDER_MARGIN, right=pack.trimWidth-RENDER_MARGIN, bottom=pack.trimHeight-RENDER_MARGIN;
   let pages=1,y=1.05;
   const newPage=()=>{doc.addPage();pages++;y=RENDER_MARGIN;};

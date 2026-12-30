@@ -85,7 +85,7 @@ test("PDF giver causes a device download, not a Lulu print order",async({page})=
   const bytes=readFileSync(path);
   expect(bytes.subarray(0,5).toString("utf8")).toBe("%PDF-");
   await expect(page.locator("#creator-status")).toContainText("Download requested");
-  await expect(page.getByText("Lulu orders held")).toBeVisible();
+  await expect(page.getByText("custom print orders held")).toBeVisible();
 });
 function assertPath(name){if(name!=="My-Copy-reading-draft.pdf")throw Error("Incorrect delivered PDF filename: "+name);}
 test("customer PDF can be read into editable manuscript without network upload",async({page})=>{
@@ -103,7 +103,7 @@ test("Still freeform square cover really moves and resizes on desktop or touch, 
   await page.locator("#author").fill("Jamel Hawkins");
   await page.locator("#print-package").selectOption("square_premium");
   await page.locator("#print-final-pages").fill("36");
-  await page.getByText("Exact Lulu cover template size",{exact:true}).click();
+  await page.getByText("Exact NBL print cover dimensions",{exact:true}).click();
   await page.locator("#print-template-width").fill("17.391");
   await page.locator("#print-template-height").fill("8.75");
   const preview=page.locator("#print-cover-preview");
@@ -134,7 +134,7 @@ test("Still freeform square cover really moves and resizes on desktop or touch, 
   expect(download.suggestedFilename()).toBe("nbl-cover-candidate.pdf");
   const receipt=await page.evaluate(()=>window.__nblCoverExportReceipt);
   expect(receipt).toEqual({format:"JPEG",x:0,y:0,w:17.391,h:8.75,jpeg:true});
-  await expect(page.locator("#print-status")).toContainText("Lulu has not verified");
+  await expect(page.locator("#print-status")).toContainText("NBL Print has not verified");
   await page.locator("#print-package").selectOption("bw_matte");
   await expect(page.locator("#print-template-width")).toHaveValue("");
   await expect(page.locator("#print-template-height")).toHaveValue("");

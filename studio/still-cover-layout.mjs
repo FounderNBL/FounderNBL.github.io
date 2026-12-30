@@ -32,8 +32,8 @@ export function hitLayer(boxes,x,y,active,handle=.18){
 // Width and height must come from the exact print template, not an estimate of a different book.
 export function templateGeometry(pack,pageCount,widthIn,heightIn){
  const trimWidth=pack.trimWidth,trimHeight=pack.trimHeight,bleedIn=.125;
- if(!Number.isInteger(pageCount)||pageCount<32||pageCount>800||!valid(widthIn)||!valid(heightIn))throw Error("Enter exact Lulu template dimensions for these pages.");
+ if(!Number.isInteger(pageCount)||pageCount<32||pageCount>800||!valid(widthIn)||!valid(heightIn))throw Error("Enter exact print template dimensions for these pages.");
  const spineIn=widthIn-2*trimWidth-2*bleedIn;
  if(spineIn<=0||spineIn>3||Math.abs(heightIn-(trimHeight+2*bleedIn))>.001)throw Error("Template dimensions do not match the selected paperback trim.");
- return Object.freeze({widthIn,heightIn,trimWidth,trimHeight,spineIn,bleedIn,pageCount,podPackageId:pack.pod_package_id,source:"Lulu template dimensions entered; file validation pending"});
+ return Object.freeze({widthIn,heightIn,trimWidth,trimHeight,spineIn,bleedIn,pageCount,podPackageId:pack.pod_package_id,source:"Print template dimensions entered; file validation pending"});
 }

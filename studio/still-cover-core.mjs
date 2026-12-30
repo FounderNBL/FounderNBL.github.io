@@ -163,7 +163,7 @@ export function renderStillCoverPdf(options,JsPdf,g,makeCanvas=()=>document.crea
   try{
     const result=drawCover(canvas,g,{...options,editorPreview:false,selectedLayer:null},COVER_DPI);
     const doc=new JsPdf({unit:"in",format:[g.widthIn,g.heightIn],orientation:"landscape",compress:true});
-    doc.setProperties({title:String(options.title)+" cover",author:String(options.author),subject:"NBL Still full-wrap candidate — Lulu validation pending"});
+    doc.setProperties({title:String(options.title)+" cover",author:String(options.author),subject:"NBL Still full-wrap candidate — print validation pending"});
     doc.addImage(canvas.toDataURL("image/jpeg",.97),"JPEG",0,0,g.widthIn,g.heightIn);
     return {blob:doc.output("blob"),pages:1,filename:"nbl-cover-candidate.pdf",printReady:false,luluValidated:false,geometry:g,artPpi:result.artInfo?.ppi??null};
   }finally{canvas.width=1;canvas.height=1;}
