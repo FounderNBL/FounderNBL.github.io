@@ -78,3 +78,36 @@ test("one editor, free local cover export, quote and reading flow retained",()=>
   assert.match(ui,/URL\.revokeObjectURL\(url\)/);assert.match(ui,/prepareBookPrintQuoteRequest/);assert.match(ui,/renderStillCoverPdf/);
   assert.doesNotMatch(core,/fetch\(|localStorage|indexedDB|\.upload\(|\.open\(/);
 });
+
+import {adjustLayerBox,defaultLayerBoxes,layoutBoxes,layerPanel,hitLayer,templateGeometry} from "../studio/still-cover-layout.mjs";
+import {selectPrintPackage,prepareBookPrintQuoteRequest} from "../nbl-book-print-core.mjs";
+test("official square template keeps exact print dimensions and narrow spine",()=>{
+ const s=selectPrintPackage("square_premium");
+ const exact=templateGeometry(s,36,17.391,8.75);
+ assert.ok(Math.abs(exact.spineIn-.141)<1e-9);
+ assert.deepEqual(coverPanels(exact).front.w,8.5);
+ assert.throws(()=>templateGeometry(s,36,12.382,9.25));
+ assert.throws(()=>prepareBookPrintQuoteRequest({packageId:s.id,pageCount:36}));
+});
+test("freeform movement and resize remain inside respective safe panels",()=>{
+ const exact=templateGeometry(selectPrintPackage("square_premium"),36,17.391,8.75);
+ const panels=coverPanels(exact),boxes=defaultLayerBoxes(panels);
+ const b=adjustLayerBox(boxes.title,panels.front,99,99,false);
+ assert.ok(b.x+b.w<=panels.front.x+panels.front.w-.5+1e-9);
+ assert.ok(b.y+b.h<=panels.front.y+panels.front.h-.5+1e-9);
+ const c=adjustLayerBox(boxes.backArtwork,panels.back,99,99,true);
+ assert.ok(c.w<=panels.back.w-1&&c.h<=panels.back.h-1);
+ assert.equal(layerPanel("backText"),"back");
+ const edited=layoutBoxes(panels,{title:b,backArtwork:c});
+ assert.deepEqual(edited.title,b);assert.deepEqual(hitLayer(edited,b.x+b.w,b.y+b.h,"title"),{id:"title",resize:true});
+});
+test("freeform previews separate front/back artwork and exports without editor guides",()=>{
+ const exact=templateGeometry(selectPrintPackage("square_premium"),36,17.391,8.75);
+ const {canvas,calls}=mock();
+ const r=drawCover(canvas,exact,{layout:"freeform",title:"Mommy's Strange Tears",author:"NBL",artwork:{width:4000,height:4000},backArtwork:{width:4000,height:4000},selectedLayer:"title",editorPreview:true},75);
+ assert.ok(r.boxes.title);assert.ok(r.artInfo&&r.backInfo);
+ assert.equal(calls.filter(x=>x[0]==="art").length,2);
+ const other=mock();class Pdf{constructor(o){assert.deepEqual(o.format,[17.391,8.75])}setProperties(){}addImage(){}output(){return new Blob(["%PDF"],{type:"application/pdf"})}}
+ const result=renderStillCoverPdf({layout:"freeform",title:"Book",author:"NBL",selectedLayer:"title",editorPreview:true},Pdf,exact,()=>other.canvas);
+ assert.equal(result.luluValidated,false);assert.ok(!other.calls.some(x=>x[0]==="guide"));
+});

@@ -41,7 +41,7 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script type="module" src="/nbl-book-creator.js"></script>
-<script type="module" src="/nbl-book-print-studio.mjs?v=20261227-still-cover"></script>
+<script type="module" src="/nbl-book-print-studio.mjs?v=20261229-freeform-cover"></script>
 <script type="module" src="/nbl-audiobook-studio.mjs"></script>
 <link rel="stylesheet" href="/nbl-cleanup.css?v=20261224-fold1">
 </head>
@@ -94,7 +94,7 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <label for="print-package">Book format</label><select id="print-package"></select>
 <label for="print-final-pages">Final interior page count (cover only)</label><input id="print-final-pages" type="number" min="32" max="800" step="1" value="100" aria-describedby="print-page-hint">
 <small id="print-page-hint">32–800 pages. Preparing both files uses the actual generated interior count.</small>
-<label for="print-cover-layout">Layout</label><select id="print-cover-layout"><option value="editorial">Editorial</option><option value="cinema">Cinematic</option><option value="classic">Classic</option></select>
+<label for="print-cover-layout">Layout</label><select id="print-cover-layout"><option value="freeform">Freeform (drag &amp; resize)</option><option value="editorial">Editorial</option><option value="cinema">Cinematic</option><option value="classic">Classic</option></select>
 <label for="print-subtitle">Subtitle (optional)</label><input id="print-subtitle" maxlength="130">
 <label for="print-blurb">Back-cover description</label><textarea id="print-blurb" maxlength="900" placeholder="Tell readers why this story matters…"></textarea>
 </div>
@@ -108,7 +108,14 @@ body.nbl-world-ready > header.creator-legacy-header,body.nbl-world-ready > foote
 <label for="print-cover-zoom">Artwork zoom</label><input id="print-cover-zoom" type="range" min="100" max="200" value="100">
 </div></div>
 <div class="cover-guides"><label><input id="print-cover-guides" type="checkbox" checked> Show trim and safe guides</label><label><input id="print-cover-spine" type="checkbox"> Spine title (100+ pages, sufficient width)</label></div>
-<canvas id="print-cover-preview" role="img" aria-label="Full-wrap cover preview, left back cover, middle spine, right front cover"></canvas>
+<details class="step"><summary>Exact Lulu cover template size</summary>
+<p class="note">Use Lulu’s official cover dimensions for the selected format and page count. Enter both measurements in inches. A matching template is not the same as file approval. <a href="https://developers.lulu.com/price-calculator" target="_blank" rel="noopener">Find exact template</a>.</p>
+<div class="row"><label>Full wrap width (in)<input id="print-template-width" type="number" min="1" step=".001" placeholder="17.391"></label><label>Full wrap height (in)<input id="print-template-height" type="number" min="1" step=".001" placeholder="8.750"></label></div></details>
+<div id="print-freeform-controls"><label for="print-back-image">Back artwork (PNG/JPEG, up to 6 MB)</label><input id="print-back-image" type="file" accept="image/png,image/jpeg">
+<label for="print-selected-layer">Element to move or resize</label><select id="print-selected-layer"><option value="title">Title</option><option value="subtitle">Subtitle</option><option value="author">Author</option><option value="frontArtwork">Front artwork</option><option value="backArtwork">Back artwork</option><option value="backText">Back description</option></select>
+<p class="note" id="print-drag-help">Drag a box on the preview. Drag its gold corner to resize. Keyboard: arrows move the selected element; Shift + arrows resize.</p>
+<div class="actions"><button type="button" id="print-reset-layers" class="alt">Reset layout</button></div></div>
+<canvas id="print-cover-preview" tabindex="0" role="application" aria-label="Interactive cover layout, left back cover, middle spine, right front cover" aria-describedby="print-drag-help" style="touch-action:none"></canvas>
 <p id="print-cover-details" class="note" role="status" aria-live="polite"></p>
 <div class="actions"><button type="button" id="print-ask-beans" class="alt">Ask Beans for cover ideas</button><a class="action alt" href="/still.html" target="_blank" rel="noopener">Make artwork in Still</a><button type="button" id="print-cover-only">Download cover PDF</button><button type="button" id="print-build">Prepare interior + cover candidates</button></div>
 <details class="step"><summary>Print requirements</summary><p>Use artwork you own or have permission to print. Our preview uses 300 PPI raster output; low-resolution art and unverified typography, trim, color and barcode placement may need adjustment. Guides are excluded from exported art. A supplied page count and prototype cover geometry are not Lulu approval. No files are uploaded or charged for by this editor.</p></details>
