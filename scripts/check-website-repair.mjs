@@ -241,7 +241,8 @@ for(const staleUniversityAccountCopy of [
   forbidText(header,staleUniversityAccountCopy,"University account panel still describes enrollment identity as optional.");
 }
 forbidText(header,'data-nbl-billing-plan="beans"',"Legacy Starter checkout returned to the public header.");
-requireText(header,'data-nbl-billing-plan="foundation_student_continuation" disabled',"Qualified student continuation checkout must remain held.");
+for(const plan of ['beans_university','foundation_student_continuation','foundation_university','full_foundation','full_nblu_diy','full_nblu','nblu_continuation']) forbidText(header,`data-nbl-billing-plan="${plan}"`,"School payment control must not exist in Beans: "+plan);
+requireText(header,'href="/pricing.html#university"',"School pricing link must remain readable.");
 requireText(header,'button.disabled=initialDisabled.get(button)??true',"Billing failure must not enable held University checkouts.");
 requireText(header,'href="/customer-bank.html#membership-card">Choose in the Account Center</a>',"Membership checkout must route to NBL Bank.");
 forbidText(header,'data-nbl-billing-plan="topup_500"',"Get More checkout bypasses NBL Bank.");
@@ -251,7 +252,7 @@ requireText(support,"free Beans trial lasts seven days or 20 successful replies"
 forbidText(support,'href="/university.html#enroll"',"Support must not suggest paid University enrollment is open.");
 requireText(support,'href="https://nblschool.com/"',"Support must link directly to independent NBL University school.");
 forbidText(support,"and Full Foundation at","Chat support still markets the retired Full Foundation name.");
-requireText(support,"checkout and billing management are available in NBL Bank","Support does not document verified signed-in Beans checkout.");
+requireText(support,"checkout and billing management are available in the NBL Account Center","Support does not document verified signed-in Beans checkout.");
 requireText(terms,"Stripe processes card payments through NBL","Terms must explain Stripe card processing.");
 requireText(privacy,"signed-in website checkout is handed off to Stripe","Privacy does not document Stripe checkout handling.");
 requireText(deletion,"Deleting NBL application data does not cancel an active Stripe subscription","Account deletion does not explain active subscription cancellation.");

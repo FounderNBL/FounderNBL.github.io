@@ -51,7 +51,8 @@ test("Active services retain approved prices; only verified adult Guided Foundat
  const schoolCheckout=read("university-storefront.js");
  assert.deepEqual([...schoolCheckout.matchAll(/plan:"([^"]+)"/g)].map(m=>m[1]),["full_foundation"]);
  assert.match(schoolCheckout,/item\.plan!=="full_foundation"\|\|!consent\.checked/);
- assert.match(schoolCheckout,/schoolConsent:consent\.checked===true/);
+ assert.match(schoolCheckout,/schoolConsent:consent\.checked===true,schoolOfferVersion:"campus_grey_v2"/);
+ assert.match(schoolCheckout,/No ordinary Beans membership is included in new school purchases/);
  assert.match(schoolCheckout,/state==="paid".*enrollmentRecorded/);
  assert.match(schoolCheckout,/u\.hostname!=="checkout\.stripe\.com"/);
 });

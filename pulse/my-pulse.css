@@ -306,10 +306,10 @@ html[data-theme="dark"] #myPulseView{
         display:grid; place-items:center;
       }
 #myPulseView .greet{ margin-bottom:20px; }
-#myPulseView .greet h1{ font-size:27px; letter-spacing:-.02em; line-height:1.15; }
+#myPulseView .greet h1,#myPulseView .greet h2{ font-size:27px; letter-spacing:-.02em; line-height:1.15; }
 #myPulseView .greet p{ color:var(--ink-2); font-size:15px; margin-top:6px; line-height:1.5; }
 #myPulseView .view-head{ margin-bottom:18px; }
-#myPulseView .view-head h1{ font-size:25px; letter-spacing:-.02em; }
+#myPulseView .view-head h1,#myPulseView .view-head h2{ font-size:25px; letter-spacing:-.02em; }
 #myPulseView .view-head p{ color:var(--ink-2); font-size:14.5px; margin-top:5px; line-height:1.5; }
 #myPulseView .section{ margin-top:26px; }
 #myPulseView .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }

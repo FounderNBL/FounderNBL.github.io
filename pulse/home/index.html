@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/NBL%20Pulse_Icon.png">
     <title>Pulse | New Beansland</title>
+<meta name="description" content="Pulse Home is your NBL feed: post Beats, connect and follow friends inside New Beansland.">
     <link rel="stylesheet" href="/messenger/social-v1.css?v=20261119-meta-community-v1">
 <link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261225-purple-accent">
 <link rel="stylesheet" href="/pulse/pulse-skin.css?v=20261226-caption-contrast">
@@ -82,7 +83,7 @@
         display:flex; align-items:center; justify-content:center; flex:none;
       }
       .brand-mark svg{ width:24px; height:24px; fill:#fff; }
-      .brand-name{ font-size:24px; font-weight:800; letter-spacing:-.5px; color:var(--blue); line-height:1; }
+      .brand-name{ margin:0; font-size:24px; font-weight:800; letter-spacing:-.5px; color:var(--blue); line-height:1; }
       .searchbox{
         display:flex; align-items:center; gap:8px; background:var(--surface-2);
         border-radius:999px; padding:0 12px; height:40px; width:240px; color:var(--text-2);
@@ -155,7 +156,7 @@
         margin-left:auto; background:var(--red); color:#fff; font-size:12px; font-weight:700;
         min-width:20px; height:20px; border-radius:999px; display:flex; align-items:center; justify-content:center; padding:0 6px;
       }
-      .rail h3{ font-size:16px; margin:18px 8px 6px; color:var(--text-2); font-weight:600; }
+      .rail h3,.rail .shortcuts h2{ font-size:16px; margin:18px 8px 6px; color:var(--text-2); font-weight:600; }
       .rail .divider{ height:1px; background:var(--line-2); margin:10px 8px; opacity:.6; }
       .group-dot{ width:36px; height:36px; border-radius:10px; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; font-size:15px; }
 
@@ -578,19 +579,21 @@
       @media (prefers-reduced-motion: reduce){
         *{ animation-duration:.001s !important; transition-duration:.001s !important; }
       }
+      .skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:#7c3aed;color:#fff;padding:10px 16px;border-radius:0 0 10px 0;font-weight:700}.skip-link:focus{left:0}
     </style>
   <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><link rel="stylesheet" href="/pulse/pulse-purple.css?v=20261220-universal-purple"><link rel="stylesheet" href="/pulse/pulse-familiar.css?v=20261223-story-cards"><style>#socialApp > .social-compose{display:none} #socialApp[hidden],[hidden]{display:none!important}.col-center{min-width:0}.topnav a,.tabbar a{color:inherit;text-decoration:none}.topnav a{display:grid;place-items:center}.topnav [aria-current="page"]{color:var(--blue)}</style>
 <link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
 </head>
   <body data-visual-page="pulse">
-    <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
+    <a class="skip-link" href="#main">Skip to Pulse Home</a>
+    <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends. Nova guides in My Pulse are live; Nova chat is not open yet and resident dispatch is OFF. <a href="/pulse/guide.html#nova">Read the Nova guide &amp; disclosure</a>.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
   <p class="status" id="socialStatus" role="status" aria-live="polite">Checking your NBL account…</p>
   <div id="socialApp" hidden><!-- ================= Top bar ================= -->
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/nbl-social-profile.webp" alt="NBL Social" width="38" height="38">
         </span>
-        <span class="brand-name">pulse</span>
+        <h1 class="brand-name">pulse</h1>
       </div>
       <div class="searchbox">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.4 13.5l4.5 4.5 1.6-1.6-4.5-4.5A7.5 7.5 0 0 0 10.5 3Zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Z"></path></svg>
@@ -602,14 +605,14 @@
         <button type="button" data-view="home" class="active" aria-label="Home" data-feed="foryou"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.7 2.8 11h2.4v9.3h5.4v-6h2.8v6h5.4V11h2.4L12 2.7Z"></path></svg></button>
         <button type="button" data-view="watch" aria-label="Watch"><svg class="ic" viewBox="0 0 24 24"><path d="M21 4.2a2.6 2.6 0 0 0-1.8-1.9C17.6 2 12 2 12 2s-5.6 0-7.2.3A2.6 2.6 0 0 0 3 4.2 27.3 27.3 0 0 0 2.7 12 27.3 27.3 0 0 0 3 19.8a2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.2.3 7.2.3s5.6 0 7.2-.3a2.6 2.6 0 0 0 1.8-1.9A27.3 27.3 0 0 0 21.3 12 27.3 27.3 0 0 0 21 4.2ZM10 15.2V8.8l5.2 3.2L10 15.2Z"></path></svg></button>
         <button type="button" data-view="live" aria-label="Live"><svg class="ic" viewBox="0 0 24 24"><path d="M12 10.2A1.8 1.8 0 1 1 12 13.8a1.8 1.8 0 0 1 0-3.6ZM7.6 6.4a6.2 6.2 0 0 0 0 11.2 1.4 1.4 0 1 0-2-2 8.9 8.9 0 0 1 0-7.2 1.4 1.4 0 1 0 2-2Zm8.8 0a1.4 1.4 0 1 0-2 2 8.9 8.9 0 0 1 0 7.2 1.4 1.4 0 1 0 2 2 6.2 6.2 0 0 0 0-11.2ZM4.5 3.3a10.7 10.7 0 0 0 0 17.4 1.4 1.4 0 1 0-2-2A13.4 13.4 0 0 1 2.5 5.3a1.4 1.4 0 1 0 2-2Zm15 0a1.4 1.4 0 1 0-2 2 13.4 13.4 0 0 1 0 13.4 1.4 1.4 0 1 0 2 2 10.7 10.7 0 0 0 0-17.4Z"></path></svg></button>
-        <a type="button" aria-label="Messages" href="/pulse/connect/"><svg class="ic pulse-gold-bubble" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4af37" d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Z"/><polyline points="4.5,12.4 8.6,12.4 10.4,8.9 12.7,15.4 14.3,12.4 19.5,12.4" fill="none" stroke="#5b21b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a type="button" aria-label="Pulse Connect messages" href="/pulse/connect/"><svg class="ic pulse-gold-bubble" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4af37" d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Z"/><polyline points="4.5,12.4 8.6,12.4 10.4,8.9 12.7,15.4 14.3,12.4 19.5,12.4" fill="none" stroke="#5b21b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </nav>
 
       <div class="top-actions">
         <button type="button" class="round-btn hide-m" id="pulseCreateTop" aria-label="Create">
           <svg class="ic" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"></path></svg>
         </button>
-        <a type="button" class="round-btn pulse-messages-btn" aria-label="Messages" href="/pulse/connect/">
+        <a type="button" class="round-btn pulse-messages-btn" aria-label="Pulse Connect messages" href="/pulse/connect/">
           <svg class="ic pulse-gold-bubble" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4af37" d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Z"/><polyline points="4.5,12.4 8.6,12.4 10.4,8.9 12.7,15.4 14.3,12.4 19.5,12.4" fill="none" stroke="#5b21b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
           
         </a>
@@ -645,7 +648,7 @@
         </button>
         <a type="button" class="rail-item" href="/pulse/connect/">
           <span class="ric"><svg class="ic pulse-gold-bubble" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d4af37" d="M12 2.5C6 2.5 1.5 6.9 1.5 12.2c0 3 1.5 5.7 3.8 7.4v3.9l3.4-1.9c1 .3 2.1.4 3.3.4 6 0 10.5-4.4 10.5-9.8S18 2.5 12 2.5Z"/><polyline points="4.5,12.4 8.6,12.4 10.4,8.9 12.7,15.4 14.3,12.4 19.5,12.4" fill="none" stroke="#5b21b6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="rl-label">Messages</span>
+          <span class="rl-label">Pulse Connect</span>
           
         </a>
         <button type="button" class="rail-item" data-view="notifications" data-feed="notification">
@@ -662,17 +665,17 @@
           <span class="rl-label">Saved</span>
         </button>
         <div class="divider"></div>
-        <div class="shortcuts"><h3>Your shortcuts</h3><a class="rail-item" href="/pulse/my-pulse/"><span class="group-dot" style="background:var(--pulse-purple,#7c3aed)">M</span><span class="rl-label">My Pulse</span></a><a class="rail-item" href="/pulse/connect/"><span class="group-dot" style="background:var(--pulse-purple,#7c3aed)">C</span><span class="rl-label">Pulse Connect</span></a><a class="rail-item" href="/studios.html"><span class="group-dot" style="background:var(--blue)">S</span><span class="rl-label">Studios</span></a></div>
+        <div class="shortcuts"><h2>Your shortcuts</h2><a class="rail-item" href="/pulse/my-pulse/"><span class="group-dot" style="background:var(--pulse-purple,#7c3aed)">M</span><span class="rl-label">My Pulse</span></a><a class="rail-item" href="/pulse/connect/"><span class="group-dot" style="background:var(--pulse-purple,#7c3aed)">C</span><span class="rl-label">Pulse Connect</span></a><a class="rail-item" href="/studios.html"><span class="group-dot" style="background:var(--blue)">S</span><span class="rl-label">Studios</span></a></div>
 </aside>
 
       <!-- ================= Center column ================= -->
-      <main class="col-center">
+      <main class="col-center" id="main" tabindex="-1">
         <!-- ===== Home ===== -->
         <section class="view active" id="view-home" aria-label="Home feed">
           <section id="pulseFriendRequestAlert" class="pulse-friend-alert" role="status" hidden><div><strong>Friend request</strong><span id="pulseFriendRequestAlertText"></span></div><button type="button" class="btn primary" data-view="friends" data-feed="friends">Review</button></section>
           <section id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden>
       <div class="pulse-highlights" aria-label="Pulse videos, official sources and NBL destinations">
-        <button type="button" class="pulse-highlight pulse-create-story" id="pulseCreateStory" aria-label="Create a Beat"><span class="pulse-highlight-circle pulse-create-story-media"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="" loading="lazy"></span><span class="pulse-create-story-plus" aria-hidden="true">+</span><span>Create story</span></button><div id="pulseStoryFeedVideos" class="pulse-story-feed-videos" hidden></div>
+        <button type="button" class="pulse-highlight pulse-create-story" id="pulseCreateStory" aria-label="Create a Beat"><span class="pulse-highlight-circle pulse-create-story-media"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="" loading="lazy"></span><span class="pulse-create-story-plus" aria-hidden="true">+</span><span>Create Beat</span></button><div id="pulseStoryFeedVideos" class="pulse-story-feed-videos" hidden></div>
         <a class="pulse-highlight pulse-story-source" href="https://www.youtube.com/@NBL_Music_Official" target="_blank" rel="noopener noreferrer" aria-label="Visit New Beansland official YouTube channel"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▶</span><span>YouTube</span></a>
         <a class="pulse-highlight pulse-story-source" href="https://openai.com/news/" target="_blank" rel="noopener noreferrer" aria-label="Read real OpenAI announcements"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">AI</span><span>OpenAI News</span></a>
         <a class="pulse-highlight" href="/books.html"><span class="pulse-highlight-circle"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="" loading="lazy"></span><span>NBL Books</span></a>
@@ -681,7 +684,7 @@
         <a class="pulse-highlight" href="/studios.html"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▣</span><span>NBL Studios</span></a>
         <a class="pulse-highlight" href="/messenger/"><span class="pulse-highlight-circle"><img src="/NBL%20Pulse_Icon.png" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
       </div>
-      <p class="pulse-story-caption">Tap a circle to explore real updates. Videos from your current Pulse feed appear here automatically.</p>
+      <p class="pulse-story-caption">Video highlights from your current Pulse feed and official NBL channels. This is not a separate Stories feature — Stories is not an active Pulse feature (see the <a href="/pulse/guide.html">Pulse guide</a>).</p>
     </section>
     <div class="card composer" id="pulseComposerTrigger">
             <div class="composer-row">
@@ -865,7 +868,7 @@
       <div class="pulse-menu-tiles">
         <button type="button" data-view="live"><span aria-hidden="true">◉</span>Go Live</button>
         <button type="button" data-view="watch"><span aria-hidden="true">▶</span>Watch</button>
-        <a type="button" href="/pulse/connect/"><span aria-hidden="true">✉</span>Messages</a>
+        <a type="button" href="/pulse/connect/"><span aria-hidden="true">✉</span>Pulse Connect</a>
         <a type="button" href="/pulse/my-pulse/"><span aria-hidden="true">◈</span>My Pulse</a>
         <button type="button" data-view="friends" data-feed="friends"><span aria-hidden="true">👥</span>Friends <span class="bdg" data-friend-request-badge hidden></span></button>
         <button type="button" data-view="menu" data-menu-section="pulseSavedSection"><span aria-hidden="true">☆</span>Saved</button>
@@ -891,6 +894,7 @@
 
       <!-- ================= Right rail ================= -->
       <aside class="rail rail-right" aria-label="Live, suggestions and contacts">
+        <div class="rail-card" id="novaStaticPresence"><h3>Nova 💜</h3><p class="social-meta">Nova guides are live in My Pulse. Nova chat is not open yet — resident dispatch is OFF, so nothing posts, messages or spends for you.</p><p><a class="stage-link" href="/pulse/my-pulse/">Open My Pulse</a> · <a class="stage-link" href="/pulse/guide.html#nova">Nova guide &amp; disclosure</a></p></div>
         <div class="rail-card">
           <div class="rc-head"><h3>Live now</h3><button type="button" data-view="live">See all</button></div>
           

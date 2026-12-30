@@ -64,7 +64,12 @@
         start_image_required_for_model: "That model needs a starting image URL.",
         studios_generation_not_configured: "Studio generation isn't available right now.",
         generation_submission_failed: "The generation service couldn't accept this job.",
-        job_not_found: "That job is unavailable for this account."
+        job_not_found: "That job is unavailable for this account.",
+        cash_evidence_required: "Still requires an eligible, settled Studio Credits purchase. No new generation was submitted.",
+        quote_held: "Still could not verify funding and price for this clip. No new generation was submitted.",
+        visual_consent_or_adult_verification_required: "Still requires independently verified adult access and separate visual consent.",
+        still_funded_quote_required: "Still requires a verified quote and consent. No legacy generation was submitted.",
+        still_held: "Protected Still video is not available yet."
       };
       const reason = body.reason || body.code || body.message;
       const error = new Error(messages[reason] || body.message || "NBL Studios is temporarily unavailable.");
@@ -130,9 +135,11 @@
   }
 
   async function refreshWallet() {
-    if (!token) return;
+    const owner=activeOwner;
+    if (!token||!owner) return;
     try {
-      const state = await request(STUDIO_API, "wallet", {}, true);
+      const state = await request(STUDIO_API, "wallet", {}, true,owner);
+      if(owner!==activeOwner)return;
       wallet = state.wallet;
       founder = state.founder === true;
       accessKnown=true; updateAccess(); renderModels();
@@ -140,6 +147,7 @@
       els.accountStatus.textContent = founder ? "Founder production access" : "Available NBL Studios Credits";
       updateControls();
     } catch (e) {
+      if(owner!==activeOwner)return;
       els.accountStatus.textContent = e.message;
       els.balance.textContent = "—";
       wallet = null; founder=false; accessKnown=false; updateAccess();
@@ -156,8 +164,8 @@
       const clerk = await bridge.getClerk();
       token = await bridge.getToken();
       const owner = clerk?.isSignedIn ? String(clerk.user?.id||"") : "";
-      if(activeOwner!==owner){clearPoll();clearOutput();latestTask=null;els.refreshJob.hidden=true;activeOwner=owner;}
-      if(clerk&&!ownerListenerSet){ownerListenerSet=true;clerk.addListener?.(()=>{if(String(clerk.isSignedIn?clerk.user?.id||"": "")!==activeOwner){clearPoll();clearOutput();latestTask=null;token=null;activeOwner="";els.refreshJob.hidden=true;updateControls();void loadAccount();}});}
+      if(activeOwner!==owner){clearPoll();clearOutput();latestTask=null;latestStill=false;wallet=null;founder=false;accessKnown=false;els.balance.textContent="—";els.refreshJob.hidden=true;activeOwner=owner;}
+      if(clerk&&!ownerListenerSet){ownerListenerSet=true;clerk.addListener?.(()=>{if(String(clerk.isSignedIn?clerk.user?.id||"": "")!==activeOwner){clearPoll();clearOutput();latestTask=null;latestStill=false;token=null;wallet=null;founder=false;accessKnown=false;activeOwner="";els.balance.textContent="—";els.refreshJob.hidden=true;updateAccess();updateControls();void loadAccount();}});}
       if (!clerk?.isSignedIn || !token) {
         token=null; founder=false; accessKnown=false; updateAccess();
         els.accountStatus.textContent = "Sign in to see your credit wallet and submit creations.";
@@ -181,15 +189,15 @@
   async function checkJob() {
     if (!latestTask) return;
     clearPoll();
-    const t=latestTask,owner=activeOwner;
+    const t=latestTask,owner=activeOwner,protectedJob=latestStill;
     const bridge=window.NBLAccountBridge;let clerk;
-    const valid=()=>!!owner&&clerk?.isSignedIn&&clerk.user?.id===owner&&t===latestTask;
+    const valid=()=>!!owner&&clerk?.isSignedIn&&clerk.user?.id===owner&&owner===activeOwner&&t===latestTask&&protectedJob===latestStill;
     try {
       clerk=await bridge.getClerk();
       if(!valid())return;
-      const result = await request(STUDIO_API, latestStill?"still_job_status":"status", {taskId: t}, true,owner);
+      const result = await request(STUDIO_API, protectedJob?"still_job_status":"status", {taskId: t}, true,owner);
       if(!valid())return;
-      const state = (latestStill?result.state:result.status) || "running";
+      const state = (protectedJob?result.state:result.status) || "running";
       if (result.wallet) {
         wallet = result.wallet;
         els.balance.textContent = founder ? "Founder" : String(Number(wallet.balanceCredits || 0));
@@ -198,7 +206,7 @@
       if (state === "succeeded") {
         delivery=await import("/studio/still-save-generated.mjs?v=20261229-still-funded");
         if(!valid())return;
-        await delivery.renderOwnedStudioResult(els.output,{taskId:t,kind:"video",getToken:()=>bridge.getToken(),isCurrent:valid,downloadAction:latestStill?"still_download":"my_creation_download"});
+        await delivery.renderOwnedStudioResult(els.output,{taskId:t,kind:"video",getToken:()=>bridge.getToken(),isCurrent:valid,downloadAction:protectedJob?"still_download":"my_creation_download"});
         if(!valid())return;
         els.jobStatus.textContent = "Finished. Save your existing creation now.";
         els.refreshJob.hidden = true;
@@ -264,9 +272,11 @@
       }
       setStatus(protectedStill?"Still submitted. 40 credits reserved.":founder?"Generation submitted.":"Generation submitted. Reserved " + Number(result.chargedStudioCredits || 0) + " credits.", "success");
       if(protectedStill)await refreshWallet();
+      if(submittedOwner!==activeOwner)return;
       pollsLeft = protectedStill?6:36;
       pollTimer = window.setTimeout(checkJob, 8000);
     } catch (error) {
+      if(submittedOwner!==activeOwner)return;
       setStatus(error.message, "error");
       if (error.reason === "insufficient_studio_credits") await refreshWallet();
     } finally {
@@ -276,15 +286,18 @@
   }
 
   async function buyCredits() {
-    if(founder||!accessKnown)return;
+    const owner=activeOwner;
+    if(founder||!accessKnown||!owner)return;
     els.buy.disabled = true;
     setStatus("Checking secure Studios checkout…");
     try {
-      const result = await request(BILLING_API, "checkout", {plan: "studios_500"}, true);
+      const result = await request(BILLING_API, "checkout", {plan: "studios_500"}, true,owner);
+      if(owner!==activeOwner)return;
       const url = new URL(String(result.checkoutUrl || ""));
       if (url.protocol !== "https:" || !["checkout.stripe.com", "buy.stripe.com"].includes(url.hostname)) throw new Error("Checkout destination was not verified.");
       window.location.assign(url.href);
     } catch (error) {
+      if(owner!==activeOwner)return;
       setStatus(error.reason === "PRICE_CHECKOUT_HELD"
         ? "New credit purchases are temporarily held while NBL verifies checkout. No charge was made."
         : error.message, "error");

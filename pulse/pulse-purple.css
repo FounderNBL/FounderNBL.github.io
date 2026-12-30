@@ -23,7 +23,7 @@
   background:linear-gradient(135deg,var(--pulse-purple),var(--pulse-purple-deep))!important;
   border-color:var(--pulse-purple-deep)!important;color:#fff!important}
 .new-btn{box-shadow:0 8px 20px rgba(124,58,237,.35)!important}
-.brand h1 span,.pulse-connect-brand h1 span{color:var(--pulse-purple)!important}
+.brand h1 span,.pulse-connect-brand h1 span,.pulse-connect-brand h2 span{color:var(--pulse-purple)!important}
 .pulse-connect-topbar{border-bottom:3px solid transparent;
   border-image:linear-gradient(90deg,var(--pulse-purple),var(--nbl-gold),transparent) 1}
 .pulse-ig-inbox[data-net="pulse"] .pulse-ig-outgoing,

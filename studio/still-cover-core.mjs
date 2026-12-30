@@ -1,3 +1,4 @@
+import { layoutBoxes } from "./still-cover-layout.mjs";
 // Still · NBL Books. Local-only, shared preview and PDF renderer.
 export const COVER_LAYOUTS = Object.freeze(["editorial","cinema","classic"]);
 export const COVER_FONTS = Object.freeze({serif:"Georgia, serif",sans:"Arial, sans-serif"});
@@ -14,7 +15,7 @@ export function cropArtwork(width,height,box,positionX=50,positionY=50,zoom=100)
   return {sx,sy,sw,sh,ppi:Math.min(sw/box.w,sh/box.h)};
 }
 export function coverPanels(g){
-  const b=g.bleedIn,sp=g.spineIn,w=6,h=9;
+  const b=g.bleedIn,sp=g.spineIn,w=g.trimWidth??6,h=g.trimHeight??9;
   if(!positive(sp)||!positive(b)||Math.abs(g.widthIn-(2*w+sp+2*b))>0.00002||Math.abs(g.heightIn-(h+2*b))>0.00002)throw Error("Invalid full-wrap geometry.");
   return {back:{x:b,y:b,w,h},spine:{x:b+w,y:b,w:sp,h},front:{x:b+w+sp,y:b,w,h}};
 }
@@ -86,6 +87,7 @@ export function drawCover(canvas,g,options={},dpi=90,{guides=false}={}){
   canvas.width=Math.round(g.widthIn*dpi);canvas.height=Math.round(g.heightIn*dpi);
   // Match physical geometry exactly in both directions, including pixel rounding.
   ctx.setTransform(canvas.width/g.widthIn,0,0,canvas.height/g.heightIn,0,0);
+  const freeform=options.layout==="freeform" || front.w!==6 || front.h!==9;
   const layout=COVER_LAYOUTS.includes(options.layout)?options.layout:"editorial";
   const family=COVER_FONTS[options.font]||COVER_FONTS.serif;
   const bg=hex(options.color,"#0d3550"),accent=hex(options.accent,"#d6a14b");
@@ -93,6 +95,28 @@ export function drawCover(canvas,g,options={},dpi=90,{guides=false}={}){
   rect(ctx,{x:0,y:0,w:g.widthIn,h:g.heightIn},bg);
   rect(ctx,spine,bg);
   let artInfo=null;
+  if(freeform){
+    const boxes=layoutBoxes({front,back},options.layerBoxes);
+    const drawArt=(a,box)=>{
+      if(!a)return null;
+      const info=cropArtwork(a.naturalWidth||a.width,a.naturalHeight||a.height,box,50,50,100);
+      ctx.drawImage(a,info.sx,info.sy,info.sw,info.sh,box.x,box.y,box.w,box.h);
+      return info;
+    };
+    const backInfo=drawArt(options.backArtwork,boxes.backArtwork);
+    artInfo=drawArt(options.artwork,boxes.frontArtwork);
+    ctx.fillStyle=fg;
+    drawText(ctx,options.title||"Your book title",boxes.title,{family,weight:"bold",max:.52,min:.16},"center",true);
+    drawText(ctx,options.subtitle||"",boxes.subtitle,{family,max:.24,min:.12},"center",true);
+    drawText(ctx,options.author||"Author",boxes.author,{family,weight:"bold",max:.30,min:.12},"center",true);
+    drawText(ctx,options.backText||"",boxes.backText,{family,max:.24,min:.12},"left");
+    if(guides){ctx.save();ctx.lineWidth=.018;ctx.strokeStyle="#ffffff";ctx.setLineDash([.09,.06]);
+      for(const p of [back,front]){ctx.strokeRect(p.x,p.y,p.w,p.h);ctx.strokeStyle="#53e4c8";ctx.strokeRect(p.x+.5,p.y+.5,p.w-1,p.h-1);ctx.strokeStyle="#ffffff";}
+      ctx.strokeRect(spine.x,spine.y,spine.w,spine.h);ctx.restore();}
+    if(options.selectedLayer&&options.editorPreview&&boxes[options.selectedLayer]){
+      const b=boxes[options.selectedLayer];ctx.save();ctx.strokeStyle="#ffd04c";ctx.lineWidth=.035;ctx.strokeRect(b.x,b.y,b.w,b.h);rect(ctx,{x:b.x+b.w-.12,y:b.y+b.h-.12,w:.24,h:.24},"#ffd04c");ctx.restore();}
+    return {artInfo,backInfo,spineText:false,dimensions:[g.widthIn,g.heightIn],dpi,boxes};
+  }
   if(options.artwork){
     const a=options.artwork,box=coverArtworkBox(g,layout);
     artInfo=cropArtwork(a.naturalWidth||a.width,a.naturalHeight||a.height,box,options.positionX,options.positionY,options.zoom);
@@ -137,7 +161,7 @@ export function renderStillCoverPdf(options,JsPdf,g,makeCanvas=()=>document.crea
   if(!String(options.title||"").trim()||!String(options.author||"").trim())throw Error("Add a title and author first.");
   const canvas=makeCanvas();
   try{
-    const result=drawCover(canvas,g,options,COVER_DPI);
+    const result=drawCover(canvas,g,{...options,editorPreview:false,selectedLayer:null},COVER_DPI);
     const doc=new JsPdf({unit:"in",format:[g.widthIn,g.heightIn],orientation:"landscape",compress:true});
     doc.setProperties({title:String(options.title)+" cover",author:String(options.author),subject:"NBL Still full-wrap candidate — Lulu validation pending"});
     doc.addImage(canvas.toDataURL("image/jpeg",.97),"JPEG",0,0,g.widthIn,g.heightIn);

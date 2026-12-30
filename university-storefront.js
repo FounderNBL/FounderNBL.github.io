@@ -10,31 +10,31 @@ const PLANS=Object.freeze({
     terms:"Beans renews at $24.99/month after the included month with your recurring-payment consent.",plan:null,
     product:"prod_VPTRLvKDm7V5We",priceId:"price_1UOeUBB8jr0ZIsSbopkO6zn6"},
   foundation_university:{title:"Foundation + NBL University — First Month",price:"$34.99 once",
-    desc:"Two physical books, included digital materials, one month of Beans, and the first month of University enrollment once campus instruction is open.",
+    desc:"Two physical books, included digital materials, the first month of University enrollment with school-only Grey access when approved. New school sales do not include ordinary Beans membership.",
     terms:"Pre-enrollment package. A qualifying Foundation student continuation is a separate $9.99/month product after the first included month.",plan:null,
     product:"prod_VSdkx8i03oTj8v",priceId:"price_1URiSuB8jr0ZIsSbLuuwVa7p"},
   full_foundation:{title:"Guided Foundation — NBL University",price:"$54.99 USD once",
-    desc:"Physical and digital Foundation materials, 31 days of eligible guided learning and included Beans access.",
+    desc:"Physical and digital Foundation materials, 31 days of eligible guided learning with school-only Grey access. No ordinary Beans membership is included in new school purchases.",
     terms:"One-time USD payment; applicable shipping and taxes are shown at Stripe. No automatic renewal or Beanies. Requires verified adult registration and separate enrollment verification.",plan:"full_foundation",
     product:"prod_VPYLNUOOVaAjCm",priceId:"price_1UOjEVB8jr0ZIsSburX83EuO"},
   full_nblu_diy:{title:"Full NBLU Experience — Digital DIY",price:"$184.99 once",
-    desc:"The complete planned full University academic and digital program, without physical books. Self-paced learning and the same six-month guided-service eligibility as the physical Full NBLU package.",
+    desc:"The complete planned full University academic and digital program, without physical books. Self-paced learning and the same 183-day school-only Grey guided-service eligibility as the physical Full NBLU package; no ordinary Beans membership.",
     terms:"Digital delivery only: no books or shipping. Checkout is not connected to the separate Digital DIY entitlement yet. No charge will be started.",plan:null,
     product:"prod_VYZh9w6INqKvIi",priceId:"price_1UXSXxB8jr0ZIsSbIayXWHSL"},
   full_nblu:{title:"Full NBLU Experience",price:"$449.99 once",
-    desc:"The physical-books Full University experience, including six months of guided access under the published offer.",
+    desc:"The physical-books Full University experience, including 183 days of school-only Grey guided access under the prospective offer; no ordinary Beans membership.",
     terms:"Physical-book fulfillment and University instruction follow the package terms; eligible continuation is separate.",plan:null,
     product:"prod_VPTRSoxnHKdmJ3",priceId:"price_1UOeUIB8jr0ZIsSb1acvYFWb"},
-  beans_university_monthly:{title:"Beans + NBL University — Monthly",price:"$14.99/month",
-    desc:"Combined Beans and University access without the physical-book package.",
+  beans_university_monthly:{title:"NBL University + Grey — Monthly",price:"$14.99/month",
+    desc:"Prospective school-only Grey and University access without the physical-book package; no ordinary Beans membership.",
     terms:"Monthly renewal; access is subject to University release and student eligibility. Checkout is not wired yet.",plan:null,
     product:"prod_VSdki6fSH4ktB3",priceId:"price_1URiSwB8jr0ZIsSb3uyktHc4"},
   foundation_student_continuation:{title:"Foundation Student Continuation",price:"$9.99/month",
-    desc:"Combined Beans and University continuation specifically for verified $34.99 Foundation + University purchasers after their included first month.",
+    desc:"Prospective school-only Grey and University continuation specifically for verified $34.99 Foundation + University purchasers after their included first month. Existing contract benefits remain intact.",
     terms:"Eligibility is required. This is not a new-student enrollment option, and checkout is not wired yet.",plan:null,
     product:"prod_VSdk7RRNFclmiu",priceId:"price_1URiSxB8jr0ZIsSbYvs4bnf6"},
   nblu_continuation:{title:"Full NBLU Owner Continuation",price:"$14.99/month",
-    desc:"Guided University access continuation exclusively for eligible Full NBLU owners after their included period.",
+    desc:"School-only Grey guided University access continuation exclusively for eligible Full NBLU owners after their included period.",
     terms:"Requires verified Full NBLU ownership; monthly renewal until cancelled or changed.",plan:null,
     product:"prod_VPTRbMNgnLeX4Z",priceId:"price_1UOeULB8jr0ZIsSb3Z7wX62y"}
 });
@@ -154,7 +154,7 @@ async function start(event){
     status.textContent="Checking availability of the selected secure checkout…";
     const response=await fetch(GATEWAY+"/billing/checkout",{
       method:"POST",headers:{"authorization":"Bearer "+token,"content-type":"application/json"},
-      body:JSON.stringify({plan:item.plan,schoolConsent:consent.checked===true}),cache:"no-store"
+      body:JSON.stringify({plan:item.plan,schoolConsent:consent.checked===true,schoolOfferVersion:"campus_grey_v2"}),cache:"no-store"
     });
     const data=await response.json().catch(()=>({}));
     if(!response.ok){

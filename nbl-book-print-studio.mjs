@@ -1,6 +1,7 @@
 import {prepareManuscript} from "./nbl-book-creator-core.mjs";
-import {NBL_PRINT_PACKAGES,renderPrintInterior,renderPrintCover,checkPrintFiles,prepareBookPrintQuoteRequest,draftCoverDimensions} from "./nbl-book-print-core.mjs";
-import {drawCover,renderStillCoverPdf} from "./studio/still-cover-core.mjs";
+import {NBL_PRINT_PACKAGES,renderPrintInterior,renderPrintCover,checkPrintFiles,prepareBookPrintQuoteRequest,draftCoverDimensions,selectPrintPackage} from "./nbl-book-print-core.mjs";
+import {drawCover,renderStillCoverPdf,coverPanels} from "./studio/still-cover-core.mjs";
+import {layoutBoxes,adjustLayerBox,layerPanel,hitLayer,templateGeometry} from "./studio/still-cover-layout.mjs";
 
 const $=id=>document.getElementById(id);
 const $status=$("print-status"),ready=$("print-candidates"),downloadInterior=$("download-interior"),downloadCover=$("download-cover");
@@ -9,7 +10,8 @@ if(!select||!$status)throw new Error("NBL Print Studio page is incomplete.");
 for(const pack of NBL_PRINT_PACKAGES){
   const option=document.createElement("option");option.value=pack.id;option.textContent=pack.name;select.append(option);
 }
-let current=null,artwork=null,artEpoch=0,artPending=false;
+let current=null,artwork=null,backArtwork=null,artEpoch=0,artPending=false,backEpoch=0,backPending=false;
+let layerBoxes={},selectedLayer="title",drag=null,lastGeometry=null,lastBoxes=null;
 let quoteEpoch=0,quoteOwner=null;
 const quoteForm=$("print-quote-form"),quoteStatus=$("print-quote-status"),quoteResult=$("print-quote-result"),quoteButton=$("print-get-quote");
 const QUOTE_API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-books-lulu";
@@ -24,24 +26,73 @@ const coverOptions=()=>({
   title:$("title").value.trim(),author:$("author").value.trim(),
   subtitle:$("print-subtitle").value,backText:$("print-blurb").value,
   color:$("print-cover-color").value,accent:$("print-cover-accent").value,
-  layout:$("print-cover-layout").value,font:$("print-cover-font").value,
+  layout:select.value==="square_premium"?"freeform":$("print-cover-layout").value,font:$("print-cover-font").value,
   positionX:Number($("print-cover-x").value),positionY:Number($("print-cover-y").value),
-  zoom:Number($("print-cover-zoom").value),spineText:$("print-cover-spine").checked,artwork
+  zoom:Number($("print-cover-zoom").value),spineText:$("print-cover-spine").checked,artwork,backArtwork,layerBoxes
 });
 const pageCount=()=>Number($("print-final-pages").value);
+function selectedGeometry(){
+ const w=$("print-template-width").value,h=$("print-template-height").value;
+ if(w||h)return templateGeometry(selectPrintPackage(select.value),pageCount(),Number(w),Number(h));
+ return draftCoverDimensions(select.value,pageCount());
+}
+function clearTemplate(){ $("print-template-width").value="";$("print-template-height").value="";layerBoxes={}; }
+function updateInteractiveControls(){
+ const free=coverOptions().layout==="freeform";
+ $("print-freeform-controls").hidden=!free;preview.style.cursor=free?"grab":"default";
+ $("print-build").disabled=selectPrintPackage(select.value).coverOnly===true;
+}
+function pointerInches(e){
+ const rect=preview.getBoundingClientRect(),g=lastGeometry;
+ return {x:(e.clientX-rect.left)*g.widthIn/rect.width,y:(e.clientY-rect.top)*g.heightIn/rect.height};
+}
+function setBox(id,box){
+ const candidate={...layerBoxes,[id]:box};
+ // Reject a resize that would hide text before committing the new placement.
+ try{drawCover(document.createElement("canvas"),selectedGeometry(),{...coverOptions(),layerBoxes:candidate},16);}
+ catch{return;}
+ layerBoxes=candidate;invalidate();updateCoverPreview();
+}
+function setLayer(id){selectedLayer=id;$("print-selected-layer").value=id;}
+preview.addEventListener("pointerdown",e=>{
+ if(coverOptions().layout!=="freeform"||!lastGeometry||!lastBoxes)return;
+ const pt=pointerInches(e),hit=hitLayer(lastBoxes,pt.x,pt.y,selectedLayer);
+ if(!hit)return;
+ e.preventDefault();setLayer(hit.id);drag={...hit,pt,box:lastBoxes[hit.id],geometry:lastGeometry};
+ preview.setPointerCapture(e.pointerId);preview.style.cursor=hit.resize?"nwse-resize":"grabbing";updateCoverPreview();
+});
+preview.addEventListener("pointermove",e=>{
+ if(!drag||!preview.hasPointerCapture(e.pointerId))return;
+ const pt=pointerInches(e),panel=coverPanels(drag.geometry)[layerPanel(drag.id)];
+ setBox(drag.id,adjustLayerBox(drag.box,panel,pt.x-drag.pt.x,pt.y-drag.pt.y,drag.resize));
+});
+for(const name of ["pointerup","pointercancel","lostpointercapture"])preview.addEventListener(name,e=>{if(drag){drag=null;preview.style.cursor="grab";}});
+preview.addEventListener("keydown",e=>{
+ if(coverOptions().layout!=="freeform"||!lastBoxes||!lastGeometry)return;
+ const d={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,-.05],ArrowDown:[0,.05]}[e.key];
+ if(!d)return;e.preventDefault();setBox(selectedLayer,adjustLayerBox(lastBoxes[selectedLayer],coverPanels(lastGeometry)[layerPanel(selectedLayer)],...d,e.shiftKey));
+});
+$("print-selected-layer").addEventListener("change",e=>{setLayer(e.target.value);updateCoverPreview();preview.focus();});
+$("print-reset-layers").addEventListener("click",()=>{layerBoxes={};invalidate();updateCoverPreview();});
+for(const id of ["print-package","print-final-pages"]){$(id).addEventListener("input",clearTemplate);}
+for(const id of ["print-template-width","print-template-height"]){$(id).addEventListener("input",()=>{layerBoxes={};invalidate();updateCoverPreview();});}
+$("print-cover-layout").addEventListener("input",()=>{layerBoxes={};});
+
 function updateCoverPreview(){
   coverOnly.disabled=true;
   try{
-    const g=draftCoverDimensions(select.value,pageCount()),options=coverOptions();
-    const result=drawCover(preview,g,options,75,{guides:$("print-cover-guides").checked});
+    const g=selectedGeometry(),options=coverOptions();
+    updateInteractiveControls(); const result=drawCover(preview,g,{...options,editorPreview:true,selectedLayer},75,{guides:$("print-cover-guides").checked});
+    lastGeometry=g;lastBoxes=result.boxes||null;
     preview.hidden=false;
-    const notes=[g.widthIn.toFixed(3)+" × "+g.heightIn.toFixed(3)+" in · draft; back | spine | front"];
+    const notes=[g.widthIn.toFixed(3)+" × "+g.heightIn.toFixed(3)+" in · "+g.source+"; back | spine | front"];
+    if(result.backInfo)notes.push("Back artwork: "+Math.floor(result.backInfo.ppi)+" PPI"+(result.backInfo.ppi<300?" — low resolution.":"."));
     if(result.artInfo)notes.push("Artwork: "+Math.floor(result.artInfo.ppi)+" effective PPI"+(result.artInfo.ppi<300?" — below 300 PPI, use higher-resolution art or zoom out.":"."));
     if(options.spineText&&!result.spineText)notes.push("Spine too narrow for this layout; title omitted.");
-    if(artPending)notes.push("Loading artwork…");
+    if(artPending||backPending)notes.push("Loading artwork…");
     coverDetails.textContent=notes.join(" · ");
-    coverOnly.disabled=artPending||options.title.length<2||options.author.length<2;
-  }catch(error){preview.hidden=true;coverDetails.textContent=error.message;}
+    coverOnly.disabled=artPending||backPending||options.title.length<2||options.author.length<2;
+  }catch(error){lastGeometry=null;lastBoxes=null;updateInteractiveControls();preview.hidden=true;coverDetails.textContent=error.message;}
 }
 const notify=(text,kind="info")=>{$status.textContent=text;$status.dataset.kind=kind;};
 const invalidate=()=>{current=null;clearQuote();ready.hidden=true;notify("Print files need a fresh preparation before Lulu can review them.");};
@@ -67,6 +118,16 @@ art.addEventListener("change",async()=>{
   }catch(e){if(epoch===artEpoch){art.value="";notify(e.message||"Artwork could not be read.","error");}}
   finally{URL.revokeObjectURL(url);if(epoch===artEpoch){artPending=false;updateCoverPreview();}}
 });
+const backFile=$("print-back-image");
+backFile.addEventListener("change",async()=>{
+ const epoch=++backEpoch;backArtwork=null;backPending=false;invalidate();
+ const file=backFile.files?.[0];if(!file){updateCoverPreview();return;}
+ if(!/^image\/(png|jpeg)$/.test(file.type)||file.size>6*1024*1024){backFile.value="";notify("Use a back-cover JPEG or PNG up to 6 MB.","error");updateCoverPreview();return;}
+ backPending=true;updateCoverPreview();const url=URL.createObjectURL(file);
+ try{const image=new Image();image.src=url;await image.decode();if(epoch!==backEpoch)return;if(image.naturalWidth*image.naturalHeight>32000000)throw Error("Choose artwork under 32 megapixels.");backArtwork=image;}
+ catch(e){if(epoch===backEpoch){backFile.value="";notify(e.message,"error");}}
+ finally{URL.revokeObjectURL(url);if(epoch===backEpoch){backPending=false;updateCoverPreview();}}
+});
 updateCoverPreview();
 function manuscript(){
   return prepareManuscript({title:$("title").value,author:$("author").value,text:$("manuscript").value});
@@ -74,12 +135,12 @@ function manuscript(){
 $("print-build").addEventListener("click",()=>{
   current=null;clearQuote();ready.hidden=true;
   try{
-    if(artPending)throw Error("Wait for artwork to finish loading.");
+    if(artPending||backPending)throw Error("Wait for artwork to finish loading.");
     const m=manuscript(),pdf=window.jspdf?.jsPDF;
     const interior=renderPrintInterior(m,pdf,select.value);
-    const g=draftCoverDimensions(select.value,interior.pages);
-    $("print-final-pages").value=String(interior.pages);updateCoverPreview();
-    const cover=renderPrintCover(m,pdf,select.value,g.pageCount,coverOptions());
+    if(pageCount()!==interior.pages){clearTemplate();$("print-final-pages").value=String(interior.pages);}
+    const g=selectedGeometry();updateCoverPreview();
+    const cover=renderPrintCover(m,pdf,select.value,g.pageCount,coverOptions(),undefined,g);
     const check=checkPrintFiles({interior,cover,packageId:select.value,pageCount:interior.pages});
     if(!check.candidateReady)throw Error(check.message);
     current={interior,cover};
@@ -95,9 +156,9 @@ const download=(blob,name)=>{
   setTimeout(()=>URL.revokeObjectURL(url),2500);
 };
 coverOnly.addEventListener("click",()=>{
-  if(artPending||coverOnly.disabled)return;
+  if(artPending||backPending||coverOnly.disabled)return;
   try{
-    const result=renderStillCoverPdf(coverOptions(),window.jspdf?.jsPDF,draftCoverDimensions(select.value,pageCount()));
+    const result=renderStillCoverPdf(coverOptions(),window.jspdf?.jsPDF,selectedGeometry());
     download(result.blob,result.filename);
     notify("Cover candidate downloaded. Lulu has not verified dimensions or files.","success");
   }catch(e){notify(e.message||"Cover PDF could not be created.","error");}

@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/NBL%20Pulse_Icon.png">
     <title>My Pulse | New Beansland</title>
+<meta name="description" content="My Pulse is your private headquarters in NBL Pulse: your accounts, inbox, creation tools and Nova guides in one place.">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -159,7 +160,7 @@
       .greet h1{ font-size:27px; letter-spacing:-.02em; line-height:1.15; }
       .greet p{ color:var(--ink-2); font-size:15px; margin-top:6px; line-height:1.5; }
       .view-head{ margin-bottom:18px; }
-      .view-head h1{ font-size:25px; letter-spacing:-.02em; }
+      .view-head h1,.view-head h2{ font-size:25px; letter-spacing:-.02em; }
       .view-head p{ color:var(--ink-2); font-size:14.5px; margin-top:5px; line-height:1.5; }
       .section{ margin-top:26px; }
       .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:12px; }
@@ -325,10 +326,12 @@
       @media (prefers-reduced-motion: reduce){
         *{ transition:none !important; }
       }
+      .skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:#7c3aed;color:#fff;padding:10px 16px;border-radius:0 0 10px 0;font-weight:700}.skip-link:focus{left:0}
     </style>
   <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><link rel="stylesheet" href="/pulse/nova-pilot.css?v=20261228-nova-chip"><link rel="stylesheet" href="/pulse/pulse-purple.css?v=20261220-universal-purple"><link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
 </head>
   <body data-visual-page="my">
+    <a class="skip-link" href="#main">Skip to My Pulse</a>
     <div class="signin-panel" id="guest"><p>Join NBL Pulse to post, connect and follow friends.</p><a class="btn primary" id="signIn" href="https://accounts.newbeansland.org/sign-in">Sign in to NBL</a> <a class="btn small" id="pulseSignUp" href="https://accounts.newbeansland.org/sign-up?redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F">Create free NBL account</a></div>
   <div class="app">
       <!-- Desktop rail -->
@@ -364,7 +367,7 @@
         <a class="rail-foot stage-link" href="/pulse/home/">Back to Pulse</a>
       </nav>
 
-      <div class="main">
+      <main class="main" id="main" tabindex="-1">
         <!-- Mobile top bar -->
         <div class="topbar">
           <span class="brand-mark" aria-hidden="true"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="New Beansland" width="38" height="38">
@@ -465,7 +468,7 @@
 <!-- ============ INBOX ============ -->
         <section class="view" id="view-inbox" aria-label="Unified inbox">
           <div class="view-head">
-            <h1>Unified inbox</h1>
+            <h2>Unified inbox</h2>
             
           </div>
 
@@ -507,7 +510,7 @@
         <!-- ============ CREATE ============ -->
         <section class="view" id="view-create" aria-label="Create and publish">
           <div class="view-head">
-            <h1>Create &amp; publish</h1>
+            <h2>Create &amp; publish</h2>
             
           </div>
 
@@ -524,11 +527,11 @@
             <div class="section-head"><h2>Your drafts</h2></div>
             <div class="card pad"><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Saved drafts — approve &amp; publish</a></div></div><div class="section"><div class="section-head"><h2>Publishing</h2></div><div class="card pad"><a class="stage-link" href="/pulse/publish.html">Social publishing</a></div></div></section>
 <!-- ============ NOVA ============ -->
-        <section class="view" id="view-nova" aria-label="Nova on Pulse"><div class="view-head"><h1>Nova 💜</h1></div><div id="shiaFriendControl" hidden></div><div id="novaPilot"></div><div class="card beans-hero"><h2>Account connections</h2><a class="stage-link" href="/account.html#nblConnectCard">Manage connections</a></div></section>
+        <section class="view" id="view-nova" aria-label="Nova on Pulse"><div class="view-head"><h2>Nova 💜</h2></div><div class="card pad" id="novaStaticStatus"><p><strong>Nova guides are live.</strong> Nova chat is not open yet and resident dispatch is OFF — nothing here posts, messages or spends for you. Drafts wait for your exact approval.</p><p><a class="stage-link" href="/pulse/guide.html#nova">Nova guide &amp; disclosure</a></p><p><a class="stage-link" href="/pulse/?runtime=1&amp;view=mypulse">Check Nova access</a> in My Pulse, then choose Nova. Verified adult eligibility, consent and funded availability are required.</p></div><div id="shiaFriendControl" hidden></div><div id="novaPilot"></div><div class="card beans-hero"><h2>Account connections</h2><a class="stage-link" href="/account.html#nblConnectCard">Manage connections</a></div></section>
 <!-- ============ PROFILE ============ -->
         <section class="view" id="view-profile" aria-label="Profiles and connections">
           <div class="view-head">
-            <h1>Profile &amp; connections</h1>
+            <h2>Profile &amp; connections</h2>
             
           </div>
 
@@ -597,7 +600,7 @@
 
           
         </section>
-      </div>
+      </main>
     </div>
 
     <!-- Bottom tab bar (mobile) -->
