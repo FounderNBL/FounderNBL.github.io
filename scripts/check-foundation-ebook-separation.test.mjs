@@ -21,7 +21,7 @@ test("$29.99 Foundation Materials contains only 2 physical books and first month
  assert.match(pricing,/A payment receipt alone does not authorize classroom access/);
  assert.match(cashier,/No ebooks, digital course materials, coursework, or University enrollment are included\./);
  assert.match(header,/Two physical books and one month of Beans; no ebooks or Learning materials included/);
- assert.match(terms,/Learning programs are under construction; tuition and general enrollment remain closed\. No learning payments are accepted/);
+ assert.match(terms,/Public Homeroom remains free\. Eligible verified adult school purchases use the separate approved tuition and enrollment process through newbeansland\.org, not the school campus\. Other learning offers and protected classrooms remain subject to current verified eligibility and availability/);
  assert.doesNotMatch(pricing,/Two physical books and digital course materials plus the first month of Beans/);
  assert.doesNotMatch(header,/Two books, course materials and one month of Beans/);
 });
