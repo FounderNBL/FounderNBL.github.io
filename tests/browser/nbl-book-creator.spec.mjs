@@ -8,6 +8,7 @@ test.beforeEach(async({page})=>{
     class FakePdf {
       constructor(){this.count=1;}
       setProperties(){}setFont(){}setFontSize(){}text(){}
+      addImage(data,format,x,y,w,h){window.__nblCoverExportReceipt={format,x,y,w,h,jpeg:data.startsWith('data:image/jpeg;')};}
       splitTextToSize(text){return String(text).match(/.{1,65}/g)||[""];}
       addPage(){this.count++;}
       output(format){if(format!=="blob")throw Error("not blob");
@@ -94,4 +95,48 @@ test("customer PDF can be read into editable manuscript without network upload",
   await expect(page.locator("#creator-status")).toContainText("Extracted text from 2 PDF pages");
   await expect(page.locator("#manuscript")).toHaveValue(/Real text from page 2/);
   await expect(page.locator("#title")).toHaveValue("My Source");
+});
+
+test("Still freeform square cover really moves and resizes on desktop or touch, then exports exact template dimensions",async({page},testInfo)=>{
+  await page.goto("/book-creator.html");
+  await page.locator("#title").fill("Mommy's Strange Tears");
+  await page.locator("#author").fill("Jamel Hawkins");
+  await page.locator("#print-package").selectOption("square_premium");
+  await page.locator("#print-final-pages").fill("36");
+  await page.getByText("Exact Lulu cover template size",{exact:true}).click();
+  await page.locator("#print-template-width").fill("17.391");
+  await page.locator("#print-template-height").fill("8.75");
+  const preview=page.locator("#print-cover-preview");
+  await expect(preview).toBeVisible();
+  await expect(page.locator("#print-cover-details")).toContainText("17.391 × 8.750");
+  await expect(page.locator("#print-build")).toBeDisabled();
+  await preview.scrollIntoViewIfNeeded();
+  const b=await preview.boundingBox();
+  expect(b).not.toBeNull();
+  const x=b.x+b.width*13.016/17.391,y=b.y+b.height*1.45/8.75;
+  const dx=b.width*.024,dy=b.height*.047;
+  const image=()=>preview.evaluate(el=>el.toDataURL());
+  const before=await image();
+  if(testInfo.project.use.hasTouch){
+    const session=await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+    for(let i=1;i<=5;i++)await session.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+dx*i/5,y:y+dy*i/5}]});
+    await session.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await session.detach();
+  }else{
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+dx,y+dy,{steps:8});await page.mouse.up();
+  }
+  expect(await image(),"actual title movement must change rendered canvas").not.toBe(before);
+  const selected=await page.locator("#print-selected-layer").inputValue();expect(selected).toBe("title");
+  const moved=await image();await preview.focus();await page.keyboard.press("Shift+ArrowDown");
+  expect(await image(),"selected box must visibly resize using the keyboard").not.toBe(moved);
+  const wait=page.waitForEvent("download");await page.locator("#print-cover-only").click();const download=await wait;
+  expect(download.suggestedFilename()).toBe("nbl-cover-candidate.pdf");
+  const receipt=await page.evaluate(()=>window.__nblCoverExportReceipt);
+  expect(receipt).toEqual({format:"JPEG",x:0,y:0,w:17.391,h:8.75,jpeg:true});
+  await expect(page.locator("#print-status")).toContainText("Lulu has not verified");
+  await page.locator("#print-package").selectOption("bw_matte");
+  await expect(page.locator("#print-template-width")).toHaveValue("");
+  await expect(page.locator("#print-template-height")).toHaveValue("");
+  await expect(page.locator("#print-build")).toBeEnabled();
 });

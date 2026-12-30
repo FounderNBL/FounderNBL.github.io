@@ -5,7 +5,8 @@ import {renderStillCoverPdf} from "./studio/still-cover-core.mjs";
 
 export const NBL_PRINT_PACKAGES=Object.freeze([
   Object.freeze({id:"bw_matte",name:"6 × 9 Paperback · Black & white · Matte",pod_package_id:"0600X0900.BW.STD.PB.060UW444.MXX",trimWidth:6,trimHeight:9,pagesPerInch:444}),
-  Object.freeze({id:"color_gloss",name:"6 × 9 Paperback · Full color · Gloss",pod_package_id:"0600X0900.FC.STD.PB.080CW444.GXX",trimWidth:6,trimHeight:9,pagesPerInch:444})
+  Object.freeze({id:"color_gloss",name:"6 × 9 Paperback · Full color · Gloss",pod_package_id:"0600X0900.FC.STD.PB.080CW444.GXX",trimWidth:6,trimHeight:9,pagesPerInch:444}),
+  Object.freeze({id:"square_premium",name:"8.5 × 8.5 Square Paperback · Premium color · Gloss",pod_package_id:"0850X0850.FC.PRE.PB.080CW444.GXX",trimWidth:8.5,trimHeight:8.5,pagesPerInch:444,coverOnly:true})
 ]);
 const BLEED=0.125; // draft cover bleed in inches, not an official dimensions result
 const RENDER_MARGIN=0.7; // keep text in a comfortable live area, including gutter
@@ -23,7 +24,7 @@ export function draftCoverDimensions(packageId,pageCount){
   const spineIn=pageCount/pack.pagesPerInch+0.06;
   return Object.freeze({widthIn:round(pack.trimWidth*2+spineIn+BLEED*2),
     heightIn:round(pack.trimHeight+BLEED*2),spineIn:round(spineIn),
-    bleedIn:BLEED,pageCount,podPackageId:pack.pod_package_id,
+    bleedIn:BLEED,trimWidth:pack.trimWidth,trimHeight:pack.trimHeight,pageCount,podPackageId:pack.pod_package_id,
     source:"NBL preliminary math; NOT Lulu cover dimensions approval"});
 }
 export function checkPrintFiles({interior,cover,pageCount,packageId}={}){
@@ -39,6 +40,7 @@ export function checkPrintFiles({interior,cover,pageCount,packageId}={}){
 }
 export function prepareBookPrintQuoteRequest({packageId,pageCount,quantity=1,shippingAddress,shippingOption="MAIL"}={}){
   const pack=selectPrintPackage(packageId);
+  if(pack.coverOnly)throw Error("Square book cover design is local-only; estimates are not yet available.");
   if(!Number.isInteger(pageCount)||pageCount<32||pageCount>800)throw Error("Finish pagination before requesting a print quote.");
   if(!Number.isInteger(quantity)||quantity<1||quantity>100)throw Error("Choose 1–100 copies.");
   if(!shippingAddress||typeof shippingAddress!=="object")throw Error("An actual shipping address is required for a Lulu quote.");
@@ -69,6 +71,7 @@ export function luluStatusToBeans(data={}){
 }
 export function renderPrintInterior(manuscript,JsPdf,packageId){
   const m=prepareManuscript(manuscript),pack=selectPrintPackage(packageId);
+  if(pack.coverOnly)throw Error("This square format supports the cover editor only. Prepare the matching illustrated interior separately.");
   if(typeof JsPdf!=="function")throw Error("PDF export is not available in this browser.");
   const doc=new JsPdf({unit:"in",format:[pack.trimWidth,pack.trimHeight],compress:true});
   doc.setProperties({title:m.title,author:m.author,subject:"NBL print candidate — pending Lulu validation"});
@@ -100,7 +103,8 @@ export function renderPrintInterior(manuscript,JsPdf,packageId){
   return {blob:doc.output("blob"),pages,filename:"nbl-interior-candidate.pdf",
     printReady:false,luluValidated:false,packageId,trimIn:[pack.trimWidth,pack.trimHeight]};
 }
-export function renderPrintCover(manuscript,JsPdf,packageId,pageCount,options={},makeCanvas){
-  const m=prepareManuscript(manuscript),g=draftCoverDimensions(packageId,pageCount);
+export function renderPrintCover(manuscript,JsPdf,packageId,pageCount,options={},makeCanvas,geometry){
+  const m=prepareManuscript(manuscript),g=geometry||draftCoverDimensions(packageId,pageCount);
+  if(g.pageCount!==pageCount||g.podPackageId!==selectPrintPackage(packageId).pod_package_id)throw Error("Cover geometry does not match the selected print package.");
   return {...renderStillCoverPdf({...options,title:m.title,author:m.author,color:options.color||options.coverColor},JsPdf,g,makeCanvas),packageId};
 }

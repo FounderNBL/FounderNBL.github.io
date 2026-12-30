@@ -18,8 +18,9 @@ class FakePdf{
   output(mode){assert.equal(mode,"blob");return {type:"application/pdf",size:250};}
 }
 const sample={title:"NBL Print Test",author:"Test Author",text:"A book chapter for NBL with real words and ideas. ".repeat(1600)};
-test("Lulu official known 6x9 product candidates use migration-safe dotted identifiers",()=>{
-  assert.equal(NBL_PRINT_PACKAGES.length,2);
+test("Lulu official known paperback candidates use migration-safe dotted identifiers",()=>{
+  assert.equal(NBL_PRINT_PACKAGES.length,3);
+  assert.equal(NBL_PRINT_PACKAGES.filter(p=>!p.coverOnly).length,2);
   assert.ok(NBL_PRINT_PACKAGES.every(p=>/^[A-Z0-9]{9}\.[A-Z0-9]{2}\.[A-Z0-9]{3}\.[A-Z0-9]{2}\.[A-Z0-9]{8}\.[A-Z0-9]{3}$/.test(p.pod_package_id)));
   assert.throws(()=>selectPrintPackage("fabricated"));
 });
@@ -68,7 +69,7 @@ test("website print UI is opt-in and does not include a print-job or checkout pa
     assert.match(html,new RegExp('id="'+field+'"'));
   assert.match(html,/Lulu validation|Lulu validates/);
   assert.match(html,/src="\/nbl-world-header\.js/);
-  assert.match(html,/src="\/nbl-book-print-studio\.mjs\?v=20261227-still-cover"/);
+  assert.match(html,/src="\/nbl-book-print-studio\.mjs\?v=20261229-freeform-cover"/);
   assert.match(html,/id="print-cover-preview"/);
   assert.match(js,/renderPrintInterior\(/);assert.match(js,/renderPrintCover\(/);
   assert.doesNotMatch(js,/api\.lulu\.com|\/print-jobs\/|checkout\.sessions|\.upload\(/);
