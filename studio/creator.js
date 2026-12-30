@@ -30,6 +30,7 @@
   let pollTimer = null;
   let pollsLeft = 0;
   let creating = false, delivery = null, activeOwner = "", ownerListenerSet=false;
+  const uncertainCheckoutOwners=new Set();
   const clearOutput = () => delivery ? delivery.clearGeneratedOutput(els.output) : els.output.replaceChildren();
 
   function setStatus(message, style = "") {
@@ -91,6 +92,7 @@
   }
 
   function updateControls() {
+    if(uncertainCheckoutOwners.has(activeOwner))els.buy.disabled=true;
     const selected = selectedModel();
     els.cost.textContent = selected ? String(priceFor(selected)) : "—";
     const needImage = selected?.requires_start_image === true;
@@ -287,7 +289,7 @@
 
   async function buyCredits() {
     const owner=activeOwner;
-    if(founder||!accessKnown||!owner)return;
+    if(founder||!accessKnown||!owner||uncertainCheckoutOwners.has(owner))return;
     els.buy.disabled = true;
     setStatus("Checking secure Studios checkout…");
     try {
@@ -298,11 +300,14 @@
       window.location.assign(url.href);
     } catch (error) {
       if(owner!==activeOwner)return;
-      setStatus(error.reason === "PRICE_CHECKOUT_HELD"
-        ? "New credit purchases are temporarily held while NBL verifies checkout. No charge was made."
+      if(error.reason==="STUDIOS_CHECKOUT_UNCONFIRMED"){
+        uncertainCheckoutOwners.add(owner);
+        setStatus("Checkout could not be confirmed. No payment was submitted by NBL. Do not start another checkout; contact support to recover it.","error");
+      }else setStatus(["PRICE_CHECKOUT_HELD","STUDIOS_CHECKOUT_HELD"].includes(error.reason)
+        ? "New credit purchases are temporarily held while NBL verifies checkout. No payment was started."
         : error.message, "error");
     } finally {
-      els.buy.disabled = false;
+      els.buy.disabled = uncertainCheckoutOwners.has(activeOwner);
     }
   }
 

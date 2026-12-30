@@ -22,3 +22,20 @@ test('late wallet from previous account cannot overwrite current account or unlo
  assert.equal(get('balance').textContent,'7');resolveA();await new Promise(r=>setTimeout(r,10));
  assert.equal(get('balance').textContent,'7');assert.equal(get('walletTitle').textContent,'Your Studio Credits');assert.deepEqual(walletCalls,['Bearer user_A','Bearer user_B']);
 });
+
+test('uncertain checkout stops another click for the same owner',async()=>{
+ const nodes=new Map();const get=id=>{if(!nodes.has(id))nodes.set(id,{value:'',textContent:'',hidden:false,disabled:false,replaceChildren(){},append(){},addEventListener(n,f){this[n]=f;}});return nodes.get(id)};
+ const clerk={isSignedIn:true,user:{id:'user_A'},addListener(){}};
+ const bridge={getClerk:async()=>clerk,getToken:async()=>clerk.user.id};
+ let checkout=0;
+ const fetch=async(_url,opts)=>{
+  const {action}=JSON.parse(opts.body);if(action==='models')return new Response(JSON.stringify({ok:true,models:[]}));
+  if(action==='wallet')return new Response(JSON.stringify({ok:true,wallet:{balanceCredits:0},founder:false}));
+  if(action==='checkout'){checkout++;return new Response(JSON.stringify({ok:false,code:'STUDIOS_CHECKOUT_UNCONFIRMED'}),{status:503});}
+  throw Error('Unexpected '+action);
+ };
+ vm.runInNewContext(source,{window:{NBLAccountBridge:bridge,clearTimeout(){},setTimeout(){},location:{assign(){throw Error('No redirect on ambiguous result');}}},document:{getElementById:get,querySelector:()=>null},location:{href:'https://newbeansland.org/studio/creator.html'},fetch,Response,Option:function(){},URL,crypto});
+ for(let i=0;i<100&&get('balance').textContent!=='0';i++)await new Promise(r=>setTimeout(r,1));assert.equal(get('balance').textContent,'0');
+ await get('buyCredits').click();assert.match(get('createStatus').textContent,/Do not start another checkout/);assert.equal(get('buyCredits').disabled,true);
+ await get('buyCredits').click();assert.equal(checkout,1);
+});
