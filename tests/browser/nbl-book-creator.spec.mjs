@@ -140,3 +140,43 @@ test("Still freeform square cover really moves and resizes on desktop or touch, 
   await expect(page.locator("#print-template-height")).toHaveValue("");
   await expect(page.locator("#print-build")).toBeEnabled();
 });
+
+test("Still Local Motion records and downloads actual browser video without provider or credit calls",async({page})=>{
+  // Only authentication is a fixture; canvas, MediaRecorder, download and playback are real.
+  const external=[];
+  await page.route("**/*",async route=>{
+    const u=new URL(route.request().url());
+    if(!["localhost","127.0.0.1"].includes(u.hostname)){external.push(u.origin);return route.abort();}
+    if(u.pathname==="/nbl-world-header.js")return route.fulfill({contentType:"application/javascript",body:`
+      const c={isSignedIn:false,user:null,session:null,addListener(fn){this.listener=fn}};
+      window.NBLAccountBridge={getClerk:async()=>c};
+      window.motionSignInTest=()=>{c.isSignedIn=true;c.user={id:"browser-fixture"};c.session={user:c.user};c.listener()};
+      window.motionSignOutTest=()=>{c.isSignedIn=false;c.user=null;c.session=null;c.listener()};
+    `});
+    return route.continue();
+  });
+  await page.goto("/studio/still-local-motion.html");
+  await expect(page.locator("#motionSignIn")).toBeVisible();
+  await expect(page.locator("#motionForm")).toBeHidden();
+  await page.evaluate(()=>window.motionSignInTest());
+  await expect(page.locator("#motionForm")).toBeVisible();
+  await page.locator("#motionFormat").selectOption("9:16");
+  await page.locator("#motionScenes input[type=number]").fill("2");
+  await page.locator("#motionScenes [data-field=title]").fill("Start with a block");
+  await page.locator("#motionConsent").check();
+  await page.getByRole("button",{name:"Make video",exact:true}).click();
+  await expect(page.locator("#motionStatus")).toContainText("Video ready",{timeout:15000});
+  const video=page.locator("#motionResult video");
+  await expect.poll(()=>video.evaluate(v=>[v.videoWidth,v.videoHeight]),{timeout:10000}).toEqual([540,960]);
+  const wait=page.waitForEvent("download");await page.getByRole("link",{name:"Download video"}).click();
+  const download=await wait;const bytes=readFileSync(await download.path());
+  expect(bytes.length).toBeGreaterThan(1000);
+  expect(download.suggestedFilename()).toMatch(/still-motion-\d+\.(webm|mp4)/);
+  expect(bytes.subarray(0,4).toString("hex")==="1a45dfa3"||bytes.subarray(4,8).toString()==="ftyp").toBeTruthy();
+  await page.getByRole("button",{name:"Save to Still device library"}).click();
+  await expect(page.locator("#motionStatus")).toContainText("Saved on this browser");
+  await page.evaluate(()=>window.motionSignOutTest());
+  await expect(page.locator("#motionResult video")).toHaveCount(0);
+  await expect(page.locator("#motionForm")).toBeHidden();
+  expect(external).toEqual([]);
+});
