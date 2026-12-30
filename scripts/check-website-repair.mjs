@@ -211,8 +211,9 @@ requireText(terms,"receive one seven-day free Beans trial","Terms must describe 
 requireText(terms,"NBL Basic costs $24.99/month","Terms must describe NBL Basic.");
 requireText(terms,"NBL Plus costs $40/month","Terms must describe NBL Plus.");
 requireText(terms,"Deluxe costs $100/month","Terms must describe Founder’s Deluxe.");
-requireText(terms,"Learning programs are under construction","Terms must preserve the University closed state.");
-requireText(terms,"No learning payments are accepted","Terms must preserve the University payment closure.");
+requireText(terms,"Public Homeroom remains free","Terms must preserve free public Homeroom.");
+requireText(terms,"Eligible verified adult school purchases use the separate approved tuition and enrollment process through newbeansland.org, not the school campus","Terms must keep school purchases verified and separate from the free campus.");
+requireText(terms,"Other learning offers and protected classrooms remain subject to current verified eligibility and availability","Terms must preserve remaining protected classroom and offer gates.");
 requireText(terms,"The independent learning site is hosted at nblschool.com","Terms must keep school academics on the independent domain.");
 // Founder 2026-11-13: .org redirects to the independent school, with no duplicate University page.
 requireText(universityArrival,"url=https://nblschool.com/","University .org landing must redirect to official school.");
