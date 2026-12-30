@@ -76,3 +76,16 @@ test("track credits expose real creator, artist, NBL label, ownership and not in
   assert.match(player,/trackFacts\.append\(dt,dd\)/);
   assert.doesNotMatch(music,/upload-to-supabase|create-music-with-Mureka/);
 });
+
+
+test("JMELO and SHIA official label identities link to qualified artist use and rights notice",()=>{
+ const legal=read("nbl-chat-legal.html");
+ assert.match(music,/<strong>JMELO<\/strong> · Jamel Hawkins, human recording artist/);
+ assert.match(music,/<strong>SHIA<\/strong> · NBL virtual recording artist/);
+ assert.match(music,/href="\/nbl-chat-legal\.html#nbl-music-artist-rights"/);
+ assert.match(legal,/id="nbl-music-artist-rights"/);
+ assert.match(legal,/A virtual persona does not independently sign contracts/);
+ assert.match(legal,/to the extent owned, licensed or protected by applicable law/);
+ assert.match(legal,/Lawful fair use and other legal exceptions remain available/);
+ assert.match(legal,/No claim of registration or exclusivity/);
+});
