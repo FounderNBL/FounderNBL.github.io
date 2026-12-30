@@ -289,7 +289,8 @@
 
   async function buyCredits() {
     const owner=activeOwner;
-    if(founder||!accessKnown||!owner||uncertainCheckoutOwners.has(owner))return;
+    if(founder||!accessKnown)return;
+    if(!owner||uncertainCheckoutOwners.has(owner))return;
     els.buy.disabled = true;
     setStatus("Checking secure Studios checkout…");
     try {
