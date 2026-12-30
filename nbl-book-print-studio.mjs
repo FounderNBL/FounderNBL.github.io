@@ -1,7 +1,7 @@
 import {prepareManuscript} from "./nbl-book-creator-core.mjs";
-import {NBL_PRINT_PACKAGES,renderPrintInterior,renderPrintCover,checkPrintFiles,prepareBookPrintQuoteRequest,draftCoverDimensions,selectPrintPackage} from "./nbl-book-print-core.mjs";
-import {drawCover,renderStillCoverPdf,coverPanels} from "./studio/still-cover-core.mjs";
-import {layoutBoxes,adjustLayerBox,layerPanel,hitLayer,templateGeometry} from "./studio/still-cover-layout.mjs";
+import {NBL_PRINT_PACKAGES,renderPrintInterior,renderPrintCover,checkPrintFiles,prepareBookPrintQuoteRequest,draftCoverDimensions,selectPrintPackage} from "./nbl-book-print-core.mjs?v=20261230-nbl-print";
+import {drawCover,renderStillCoverPdf,coverPanels} from "./studio/still-cover-core.mjs?v=20261230-nbl-print";
+import {layoutBoxes,adjustLayerBox,layerPanel,hitLayer,templateGeometry} from "./studio/still-cover-layout.mjs?v=20261230-nbl-print";
 
 import {mountBookOrderReview} from "./nbl-book-order-review.mjs?v=20261230-nbl-print";
 const $=id=>document.getElementById(id);

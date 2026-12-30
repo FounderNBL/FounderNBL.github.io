@@ -70,7 +70,9 @@ test("Reader and giver share the exact indexedDB schema and use private, local f
   assert.match(page,/id="import-file"/);
   assert.match(page,/id="download-pdf"/);
   assert.match(page,/id="give-to-reader"/);
-  assert.match(page,/Lulu orders held/);
+  assert.match(page,/custom print orders held/);
+  assert.match(page,/NBL Print estimate/);
+  assert.doesNotMatch(page,/href="https:\/\/developers\.lulu\.com|href="\/lulu\//);
   assert.doesNotMatch(client,/print-jobs\/|checkout\.sessions|api\.lulu\.com|stripe/i);
 });
 
