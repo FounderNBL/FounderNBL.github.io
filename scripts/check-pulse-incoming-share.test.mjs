@@ -1,12 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readSharedBeat} from "../pulse/share-intake.mjs";
+import {readSharedBeat,validateSharedFile,sharedFileErrorMessage,SHARE_LIMITS} from "../pulse/share-intake.mjs";
 import {readFileSync} from "node:fs";
-test("Pulse registers public link sharing",()=>{
+test("Pulse registers link and file sharing",()=>{
  const manifest=JSON.parse(readFileSync(new URL("../pulse/manifest.webmanifest",import.meta.url)));
- assert.equal(manifest.share_target.action,"/pulse/");
- assert.equal(manifest.share_target.method,"GET");
+ assert.equal(manifest.share_target.action,"/pulse/share-target");
+ assert.equal(manifest.share_target.method,"POST");
+ assert.equal(manifest.share_target.enctype,"multipart/form-data");
  assert.equal(manifest.share_target.params.url,"share_url");
+ assert.deepEqual(manifest.share_target.params.files,
+  [{name:"shared_media",accept:["video/mp4","video/webm","image/jpeg","image/png","image/webp"]}]);
+});
+test("shared files validate against composer limits, fail closed",()=>{
+ assert.deepEqual(validateSharedFile({type:"video/mp4",size:1024}),{ok:true,kind:"video"});
+ assert.deepEqual(validateSharedFile({type:"image/png",size:1024}),{ok:true,kind:"image"});
+ assert.equal(validateSharedFile({type:"video/mp4",size:SHARE_LIMITS.video+1}).reason,"too-large");
+ assert.equal(validateSharedFile({type:"image/png",size:SHARE_LIMITS.image+1}).reason,"too-large");
+ assert.equal(validateSharedFile({type:"video/quicktime",size:1024}).reason,"unsupported");
+ assert.equal(validateSharedFile({type:"text/html",size:10}).reason,"unsupported");
+ assert.equal(validateSharedFile(null).reason,"empty");
+ assert.match(sharedFileErrorMessage("too-large"),/Nothing was posted/);
+});
+test("share worker intercepts only the share POST and never posts",()=>{
+ const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+ const sw=read("pulse/sw.js");
+ assert.ok(sw.includes('url.pathname === "/pulse/share-target"'));
+ assert.ok(sw.includes('event.request.method === "POST"'));
+ assert.ok(!sw.includes("fetch(")); // no upload, no proxying, no caching shell
+ const entry=read("pulse/redesign.mjs");
+ assert.ok(entry.includes('navigator.serviceWorker.register("/pulse/sw.js",{scope:"/pulse/"})'));
+ assert.ok(entry.includes("transfer.items.add(sharedFile)"));
+ assert.ok(entry.includes('$("#videoShareRights").checked=false;'));
 });
 test("existing embed route receives a shared video",()=>{
  const result=readSharedBeat(new URLSearchParams({share_url:"https://www.youtube.com/watch?v=dQw4w9WgXcQ",share_title:"Video"}));
@@ -35,7 +59,7 @@ test("ordinary valid native share text strips only the accepted embedded link",(
 test("Pulse share uses the existing video module with no new required asset",()=>{
  const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
  for(const path of ["pulse/index.html","pulse/home/index.html"]){
-  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261220-explicit-share"));
+  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261231-file-share"));
  }
  const entry=read("pulse/redesign.mjs");
  assert.ok(entry.includes('import("../messenger/social-video-connect.mjs?v=20261220-explicit-share")'));
