@@ -135,7 +135,11 @@ export async function checkAllStatuses(post) {
 // Authenticated POST using the signed-in Clerk session the Pulse shell
 // already loaded. No key is minted or stored here: if there is no signed-in
 // session, the caller gets sign_in_required and every status is unknown.
-export async function authedPost(url, body) {
+export async function authedPost(url, body, isCurrent = () => true) {
+  // A caller may pin an intentional, account-bound operation across the
+  // asynchronous token and response boundaries. Other status callers retain
+  // their original behavior when no guard is supplied.
+  if (!isCurrent()) return { ok: false, reason: "account_changed" };
   const clerk = typeof window !== "undefined" ? window.Clerk : undefined;
   if (!clerk || !clerk.isSignedIn || !clerk.session) {
     return { ok: false, reason: "sign_in_required" };
@@ -146,6 +150,7 @@ export async function authedPost(url, body) {
   } catch {
     return { ok: false, reason: "sign_in_required" };
   }
+  if (!isCurrent()) return { ok: false, reason: "account_changed" };
   if (!token) return { ok: false, reason: "sign_in_required" };
   let response;
   try {
@@ -159,7 +164,9 @@ export async function authedPost(url, body) {
   } catch {
     return { ok: false, reason: "unavailable" };
   }
+  if (!isCurrent()) return { ok: false, reason: "account_changed" };
   const data = await response.json().catch(() => ({}));
+  if (!isCurrent()) return { ok: false, reason: "account_changed" };
   if (!response.ok || data.ok === false) {
     return { ok: false, status: response.status, reason: typeof data.reason === "string" ? data.reason : "unavailable", data };
   }

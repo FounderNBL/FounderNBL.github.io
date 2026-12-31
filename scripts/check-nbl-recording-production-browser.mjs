@@ -17,5 +17,18 @@ const pitch1=detectPitch(decode(sr),sr),pitch2=detectPitch(decode(sr*3),sr);cons
 assert(Math.abs(pitch1.hz-440)<5);assert(Math.abs(pitch2.hz-523.25)<6);
 dlP=p.waitForEvent('download');await p.locator('#exportMaster').click();dl=await dlP;await dl.saveAs(dir+'/master.wav');const m=fs.readFileSync(dir+'/master.wav');let peak=0;for(let i=44;i<m.length;i+=2)peak=Math.max(peak,Math.abs(m.readInt16LE(i))/32768);assert(peak>.01&&peak<=Math.pow(10,-1/20)+.001);assert(m.length===buf.length);console.log('Actual mastered WAV:',peak,await p.locator('#masterStatus').textContent());
 await p.locator('#projectName').fill('Song A');await p.locator('#save').click();await p.waitForFunction(()=>document.getElementById('status').textContent.includes('saved on this browser'));await p.locator('#projectName').fill('Song B');p.once('dialog',d=>d.dismiss());await p.locator('#save').click();await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Save cancelled'));await p.reload();await p.locator('#restore').click();await p.waitForFunction(()=>document.querySelectorAll('#trackList .track').length===2);assert.equal(await p.locator('#projectName').inputValue(),'Song A');console.log('Slot overwrite cancelled; original editable Song A restored.');
+// Actual two tabs sharing one browser storage slot: the original page displays Song A.
+const other=await context.newPage();await other.goto(base+'/studio/recording.html');
+await other.waitForFunction(()=>document.getElementById('savedSlot').textContent.includes('Song A'));
+await other.locator('#restore').click();await other.waitForFunction(()=>document.querySelectorAll('#trackList .track').length===2);
+await other.locator('#projectName').fill('Song C');other.once('dialog',d=>d.accept());await other.locator('#save').click();
+await other.waitForFunction(()=>document.getElementById('status').textContent.includes('saved on this browser'));
+await p.locator('#clearSaved').click();await p.waitForFunction(()=>document.getElementById('status').textContent.includes('Saved slot changed'));
+assert((await p.locator('#savedSlot').textContent()).includes('Song C'));
+await other.reload();await other.locator('#restore').click();await other.waitForFunction(()=>document.querySelectorAll('#trackList .track').length===2);
+assert.equal(await other.locator('#projectName').inputValue(),'Song C');
+p.once('dialog',d=>{assert(d.message().includes('Song C'));return d.accept()});await p.locator('#clearSaved').click();await p.waitForFunction(()=>document.getElementById('status').textContent.includes('saved project deleted'));
+assert.equal(await p.locator('#trackList .track').count(),2);assert((await p.locator('#savedSlot').textContent()).includes('empty'));await other.close();
+console.log('Real two-tab stale delete rejected; confirmed exact replacement deleted; current open audio preserved.');
 await p.screenshot({path:dir+'/production-ui.png',fullPage:true});assert.deepEqual(errors,[]);assert.deepEqual(external,[]);console.log(dir);
 }finally{await browser?.close();server.kill()}

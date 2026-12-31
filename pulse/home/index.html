@@ -720,6 +720,19 @@
       <div class="social-list-head"><h2 id="feedTitle">For You</h2><button id="refreshFeed" class="btn small" type="button">Refresh</button></div>
       <div id="feedItems" aria-live="polite"><p class="hint">Loading Stream Feeds…</p></div>
     </section>
+    <section class="social-list" id="outsidePulse" aria-labelledby="outsidePulseTitle">
+      <div class="social-list-head"><h2 id="outsidePulseTitle">Outside Pulse</h2></div>
+      <p class="hint">Nova is preparing Threads-first discovery so you can find public creators and conversations beyond New Beansland, in a shelf kept separate from your private feed. No outside posts are shown yet — Nova will not fake a feed, and nothing here follows, likes, messages or posts for you. Resident dispatch is OFF.</p>
+      <p class="hint">Pick the topics you want Nova to watch first. Your picks stay on this device until discovery opens.</p>
+      <div role="group" aria-label="Outside Pulse topics">
+        <button type="button" class="btn small" data-outside-topic="brooklyn-black-business" aria-pressed="false">Brooklyn Black business</button>
+        <button type="button" class="btn small" data-outside-topic="kwanzaa-culture" aria-pressed="false">Kwanzaa &amp; culture</button>
+        <button type="button" class="btn small" data-outside-topic="ai-family" aria-pressed="false">AI family</button>
+        <button type="button" class="btn small" data-outside-topic="rnb-drill" aria-pressed="false">R&amp;B / drill</button>
+      </div>
+      <p id="outsidePulseStatus" class="social-meta" role="status">No topics picked yet. When discovery opens, source-linked public posts will appear here with save, hide and report controls, and a link back to the original creator.</p>
+      <p class="social-meta"><a class="stage-link" href="/pulse/guide.html#nova">How Nova discovery works</a></p>
+    </section>
 <section class="social-list" id="friendsPanel" aria-labelledby="friendsTitle" hidden>
       <h2 id="friendsTitle">People &amp; Friends in New Beansland</h2>
       <p class="hint">Send a request by NBL username. Only people who accept become friends. No Facebook contacts are imported.</p>
@@ -983,6 +996,8 @@
       </form>
     </section>
     <div id="pulseToasts" aria-live="polite"></div>
-</div><script type="module" src="/messenger/social-v1.mjs?v=20261228-reviewer-connect"></script><script type="module" src="/pulse/redesign.mjs?v=20261220-explicit-share"></script><script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/home-stage.mjs?v=20261228-social-restore"></script></body>
+</div><script type="module" src="/messenger/social-v1.mjs?v=20261228-reviewer-connect"></script><script type="module" src="/pulse/redesign.mjs?v=20261220-explicit-share"></script><script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/home-stage.mjs?v=20261228-social-restore"></script><script>
+(function(){var KEY="nbl-outside-topics";var btns=[].slice.call(document.querySelectorAll("[data-outside-topic]"));var status=document.getElementById("outsidePulseStatus");if(!btns.length||!status)return;var picked=[];try{picked=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){picked=[]}if(!Array.isArray(picked))picked=[];function render(){btns.forEach(function(b){var on=picked.indexOf(b.getAttribute("data-outside-topic"))>=0;b.setAttribute("aria-pressed",on?"true":"false");b.classList.toggle("primary",on)});status.textContent=picked.length?("Watching first: "+btns.filter(function(b){return picked.indexOf(b.getAttribute("data-outside-topic"))>=0}).map(function(b){return b.textContent.trim()}).join(", ")+". Picks saved on this device only; no outside posts yet."):"No topics picked yet. When discovery opens, source-linked public posts will appear here with save, hide and report controls, and a link back to the original creator."}btns.forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-outside-topic");var i=picked.indexOf(t);if(i>=0)picked.splice(i,1);else picked.push(t);try{localStorage.setItem(KEY,JSON.stringify(picked))}catch(e){}render()})});render()})();
+</script></body>
 
 </html>
