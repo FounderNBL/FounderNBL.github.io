@@ -63,7 +63,30 @@ export function mountMemberInbox(invoke,getActor=()=>null){
  const detailName=panel.querySelector("#pulseMemberDetailName");
  const detailHandle=panel.querySelector("#pulseMemberDetailHandle");
  let current=null,threads=[],loading=false,sending=false,readVersion=0;
- const deleting=new Set(),removed=new Set();
+ const deleting=new Set(),removed=new Set(),reporting=new Set(),reported=new Set();
+ // Safety parity with native Pulse Connect / Messenger: mute, block and
+ // report use the same existing nbl-social actions. No new backend/store.
+ let safetyBusy=false;
+ const blockedHandles=new Set();
+ const details=panel.querySelector("#pulseMemberDetails");
+ const safety=node("div","pulse-connect-safety");
+ const safetyLabel=node("p","pulse-connect-sec-label","Safety");
+ const muteButton=node("button","btn small","Mute conversation");
+ const blockButton=node("button","btn small","Block");
+ muteButton.type="button";blockButton.type="button";
+ muteButton.hidden=true;blockButton.hidden=true;
+ safety.append(safetyLabel,muteButton,blockButton);
+ if(details)details.append(safety);else panel.append(safety);
+ const peerHandleOf=thread=>/^[A-Za-z0-9_-]{2,64}$/.test(String(thread?.peer?.handle||""))?String(thread.peer.handle):"";
+ function paintSafety(thread){
+  const handle=peerHandleOf(thread);
+  muteButton.hidden=!thread;
+  muteButton.textContent=thread?.muted?"Unmute conversation":"Mute conversation";
+  muteButton.disabled=safetyBusy||!thread;
+  blockButton.hidden=!handle;
+  blockButton.textContent=handle?(blockedHandles.has(handle)?"Unblock @"+handle:"Block @"+handle):"Block";
+  blockButton.disabled=safetyBusy||!handle;
+ }
  const say=text=>{status.textContent=String(text);if(hint)hint.textContent="";};
  const service=body=>invoke(body);
  async function readThread(id){
@@ -117,6 +140,29 @@ export function mountMemberInbox(invoke,getActor=()=>null){
     });
     body.append(button);
    }
+   // Report is for incoming messages only, same contract as native:
+   // server verifies thread membership and stores the allegation for review.
+   if(actor&&!outgoing&&!deleted&&/^[0-9a-f-]{36}$/i.test(String(m.id||""))){
+    const already=reported.has(actor+":"+m.id);
+    const button=node("button","btn small",already?"Reported":"Report message");
+    button.type="button";button.disabled=already||reporting.has(m.id);
+    button.addEventListener("click",async()=>{
+     if(getActor()!==actor||current!==active||reporting.has(m.id)||reported.has(actor+":"+m.id))return;
+     const reason=String(window.prompt("Why are you reporting this message? The NBL safety team reviews reports.","")||"").trim().slice(0,500);
+     if(!reason)return;
+     reporting.add(m.id);button.disabled=true;
+     try{
+      const result=await service({action:"report",messageId:m.id,reason});
+      if(result.reported!==true)throw Error("Report was not confirmed.");
+      if(getActor()!==actor)return;
+      reported.add(actor+":"+m.id);button.textContent="Reported";
+      if(current===active&&!panel.hidden)say("Report sent. The safety team will review it. You can also block this member in Safety.");
+     }catch(e){
+      if(getActor()===actor&&current===active)say("Report not sent: "+String(e.message||"Unavailable").slice(0,120));
+     }finally{reporting.delete(m.id);button.disabled=reported.has(actor+":"+m.id);}
+    });
+    body.append(button);
+   }
    // Incoming bubbles carry the sender's real-handle initial.
    if(!outgoing){
     const avatar=node("span","pulse-net-avatar pulse-ig-message-avatar",initial(m.sender?.handle||"NBL member"));
@@ -134,6 +180,7 @@ export function mountMemberInbox(invoke,getActor=()=>null){
    if(detailName)detailName.textContent="@"+peerLabel;
    if(detailHandle)detailHandle.textContent="NBL member";
   }
+  paintSafety(peer||null);
   // Pulse threads have no reply window: say so in the bar above the thread.
   if(windowBar){windowBar.hidden=true;windowBar.textContent="";}
   // Mark the open conversation in the list so it tints in the network
@@ -174,6 +221,38 @@ export function mountMemberInbox(invoke,getActor=()=>null){
   }catch(e){say("NBL messages: "+String(e.message||"Unavailable").slice(0,120));}
   finally{loading=false;}
  }
+ muteButton.addEventListener("click",async()=>{
+  const active=current,actor=getActor(),thread=threads.find(t=>t.id===active);
+  if(safetyBusy||!active||!thread||!actor)return;
+  const wanted=!thread.muted;
+  safetyBusy=true;paintSafety(thread);
+  try{
+   const result=await service({action:"mute",threadId:active,muted:wanted});
+   if(result.muted!==wanted)throw Error("Mute change was not confirmed.");
+   if(getActor()!==actor)return;
+   thread.muted=wanted;
+   if(current===active&&!panel.hidden)say(wanted?"Conversation muted.":"Conversation unmuted.");
+  }catch(e){
+   if(getActor()===actor&&current===active)say("Mute not changed: "+String(e.message||"Unavailable").slice(0,120));
+  }finally{safetyBusy=false;paintSafety(threads.find(t=>t.id===current)||null);}
+ });
+ blockButton.addEventListener("click",async()=>{
+  const active=current,actor=getActor(),thread=threads.find(t=>t.id===active);
+  const handle=peerHandleOf(thread);
+  if(safetyBusy||!active||!handle||!actor)return;
+  const unblocking=blockedHandles.has(handle);
+  if(!window.confirm(unblocking?"Unblock @"+handle+"? They will be able to message you again.":"Block @"+handle+"? They will not be able to message or call you."))return;
+  safetyBusy=true;paintSafety(thread);
+  try{
+   const result=await service({action:unblocking?"unblock":"block",handle});
+   if(result.blocked!==!unblocking)throw Error((unblocking?"Unblock":"Block")+" was not confirmed.");
+   if(getActor()!==actor)return;
+   if(unblocking)blockedHandles.delete(handle);else blockedHandles.add(handle);
+   if(current===active&&!panel.hidden)say(unblocking?"@"+handle+" unblocked.":"@"+handle+" blocked. They cannot message or call you. Unblock here in Safety if this was a mistake.");
+  }catch(e){
+   if(getActor()===actor&&current===active)say((unblocking?"Unblock":"Block")+" not confirmed: "+String(e.message||"Unavailable").slice(0,120));
+  }finally{safetyBusy=false;paintSafety(threads.find(t=>t.id===current)||null);}
+ });
  async function open(handle=""){
   panel.hidden=false;
   panel.classList.remove("pulse-show-thread");
