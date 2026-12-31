@@ -104,6 +104,14 @@ function buildPresence(root) {
   sizes.setAttribute("aria-label", "Nova size");
   sizes.hidden = true;
   const sizeButtons = {};
+  // Greeting timer: wave is seen folded on the Chip face; expanding
+  // during greeting restarts it so the stage wave is not already spent
+  // while hidden. Then she settles honestly into away (chat closed).
+  let greetTimer = null;
+  function armGreeting() {
+    clearTimeout(greetTimer);
+    greetTimer = setTimeout(() => { if (stage.dataset.state === "greeting") setNovaState("away"); }, 3500);
+  }
   function setSize(size) {
     const expanded = size !== "chip";
     stage.hidden = !expanded;
@@ -115,6 +123,12 @@ function buildPresence(root) {
       ? "Nova — tap to fold back to chip. Guides first, chat not open yet"
       : "Nova — tap to expand. Guides first, chat not open yet");
     chevron.textContent = expanded ? "▴" : "▾";
+    if (expanded && stage.dataset.state === "greeting") {
+      stage.dataset.state = ""; chip.dataset.state = "";
+      void stage.offsetWidth;
+      stage.dataset.state = "greeting"; chip.dataset.state = "greeting";
+      armGreeting();
+    }
     for (const [name, b] of Object.entries(sizeButtons)) {
       b.setAttribute("aria-pressed", name === size ? "true" : "false");
     }
@@ -135,7 +149,7 @@ function buildPresence(root) {
   root.append(wrap);
   presence = { stage, img, label, chip, chipImg, chipLabel };
   // Chat is closed today: greet, then settle honestly into away.
-  setTimeout(() => { if (stage.dataset.state === "greeting") setNovaState("away"); }, 3500);
+  armGreeting();
 }
 function mount() {
   const root = document.querySelector("#novaPilot");
