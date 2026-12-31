@@ -16,7 +16,9 @@
   <script defer src="/social-realtime.js?v=20261126-reconnect"></script>
   <script defer src="/nbl-infinity-sound.js?v=20261019"></script>
   <script defer src="/messenger/sounds.js?v=20261120-sound-library"></script>
-  <script defer src="/messenger/app.js?v=20261224-real-phone-push"></script>
+  <link rel="stylesheet" href="/messenger/next-layout.css?v=20261231">
+  <script defer src="/messenger/next-layout.js?v=20261231"></script>
+  <script defer src="/messenger/app.js?v=20261231-standalone-candidate"></script>
 </head>
 <body>
   <header class="topbar">
@@ -114,6 +116,7 @@
           <input id="messenger-thread-filter" data-chat-thread-search type="search" placeholder="Search conversations" autocomplete="off">
         </div>
         <div data-chat-threads aria-label="Your conversations"></div>
+        <p class="messenger-feature-note" data-messenger-next-note hidden>Private direct conversations. Groups, attachments, voice notes and reactions are not enabled yet.</p>
         <section class="featured-founder" data-chat-featured-founder hidden aria-label="Meet the New Beansland Founder">
           <div class="featured-founder-avatar" aria-hidden="true">NBL</div>
           <div class="featured-founder-copy">
@@ -215,6 +218,8 @@
           <p class="hint">Choose a conversation</p>
         </div>
         <form data-chat-send-form class="composer">
+          <div class="messenger-reply-bar" data-messenger-reply-bar hidden role="status"><span data-messenger-reply-text></span><button class="btn small" data-messenger-reply-cancel type="button" aria-label="Cancel reply">×</button></div>
+          <button class="btn small" data-messenger-review-send type="button" hidden>Review uncertain send</button>
           <label for="chat-compose">Message</label>
           <textarea id="chat-compose" data-chat-compose maxlength="8000" rows="3" placeholder="Write a message…" disabled required></textarea>
           <button class="btn primary" type="submit" disabled>Send message</button>
@@ -240,3 +245,4 @@
 <script type="module" src="/messenger/firebase-web.js?v=20261107" defer></script>
 </body>
 </html>
+

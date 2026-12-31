@@ -64,6 +64,30 @@ const $=selector=>document.querySelector(selector);
 const state={clerk:null,me:null,threads:[],selectedId:null,selected:null,busy:false,realtimeThread:null,realtimeStop:null,inboxStop:null};
 let activeAuthUserId;
 let authSyncGeneration=0;
+const nextLayout=()=>document.documentElement.dataset.messengerLayout==="standalone";
+const nextTools=()=>window.NBLMessengerNext;
+let nextReply=null,nextMessages=[];
+const nextUncertain=new Map();
+function identitySnapshot(){return {userId:state.clerk?.user?.id||null,generation:authSyncGeneration};}
+function clearNextReply(){
+  nextReply=null;
+  const bar=$("[data-messenger-reply-bar]");if(bar)bar.hidden=true;
+  const text=$("[data-messenger-reply-text]");if(text)text.textContent="";
+}
+function canNextReply(){return nextTools()?.canReply(nextLayout(),state.me,state.selected)===true;}
+function chooseNextReply(messageId){
+  if(!canNextReply()||state.busy)return;
+  const q=nextTools().quote(nextMessages,state.selectedId,messageId);
+  if(!q)return;
+  nextReply={...q,...identitySnapshot()};
+  $("[data-messenger-reply-text]").textContent="Replying to "+q.author+": "+q.text;
+  $("[data-messenger-reply-bar]").hidden=false;
+  $("[data-chat-compose]").focus();
+}
+function uncertainForCurrent(){
+  const attempt=nextUncertain.get(state.selectedId);
+  return Boolean(attempt&&nextTools()?.current(attempt,identitySnapshot(),state.selectedId));
+}
 let pushConfig=null;
 const status=message=>{const el=$("[data-chat-status]");if(el)el.textContent=message;};
 // Call feedback belongs beside the actual conversation, not in the page footer.
@@ -538,7 +562,8 @@ function resetComposer(){
   const composer=$("[data-chat-compose]");
   if(composer)composer.disabled=!ready;
   const button=$("[data-chat-send-form] button[type=submit]");
-  if(button)button.disabled=!ready||state.busy;
+  if(button)button.disabled=!ready||state.busy||uncertainForCurrent();
+  const review=$("[data-messenger-review-send]");if(review){review.hidden=!uncertainForCurrent();review.disabled=state.busy;review.textContent=nextUncertain.get(state.selectedId)?.reviewed?"Discard uncertain attempt":"Review uncertain send";}
   const callButton=$("[data-chat-video-call]");
   if(callButton){callButton.hidden=!ready||state.selected?.thread_type!=="direct";callButton.disabled=!ready||state.busy;}
   $("[data-chat-mute]").hidden=!ready;
@@ -602,7 +627,8 @@ function renderThreads(){
     item.type="button";
     const photo=safeAvatar(row.peer?.avatarUrl);
     if(photo){const image=node("img","chat-avatar");image.src=photo;image.alt="Conversation profile picture";image.loading="lazy";item.prepend(image);}
-    const info=node("small",null,(row.thread_type==="direct"?"Direct message"+(row.contactNickname&&row.peer?.handle?" · @"+row.peer.handle:""):String(row.thread_type||"Chat").replaceAll("_"," "))+(row.muted?" · Muted":""));
+    const unread=state.me?.messengerUnreadCounts===true&&row.capabilities?.unreadCounts===true&&Number.isInteger(row.unreadCount)&&row.unreadCount>0?" · "+row.unreadCount+" unread":"";
+    const info=node("small",null,(row.thread_type==="direct"?"Direct message"+(row.contactNickname&&row.peer?.handle?" · @"+row.peer.handle:""):String(row.thread_type||"Chat").replaceAll("_"," "))+(row.muted?" · Muted":"")+unread);
     item.append(info);
     item.addEventListener("click",()=>{void openThread(row.id).catch(error=>status(error.message));});
     area.append(item);
@@ -630,8 +656,10 @@ async function loadThreads(){
   state.threads=(response.threads||[]).filter(row=>row.thread_type==="direct");
   renderThreads();
 }
-function renderMessages(messages){
+function renderMessages(messages,receipt=null){
   const area=$("[data-chat-messages]");
+  nextMessages=nextLayout()?messages.filter(m=>m.threadId===state.selectedId&&!removedOwnMessages.has(state.clerk?.user?.id+":"+m.id)):[];
+  if(nextReply&&!nextTools()?.sameThreadMessage(nextMessages,state.selectedId,nextReply.id))clearNextReply();
   const atBottom=area.scrollHeight-area.scrollTop-area.clientHeight<120;
   const mobilePage=window.matchMedia("(max-width:790px)").matches&&$("[data-chat-app]").classList.contains("chat-open");
   const nearPageBottom=mobilePage&&area.getBoundingClientRect().bottom<=window.innerHeight+120;
@@ -649,7 +677,19 @@ function renderMessages(messages){
     if(photo){const image=node("img","chat-avatar");image.src=photo;image.alt=displayFrom+" profile picture";image.loading="lazy";bubble.append(image);}
     bubble.append(node("div","byline",displayFrom+(verified?" ✓":"")+(message.createdAt?" · "+new Date(message.createdAt).toLocaleString():"")));
     const deleted=message.deleted||removedOwnMessages.has(actor+":"+message.id);
+    if(nextLayout()&&message.replyTo&&!deleted&&message.threadId===threadId){
+      const q=nextTools()?.quote(nextMessages,threadId,message.replyTo);
+      bubble.append(node("div","messenger-quote",q?q.author+": "+q.text:"Original message unavailable."));
+    }
     bubble.append(node("p",null,deleted?"[Message removed]":message.body||""));
+    if(mine&&!deleted&&state.me?.messengerReadReceipts===true&&receipt?.capabilities?.readReceipts===true&&message.seenByPeer===true)
+      bubble.append(node("small","hint","Seen"));
+    if(canNextReply()&&!deleted&&nextTools().sameThreadMessage(nextMessages,threadId,message.id)){
+      const actions=node("div","msg-actions");
+      const reply=node("button",null,"Reply");reply.type="button";
+      reply.addEventListener("click",()=>{if(state.selectedId===threadId&&state.clerk?.user?.id===actor)chooseNextReply(message.id);});
+      actions.append(reply);bubble.append(actions);
+    }
     const invite=VIDEO_INVITE_RE.exec(String(message.body||""));
     if(invite&&!deleted&&IS_CALL_ID.test(invite[1])){
       const sentAt=Date.parse(message.createdAt||"");
@@ -669,6 +709,21 @@ function renderMessages(messages){
       button.addEventListener("click",()=>{void deleteOwnMessage(message,actor,threadId,button,bubble);});
       actions.append(button);bubble.append(actions);
     }
+    if(!mine&&!deleted&&message.id&&state.me?.messengerReadReceipts===true&&receipt?.capabilities?.readReceipts===true){
+      const read=node("button","btn small","Mark read");read.type="button";
+      const scope={...identitySnapshot(),threadId};
+      read.addEventListener("click",async()=>{
+        const current=()=>!document.hidden&&document.hasFocus()&&read.isConnected&&
+          $("[data-chat-app]").classList.contains("chat-open")&&nextTools()?.current(scope,identitySnapshot(),state.selectedId);
+        if(!current())return;
+        read.disabled=true;
+        try{
+          await social({action:"ack_displayed",threadId,messageId:message.id});
+          if(current()){read.textContent="Read";await loadThreads();}
+        }catch{if(current()){read.disabled=false;status("Read status unavailable. Try again.");}}
+      });
+      bubble.append(read);
+    }
     if(!mine&&!deleted&&message.id){
       const actions=node("div","msg-actions");
       const button=node("button",null,"Report message");
@@ -687,12 +742,14 @@ function watchOpenThread(id){
   state.realtimeStop?.();state.realtimeStop=null;
   state.realtimeThread=id;
   if(!window.NBLSocialRealtime)return;
+  const scope={...identitySnapshot(),threadId:id};
+  const current=()=>!document.hidden&&$("[data-chat-app]").classList.contains("chat-open")&&nextTools()?.current(scope,identitySnapshot(),state.selectedId);
   state.realtimeStop=window.NBLSocialRealtime.watchThread(id,authToken,async()=>{
-    if(state.selectedId!==id)return;
+    if(!current())return;
     const payload=await social({action:"list_messages",threadId:id});
-    if(state.selectedId===id){
+    if(current()){
       rememberIncoming(id,payload.messages||[],{announce:true});
-      renderMessages(payload.messages||[]);
+      renderMessages(payload.messages||[],payload);
       checkIncomingMessages(id,payload.messages||[]);
     }
   });
@@ -708,7 +765,11 @@ function watchInbox(){
 async function openThread(id){
   if(!id)return;
   const row=state.threads.find(t=>t.id===id);
-  if(state.selectedId!==id)callFeedback("");
+  if(state.selectedId!==id){
+    callFeedback("");clearNextReply();nextMessages=[];
+    // Do not carry private draft text into another conversation.
+    $("[data-chat-compose]").value="";
+  }
   state.selectedId=id;state.selected=row||null;
   $("[data-chat-app]").classList.add("chat-open");
   watchOpenThread(id);
@@ -718,12 +779,13 @@ async function openThread(id){
   $("[data-chat-mute]").textContent=row?.muted?"Unmute":"Mute";
   $("[data-chat-block]").textContent="Block member";
   resetComposer();renderThreads();
+  const scope={...identitySnapshot(),threadId:id};
   const payload=await social({action:"list_messages",threadId:id});
-  if(state.selectedId!==id)return;
+  if(!nextTools()?.current(scope,identitySnapshot(),state.selectedId)||!$("[data-chat-app]").classList.contains("chat-open"))return;
   rememberIncoming(id,payload.messages||[]);
-  renderMessages(payload.messages||[]);
+  renderMessages(payload.messages||[],payload);
   checkIncomingMessages(id,payload.messages||[]);
-  status("Conversation ready. NBL human messages do not use AI credits.");
+  status(uncertainForCurrent()?"A send may already have arrived. Review this conversation before retrying.":"Conversation ready. NBL human messages do not use AI credits.");
 }
 async function refresh(){
   try{
@@ -732,7 +794,7 @@ async function refresh(){
     renderIdentity(identity.me||{});
     state.threads=(threads.threads||[]).filter(row=>row.thread_type==="direct");
     if(state.selectedId&&!state.threads.some(t=>t.id===state.selectedId)){
-      state.selectedId=null;state.selected=null;
+      state.selectedId=null;state.selected=null;clearNextReply();nextMessages=[];
       callFeedback("");
       $("[data-chat-app]").classList.remove("chat-open");
       state.realtimeStop?.();state.realtimeStop=null;state.realtimeThread=null;
@@ -884,15 +946,36 @@ async function startVideoCall(){
 async function sendMessage(event){
   event.preventDefault();
   const textarea=$("[data-chat-compose]"),message=textarea.value.trim();
-  if(!state.selectedId||!message||state.busy)return;
-  const id=state.selectedId;
+  if(!state.selectedId||!message||state.busy||uncertainForCurrent())return;
+  const id=state.selectedId,actor=identitySnapshot();
+  const sameOwner=()=>actor.userId&&actor.userId===state.clerk?.user?.id&&actor.generation===authSyncGeneration;
+  const sameThread=()=>sameOwner()&&state.selectedId===id;
+  const payload={action:"send",threadId:id,message};
+  if(nextReply){
+    if(!canNextReply()||!nextTools()?.current(nextReply,actor,id)||!nextTools().sameThreadMessage(nextMessages,id,nextReply.id)){
+      clearNextReply();status("Original message is no longer available. Review before sending.");return;
+    }
+    payload.replyTo=nextReply.id;
+  }
   state.busy=true;resetComposer();
+  let accepted=false;
   try{
-    await social({action:"send",threadId:id,message});
-    textarea.value="";
+    await social(payload);
+    accepted=true;
+    if(!sameThread())return;
+    if(textarea.value.trim()===message)textarea.value="";
+    clearNextReply();
     await openThread(id);
-  }catch(error){status(error.message||"Message not sent.");}
-  finally{state.busy=false;resetComposer();}
+  }catch(error){
+    if(!sameOwner())return;
+    if(accepted){if(sameThread())status("Message accepted. Refresh to see the current conversation.");return;}
+    if(nextLayout()&&(!error.status||error.status<400||error.status>=500)){
+      nextUncertain.set(id,{...actor,threadId:id});
+      if(sameThread())status("Send outcome unknown. Review the conversation before starting another send.");
+    }else if(sameThread())status(error.message||"Message not sent.");
+  }finally{
+    if(sameOwner()){state.busy=false;resetComposer();}
+  }
 }
 async function renameContact(){
   const row=state.selected;
@@ -1019,6 +1102,7 @@ async function syncClerkSession(){
   if(userId===activeAuthUserId)return;
   activeAuthUserId=userId;
   const generation=++authSyncGeneration;
+  clearNextReply();nextMessages=[];nextUncertain.clear();
   resetPulseGmail();
   // Existing DMs are private. Clear them synchronously before any new requests.
   state.realtimeStop?.();state.inboxStop?.();
@@ -1084,6 +1168,27 @@ async function syncClerkSession(){
 }
 async function boot(){
   $("[data-chat-signin]").href=signInUrl();
+  const note=$("[data-messenger-next-note]");if(note)note.hidden=!nextLayout();
+  $("[data-messenger-reply-cancel]")?.addEventListener("click",clearNextReply);
+  $("[data-messenger-review-send]")?.addEventListener("click",async()=>{
+    if(!uncertainForCurrent()||state.busy)return;
+    const id=state.selectedId,actor=identitySnapshot();
+    try{
+      const attempt=nextUncertain.get(id);
+      if(!attempt.reviewed){
+        await openThread(id);
+        if(!nextTools()?.current({...actor,threadId:id},identitySnapshot(),state.selectedId)||!uncertainForCurrent())return;
+        attempt.reviewed=true;
+        $("[data-messenger-review-send]").textContent="Discard uncertain attempt";
+        status("Review the messages above. Discard the attempt to unlock the composer; nothing is retried.");
+        return;
+      }
+      if(!window.confirm("Discard the uncertain send attempt? Nothing will be sent automatically."))return;
+      nextUncertain.delete(id);
+      $("[data-chat-compose]").value="";clearNextReply();resetComposer();
+      status("Previous attempt discarded. Compose a new message only if needed.");
+    }catch(error){status("Could not verify the conversation. The previous attempt remains held.");}
+  });
   $("[data-chat-account-toggle]").addEventListener("click",()=>{void openAccountPanel();});
   $("[data-chat-account-close]").addEventListener("click",()=>{
     $("[data-chat-account-settings]").hidden=true;
@@ -1117,6 +1222,11 @@ async function boot(){
     phoneButton.addEventListener("click",()=>{void invitePhoneContact();});
   }
   $("[data-chat-back]").addEventListener("click",()=>{
+    clearNextReply();nextMessages=[];
+    state.realtimeStop?.();state.realtimeStop=null;state.realtimeThread=null;
+    state.selectedId=null;state.selected=null;
+    $("[data-chat-messages]").replaceChildren(node("p","hint","Choose a conversation."));
+    $("[data-chat-compose]").value="";resetComposer();renderThreads();
     $("[data-chat-app]").classList.remove("chat-open");
     $("[data-chat-app]").querySelector(".sidebar")?.scrollIntoView({block:"start"});
   });
@@ -1164,3 +1274,4 @@ async function boot(){
 }
 void boot();
 })();
+

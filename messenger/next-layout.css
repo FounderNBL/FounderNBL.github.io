@@ -1,0 +1,41 @@
+/* Private opt-in candidate: Grok's conversation-first ink/gold presentation.
+ * Existing signed account, provider, accessibility and navigation hooks stay intact. */
+html[data-messenger-layout="standalone"]{--grok-ink:#040a10;--grok-nav:#0b1724;--grok-gold:#d6a14b}
+html[data-messenger-layout="standalone"] .topbar{min-height:52px;padding:7px 14px;background:var(--grok-nav);box-shadow:none}
+html[data-messenger-layout="standalone"] .topbar .brand{font-family:Georgia,serif;font-weight:600;color:#f0c56f}
+html[data-messenger-layout="standalone"] main{max-width:none;width:100%;margin:0;padding:0 10px 14px}
+html[data-messenger-layout="standalone"] .intro{padding:6px 8px;gap:8px}
+html[data-messenger-layout="standalone"] .intro h1{font-size:1.16rem}
+html[data-messenger-layout="standalone"] .intro .eyebrow,html[data-messenger-layout="standalone"] .intro>p.hint{display:none}
+html[data-messenger-layout="standalone"] .chat-app{border-radius:8px;margin-top:4px;box-shadow:none;grid-template-columns:minmax(275px,360px) minmax(0,1fr);height:calc(100dvh - 133px);min-height:420px}
+html[data-messenger-layout="standalone"] .sidebar{background:var(--grok-nav);padding:11px 9px;overscroll-behavior:contain}
+html[data-messenger-layout="standalone"] .thread{min-height:62px;padding:10px 11px;border-radius:12px}
+html[data-messenger-layout="standalone"] .thread.selected{border-left:3px solid var(--grok-gold);background:#22282c}
+html[data-messenger-layout="standalone"] .thread small{font-size:.74rem;color:#c1b9a9}
+html[data-messenger-layout="standalone"] .conversation-head{background:var(--grok-nav);min-height:58px;padding:7px 12px}
+html[data-messenger-layout="standalone"] .messages{background:var(--grok-ink);padding:12px clamp(10px,2vw,28px)}
+html[data-messenger-layout="standalone"] .message{background:#101e2b;border-color:#25394b;box-shadow:none;min-width:0;max-width:min(85%,680px);padding:10px 14px}
+html[data-messenger-layout="standalone"] .message.mine{background:#382c12;border-color:#725529;color:#f8f2e7}
+html[data-messenger-layout="standalone"] .message.mine .byline{color:#f0c56f}
+html[data-messenger-layout="standalone"] .message .msg-actions{display:flex;flex-wrap:wrap;gap:8px}
+html[data-messenger-layout="standalone"] .message .msg-actions button{min-height:32px}
+html[data-messenger-layout="standalone"] .composer{flex-wrap:wrap;background:var(--grok-nav);padding:10px;gap:8px}
+html[data-messenger-layout="standalone"] .composer textarea{min-height:46px;border-radius:22px;background:#101e2b}
+html[data-messenger-layout="standalone"] .composer .btn.primary{border-radius:22px;min-height:46px}
+html[data-messenger-layout="standalone"] .messenger-quote{display:block;border-inline-start:3px solid var(--grok-gold);padding:6px 9px;background:#ffffff0d;border-radius:5px;font-size:.85rem;overflow-wrap:anywhere}
+html[data-messenger-layout="standalone"] .messenger-reply-bar:not([hidden]){flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:9px;border-inline-start:3px solid var(--grok-gold);padding:5px 9px;background:#172232;overflow-wrap:anywhere}
+html[data-messenger-layout="standalone"] .messenger-reply-bar span{min-width:0;white-space:normal}
+html[data-messenger-layout="standalone"] .messenger-reply-bar button{flex:none;min-width:42px;min-height:40px}
+html[data-messenger-layout="standalone"] .messenger-feature-note{font-size:.75rem;color:#c7c2bc;margin:8px 4px;line-height:1.4}
+html[data-messenger-layout="standalone"] :focus-visible{outline:2px solid #f0c56f;outline-offset:3px}
+@media(max-width:790px){
+ html[data-messenger-layout="standalone"] main{padding:0 0 10px}
+ html[data-messenger-layout="standalone"] .chat-app{display:block;height:auto;min-height:0;margin:0;border-radius:0;border:0}
+ html[data-messenger-layout="standalone"] .chat-app[hidden]{display:none!important}
+ html[data-messenger-layout="standalone"] .chat-app:not(.chat-open) .conversation{display:none}
+ html[data-messenger-layout="standalone"] .chat-app.chat-open .sidebar{display:none}
+ html[data-messenger-layout="standalone"] .chat-app.chat-open .conversation{display:flex;min-height:calc(100dvh - 126px);height:auto}
+ html[data-messenger-layout="standalone"] .messages{min-height:240px;max-height:60dvh;overflow-y:auto}
+}
+@media(prefers-reduced-motion:reduce){html[data-messenger-layout="standalone"] .thread{transition:none}}
+
