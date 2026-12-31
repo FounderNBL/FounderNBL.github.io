@@ -2,7 +2,7 @@
 //
 // Reuse, do not duplicate: this calls the SAME resident-consented
 // nbl-connect operations the existing Pulse Connect Gmail preview already
-// uses — {operation:"status"} then {operation:"gmail_search"} — through
+// uses — {operation:"status"}, {operation:"gmail_search"}, then status re-check — through
 // the shared authedPost helper from my-pulse-status.mjs. No new OAuth
 // client, no new or expanded scopes, no new key. The resident connects /
 // revokes Gmail only in NBL Account (account.html); this file can never
@@ -22,9 +22,8 @@
 //   textContent, URLs are never taken from the mail, and instructions
 //   inside a message are never followed — they can at most match a
 //   keyword, like any other preview text.
-// - Account isolation: the signed-in Clerk user id is captured before
-//   the check and re-read after every await; if the account changed,
-//   the result is discarded instead of rendered.
+// - Account isolation: shared stage account boot, synchronous auth change
+//   invalidation and per-check generation and connection confirmation.
 // - Counts are honest: we report how many previews were returned and
 //   sorted. The mailbox total is unknown and is never invented.
 //
@@ -33,9 +32,11 @@
 // classifier and the injected-post checker without a DOM.
 
 import { authedPost, NBL_CONNECT_API } from "./my-pulse-status.mjs";
+import { stageAccount } from "./stage-account.mjs?v=20261227-account-retry-v2";
 
 export const GMAIL_CHECK_QUERY = "in:inbox newer_than:14d";
-export const GMAIL_CHECK_MAX = 25;
+// Existing nbl-connect returns at most eight Gmail metadata previews.
+export const GMAIL_CHECK_MAX = 8;
 
 const clean = (value, max) =>
   String(value ?? "")
@@ -46,11 +47,15 @@ const clean = (value, max) =>
 
 // Only a plain Gmail message id may become a link, and the link is
 // always built here — never copied out of the message itself.
-export function gmailOriginalUrl(id) {
+export function gmailOriginalUrl(id, accountLabel) {
   const safe = String(id ?? "");
-  return /^[A-Za-z0-9_-]{1,128}$/.test(safe)
-    ? "https://mail.google.com/mail/u/0/#inbox/" + safe
-    : null;
+  const account = String(accountLabel ?? "");
+  // Use the authorized connected Gmail address rather than the browser's
+  // unrelated default Google account. Never source targets from mail text.
+  if (!/^[A-Za-z0-9_-]{8,120}$/.test(safe) ||
+      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(account) ||
+      account.length > 240) return null;
+  return "https://mail.google.com/mail/u/" + encodeURIComponent(account) + "/#inbox/" + safe;
 }
 
 const ACTION = [
@@ -91,7 +96,7 @@ function matches(haystack, phrases) {
 // also carries a real action signal (a failed payment inside a digest
 // must not be buried). Official senders are highlighted even when the
 // wording is plain.
-export function classifyGmailPreview(mail = {}) {
+export function classifyGmailPreview(mail = {}, accountLabel) {
   const subject = clean(mail.subject, 200) || "(No subject)";
   const from = clean(mail.from, 160);
   const date = clean(mail.date, 80);
@@ -106,7 +111,7 @@ export function classifyGmailPreview(mail = {}) {
   if (action.length) {
     category = "action";
     why = "Looks like it needs you: preview mentions " + action.slice(0, 3).join(", ") + ".";
-  } else if (routine.length && !opportunity.length && !official.length) {
+  } else if (routine.length && !official.length) {
     category = "routine";
     why = "Looks routine or promotional: preview mentions " + routine.slice(0, 3).join(", ") + ".";
   } else if (opportunity.length) {
@@ -131,24 +136,24 @@ export function classifyGmailPreview(mail = {}) {
     // A snippet is a preview, not the email. Say so on every item.
     kind: "preview",
     source: "Gmail preview from your connected account",
-    url: gmailOriginalUrl(mail.id),
+    url: gmailOriginalUrl(mail.id, accountLabel),
   };
 }
 
 const CATEGORY_ORDER = { action: 0, opportunity: 1, official: 2, other: 3, routine: 4 };
 
-// Deduplicate repeated digests/notifications (same message id, or the
+// Deduplicate repeated digests/notifications (same message id, or absent ids with the
 // same sender + subject), cap the work, and split highlights from
 // routine mail. Input order (newest first from Gmail) is kept inside
 // each category.
-export function summarizeGmailPreviews(messages) {
+export function summarizeGmailPreviews(messages, accountLabel) {
   const list = Array.isArray(messages) ? messages : [];
   const seen = new Set();
   const items = [];
   let duplicatesRemoved = 0;
   for (const mail of list) {
     if (items.length >= GMAIL_CHECK_MAX) break;
-    const item = classifyGmailPreview(mail && typeof mail === "object" ? mail : {});
+    const item = classifyGmailPreview(mail && typeof mail === "object" ? mail : {}, accountLabel);
     const key = item.id
       ? "id:" + item.id
       : "from-subject:" + item.from.toLowerCase() + "|" + item.subject.toLowerCase();
@@ -185,49 +190,60 @@ export function summarizeGmailPreviews(messages) {
 // States: sign_in_required / unconnected / empty / ready / failed /
 // account_changed. A failed read is "failed" (unknown), never rendered
 // as "no mail" or "not connected".
-export async function checkMyPulseGmail({ post = authedPost, getUserId } = {}) {
+function readGmailConnection(outcome) {
+  if (outcome?.ok !== true || outcome.data?.ok !== true ||
+      !Array.isArray(outcome.data.connections) || !Array.isArray(outcome.data.providers)) return {state:"failed"};
+  const provider = outcome.data.providers.find(p => p?.id === "gmail");
+  if (provider?.configured !== true || provider?.writes !== false) return {state:"failed"};
+  const grant = outcome.data.connections.find(c => c?.provider === "gmail");
+  if (!grant) return {state:"unconnected"};
+  if (grant.permissions?.gmail !== "read_only" ||
+      typeof grant.label !== "string" || !grant.label ||
+      typeof grant.connectedAt !== "string" || !grant.connectedAt) return {state:"failed"};
+  return {state:"connected", label:grant.label, connectedAt:grant.connectedAt};
+}
+
+export async function checkMyPulseGmail({ post = authedPost, getUserId, isCurrent = () => true } = {}) {
   const readUserId = () => {
-    try {
-      return typeof getUserId === "function" ? getUserId() : null;
-    } catch {
-      return null;
-    }
+    try { return typeof getUserId === "function" ? getUserId() : null; }
+    catch { return null; }
   };
   const userId = readUserId();
-  if (!userId) return { state: "sign_in_required" };
-  const stale = () => readUserId() !== userId;
-
-  const status = await post(NBL_CONNECT_API, { operation: "status" });
-  if (stale()) return { state: "account_changed" };
-  if (!status || status.ok !== true) {
-    return {
-      state: status && status.reason === "sign_in_required" ? "sign_in_required" : "failed",
-      reason: (status && status.reason) || "unavailable",
-    };
-  }
-  const connections = Array.isArray(status.data && status.data.connections)
-    ? status.data.connections
-    : [];
-  if (!connections.some((c) => c && c.provider === "gmail")) {
-    return { state: "unconnected" };
-  }
-
-  const search = await post(NBL_CONNECT_API, {
-    operation: "gmail_search",
-    query: GMAIL_CHECK_QUERY,
+  if (!userId) return {state:"sign_in_required"};
+  const stale = () => !isCurrent() || readUserId() !== userId;
+  const changed = () => ({state:"account_changed"});
+  const failed = (status) => ({
+    state: status?.reason === "sign_in_required" || status?.status === 401 ? "sign_in_required" : "failed",
   });
-  if (stale()) return { state: "account_changed" };
-  if (!search || search.ok !== true) {
-    return {
-      state: search && search.reason === "sign_in_required" ? "sign_in_required" : "failed",
-      reason: (search && search.reason) || "unavailable",
-    };
+  if (stale()) return changed();
+  const status = await post(NBL_CONNECT_API, {operation:"status"}, () => !stale());
+  if (stale()) return changed();
+  if (status?.ok !== true) return failed(status);
+  const connection = readGmailConnection(status);
+  if (connection.state !== "connected") return connection;
+
+  const search = await post(NBL_CONNECT_API, {operation:"gmail_search", query:GMAIL_CHECK_QUERY}, () => !stale());
+  if (stale()) return changed();
+  if (search?.ok !== true) return failed(search);
+  const data = search.data;
+  if (data?.ok !== true || data.provider !== "gmail" || data.readOnly !== true ||
+      !Array.isArray(data.messages) || data.messages.length > GMAIL_CHECK_MAX ||
+      data.resultCount !== data.messages.length ||
+      data.messages.some(m => !m || typeof m !== "object" || !/^[A-Za-z0-9_-]{8,120}$/.test(String(m.id ?? "")))) {
+    return {state:"failed"};
   }
-  const messages = Array.isArray(search.data && search.data.messages)
-    ? search.data.messages
-    : [];
-  if (!messages.length) return { state: "empty", ...summarizeGmailPreviews([]) };
-  return { state: "ready", ...summarizeGmailPreviews(messages) };
+  // The same owner may have reconnected or revoked Gmail in another tab.
+  // Verify the current connection receipt before exposing preview data.
+  const finalStatus = await post(NBL_CONNECT_API, {operation:"status"}, () => !stale());
+  if (stale()) return changed();
+  if (finalStatus?.ok !== true) return failed(finalStatus);
+  const current = readGmailConnection(finalStatus);
+  if (current.state === "failed") return {state:"failed"};
+  if (current.state !== "connected" || current.label !== connection.label ||
+      current.connectedAt !== connection.connectedAt) return {state:"connection_changed"};
+  const messages = data.messages;
+  if (!messages.length) return {state:"empty", ...summarizeGmailPreviews([])};
+  return {state:"ready", ...summarizeGmailPreviews(messages, current.label)};
 }
 
 const STATE_TEXT = {
@@ -237,7 +253,8 @@ const STATE_TEXT = {
   empty: "Checked just now: no recent inbox previews came back. Nothing was changed.",
   failed:
     "Gmail could not be checked just now, so nothing is assumed. Try Check now again in a moment.",
-  account_changed: "Your NBL account changed during the check, so those results were cleared.",
+  account_changed: "Your NBL account changed, so those results were cleared.",
+  connection_changed: "Your Gmail connection changed during this check. Results were cleared; tap Check now to retry.",
 };
 
 function el(tag, className, text) {
@@ -277,7 +294,7 @@ function renderItem(item) {
 // Wire the Check now button. Rendering is textContent-only; results
 // live in the page until the next tap or an account change clears
 // them. Nothing here runs on a timer.
-export function mountMyPulseGmailChecker({ root, post, getUserId } = {}) {
+export function mountMyPulseGmailChecker({ root, post, getUserId, subscribeAccount, bootAccount = stageAccount } = {}) {
   const host =
     root ||
     (typeof document !== "undefined"
@@ -288,13 +305,31 @@ export function mountMyPulseGmailChecker({ root, post, getUserId } = {}) {
   const status = host.querySelector("[data-my-pulse-gmail-status]");
   const results = host.querySelector("[data-my-pulse-gmail-results]");
   if (!button || !status || !results) return { check: async () => null };
-  const readUserId =
-    getUserId ||
-    (() => {
-      const clerk = typeof window !== "undefined" ? window.Clerk : undefined;
-      return clerk && clerk.isSignedIn && clerk.user ? clerk.user.id : null;
-    });
+  let reader = getUserId || (() => null);
+  let subscribed = false;
+  let initialUser = null;
   let run = 0;
+  const clear = () => {
+    run++;
+    results.replaceChildren();
+    button.disabled = false;
+    status.textContent = STATE_TEXT.account_changed;
+  };
+  const bind = () => {
+    if (subscribed) return;
+    subscribed = true;
+    initialUser = reader();
+    const subscribe = subscribeAccount || ((listener) => window.Clerk?.addListener?.(listener));
+    subscribe(() => {
+      const current = reader();
+      if (current !== initialUser) {
+        initialUser = current;
+        clear();
+      }
+    });
+  };
+  if (getUserId) bind();
+  if (typeof window !== "undefined") window.addEventListener("pagehide", clear);
   async function check() {
     const mine = ++run;
     button.disabled = true;
@@ -302,15 +337,26 @@ export function mountMyPulseGmailChecker({ root, post, getUserId } = {}) {
     status.textContent = "Checking your connected Gmail…";
     let outcome;
     try {
-      outcome = await checkMyPulseGmail({ post, getUserId: readUserId });
+      if (!getUserId) {
+        // Reuse the shell's account boot. No Gmail request until this click.
+        const actor = await bootAccount();
+        if (mine !== run) return null;
+        reader = actor || (() => null);
+        bind();
+      }
+      outcome = await checkMyPulseGmail({post, getUserId:reader, isCurrent:() => mine === run});
     } catch {
-      outcome = { state: "failed", reason: "unavailable" };
+      outcome = {state:"failed"};
     }
     if (mine !== run) return null;
     button.disabled = false;
     if (outcome.state !== "ready") {
       status.textContent = STATE_TEXT[outcome.state] || STATE_TEXT.failed;
       return outcome;
+    }
+    if (!reader() || mine !== run) {
+      clear();
+      return null;
     }
     const { counts } = outcome;
     status.textContent =
@@ -333,7 +379,7 @@ export function mountMyPulseGmailChecker({ root, post, getUserId } = {}) {
     return outcome;
   }
   button.addEventListener("click", () => void check());
-  return { check };
+  return { check, clear };
 }
 
 if (typeof document !== "undefined") {
