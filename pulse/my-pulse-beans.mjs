@@ -18,6 +18,28 @@ import { FUNCTIONS_BASE, authedPost } from "./my-pulse-status.mjs";
 
 export const MY_PULSE_API = FUNCTIONS_BASE + "/nbl-my-pulse";
 
+// Approval links are navigational only. An absent, ambiguous or invalid
+// draft/revision pair never selects a different draft and never authorizes
+// a decision. Server-side ownership, exact revision and signed Yes remain.
+export function parseMuseApprovalTarget(search = "") {
+  const params = new URLSearchParams(search);
+  const ids = params.getAll("approve"), revisions = params.getAll("revision");
+  if (!ids.length && !revisions.length) return null;
+  const id = ids[0] || "", revision = revisions[0] || "";
+  const valid = ids.length === 1 && revisions.length === 1 &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) &&
+    /^[0-9a-f]{64}$/.test(revision);
+  return { valid, id, revision };
+}
+export function filterApprovalDrafts(drafts, target) {
+  const rows = drafts.filter(d => d.kind !== "reply");
+  if (!target) return rows;
+  if (!target.valid) return [];
+  return rows.filter(d => d.id === target.id && d.muse_revision === target.revision &&
+    d.destination === "pulse" && !!d.muse_request_id);
+}
+
+
 export const PROVIDERS = ["pulse", "instagram", "facebook", "tiktok", "gmail"];
 export const PROVIDER_LABELS = { pulse: "Pulse", instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", gmail: "Gmail" };
 
@@ -196,6 +218,20 @@ export function mountMyPulseDrafts({ root } = {}) {
   const museBusy = new Set();
   const museCurrentControls = new Map();
   let refreshGeneration = 0;
+  const approvalTarget = parseMuseApprovalTarget(typeof location === "undefined" ? "" : location.search);
+  let focusedApproval = false;
+  let listingFailed = false;
+  const currentActor = () => { const c = typeof window !== "undefined" ? window.Clerk : null; return c?.isSignedIn && c.user?.id ? c.user.id : null; };
+  let displayedActor = null, boundClerk = null, detachClerk = null;
+  const clearApproval = () => { if (!approvalTarget) return; ++refreshGeneration; drafts = []; displayedActor = null; focusedApproval = false; listingFailed = true; renderList(); };
+  function bindApprovalActor() {
+    if (!approvalTarget) return;
+    const clerk = typeof window !== "undefined" ? window.Clerk : null;
+    if (clerk === boundClerk) return;
+    if (typeof detachClerk === "function") detachClerk();
+    boundClerk = clerk;
+    detachClerk = typeof clerk?.addListener === "function" ? clerk.addListener(() => { if (displayedActor && displayedActor !== currentActor()) clearApproval(); }) : null;
+  }
   const button = (label, onClick) => {
     const control = el("button", null, label);
     control.type = "button";
@@ -285,6 +321,7 @@ export function mountMyPulseDrafts({ root } = {}) {
     });
     const runExclusive = async (work) => {
       if (museBusy.has(key)) return;
+      if (approvalTarget && (!displayedActor || displayedActor !== currentActor())) { clearApproval(); say("Account changed. Sign in again before approving."); return; }
       museBusy.add(key); syncControls();
       try { await work(); }
       finally {
@@ -368,17 +405,26 @@ export function mountMyPulseDrafts({ root } = {}) {
     if (old) old.remove();
     for (const url of previews) URL.revokeObjectURL(url);
     previews.clear();
-    const postDrafts = drafts.filter(d => d.kind !== "reply");
+    const postDrafts = filterApprovalDrafts(drafts, approvalTarget);
     const list = el("ul", "my-pulse-draft-list");
     if (!postDrafts.length) {
-      list.append(el("li", "my-pulse-empty", "No saved drafts yet. Write one below — it is saved to your account, not just this page."));
+      const message = approvalTarget ? (!approvalTarget.valid ? "This approval link is incomplete or invalid. No decision was made." : listingFailed ? "Could not load this approval. Refresh after signing in; no decision was made." : "This exact draft and revision are not available in your signed-in account’s recent drafts. Ask Nova for the current approval link. No decision was made.") : "No saved drafts yet. Write one below — it is saved to your account, not just this page.";
+      list.append(el("li", "my-pulse-empty", message));
     }
-    const approvalParams = new URLSearchParams(location.search);
+    if (approvalTarget) {
+      const nav = el("li", "my-pulse-draft-actions");
+      const back = el("a", null, "Back to all saved drafts");
+      back.href = "/pulse/?runtime=1&view=mypulse&workspace=create";
+      nav.append(back); list.append(nav);
+    }
     for (const d of postDrafts) {
       const item = el("li", "my-pulse-draft-row");
-      if (approvalParams.get("approve") === d.id && approvalParams.get("revision") === d.muse_revision) {
+      if (approvalTarget) {
         item.style.outline = "3px solid #7c3aed";
-        requestAnimationFrame(() => item.scrollIntoView({ block: "center" }));
+        if (!focusedApproval) {
+          focusedApproval = true;
+          requestAnimationFrame(() => { if (item.isConnected) item.scrollIntoView({ block: "center" }); else focusedApproval = false; });
+        }
       }
       const title = el("strong", null, d.title || "(Untitled draft)");
       const meta = el("span", "my-pulse-draft-meta", (DRAFT_STATUS_LABELS[d.status] || d.status) + " · " + d.kind + (d.image_url ? " · has image" : " · no image yet"));
@@ -424,7 +470,8 @@ export function mountMyPulseDrafts({ root } = {}) {
       item.append(pill, actions);
       list.append(item);
     }
-    host.append(list);
+    if (approvalTarget) host.insertBefore(list, host.firstChild);
+    else host.append(list);
   }
   async function saveStatus(d, nextStatus) {
     try {
@@ -444,20 +491,33 @@ export function mountMyPulseDrafts({ root } = {}) {
   }
   async function refresh() {
     const generation = ++refreshGeneration;
+    bindApprovalActor();
+    const actor = approvalTarget ? currentActor() : null;
+    if (approvalTarget && (!approvalTarget.valid || !actor)) {
+      drafts = []; listingFailed = !actor; displayedActor = null; renderList(); return drafts;
+    }
     try {
       const data = await api("drafts_list", {});
       if (generation !== refreshGeneration) return drafts;
-      drafts = Array.isArray(data.drafts) ? data.drafts : [];
+      if (approvalTarget && actor !== currentActor()) { clearApproval(); return drafts; }
+      if (!Array.isArray(data.drafts)) throw new Error("invalid_drafts_response");
+      listingFailed = false;
+      displayedActor = actor;
+      drafts = data.drafts;
       if(data.can_manage_muse===true) mountMuseControls();
     } catch {
       if (generation !== refreshGeneration) return drafts;
+      listingFailed = true;
+      displayedActor = null;
       drafts = [];
       say("Drafts could not be read. Nothing was changed — the My Pulse service is not answering.");
     }
     renderList();
     return drafts;
   }
+  if (approvalTarget && typeof window !== "undefined") window.addEventListener?.("pagehide", clearApproval);
   const form = host.querySelector("#myPulseDraftForm");
+  if (form && approvalTarget) form.hidden = true;
   if (form && !form.dataset.mounted) {
     form.dataset.mounted = "true";
     form.addEventListener("submit", async (event) => {
