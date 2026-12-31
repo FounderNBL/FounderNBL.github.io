@@ -49,3 +49,17 @@ test("Pulse Connect message deletion is sender-only, explicitly confirmed and ba
  assert.match(app,/accountChanged\?null:state\.clerk\?\.user\?\.id/);
  assert.match(app,/rows=hiddenOnReport\.visibleRows\(state\.user\?\.id,"post",rows\)\.filter\(row=>!deletedPostIds\.has\(row\.id\)&&!row\.deleted_at\)/);
 });
+
+test("Pulse Connect web safety parity: report, mute, block use existing verified actions",()=>{
+ for(const action of ['mute','block','unblock','report'])
+  assert.match(service,new RegExp('action==="'+action+'"'));
+ assert.match(panel,/action:"report",messageId:m\.id,reason/);
+ assert.match(panel,/result\.reported!==true/);
+ assert.match(panel,/actor&&!outgoing&&!deleted/);
+ assert.match(panel,/action:"mute",threadId:active,muted:wanted/);
+ assert.match(panel,/result\.muted!==wanted/);
+ assert.match(panel,/action:unblocking\?"unblock":"block",handle/);
+ assert.match(panel,/result\.blocked!==!unblocking/);
+ assert.match(panel,/peerHandleOf/);
+ assert.doesNotMatch(panel,/innerHTML|localStorage|sessionStorage/);
+});
