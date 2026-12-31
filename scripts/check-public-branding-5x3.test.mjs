@@ -32,5 +32,7 @@ test("gallery uses seven rebranded notes, keeps all four original sheets exact a
  ["1000-family",1920,819,"c5fb85252db209950cc32943682e6eac0471dc2e","1e60828dd746d9a8463122e85bf376822d5f8b3e"]];
  for(const [n,w,h,before,after] of art){const old="assets/bank/beanies-series/"+n+".png",fresh="assets/bank/beanies-series/credits-"+n+".png";card(old,w,h,before);card(fresh,w,h,after);assert.ok(account.includes('src="/'+fresh+'"'));assert.ok(account.includes('href="/'+fresh+'"'));assert.ok(!account.includes('src="/'+old+'"'))}
  assert.match(account,/1 Rack = 100 Beanies\. NBL service credits, not legal tender/);
- assert.match(account,/\$1 USD for 300 NBL service units \(3 Racks\)/);
+ assert.match(account,/\$1 USD for 400 NBL service units \(4 Racks\)/);
 });
+
+test("approved gift-credit rate and purchase notice match the held Bank UI",()=>{for(const page of [account,terms]){assert.match(page,/TERMS AND CONDITIONS ARE APPLIED TO GIFT CERTIFICATES\/GIFT CARDS/);assert.match(page,/2,000 Beanies/);assert.match(page,/scam/i);assert.doesNotMatch(page,/300 (?:Beanies|NBL service units)|\$0\.75/)}assert.match(account,/Paid top-ups are not available yet/);assert.match(terms,/Paid packs remain unavailable/);});
