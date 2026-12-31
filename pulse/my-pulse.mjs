@@ -11,7 +11,7 @@
 // records through nbl-my-pulse (my-pulse-beans.mjs). No frozen labels,
 // no sample content, no other resident's data.
 import { mountMyPulseStatus } from "./my-pulse-status.mjs";
-import { mountMyPulseDrafts } from "./my-pulse-beans.mjs?v=20261227-signed-muse-approval-v1";
+import { mountMyPulseDrafts, parseMuseApprovalTarget } from "./my-pulse-beans.mjs?v=20261230-exact-review-v2";
 const $=s=>document.querySelector(s);
 const dashboard=$("#myPulseView");
 const status=$("#myPulseStatus");
@@ -120,7 +120,9 @@ if(dashboard){
       attributes:true,attributeFilter:["hidden","src"],childList:true,characterData:true,subtree:el.id==="identityHandle"
     });
   }
-  selectWorkspace("home");
+  const approval = parseMuseApprovalTarget(location.search);
+  const workspace = new URLSearchParams(location.search).get("workspace");
+  selectWorkspace(approval || workspace === "create" ? "create" : "home");
   const greet=$("#myPulseGreeting");if(greet){const hour=new Date().getHours();greet.textContent=hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";}
   syncIdentity();
   if(!dashboard.hidden&&!$("#socialApp")?.hidden)mountIntegration();
