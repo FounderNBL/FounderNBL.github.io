@@ -1,0 +1,2 @@
+import {readFileSync} from 'node:fs';import test from 'node:test';import assert from 'node:assert';
+for(const r of ['home','connect','my-pulse']){test(r+' signup returns to route + noscript',()=>{const s=readFileSync(new URL(`../pulse/${r}/index.html`,import.meta.url),'utf8');assert.ok(s.includes(`redirect_url=https%3A%2F%2Fnewbeansland.org%2Fpulse%2F${r}%2F`));assert.ok(s.includes('<noscript>'));});}
