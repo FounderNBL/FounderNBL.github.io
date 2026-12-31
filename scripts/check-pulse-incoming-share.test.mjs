@@ -59,7 +59,7 @@ test("ordinary valid native share text strips only the accepted embedded link",(
 test("Pulse share uses the existing video module with no new required asset",()=>{
  const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
  for(const path of ["pulse/index.html","pulse/home/index.html"]){
-  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261231-file-share"));
+  assert.ok(read(path).includes("/pulse/redesign.mjs?v=20261231-social-one"));
  }
  const entry=read("pulse/redesign.mjs");
  assert.ok(entry.includes('import("../messenger/social-video-connect.mjs?v=20261220-explicit-share")'));
