@@ -425,11 +425,39 @@ if(new URL(location.href).searchParams.get("view")==="live"){
 }
 
  // Incoming Android web share: wait for existing signed-in composer, never publish.
+// Register the share-target worker so installed Pulse can receive a
+// shared photo/video file, not only links. It caches nothing else.
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+ navigator.serviceWorker.register("/pulse/sw.js",{scope:"/pulse/"}).catch(()=>{});
+}
 async function initializeIncomingShare(){
- if(!["share_title","share_text","share_url"].some(key=>new URLSearchParams(location.search).has(key)))return;
+ const params=new URLSearchParams(location.search);
+ if(!["share_title","share_text","share_url","shared_file","shared_error"].some(key=>params.has(key)))return;
  const {readSharedBeat}=await import("../messenger/social-video-connect.mjs?v=20261220-explicit-share");
- const sharedBeat=readSharedBeat(location.search);
-if(sharedBeat){
+ const intake=await import("./share-intake.mjs?v=20261231-file-share");
+ const sharedBeat=readSharedBeat(location.search)||{text:"",video:""};
+ // A shared file waits on this device until the signed-in composer
+ // takes it; read it once, validate again here, never auto-post.
+ let sharedFile=null, sharedError=params.get("shared_error")||"";
+ if(params.get("shared_file")==="1"&&"caches" in window){
+  try{
+   const cache=await caches.open(intake.SHARE_CACHE);
+   const slot=await cache.match(intake.SHARE_SLOT);
+   if(slot){
+    const age=Date.now()-Number(slot.headers.get("x-shared-at")||0);
+    if(age>=0&&age<=intake.SHARE_MAX_AGE_MS){
+     const blob=await slot.blob();
+     const name=decodeURIComponent(slot.headers.get("x-shared-file-name")||"shared-media");
+     const candidate=new File([blob],name,{type:blob.type});
+     const verdict=intake.validateSharedFile(candidate);
+     if(verdict.ok)sharedFile=candidate; else sharedError=verdict.reason;
+    }
+    // Slot stays until the composer actually takes the file (below),
+    // so a sign-in detour or reload cannot lose the share.
+   }
+  }catch{ sharedError=sharedError||"empty"; }
+ }
+if(sharedBeat.text||sharedBeat.video||sharedFile||sharedError){
  const guestShareNote=$("#guest > p");
  if(guestShareNote)guestShareNote.textContent="Sign in to review what you shared. Nothing posts automatically.";
  const applySharedBeat=()=>{
@@ -440,9 +468,23 @@ if(sharedBeat){
   text.value=sharedBeat.text; text.dispatchEvent(new Event("input",{bubbles:true}));
   link.value=sharedBeat.video;
   if(sharedBeat.video){$("#pulseComposerExtra").hidden=false;$("#videoLinkArea").hidden=false;}
+  if(sharedFile){
+   const media=$("#postMedia");
+   const transfer=new DataTransfer(); transfer.items.add(sharedFile);
+   media.files=transfer.files;
+   $("#pulseComposerExtra").hidden=false;
+   media.dispatchEvent(new Event("change",{bubbles:true}));
+   const note=$("#mediaSelection");
+   if(note)note.textContent="Shared "+(sharedFile.type.startsWith("video/")?"video":"photo")+" ready: "+sharedFile.name+". Review it, add a caption, then Publish Beat when you are ready. Nothing posts automatically.";
+  }
+  if(sharedError){
+   const note=$("#mediaSelection");
+   if(note){$("#pulseComposerExtra").hidden=false;note.textContent=intake.sharedFileErrorMessage(sharedError);}
+  }
   $("#videoShareRights").checked=false;
+  if("caches" in window)void caches.open(intake.SHARE_CACHE).then(cache=>cache.delete(intake.SHARE_SLOT)).catch(()=>{});
   const clean=new URL(location.href);
-  for(const key of ["share_title","share_text","share_url"])clean.searchParams.delete(key);
+  for(const key of ["share_title","share_text","share_url","shared_file","shared_error"])clean.searchParams.delete(key);
   history.replaceState(history.state,"",clean);
   return true;
  };

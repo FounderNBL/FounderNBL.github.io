@@ -16,13 +16,25 @@
     }
   ],
   "share_target": {
-    "action": "/pulse/",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
+    "action": "/pulse/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
     "params": {
       "title": "share_title",
       "text": "share_text",
-      "url": "share_url"
+      "url": "share_url",
+      "files": [
+        {
+          "name": "shared_media",
+          "accept": [
+            "video/mp4",
+            "video/webm",
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+          ]
+        }
+      ]
     }
   }
 }
