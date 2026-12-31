@@ -39,11 +39,13 @@ function switchView(view, opts = {}) {
     window.scrollTo(0, scroll.pageY);
   });
   const app = $("#socialApp");
+  show($("#pulseSocialLanes"), ["home","following","watch","friends","live","myposts","stories","notifications"].includes(view));
+  show($("#outsidePulse"), view === "home");
   $$("[data-view]").forEach((b) => b.setAttribute("aria-current", b.dataset.view === view ? "page" : "false"));
   // The stories strip sits above the composer on every feed view, prototype
   // order; the Stories view shows the strip on its own.
-  show($("#pulseStories"), view === "stories" || view === "home" || view === "following" || view === "myposts" || view === "watch");
-  show($("#pulseComposerTrigger"), view === "home" || view === "following" || view === "myposts" || view === "watch");
+  show($("#pulseStories"), view === "stories" || view === "home");
+  show($("#pulseComposerTrigger"), view === "home" || view === "following" || view === "myposts");
   show($("#pulseWatchNote"), view === "watch");
   show($("#pulseWatchView"), view === "watch");
   if (view === "watch") renderWatch();
@@ -64,6 +66,13 @@ function switchView(view, opts = {}) {
     show($("#feedPanel"), false);
     show($("#friendsPanel"), false);
     show($("#messengerPanel"), false);
+  }
+  // The existing backend selects the data; restore its panel when returning
+  // to an already-selected feed without forcing another provider request.
+  if (["home","following","myposts","notifications"].includes(view)) {
+    show($("#feedPanel"), true); show($("#friendsPanel"), false);
+  } else if (view === "friends") {
+    show($("#friendsPanel"), true); show($("#feedPanel"), false);
   }
   if (view === "menu" && opts.section) {
     const target = document.getElementById(opts.section);
@@ -119,18 +128,27 @@ function watchCardAuthor(card) {
 function watchCardMedia(card) {
   const media = card.querySelector(".social-media video, .social-media iframe, .social-media .social-video-embed");
   if (!media) return null;
-  const clone = media.cloneNode(true);
-  if (clone.tagName === "VIDEO") {
-    clone.muted = true;
-    clone.preload = "metadata";
-    clone.controls = false;
-    clone.removeAttribute("autoplay");
+  // A third-party player is opened only when the member opens its real Beat.
+  // Do not clone iframe/embed players into every preview.
+  if (media.tagName !== "VIDEO") {
+    const placeholder = document.createElement("span");
+    placeholder.className = "pulse-watch-preview-placeholder";
+    placeholder.textContent = "Open video Beat";
+    return placeholder;
   }
+  const clone = media.cloneNode(true);
+  clone.muted = true;
+  clone.preload = "none";
+  clone.controls = false;
+  clone.removeAttribute("autoplay");
+  clone.removeAttribute("id");
   return clone;
 }
 function watchOpen(card) {
+  if (!card?.isConnected) { showPulseToast("This Beat is no longer in your feed."); return; }
   switchView("home");
   requestAnimationFrame(() => {
+    if (!card.isConnected) return;
     card.scrollIntoView({ block: "center" });
     const media = card.querySelector("video");
     if (media) { const played = media.play(); if (played) played.catch(() => {}); }
@@ -181,11 +199,20 @@ function renderWatch() {
   if (!watchView || !watchFeature || !watchGrid) return;
   const videos = videoCards();
   const empty = $("#pulseWatchEmpty");
-  if (empty) empty.hidden = videos.length !== 0;
-  if (!videos.length) { watchFeature.replaceChildren(); watchGrid.replaceChildren(); return; }
+  const root = $("#feedItems");
+  const forYou = $("#feedTitle")?.textContent?.trim() === "For You";
+  const loading = !forYou || Boolean(root?.querySelector(":scope > .hint, :scope > .social-meta"));
+  const failed = Boolean(root?.querySelector(":scope > .social-feedback"));
+  if (empty) {
+    empty.hidden = videos.length !== 0 && forYou;
+    empty.textContent = loading ? "Loading video Beats…" : failed
+      ? "Videos could not load. Open For You and refresh."
+      : "No video Beats in your For You feed yet. Create a video Beat or check back later.";
+  }
+  if (!forYou || !videos.length) { watchFeature.replaceChildren(); watchGrid.replaceChildren(); return; }
   const [first, ...rest] = videos;
   watchFeature.replaceChildren(buildWatchFeature(first));
-  watchGrid.replaceChildren(...rest.slice(0, 6).map((card) => buildWatchCard(card)));
+  watchGrid.replaceChildren(...rest.map((card) => buildWatchCard(card)));
 }
 // The feed loads after the view switch; re-render Watch as cards arrive.
 const watchFeed = $("#feedItems");
@@ -217,6 +244,7 @@ document.addEventListener("click", (event) => {
   }
   if (feedClickFromWatch) { feedClickFromWatch = false; return; }
   const view = button.dataset.view;
+  if (view === "connect") { location.assign("/pulse/connect/"); return; }
   if (view === "messages" && button.id !== "pulseUnifiedInboxNav") {
     // The existing inbox nav owns provider-specific permissions and thread
     // lifecycle. Forward only the click; do not send anything ourselves.
@@ -249,7 +277,7 @@ document.addEventListener("click", (event) => {
 // The feed can change without a view click (e.g. publishing a post moves
 // the feed to My Posts). Keep the shortcut highlight honest, except in
 // Watch / Live / Menu, where the shown feed intentionally differs.
-const TITLE_TO_VIEW = { "For You": "home", Following: "following", "My Posts": "myposts", Notifications: "notifications", Friends: "friends" };
+const TITLE_TO_VIEW = { "For You": "home", Following: "following", "My Posts": "myposts", "My Beats": "myposts", Notifications: "notifications", Friends: "friends" };
 const feedTitle = $("#feedTitle");
 if (feedTitle) {
   new MutationObserver(() => {
@@ -279,6 +307,7 @@ function closeComposer() { if (sheet?.open) { if(typeof sheet.close==="function"
 $("#pulseComposerTriggerBtn")?.addEventListener("click", openComposer);
 $("#pulseCreateTop")?.addEventListener("click", openComposer);
 $("#pulseCreateBottom")?.addEventListener("click", openComposer);
+$("#pulseSocialCreate")?.addEventListener("click", openComposer);
 $("#pulseComposerClose")?.addEventListener("click", closeComposer);
 $("#pulseComposerPost")?.addEventListener("click", () => $("#postForm")?.requestSubmit());
 $("#pulseComposerMedia")?.addEventListener("click", () => $("#postMedia")?.click());

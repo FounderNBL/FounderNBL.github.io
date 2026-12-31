@@ -583,6 +583,7 @@
     </style>
   <meta name="robots" content="noindex"><link rel="stylesheet" href="/pulse/visual-shell.css?v=1"><link rel="stylesheet" href="/pulse/pulse-purple.css?v=20261220-universal-purple"><link rel="stylesheet" href="/pulse/pulse-familiar.css?v=20261223-story-cards"><style>#socialApp > .social-compose{display:none} #socialApp[hidden],[hidden]{display:none!important}.col-center{min-width:0}.topnav a,.tabbar a{color:inherit;text-decoration:none}.topnav a{display:grid;place-items:center}.topnav [aria-current="page"]{color:var(--blue)}</style>
 <link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261231-action-visibility">
+<link rel="stylesheet" href="/pulse/pulse-social-lanes.css?v=20261231-social-one">
 </head>
   <body data-visual-page="pulse">
     <a class="skip-link" href="#main">Skip to Pulse Home</a>
@@ -673,7 +674,23 @@
         <!-- ===== Home ===== -->
         <section class="view active" id="view-home" aria-label="Home feed">
           <section id="pulseFriendRequestAlert" class="pulse-friend-alert" role="status" hidden><div><strong>Friend request</strong><span id="pulseFriendRequestAlertText"></span></div><button type="button" class="btn primary" data-view="friends" data-feed="friends">Review</button></section>
-          <section id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden>
+          <nav id="pulseSocialLanes" class="pulse-social-lanes" aria-label="Pulse social destinations" hidden>
+  <div class="pulse-social-lanes-head"><strong>Pulse</strong><span>Your community</span></div>
+  <div class="pulse-social-lanes-tabs">
+    <button type="button" data-view="home" data-feed="foryou" aria-pressed="true" aria-current="page">For You</button>
+    <button type="button" data-view="following" data-feed="timeline" aria-pressed="false" aria-current="false">Following</button>
+    <button type="button" data-view="watch" aria-current="false">Watch</button>
+    <button type="button" data-view="friends" data-feed="friends" aria-pressed="false" aria-current="false">People</button>
+    <button type="button" data-view="live" aria-current="false">Live</button>
+  </div>
+  <div class="pulse-social-lanes-actions">
+    <button type="button" id="pulseSocialCreate">+ Create Beat</button>
+    <button type="button" data-view="menu" data-menu-section="pulseSavedSection">Saved</button>
+    <a href="/pulse/my-pulse/">My Pulse</a>
+    <a href="/pulse/connect/" aria-label="Open the separate Pulse Connect messenger">Connect ↗</a>
+  </div>
+</nav>
+<section id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden>
       <div class="pulse-highlights" aria-label="Pulse videos, official sources and NBL destinations">
         <button type="button" class="pulse-highlight pulse-create-story" id="pulseCreateStory" aria-label="Create a Beat"><span class="pulse-highlight-circle pulse-create-story-media"><img src="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" alt="" loading="lazy"></span><span class="pulse-create-story-plus" aria-hidden="true">+</span><span>Create Beat</span></button><div id="pulseStoryFeedVideos" class="pulse-story-feed-videos" hidden></div>
         <a class="pulse-highlight pulse-story-source" href="https://www.youtube.com/@NBL_Music_Official" target="_blank" rel="noopener noreferrer" aria-label="Visit New Beansland official YouTube channel"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▶</span><span>YouTube</span></a>
@@ -682,7 +699,7 @@
         <a class="pulse-highlight" href="/clothing.html"><span class="pulse-highlight-circle pulse-highlight-text">NBL</span><span>Clothing</span></a>
         <a class="pulse-highlight" href="/studio/"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">♫</span><span>NBL Music</span></a>
         <a class="pulse-highlight" href="/studios.html"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▣</span><span>NBL Studios</span></a>
-        <a class="pulse-highlight" href="/messenger/"><span class="pulse-highlight-circle"><img src="/NBL%20Pulse_Icon.png" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
+        <a class="pulse-highlight" href="/pulse/connect/"><span class="pulse-highlight-circle"><img src="/NBL%20Pulse_Icon.png" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
       </div>
       <p class="pulse-story-caption">Video highlights from your current Pulse feed and official NBL channels. This is not a separate Stories feature — Stories is not an active Pulse feature (see the <a href="/pulse/guide.html">Pulse guide</a>).</p>
     </section>
@@ -996,7 +1013,7 @@
       </form>
     </section>
     <div id="pulseToasts" aria-live="polite"></div>
-</div><script type="module" src="/messenger/social-v1.mjs?v=20261228-reviewer-connect"></script><script type="module" src="/pulse/redesign.mjs?v=20261231-file-share"></script><script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/home-stage.mjs?v=20261228-social-restore"></script><script>
+</div><script type="module" src="/messenger/social-v1.mjs?v=20261228-reviewer-connect"></script><script type="module" src="/pulse/redesign.mjs?v=20261231-social-one"></script><script type="module" src="/pulse/pulse-story-highlights.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/live.mjs?v=20261205-exact-blue-v1"></script><script type="module" src="/pulse/home-stage.mjs?v=20261228-social-restore"></script><script>
 (function(){var KEY="nbl-outside-topics";var btns=[].slice.call(document.querySelectorAll("[data-outside-topic]"));var status=document.getElementById("outsidePulseStatus");if(!btns.length||!status)return;var picked=[];try{picked=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){picked=[]}if(!Array.isArray(picked))picked=[];function render(){btns.forEach(function(b){var on=picked.indexOf(b.getAttribute("data-outside-topic"))>=0;b.setAttribute("aria-pressed",on?"true":"false");b.classList.toggle("primary",on)});status.textContent=picked.length?("Watching first: "+btns.filter(function(b){return picked.indexOf(b.getAttribute("data-outside-topic"))>=0}).map(function(b){return b.textContent.trim()}).join(", ")+". Picks saved on this device only; no outside posts yet."):"No topics picked yet. When discovery opens, source-linked public posts will appear here with save, hide and report controls, and a link back to the original creator."}btns.forEach(function(b){b.addEventListener("click",function(){var t=b.getAttribute("data-outside-topic");var i=picked.indexOf(t);if(i>=0)picked.splice(i,1);else picked.push(t);try{localStorage.setItem(KEY,JSON.stringify(picked))}catch(e){}render()})});render()})();
 </script><noscript><p style="padding:1rem">Pulse needs JavaScript for feeds, messages and calls. Read the <a href="/pulse/guide.html">Pulse guide</a> or sign in with JavaScript on.</p></noscript></body>
 
