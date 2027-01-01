@@ -67,6 +67,15 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
  expect(equipment[0].authorization).toBe("Bearer fixture.user_nblaiadulta");
  await expect(nova.getByText("Nova: Scoped fictional reply")).toBeVisible();
  await nova.getByLabel("Shared AI tool").selectOption("transcribe");
+ await expect(nova.getByText("Choose one supported audio file, up to 4 MiB.")).toBeVisible();
+ // Synthetic 30-second stereo 44.1kHz/16-bit PCM, never sent to an actual provider.
+ const pcmBytes=30*44100*2*2, oversized=Buffer.alloc(44+pcmBytes);
+ oversized.write("RIFF",0);oversized.writeUInt32LE(36+pcmBytes,4);oversized.write("WAVEfmt ",8);
+ oversized.writeUInt32LE(16,16);oversized.writeUInt16LE(1,20);oversized.writeUInt16LE(2,22);oversized.writeUInt32LE(44100,24);oversized.writeUInt32LE(176400,28);oversized.writeUInt16LE(4,32);oversized.writeUInt16LE(16,34);oversized.write("data",36);oversized.writeUInt32LE(pcmBytes,40);
+ await nova.getByLabel("Files for selected equipment").setInputFiles({name:"synthetic-30s.wav",mimeType:"audio/wav",buffer:oversized});
+ await nova.getByRole("button",{name:"Run selected NBL tool"}).click();
+ await expect(nova.getByText("Choose one supported audio file, up to 4 MiB.")).toBeVisible();
+ expect(calls.filter(c=>c.body?.sharedEquipment?.tool==="transcribe")).toHaveLength(0);
  await nova.getByLabel("Files for selected equipment").setInputFiles({name:"synthetic.wav",mimeType:"audio/wav",buffer:Buffer.from("synthetic fixture")});
  await nova.getByRole("button",{name:"Run selected NBL tool"}).click();
  await expect(nova.getByText("Synthetic shared tool result")).toBeVisible();

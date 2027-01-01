@@ -64,7 +64,9 @@ function mountSharedAiEquipment(d,clientOptions,isReady){
  const ready=state=>{host.hidden=!state;if(!state)clear();};
  const sync=()=>{if(scope&&!valid())clear();};
  const fileTool=()=>["file","transcribe"].includes(select.value);
- select.addEventListener("change",()=>{files.hidden=!fileTool();files.value="";files.multiple=select.value!=="transcribe";files.accept=[...(select.value==="transcribe"?AI_AUDIO:AI_MIMES)].join(",");if(select.value==="transcribe")prompt.value="Transcribe this audio.";});
+ const inputHint=()=>select.value==="transcribe"?"Choose one supported audio file, up to 4 MiB.":select.value==="file"?"Choose 1–3 supported files, up to 4 MiB each and 8 MiB total.":"Choose a tool and enter only the input you want processed.";
+ const configureFiles=()=>{files.hidden=!fileTool();files.value="";files.multiple=select.value!=="transcribe";files.accept=[...(select.value==="transcribe"?AI_AUDIO:AI_MIMES)].join(",");if(select.value==="transcribe")prompt.value="Transcribe this audio.";};
+ select.addEventListener("change",()=>{configureFiles();status.textContent=inputHint();});
  open.addEventListener("click",async()=>{
   if(busy||!isReady())return;clear();scope=current();if(!scope?.owner||!scope?.id||typeof scope.getToken!=="function"||!valid())return;
   panel.hidden=false;open.disabled=true;const e=epoch;
@@ -77,14 +79,14 @@ function mountSharedAiEquipment(d,clientOptions,isReady){
    allowed=(Array.isArray(r.data.tools)?r.data.tools:[]).filter(x=>Object.hasOwn(AI_TOOLS,x));
    select.replaceChildren(...allowed.map(x=>{const option=el("option",AI_TOOLS[x]);option.value=x;return option;}));
    notice.textContent=AI_DISCLOSURE;
-   files.hidden=!fileTool();form.hidden=!allowed.length;status.textContent=allowed.length?"Choose a tool and enter only the input you want processed.":"No tools available.";
+   configureFiles();form.hidden=!allowed.length;status.textContent=allowed.length?inputHint():"No tools available.";
   }catch{if(e===epoch)status.textContent="Could not verify shared equipment."; }
   finally{if(e===epoch)open.disabled=false;}
  });
  run.addEventListener("click",async()=>{
   if(busy||!valid()||!allowed.includes(select.value)||!prompt.value.trim()||prompt.value.length>6000)return;
   const tool=select.value,e=epoch,s=scope,q=prompt.value.trim(),chosen=["file","transcribe"].includes(tool)?[...files.files]:[];
-  if(["file","transcribe"].includes(tool)&&(!chosen.length||chosen.length>(tool==="transcribe"?1:3)||chosen.some(f=>!(tool==="transcribe"?AI_AUDIO:AI_MIMES).has(f.type)||f.size<1||f.size>4*1024*1024)||chosen.reduce((sum,f)=>sum+f.size,0)>8*1024*1024)){status.textContent="Choose 1–3 supported files, up to 4 MB each and 8 MB total.";return;}
+  if(["file","transcribe"].includes(tool)&&(!chosen.length||chosen.length>(tool==="transcribe"?1:3)||chosen.some(f=>!(tool==="transcribe"?AI_AUDIO:AI_MIMES).has(f.type)||f.size<1||f.size>4*1024*1024)||chosen.reduce((sum,f)=>sum+f.size,0)>8*1024*1024)){status.textContent=inputHint();return;}
   busy=true;run.disabled=open.disabled=select.disabled=prompt.disabled=files.disabled=true;status.textContent="Running only the selected NBL equipment…";results.replaceChildren();let dispatched=false;
   try{
    const attachments=[];
