@@ -62,3 +62,14 @@ test("official header mounts direct website switch, Pulse remains external and u
  assert.doesNotMatch(read("nbl-ai-nova-switch.mjs"),/pulse:view-change|socialApp|identityHandle/);
  assert.doesNotMatch(read("nbl-ai-nova-switch.mjs"),/fetch\(|\/account\/summary|\/chat|\/messenger\//);
 });
+
+test("Nova opens existing independent reader and equipment without model or attachment authority",()=>{
+ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+ const nova=read("nbl-ai-nova-switch.mjs"),pdf=read("nbl-device-pdf.js");
+ assert.match(nova,/NblDevicePdf\.open\(\{localOnly:true\}\)/);
+ assert.match(nova,/supportsLocalOnly!==true/);
+ assert.match(pdf,/onAttach=options\.localOnly===true\?null:/);
+ assert.match(pdf,/beans\.hidden=options\.localOnly===true/);
+ assert.match(nova,/localService===true/);
+ assert.match(nova,/closeEquipment\(\);client\.clearView\(\)/);
+});

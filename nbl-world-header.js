@@ -2532,7 +2532,7 @@
         if(!window.NblDevicePdf){
           await new Promise((resolve,reject)=>{
             const tag=document.createElement("script");
-            tag.src="/nbl-device-pdf.js?v=20261106";
+            tag.src="/nbl-device-pdf.js?v=20270101-shared-reader";
             tag.onload=resolve;
             tag.onerror=()=>reject(new Error("NBL PDF Reader script could not load."));
             document.head.appendChild(tag);

@@ -30,6 +30,12 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
  const nova=page.getByRole("dialog",{name:"Nova",exact:true});
  await expect(nova).toBeVisible();await expect(page.locator("#nbl-beans-input")).toBeHidden();
  await expect(nova.getByRole("button",{name:"Send to Nova"})).toBeEnabled();
+ await nova.getByRole("button",{name:"PDF reader (on device)"}).click();
+ const reader=page.getByRole("dialog",{name:"NBL PDF Reader",exact:true});
+ await expect(reader).toBeVisible();await expect(reader.getByRole("button",{name:"Attach PDF to Beans"})).toBeHidden();
+ await expect(reader.getByText("Choose a PDF. Local reading is free. No AI attachment.")).toBeVisible();
+ await reader.getByRole("button",{name:"✕ Close"}).click();await expect(reader).toBeHidden();
+ await expect(nova.getByRole("link",{name:"Still visual editor"})).toHaveAttribute("href","/still.html");
  const box=await nova.boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize().width+1);
  expect((await nova.getByRole("button",{name:"Send to Nova"}).boundingBox()).height).toBeGreaterThanOrEqual(44);
  await nova.locator("#nblAiNovaText").fill("Synthetic question");

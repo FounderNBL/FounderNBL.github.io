@@ -47,9 +47,16 @@ export function mountNblAiNovaText(host,{clientOptions={}}={}){
  const accept=button("Accept Nova text consent"),revoke=button("Withdraw Nova text consent");
  notice.append(disclosure,agreement,accept,revoke);
  const chat=el("div"),thread=el("div"),input=el("textarea"),label=el("label","Ask Nova (text only)"),send=button("Send to Nova");
+ const equipment=el("div"),reader=button("PDF reader (on device)"),readAloud=button("Read last reply (device voice)");
+ const equipmentStatus=el("p");equipmentStatus.setAttribute("role","status");
+ const link=(name,path)=>{const a=el("a",name);a.href=path;a.className="nbl-ai-account-link";return a;};
+ equipment.append(el("h3","Shared NBL equipment"),reader,readAloud,link("Still visual editor","/still.html"),link("Music studio","/studio/"),link("Directions","/navigation.html"),equipmentStatus);
+ let equipmentEpoch=0,readerOpen=false,currentUtterance=null,pdfLoad=null;
+ const closeEquipment=()=>{equipmentEpoch++;if(readerOpen){readerOpen=false;globalThis.window?.NblDevicePdf?.close?.();}if(currentUtterance){currentUtterance=null;globalThis.window?.speechSynthesis?.cancel();}equipmentStatus.textContent="";};
+ const loadPdf=()=>{if(globalThis.window?.NblDevicePdf)return Promise.resolve();if(!pdfLoad)pdfLoad=new Promise((resolve,reject)=>{const s=d.createElement("script");s.src="/nbl-device-pdf.js?v=20270101-shared-reader";s.onload=resolve;s.onerror=()=>reject(Error("PDF reader unavailable"));d.head.append(s);}).catch(error=>{pdfLoad=null;throw error;});return pdfLoad;};
  input.id="nblAiNovaText";input.maxLength=6000;input.rows=3;label.htmlFor=input.id;thread.setAttribute("aria-live","polite");
  chat.append(thread,label,input,send);
- host.replaceChildren(status,check,notice,chat,el("p","Nova text only. Creative equipment and social actions are not enabled here."));
+ host.replaceChildren(status,check,notice,chat,equipment,el("p","Nova’s model supports text only. Shared equipment runs separately; AI generation, uploaded-file analysis and social actions are not enabled for Nova."));
  let previous=null;
  const paint=state=>{
   status.textContent=state.message;check.disabled=state.busy;
@@ -59,7 +66,8 @@ export function mountNblAiNovaText(host,{clientOptions={}}={}){
   accept.disabled=state.busy||!confirm.checked;revoke.hidden=!state.consentActive;revoke.disabled=state.busy;
   chat.hidden=state.status!=="ready"&&!state.turns.length;
   input.disabled=send.disabled=state.busy||state.status!=="ready"||state.uncertain;
-  if(state.status==="unchecked"||state.status==="signed_out")input.value="";
+  if(state.status==="unchecked"||state.status==="signed_out"){input.value="";closeEquipment();}
+  readAloud.disabled=!state.turns.some(t=>t.role==="nova");
   thread.replaceChildren(...state.turns.map(t=>el("p",(t.role==="nova"?"Nova: ":"You: ")+t.text)));
   previous=state.status;
  };
@@ -67,7 +75,9 @@ export function mountNblAiNovaText(host,{clientOptions={}}={}){
  let boundClerk=null;
  const sync=()=>{const clerk=globalThis.window?.Clerk;if(clerk&&clerk!==boundClerk&&typeof clerk.addListener==="function"){boundClerk=clerk;clerk.addListener(()=>{input.value="";client.sync();});}return client.sync();};
  const refresh=()=>{sync();return client.check();};
- const clear=()=>{input.value="";client.clearView();};
+ const clear=()=>{input.value="";closeEquipment();client.clearView();};
+ reader.addEventListener("click",async()=>{const epoch=equipmentEpoch;try{await loadPdf();if(epoch!==equipmentEpoch||!host.isConnected)return;if(globalThis.window?.NblDevicePdf?.supportsLocalOnly!==true)throw Error("Refresh this page to use the shared local PDF reader.");globalThis.window.NblDevicePdf.open({localOnly:true});readerOpen=true;}catch(error){if(epoch===equipmentEpoch)equipmentStatus.textContent=error?.message||"PDF reader unavailable.";}});
+ readAloud.addEventListener("click",()=>{sync();const synth=globalThis.window?.speechSynthesis,Utterance=globalThis.window?.SpeechSynthesisUtterance,text=[...client.state.turns].reverse().find(t=>t.role==="nova")?.text;const voice=synth?.getVoices?.().find(v=>v.localService===true);if(!synth||!Utterance||!voice||!text){equipmentStatus.textContent="No on-device voice is available in this browser.";return;}if(currentUtterance){currentUtterance=null;synth.cancel();}const u=new Utterance(text);u.voice=voice;currentUtterance=u;u.onend=u.onerror=()=>{if(currentUtterance===u)currentUtterance=null;};synth.speak(u);equipmentStatus.textContent="Reading with an on-device voice, not Nova’s official voice.";});
  confirm.addEventListener("change",()=>{accept.disabled=!confirm.checked||client.state.busy;});
  check.addEventListener("click",()=>void refresh());
  accept.addEventListener("click",()=>{if(confirm.checked)void client.consent(true).then(s=>{if(s.consentActive&&!s.uncertain)void refresh();});});
