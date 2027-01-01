@@ -106,8 +106,9 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 <link rel="stylesheet" href="/pulse/pulse-redesign.css?v=20261228-ig-title-fix">
 <link rel="stylesheet" href="/pulse/pulse-neighborhood.css?v=20261220-purple-neighborhood">
 <script type="module" src="/pulse/pulse-neighborhood.mjs?v=20261220-purple-neighborhood"></script>
-<script type="module" src="/pulse/redesign.mjs?v=20261231-file-share"></script>
-<script type="module" src="/pulse/my-pulse.mjs?v=20261230-exact-review-v2"></script><script type="module" src="/pulse/my-pulse-nova-resident-entry.mjs?v=20261230-nova-resident-v1"></script><link rel="manifest" href="/pulse/manifest.webmanifest"><link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261224-cleanup1">
+<script type="module" src="/pulse/redesign.mjs?v=20261231-social-one"></script>
+<script type="module" src="/pulse/my-pulse.mjs?v=20261230-exact-review-v2"></script><script type="module" src="/pulse/my-pulse-nova-resident-entry.mjs?v=20261230-nova-resident-v1"></script><link rel="manifest" href="/pulse/manifest.webmanifest"><link rel="stylesheet" href="/pulse/pulse-visual-cleanup.css?v=20261231-action-visibility">
+<link rel="stylesheet" href="/pulse/pulse-social-lanes.css?v=20261231-social-one">
 </head><body class="pulse-body">
 <header class="pulse-topbar">
   <a class="pulse-brand" href="/"><img src="/assets/brand/nbl-social-profile.webp" alt="NBL Social" width="40" height="40"> <span class="pulse-company-wordmark">NBL<small>New Beansland™</small></span><strong>Pulse</strong></a>
@@ -120,14 +121,14 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <button data-feed="foryou" type="button" aria-pressed="true" aria-current="page" data-view="home" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11.5 12 3l9 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5V21h13V10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></button>
     <button data-view="watch" type="button" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span>Watch</span></button>
     <button data-view="live" type="button" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Live</span></button>
-    <button data-view="messages" type="button" aria-pressed="false" aria-current="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Messages</span></button>
+    <button data-view="connect" type="button" aria-label="Open Pulse Connect"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Connect</span></button>
   </nav>
   <div class="pulse-top-actions">
     <button type="button" class="pulse-explore-top" data-feed="friends" aria-label="Explore NBL members" data-view="friends" title="Find members">⌕</button>
     <button id="pulseMyPulseTop" data-view="mypulse" type="button" aria-current="false">My Pulse</button>
     <button id="pulseCreateTop" type="button" class="pulse-create-btn" aria-label="Create"><span aria-hidden="true">+</span></button>
     <button id="pulseBellTop" data-feed="notification" aria-label="View Pulse notifications" data-view="notifications" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="pulse-badge" id="pulseNotifBadge" hidden></span></button>
-    <button id="pulseMessagesTop" data-view="messages" type="button" aria-label="Messages" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="pulse-badge" id="pulseMessageBadge" hidden></span></button>
+    <button id="pulseMessagesTop" data-view="connect" type="button" aria-label="Open Pulse Connect" title="Pulse Connect"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="pulse-badge" id="pulseMessageBadge" hidden></span></button>
     <button id="pulseMenuTop" data-view="menu" type="button" aria-label="Menu" aria-current="false"><img data-avatar-mirror src="/NBL%20Pulse_Icon.png" width="34" height="34" alt=""></button>
   </div>
 </header>
@@ -223,6 +224,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
     <a class="pulse-nav-stories" href="#pulseStories"><span class="pulse-nav-glyph" aria-hidden="true">◯</span><span>Highlights <small>Video from Pulse posts</small></span></a>
     <a class="pulse-nav-live" href="#pulseLive"><span class="pulse-nav-glyph" aria-hidden="true">◉</span><span>Live <small id="pulseLiveNavStatus">Checking…</small></span></a>
     <button data-feed="notification" type="button" aria-pressed="false" data-view="notifications" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">♢</span><span>Notifications</span></button>
+    <button type="button" data-view="connect" aria-label="Open separate Pulse Connect messenger"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Pulse Connect ↗</span></button>
     <button id="pulseUnifiedInboxNav" type="button" class="pulse-message-tab" hidden aria-label="Open Pulse Connect private messaging" data-view="messages" aria-current="false"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
     <button id="pulseMemberInboxNav" type="button" class="pulse-message-tab pulse-legacy-message-tab" hidden aria-label="Open private NBL member messages inside Pulse"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Connect</span></button>
     <button id="pulseInstagramInboxNav" type="button" class="pulse-message-tab pulse-legacy-message-tab" hidden aria-label="Open Instagram Direct messages inside Pulse"><span class="pulse-nav-glyph" aria-hidden="true">✉</span><span>Instagram DMs</span></button>
@@ -297,6 +299,22 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
 </div>
   <a class="pulse-create-shortcut" href="#composeTitle" aria-label="Jump to create a Beat"><span aria-hidden="true">＋</span> Create Beat</a>
 </aside><div class="pulse-main" tabindex="0" role="region" aria-label="Pulse feed and composer">
+<nav id="pulseSocialLanes" class="pulse-social-lanes" aria-label="Pulse social destinations" hidden>
+  <div class="pulse-social-lanes-head"><strong>Pulse</strong><span>Your community</span></div>
+  <div class="pulse-social-lanes-tabs">
+    <button type="button" data-view="home" data-feed="foryou" aria-pressed="true" aria-current="page">For You</button>
+    <button type="button" data-view="following" data-feed="timeline" aria-pressed="false" aria-current="false">Following</button>
+    <button type="button" data-view="watch" aria-current="false">Watch</button>
+    <button type="button" data-view="friends" data-feed="friends" aria-pressed="false" aria-current="false">People</button>
+    <button type="button" data-view="live" aria-current="false">Live</button>
+  </div>
+  <div class="pulse-social-lanes-actions">
+    <button type="button" id="pulseSocialCreate">+ Create Beat</button>
+    <button type="button" data-view="menu" data-menu-section="pulseSavedSection">Saved</button>
+    <a href="/pulse/my-pulse/">My Pulse</a>
+    <a href="/pulse/connect/" aria-label="Open the separate Pulse Connect messenger">Connect ↗</a>
+  </div>
+</nav>
 <section id="pulseStories" class="pulse-stories" aria-label="Pulse video highlights and official channels" hidden>
       <div class="pulse-highlights" aria-label="Pulse videos, official sources and NBL destinations">
         <div id="pulseStoryFeedVideos" class="pulse-story-feed-videos" hidden></div>
@@ -306,7 +324,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
         <a class="pulse-highlight" href="/clothing.html"><span class="pulse-highlight-circle pulse-highlight-text">NBL</span><span>Clothing</span></a>
         <a class="pulse-highlight" href="/studio/"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">♫</span><span>NBL Music</span></a>
         <a class="pulse-highlight" href="/studios.html"><span class="pulse-highlight-circle pulse-highlight-text" aria-hidden="true">▣</span><span>NBL Studios</span></a>
-        <a class="pulse-highlight" href="/messenger/"><span class="pulse-highlight-circle"><img src="/NBL%20Pulse_Icon.png" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
+        <a class="pulse-highlight" href="/pulse/connect/"><span class="pulse-highlight-circle"><img src="/NBL%20Pulse_Icon.png" alt="" loading="lazy"></span><span>Pulse Connect</span></a>
       </div>
       <p class="pulse-story-caption">Tap a circle to explore real updates. Videos from your current Pulse feed appear here automatically.</p>
     </section>
@@ -934,7 +952,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
       <div class="pulse-menu-tiles">
         <button type="button" data-view="live"><span aria-hidden="true">◉</span>Go Live</button>
         <button type="button" data-view="watch"><span aria-hidden="true">▶</span>Watch</button>
-        <button type="button" data-view="messages"><span aria-hidden="true">✉</span>Messages</button>
+        <button type="button" data-view="connect"><span aria-hidden="true">✉</span>Connect ↗</button>
         <button type="button" data-view="mypulse"><span aria-hidden="true">◈</span>My Pulse</button>
         <button type="button" data-view="menu" data-menu-section="pulseSavedSection"><span aria-hidden="true">☆</span>Saved</button>
       </div>
@@ -999,7 +1017,7 @@ body.pulse-body .pulse-sidebar .social-tabs .pulse-legacy-message-tab{display:no
   </section>
   <section class="pulse-rail-card pulse-rail-messenger"><h2>Stay connected</h2>
     <p>Send and receive member DMs right here in Pulse. The full Pulse Connect app remains available for calls and extra messaging features. External messaging is optional.</p>
-    <a class="pulse-messenger-cta" href="/messenger/">Open Pulse Connect <span aria-hidden="true">↗</span></a>
+    <a class="pulse-messenger-cta" href="/pulse/connect/">Open Pulse Connect <span aria-hidden="true">↗</span></a>
   </section>
 </aside></div>
   </section>

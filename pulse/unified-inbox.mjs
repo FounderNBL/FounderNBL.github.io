@@ -2,7 +2,7 @@
 // Direct messages stay at their existing NBL/Meta providers. No DM content,
 // access tokens, or message identifiers are copied to analytics or storage.
 import * as pulseStatus from "./my-pulse-status.mjs";
-import {showPulseMemberThread} from "./member-inbox.mjs?v=20261223-connect-v1";
+import {showPulseMemberThread} from "./member-inbox.mjs?v=20261231-safety-parity";
 import {showPulseInstagramThread} from "./instagram-inbox.mjs?v=20261228-reviewer-connect";
 // A cached copy of the existing status module may not have the avatar export yet.
 const renderMemberAvatar = pulseStatus.renderMemberAvatar ?? ((host, _raw, fallback) => {
