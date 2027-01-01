@@ -47,9 +47,10 @@ test("Pulse icon is used without replacing the New Beansland company identity",(
 
 test("Existing Pulse Connect remains reachable inside Pulse without replacing the design",()=>{
  const pulse=readFileSync(new URL("../pulse/index.html",import.meta.url),"utf8");
- const connect=readFileSync(new URL("../messenger/index.html",import.meta.url),"utf8");
- assert.match(pulse,/<a class="pulse-highlight" href="\/messenger\/">[\s\S]*?Pulse Connect/);
- assert.match(connect,/<h1>[\s\S]*?Pulse Connect<\/h1>/);
+ const connect=readFileSync(new URL("../pulse/connect/index.html",import.meta.url),"utf8");
+ assert.match(pulse,/<a class="pulse-highlight" href="\/pulse\/connect\/">[\s\S]*?Pulse Connect/);
+ assert.doesNotMatch(pulse,/<a class="pulse-highlight" href="\/messenger\/">[\s\S]*?Pulse Connect/);
+ assert.match(connect,/<h1 id="pulseUnifiedInboxHeading">Pulse\s+<span>Connect<\/span>[\s\S]*?<\/h1>/);
  assert.doesNotMatch(html,/class="world-card messenger-world-card/);
 });
 

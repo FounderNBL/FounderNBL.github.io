@@ -2,7 +2,7 @@ import { stageAccount } from "./stage-account.mjs";
 import { authedPost, SOCIAL_API, INSTAGRAM_API } from "./my-pulse-status.mjs";
 import { mountMemberInbox, showPulseMemberInbox } from "./member-inbox.mjs?v=20261231-safety-parity";
 import { mountInstagramInbox } from "./instagram-inbox.mjs?v=20261228-reviewer-connect";
-import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261228-reviewer-connect";
+import { mountUnifiedInbox } from "./unified-inbox.mjs?v=20261231-shared-inbox";
 
 async function openConnect() {
   const actor = await stageAccount();

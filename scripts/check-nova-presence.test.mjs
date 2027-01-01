@@ -40,8 +40,8 @@ assert.ok(css.includes("#7C3AED"), "Pulse purple");
 assert.ok(!css.toLowerCase().includes("#0866ff"), "never FB blue");
 
 // Cache-busted entry points match.
-assert.ok(html.includes("nova-pilot.mjs?v=20261228-nova-chip"));
-assert.ok(html.includes("nova-pilot.css?v=20261228-nova-chip"));
+assert.ok(html.includes("nova-pilot.mjs?v=20261231-chip-motion"));
+assert.ok(html.includes("nova-pilot.css?v=20261231-chip-motion"));
 
 // Pose assets exist and stay inside the size budget (<450KB total).
 let total = 0;
@@ -61,5 +61,16 @@ assert.ok(mjs.includes('setSize(chip.getAttribute("aria-expanded") === "true" ? 
 assert.ok(css.includes(".nova-chipbar"), "chip bar styled");
 assert.ok(css.includes("min-height:68px"), "chip tap target >=44px");
 assert.ok(css.includes(".nova-stage[hidden]"), "hidden stage really hidden");
+
+// Folded Chip face animates like the expanded figure (Dec 31 fix):
+// greeting wave + breathe, done bounce, away/boundary still,
+// reduce-motion stills the Chip too, greeting timer restarts on expand.
+assert.ok(css.includes('.nova-chipbar[data-state="greeting"] .nova-chip-face{animation:nova-breathe'), "chip face waves on greeting");
+assert.ok(css.includes('.nova-chipbar[data-state="done"] .nova-chip-face{animation:nova-bounce'), "chip face bounces on done");
+assert.ok(css.includes('.nova-chipbar[data-state="away"] .nova-chip-face{animation:none'), "chip face still when away");
+assert.ok(css.includes('.nova-stage[data-state="away"] .nova-figure{animation:none'), "stage figure still when away");
+assert.ok(css.includes(".nova-chipbar,.nova-chip-face,.nova-chevron{animation:none!important"), "reduced-motion stills chip face");
+assert.ok(mjs.includes("function armGreeting()"), "greeting timer is managed");
+assert.ok(mjs.includes('expanded && stage.dataset.state === "greeting"'), "expand restarts greeting wave");
 
 console.log("nova-presence: PASS (8 states, chip default + tap expand, honest-only wiring, assets " + total + "B)");

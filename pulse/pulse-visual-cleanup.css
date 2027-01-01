@@ -18,3 +18,137 @@ details.pulse-click-section>summary h2{display:inline;font-size:1.15rem}
 details.pulse-click-note>summary{font-size:.92rem}
 details.pulse-click-section[open]>summary,details.pulse-click-note[open]>summary{margin-bottom:8px}
 footer{font-size:.85rem}
+
+/* Action visibility: a button must look tappable, not like paragraph text.
+   Only visual styling; authorization, hidden states and click handlers stay intact. */
+:root {
+  --nbl-action-fill: #6d28d9;
+  --nbl-action-hover: #5b21b6;
+  --nbl-action-ink: #5b21b6;
+  --nbl-action-ring: #7c3aed;
+  --nbl-action-muted: #e5e7eb;
+  --nbl-action-muted-ink: #4b5563;
+}
+html[data-theme="dark"] {
+  --nbl-action-ink: #ddd6fe;
+  --nbl-action-ring: #c4b5fd;
+  --nbl-action-muted: #292731;
+  --nbl-action-muted-ink: #c9c5d1;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]), html[data-theme="auto"] {
+    --nbl-action-ink: #ddd6fe;
+    --nbl-action-ring: #c4b5fd;
+    --nbl-action-muted: #292731;
+    --nbl-action-muted-ink: #c9c5d1;
+  }
+}
+/* The runtime HQ previously hard-coded orange locally, overriding Pulse purple. */
+body.pulse-body #myPulseView {
+  --pulse: var(--nbl-action-fill);
+  --pulse-accent: var(--nbl-action-fill);
+  --pulse-accent-text: #fff;
+  --pulse-soft: #ede9fe;
+}
+html[data-theme="dark"] body.pulse-body #myPulseView { --pulse-soft: #2a1a4a; }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] body.pulse-body #myPulseView { --pulse-soft: #2a1a4a; }
+}
+/* Direct actions in Nova's account gate, HQ and the standalone dashboard. */
+#myPulseView #myPulseNovaResident button:not([hidden]),
+#myPulseView #myPulseDraftForm button[type="submit"]:not([hidden]),
+#myPulseView .my-pulse-actions .my-pulse-primary:not([hidden]),
+body[data-visual-page="my"] button.stage-link:not([hidden]),
+#myPulseView button[data-my-pulse-recheck]:not([hidden]),
+body.pulse-body #socialApp #pulseUnifiedInbox :is(#pulseIgCheck,#pulseIgConnect,#pulseInboxRefresh,#pulseMemberRefresh,#pulseIgRefresh):not([hidden]),
+body[data-visual-page="connect"] #socialApp :is(#pulseIgCheck,#pulseIgConnect,#pulseInboxRefresh,#pulseMemberRefresh,#pulseIgRefresh):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 2px solid var(--nbl-action-fill);
+  border-radius: 12px;
+  background: var(--nbl-action-fill);
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+}
+#myPulseView #myPulseNovaResident button:not([hidden]) {
+  margin-block: 8px 12px;
+  width: 100%;
+}
+#myPulseView #myPulseNovaResident label:has(input[type="checkbox"]):not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+#myPulseView #myPulseNovaResident input[type="checkbox"] {
+  accent-color: var(--nbl-action-fill);
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
+#myPulseView #myPulseNovaResident textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 90px;
+  border: 2px solid var(--nbl-action-ring);
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--pulse-text);
+  background: var(--pulse-surface);
+  font: inherit;
+}
+/* Secondary actions have outlines, not the same visual emphasis as approval.
+   Navigation, row icons, third-party badges and destructive red buttons stay distinct. */
+#myPulseView #myPulseNovaResident div:has(> label > input[type="checkbox"]) > button:last-child:not([hidden]):not(:disabled),
+#myPulseView .my-pulse-actions :is(button,a):not(.my-pulse-primary):not([hidden]):not(:disabled),
+#myPulseView .my-pulse-draft-actions button:not([hidden]):not(:disabled),
+#myPulseView .section-head button:not([hidden]):not(:disabled):not([data-my-pulse-recheck]),
+body[data-visual-page="my"] .section-head button:not([hidden]):not(:disabled):not(.stage-link),
+body[data-visual-page="pulse"] .composer-actions button:not([hidden]):not(:disabled),
+body[data-visual-page="pulse"] .rail-card .rc-head button:not([hidden]):not(:disabled) {
+  min-height: 44px;
+  border: 1px solid var(--nbl-action-ring);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--nbl-action-ink);
+  background: transparent;
+  font-weight: 700;
+}
+#myPulseView #myPulseNovaResident button:disabled,
+#myPulseView #myPulseDraftForm button:disabled,
+body[data-visual-page="my"] button.stage-link:disabled,
+#myPulseView button[data-my-pulse-recheck]:disabled,
+body.pulse-body #socialApp #pulseUnifiedInbox :is(#pulseIgCheck,#pulseIgConnect,#pulseInboxRefresh,#pulseMemberRefresh,#pulseIgRefresh):disabled,
+body[data-visual-page="connect"] #socialApp :is(#pulseIgCheck,#pulseIgConnect,#pulseInboxRefresh,#pulseMemberRefresh,#pulseIgRefresh):disabled {
+  background: var(--nbl-action-muted);
+  color: var(--nbl-action-muted-ink);
+  border-color: var(--nbl-action-muted-ink);
+  cursor: not-allowed;
+  opacity: 1;
+}
+#myPulseView #myPulseNovaResident button:not(:disabled):hover,
+#myPulseView #myPulseDraftForm button:not(:disabled):hover,
+body[data-visual-page="my"] button.stage-link:not(:disabled):hover {
+  box-shadow: 0 0 0 2px var(--nbl-action-ring);
+}
+body.pulse-body :is(button,input,textarea,a,summary):focus-visible,
+body[data-visual-page="pulse"] :is(button,input,textarea,a,summary):focus-visible,
+body[data-visual-page="connect"] :is(button,input,textarea,a,summary):focus-visible,
+body[data-visual-page="my"] :is(button,input,textarea,a,summary):focus-visible {
+  outline: 3px solid var(--nbl-action-ring);
+  outline-offset: 3px;
+}
+
+#myPulseView :is(.rail-btn[aria-selected="true"] svg,.tab-btn[aria-selected="true"],.mini-btn,.section-head a,.mp-help a,.view-head a,.attn .go) { color: var(--nbl-action-ink); }
+#myPulseView #myPulseNovaResident button[hidden], #myPulseView #myPulseNovaResident label[hidden] { display: none !important; }
