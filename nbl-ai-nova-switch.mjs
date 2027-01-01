@@ -38,8 +38,9 @@ export function mountNblAiNovaSwitch(panel,{beforeSwitch=()=>{},close=()=>{},mou
 const AI_CORE="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-core";
 const AI_NOTICE="nbl-shared-openai-equipment-v1";
 const AI_DISCLOSURE="Shared NBL equipment uses OpenAI, not Nova’s Meta model. Only the prompt and files you choose (or your own saved knowledge when selected) are processed. Provider retention may apply. Existing NBL membership and usage limits apply. Do not provide credentials or private child information. No chat history, posting or social permissions are included.";
-const AI_TOOLS=Object.freeze({web:"Web search",code:"Code / data analysis",artifact:"Create a file",image:"Create an image",file:"Analyze a file",knowledge:"Search saved knowledge"});
+const AI_TOOLS=Object.freeze({web:"Web search",code:"Code / data analysis",artifact:"Create a file",image:"Create an image",file:"Analyze a file",knowledge:"Search saved knowledge",transcribe:"Transcribe an audio file"});
 const AI_MIMES=new Set(["image/png","image/jpeg","image/webp","image/gif","application/pdf","text/plain","text/markdown","text/csv","application/json"]);
+const AI_AUDIO=new Set(["audio/webm","audio/mp4","audio/mpeg","audio/mp3","audio/wav","audio/x-wav","audio/ogg","audio/aac","audio/flac"]);
 const sameOwner=(a,b)=>a&&b&&a.owner===b.owner&&a.id===b.id;
 function mountSharedAiEquipment(d,clientOptions,isReady){
  const el=(tag,text)=>{const n=d.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
@@ -62,7 +63,8 @@ function mountSharedAiEquipment(d,clientOptions,isReady){
  }
  const ready=state=>{host.hidden=!state;if(!state)clear();};
  const sync=()=>{if(scope&&!valid())clear();};
- select.addEventListener("change",()=>{files.hidden=select.value!=="file";files.value="";});
+ const fileTool=()=>["file","transcribe"].includes(select.value);
+ select.addEventListener("change",()=>{files.hidden=!fileTool();files.value="";files.multiple=select.value!=="transcribe";files.accept=[...(select.value==="transcribe"?AI_AUDIO:AI_MIMES)].join(",");if(select.value==="transcribe")prompt.value="Transcribe this audio.";});
  open.addEventListener("click",async()=>{
   if(busy||!isReady())return;clear();scope=current();if(!scope?.owner||!scope?.id||typeof scope.getToken!=="function"||!valid())return;
   panel.hidden=false;open.disabled=true;const e=epoch;
@@ -75,14 +77,14 @@ function mountSharedAiEquipment(d,clientOptions,isReady){
    allowed=(Array.isArray(r.data.tools)?r.data.tools:[]).filter(x=>Object.hasOwn(AI_TOOLS,x));
    select.replaceChildren(...allowed.map(x=>{const option=el("option",AI_TOOLS[x]);option.value=x;return option;}));
    notice.textContent=AI_DISCLOSURE;
-   files.hidden=select.value!=="file";form.hidden=!allowed.length;status.textContent=allowed.length?"Choose a tool and enter only the input you want processed.":"No tools available.";
+   files.hidden=!fileTool();form.hidden=!allowed.length;status.textContent=allowed.length?"Choose a tool and enter only the input you want processed.":"No tools available.";
   }catch{if(e===epoch)status.textContent="Could not verify shared equipment."; }
   finally{if(e===epoch)open.disabled=false;}
  });
  run.addEventListener("click",async()=>{
   if(busy||!valid()||!allowed.includes(select.value)||!prompt.value.trim()||prompt.value.length>6000)return;
-  const tool=select.value,e=epoch,s=scope,q=prompt.value.trim(),chosen=tool==="file"?[...files.files]:[];
-  if(tool==="file"&&(!chosen.length||chosen.length>3||chosen.some(f=>!AI_MIMES.has(f.type)||f.size<1||f.size>4*1024*1024)||chosen.reduce((sum,f)=>sum+f.size,0)>8*1024*1024)){status.textContent="Choose 1–3 supported files, up to 4 MB each and 8 MB total.";return;}
+  const tool=select.value,e=epoch,s=scope,q=prompt.value.trim(),chosen=["file","transcribe"].includes(tool)?[...files.files]:[];
+  if(["file","transcribe"].includes(tool)&&(!chosen.length||chosen.length>(tool==="transcribe"?1:3)||chosen.some(f=>!(tool==="transcribe"?AI_AUDIO:AI_MIMES).has(f.type)||f.size<1||f.size>4*1024*1024)||chosen.reduce((sum,f)=>sum+f.size,0)>8*1024*1024)){status.textContent="Choose 1–3 supported files, up to 4 MB each and 8 MB total.";return;}
   busy=true;run.disabled=open.disabled=select.disabled=prompt.disabled=files.disabled=true;status.textContent="Running only the selected NBL equipment…";results.replaceChildren();let dispatched=false;
   try{
    const attachments=[];

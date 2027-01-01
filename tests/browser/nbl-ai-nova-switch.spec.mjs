@@ -20,7 +20,7 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
   let payload={messages:[],conversations:[],meter:{},providers:[],knowledge:{}};
   if(p.endsWith("/nbl-core/account/summary"))payload={...payload,assistantCapabilities:{beans:{provider:"OpenAI",eligible:true},nova:{provider:"Meta",mode:"restricted-adult-text",eligible:true,providerDispatch:true}},novaEnrollment:{status:"consented",consentActive:true,notice:{version:"nova-adult-standard-text-v1",text:notice,digest}}};
   if(p.endsWith("/nbl-core/chat")&&body?.persona==="nova")payload={identity:"nova",speaker:"Nova",modelUsed:true,model:"muse-ember-1.1",source:"supabase-nbl-foundation-runtime",requestId:body.requestId,conversationId:"12345678-1234-4abc-8abc-123456789abc",message:"Scoped fictional reply",sources:[],actions:[]};
-  if(p.endsWith("/nbl-core/chat")&&body?.sharedEquipment?.action==="status")payload={identity:"nbl_equipment",available:true,notice:"nbl-shared-openai-equipment-v1",disclosure:"Shared NBL equipment uses OpenAI, not Nova’s Meta model. Only the prompt and files you choose (or your own saved knowledge when selected) are processed. Provider retention may apply. Existing NBL membership and usage limits apply. Do not provide credentials or private child information. No chat history, posting or social permissions are included.",tools:["web","file"]};
+  if(p.endsWith("/nbl-core/chat")&&body?.sharedEquipment?.action==="status")payload={identity:"nbl_equipment",available:true,notice:"nbl-shared-openai-equipment-v1",disclosure:"Shared NBL equipment uses OpenAI, not Nova’s Meta model. Only the prompt and files you choose (or your own saved knowledge when selected) are processed. Provider retention may apply. Existing NBL membership and usage limits apply. Do not provide credentials or private child information. No chat history, posting or social permissions are included.",tools:["web","file","transcribe"]};
   if(p.endsWith("/nbl-core/chat")&&body?.sharedEquipment?.action==="run")payload={identity:"nbl_equipment",provider:"openai",tool:body.sharedEquipment.tool,requestId:body.sharedEquipment.requestId,ephemeral:true,modelUsed:true,message:"Synthetic shared tool result",sources:[{title:"Example",url:"https://example.com/"}]};
   return route.fulfill({status:200,contentType:"application/json",headers,body:JSON.stringify(payload)});
  });
@@ -58,6 +58,13 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
  expect(equipment[0].body).toEqual({persona:"nova",sharedEquipment:{action:"run",notice:"nbl-shared-openai-equipment-v1",tool:"web",requestId:expect.any(String),prompt:"Only this synthetic tool prompt",attachments:[]}});
  expect(equipment[0].authorization).toBe("Bearer fixture.user_nblaiadulta");
  await expect(nova.getByText("Nova: Scoped fictional reply")).toBeVisible();
+ await nova.getByLabel("Shared AI tool").selectOption("transcribe");
+ await nova.getByLabel("Files for selected equipment").setInputFiles({name:"synthetic.wav",mimeType:"audio/wav",buffer:Buffer.from("synthetic fixture")});
+ await nova.getByRole("button",{name:"Run selected NBL tool"}).click();
+ await expect(nova.getByText("Synthetic shared tool result")).toBeVisible();
+ const transcription=calls.filter(c=>c.body?.sharedEquipment?.tool==="transcribe");
+ expect(transcription).toHaveLength(1);
+ expect(transcription[0].body.sharedEquipment.attachments).toEqual([{name:"synthetic.wav",mime:"audio/wav",data:Buffer.from("synthetic fixture").toString("base64")}]);
  await page.evaluate(()=>window.__switchAiAccount("user_nblaiadultb"));
  await expect(nova.getByText("Synthetic shared tool result")).toHaveCount(0);
  await expect(nova.getByText("Nova: Scoped fictional reply")).toHaveCount(0);
