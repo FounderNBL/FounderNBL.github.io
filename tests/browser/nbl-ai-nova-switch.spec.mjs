@@ -4,7 +4,7 @@ import {createHash} from "node:crypto";
 test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or provider calls",async({page,baseURL})=>{
  const calls=[],notice="Synthetic adult consent notice",digest=createHash("sha256").update(notice).digest("hex");
  await page.addInitScript(()=>{
-  let userId="user_nbl_ai_adult_a";const listeners=[];
+  let userId="user_nblaiadulta";const listeners=[];
   window.Clerk={load:async()=>{},addListener:fn=>{listeners.push(fn);return ()=>{};},
    get isSignedIn(){return Boolean(userId);},get user(){return userId?{id:userId,primaryEmailAddress:{emailAddress:"test@example.test"}}:null;},
    get session(){return userId?{id:"sess_"+userId,getToken:async()=>"fixture."+userId}:null;}
@@ -36,10 +36,10 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
  await nova.getByRole("button",{name:"Send to Nova"}).click();
  await expect(nova.getByText("Nova: Scoped fictional reply")).toBeVisible();
  const actual=calls.filter(c=>c.p.endsWith("/nbl-core/chat")&&c.body?.persona==="nova");
- expect(actual).toHaveLength(1);expect(actual[0].authorization).toBe("Bearer fixture.user_nbl_ai_adult_a");
+ expect(actual).toHaveLength(1);expect(actual[0].authorization).toBe("Bearer fixture.user_nblaiadulta");
  expect(actual[0].body.messages).toEqual([{role:"user",content:"Synthetic question"}]);
  expect(calls.some(c=>/\/pulse\/|\/messenger\/|checkout|generate|publish/.test(c.p))).toBe(false);
- await page.evaluate(()=>window.__switchAiAccount("user_nbl_ai_adult_b"));
+ await page.evaluate(()=>window.__switchAiAccount("user_nblaiadultb"));
  await expect(nova.getByText("Nova: Scoped fictional reply")).toHaveCount(0);
  await nova.getByRole("button",{name:"Switch to Beans",exact:true}).click();
  await expect(page.locator("#nbl-beans-input")).toBeVisible();await expect(nova).toBeHidden();
