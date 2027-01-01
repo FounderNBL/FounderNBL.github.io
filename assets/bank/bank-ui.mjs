@@ -1,4 +1,4 @@
-import {createBankClient,count,labels,validConfirmation,validBeaniesQuote} from "./bank-client.mjs?v=20261231-beanies400";
+import {createBankClient,count,labels,validConfirmation,validBeaniesQuote,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "./bank-client.mjs?v=20270101-beanies-tax-held";
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
 const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
 const equivalent=units=>{
@@ -103,6 +103,7 @@ function clear(){
  say("membership-plan","—");say("membership-replies","—");say("membership-note","");say("membership-action-status","");
  el("action-save").disabled=true;el("action-transfer").disabled=true;
  el("action-add").disabled=true;say("action-add-note","Adding Beanies is not open yet.");
+ resetOwnerActions();
  fm.reset();sf.reset();el("transfer-option").disabled=true;setFormLocked(false);el("bank-more").disabled=false;
 }
 const date=v=>Number.isFinite(Date.parse(v))?new Date(v).toLocaleString():"Date unavailable";
@@ -175,6 +176,9 @@ async function load(s){
   el("membership-manage-billing").disabled=typeof window.NBLBillingBridge?.portal!=="function";
   void showLegacyStarter(s,run);
   void refreshBeaniesQuote(s);
+  void refreshOwnerActions(s,b);
+  const basic=r.basicReplies;
+  say("beanies-basic-balance",Number.isSafeInteger(basic?.remaining)&&basic.remaining>=0?"Basic Beanies replies remaining: "+count(basic.remaining)+(basic.needsReview===true?" (support review required; remaining replies are preserved. Use Contact NBL support below with your Get More receipt. Do not buy another bundle to unlock them).":"."):"Basic reply balance is not available yet.");
   const canReceive=typeof b.recipientCode==="string"&&!!b.recipientCode;
   say("receiving",canReceive?b.recipientCode:"");el("receive-panel").hidden=!canReceive;el("bank-data").hidden=false;
   el("moves").hidden=b.movesEnabled!==true;el("transfer-option").disabled=b.transfersEnabled!==true;
@@ -239,6 +243,98 @@ async function startBeaniesCheckout(){
  }catch(e){if(live(s)){say("action-add-note",e.message||"Checkout could not be verified. Retry the same request.");el("action-add").disabled=false;}}
  finally{if(live(s))s.topupBusy=false;}
 }
+function resetOwnerActions(){
+ say("beanies-basic-balance","Basic reply balance is not available yet.");
+ el("get-more-credit").disabled=true;el("get-more-credit").textContent="Get More with Beanies";
+ el("redemption-review").disabled=true;el("redemption-review").textContent="Request small-balance review";
+ say("get-more-credit-status","Not available yet. An authorized quote is required.");
+ say("redemption-review-status","Sign in for eligibility review. Contact support if this option is unavailable.");
+}
+function journal(s){
+ if(!live(s))throw Error("Sign in to continue.");
+ return s.ownerJournal||(s.ownerJournal=createOwnerActionJournal({storage:sessionStorage,scopeKey:s.key,randomUUID:()=>crypto.randomUUID()}));
+}
+function ownerQuoteLabel(q){
+ const units=new Intl.NumberFormat("en-US").format(q.units);
+ const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+ return q.taxMode==="exclusive"?units+" purchased Beanies (service $9.99 + "+money(q.taxCents)+" tax = "+money(q.totalCents)+", "+q.state+") for 500 Basic text replies":units+" purchased Beanies for 500 Basic text replies";
+}
+function renderOwnerActions(s){
+ if(!live(s))return;
+ const buy=el("get-more-credit"),review=el("redemption-review");
+ buy.disabled=true;review.disabled=true;
+ try{
+  const j=journal(s),pendingPurchase=j.pending("purchase"),pendingReview=j.pending("review");
+  buy.textContent=pendingPurchase?"Check same purchase":"Get More with Beanies";
+  review.textContent=pendingReview?"Check same review":"Request small-balance review";
+  const canBuy=validGetMoreQuote(s.ownerQuote)&&Number.isSafeInteger(s.ownerBalance?.purchasedUnits)&&s.ownerBalance.purchasedUnits>=s.ownerQuote.units&&s.ownerBalance.savingsUnits===0;
+  if(!s.ownerBusy){buy.disabled=!!pendingReview||!(pendingPurchase||canBuy);review.disabled=!!pendingPurchase||!(pendingReview||possibleLowBalance(s.ownerBalance));}
+  say("get-more-credit-status",s.purchaseMessage||(pendingPurchase?"A prior purchase needs confirmation. Check that same request.":pendingReview?"A redemption review is already recorded.":canBuy?ownerQuoteLabel(s.ownerQuote)+". Confirm to continue.":validGetMoreQuote(s.ownerQuote)?"Not enough eligible purchased Beanies.":"Not available yet. An authorized quote is required."));
+  say("redemption-review-status",s.reviewMessage||(pendingReview?"A prior review can be checked again. No new payout will be initiated.":pendingPurchase?"Check the existing purchase before requesting a review.":possibleLowBalance(s.ownerBalance)?"Request review of this qualifying-size balance; eligibility and amount are server-confirmed.":"No eligible-size purchased balance is shown. Contact support for an eligibility review."));
+ }catch{
+  say("get-more-credit-status","Request storage is unavailable. Contact NBL support before using credits.");
+  say("redemption-review-status","Request storage is unavailable. Contact NBL support; no payout has been initiated.");
+ }
+}
+async function refreshOwnerActions(s,b){
+ if(!live(s))return;
+ s.ownerBalance=b;s.ownerQuote=null;
+ const run=(s.ownerRun||0)+1;s.ownerRun=run;
+ renderOwnerActions(s);
+ try{
+  const q=await api(s).getMoreQuote(s.ab.signal);
+  if(!live(s)||s.ownerRun!==run)return;
+  s.ownerQuote=q;
+ }catch{if(!live(s)||s.ownerRun!==run)return;s.ownerQuote=null;}
+ renderOwnerActions(s);
+}
+async function purchaseWithBeanies(){
+ const s=scope;if(!live(s)||s.ownerBusy||el("get-more-credit").disabled)return;
+ let j,id;
+ try{
+  j=journal(s);id=j.pending("purchase");
+  if(j.pending("review"))return;
+  if(!id&&(!validGetMoreQuote(s.ownerQuote)||!Number.isSafeInteger(s.ownerBalance?.purchasedUnits)||s.ownerBalance.purchasedUnits<s.ownerQuote.units||s.ownerBalance.savingsUnits!==0))return;
+  if(!confirm(id?"Check this same purchase request? No second debit is intended.":"Use "+ownerQuoteLabel(s.ownerQuote)+"? This is a one-time use of your credits, not a card charge or membership change."))return;
+  if(!live(s))return;
+  id=j.begin("purchase",s.ownerQuote);
+ }catch{if(live(s)){s.purchaseMessage="Request could not be saved. Contact NBL support.";renderOwnerActions(s);}return;}
+ s.ownerBusy=true;s.purchaseMessage="Checking your purchase…";renderOwnerActions(s);
+ try{
+  const r=await api(s).purchaseGetMore(id,s.ab.signal,j.purchaseBinding());if(!live(s))return;
+  s.purchaseMessage="Verified: 500 Basic replies added. Receipt "+r.receipt+".";
+  try{j.finishPurchase(id);}catch{s.purchaseMessage+=" Keep this receipt; contact support if the request remains listed.";}
+  s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;s.ownerBusy=false;renderOwnerActions(s);void load(s);
+ }catch(e){if(live(s)){if(e.definitiveTaxRejection===true){try{j.finishPurchase(id);s.purchaseMessage="No purchase was made. Your tax quote expired; review the updated total.";s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;void load(s);}catch{s.purchaseMessage="Quote rejection verified, but saved request needs support."}}
+  else s.purchaseMessage=(e.message||"Purchase could not be confirmed.")+" Check the same request or contact support.";}}
+ finally{if(live(s)){s.ownerBusy=false;renderOwnerActions(s);}}
+}
+async function requestSmallBalanceReview(){
+ const s=scope;if(!live(s)||s.ownerBusy||el("redemption-review").disabled)return;
+ let j,id;
+ try{
+  j=journal(s);id=j.pending("review");if(j.pending("purchase"))return;
+  if(!id&&!possibleLowBalance(s.ownerBalance))return;
+  if(!confirm(id?"Check this same small-balance review? No new payout will be initiated.":"Request NBL review of your qualifying unused purchased credits below $5? Eligibility and amount will be checked. This does not initiate a payout."))return;
+  if(!live(s))return;id=j.begin("review");
+ }catch{if(live(s)){s.reviewMessage="Request could not be saved. Contact NBL support.";renderOwnerActions(s);}return;}
+ s.ownerBusy=true;s.reviewMessage="Checking your review request…";renderOwnerActions(s);
+ try{
+  const r=await api(s).requestStatutoryReview(id,s.ab.signal);if(!live(s))return;
+  const amount=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(r.amountCents/100);
+  s.reviewMessage=(r.state==="complete"?"Existing review marked complete":"Review request recorded")+" for "+amount+". No new payout initiated. Reference "+r.requestId+". Contact support for the outcome.";
+  if(r.state==="complete"){
+      try{j.finishReview(id);}catch{s.reviewMessage+=" Keep this reference; contact support if it remains listed.";}
+      s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;void load(s);
+    }else s.ownerQuote=null;
+  }catch(e){if(live(s)){
+    if(e.definitiveReviewRejection===true){
+      try{j.finishReview(id);s.reviewMessage="Review was not created: current purchased balance is not eligible. No payout initiated.";s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;void load(s);}
+      catch{s.reviewMessage="Review rejection was verified, but request storage could not be cleared. Contact support.";}
+    }else s.reviewMessage=(e.message||"Review could not be confirmed.")+" Check this same request or contact NBL support. No payout confirmed.";
+  }}
+  finally{if(live(s)){s.ownerBusy=false;renderOwnerActions(s);}}
+}
 const checkout=async(plan,button)=>{
  const labels={nbl_basic:"NBL Basic at $24.99/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month",topup_500:"Get More replies at $9.99"};
  if(!labels[plan]||typeof window.NBLBillingBridge?.checkout!=="function")return;
@@ -268,6 +364,8 @@ el("account-personal").addEventListener("click",()=>setAccountView("personal"));
 el("account-business").addEventListener("click",()=>setAccountView("business"));
 el("business-refresh").addEventListener("click",refreshCompany);
 el("action-add").addEventListener("click",startBeaniesCheckout);
+el("get-more-credit").addEventListener("click",purchaseWithBeanies);
+el("redemption-review").addEventListener("click",requestSmallBalanceReview);
 el("action-save").addEventListener("click",()=>goMove("deposit"));
 el("action-transfer").addEventListener("click",()=>goMove("transfer"));
 sf.addEventListener("submit",e=>{e.preventDefault();const d=new FormData(sf);void statement({from:d.get("from"),to:d.get("to")},false);});
