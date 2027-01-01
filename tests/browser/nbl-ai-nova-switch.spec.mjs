@@ -22,6 +22,8 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
   if(p.endsWith("/nbl-core/chat")&&body?.persona==="nova")payload={identity:"nova",speaker:"Nova",modelUsed:true,model:"muse-ember-1.1",source:"supabase-nbl-foundation-runtime",requestId:body.requestId,conversationId:"12345678-1234-4abc-8abc-123456789abc",message:"Scoped fictional reply",sources:[],actions:[]};
   if(p.endsWith("/nbl-core/chat")&&body?.sharedEquipment?.action==="status")payload={identity:"nbl_equipment",available:true,notice:"nbl-shared-openai-equipment-v1",disclosure:"Shared NBL equipment uses OpenAI, not Nova’s Meta model. Only the prompt and files you choose (or your own saved knowledge when selected) are processed. Provider retention may apply. Existing NBL membership and usage limits apply. Do not provide credentials or private child information. No chat history, posting or social permissions are included.",tools:["web","file","transcribe"]};
   if(p.endsWith("/nbl-core/chat")&&body?.sharedEquipment?.action==="run")payload={identity:"nbl_equipment",provider:"openai",tool:body.sharedEquipment.tool,requestId:body.sharedEquipment.requestId,ephemeral:true,modelUsed:true,message:"Synthetic shared tool result",sources:[{title:"Example",url:"https://example.com/"}]};
+  if(p.endsWith("/nbl-core/voice/speak")&&body?.persona==="nova"&&body?.action==="status")payload={identity:"nova",voice:"official",voiceProvider:"ElevenLabs",available:true,notice:"nova-official-elevenlabs-playback-v1",disclosure:"Official Nova playback uses ElevenLabs. Only the selected stored Nova reply is sent to generate speech; provider retention may apply. Existing voice allowance applies. Device read-aloud is separate and requires no NBL provider request.",maxCharacters:1600};
+  if(p.endsWith("/nbl-core/voice/speak")&&body?.persona==="nova"&&body?.action==="speak")payload={identity:"nova",voice:"official",voiceProvider:"ElevenLabs",model:"eleven_flash_v2_5",audio:"data:audio/mpeg;base64,SUQz",cacheHit:true};
   return route.fulfill({status:200,contentType:"application/json",headers,body:JSON.stringify(payload)});
  });
  await page.goto("/",{waitUntil:"domcontentloaded"});
@@ -43,6 +45,12 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
  await nova.locator("#nblAiNovaText").fill("Synthetic question");
  await nova.getByRole("button",{name:"Send to Nova"}).click();
  await expect(nova.getByText("Nova: Scoped fictional reply")).toBeVisible();
+ const official=nova.getByRole("button",{name:"Listen with Nova’s official voice",exact:true});
+ await expect(official).toBeEnabled();await official.click();
+ await expect(nova.getByText("Nova’s saved voice recording.")).toBeVisible();
+ const spoken=calls.filter(c=>c.p.endsWith("/voice/speak")&&c.body?.action==="speak");
+ expect(spoken).toHaveLength(1);expect(spoken[0].body).toEqual({persona:"nova",action:"speak",notice:"nova-official-elevenlabs-playback-v1",text:"Scoped fictional reply"});
+ expect(spoken[0].authorization).toBe("Bearer fixture.user_nblaiadulta");
  const actual=calls.filter(c=>c.p.endsWith("/nbl-core/chat")&&c.body?.persona==="nova");
  expect(actual).toHaveLength(1);expect(actual[0].authorization).toBe("Bearer fixture.user_nblaiadulta");
  expect(actual[0].body.messages).toEqual([{role:"user",content:"Synthetic question"}]);
@@ -67,6 +75,7 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
  expect(transcription[0].body.sharedEquipment.attachments).toEqual([{name:"synthetic.wav",mime:"audio/wav",data:Buffer.from("synthetic fixture").toString("base64")}]);
  await page.evaluate(()=>window.__switchAiAccount("user_nblaiadultb"));
  await expect(nova.getByText("Synthetic shared tool result")).toHaveCount(0);
+ await expect(nova.getByText("Nova’s saved voice recording.")).toHaveCount(0);
  await expect(nova.getByText("Nova: Scoped fictional reply")).toHaveCount(0);
  await nova.getByRole("button",{name:"Switch to Beans",exact:true}).click();
  await expect(page.locator("#nbl-beans-input")).toBeVisible();await expect(nova).toBeHidden();

@@ -109,6 +109,64 @@ function mountSharedAiEquipment(d,clientOptions,isReady){
  return {host,ready,sync,clear};
 }
 
+
+// User-selected official reply playback, distinct from device speech and Nova's
+// text model. No provider call to check status; no playback fallback or auto retry.
+const VOICE_NOTICE="nova-official-elevenlabs-playback-v1";
+const VOICE_MODEL="eleven_flash_v2_5";
+const VOICE_DISCLOSURE="Official Nova playback uses ElevenLabs. Only the selected stored Nova reply is sent to generate speech; provider retention may apply. Existing voice allowance applies. Device read-aloud is separate and requires no NBL provider request.";
+function mountOfficialNovaVoice(d,clientOptions,isReady,selectedReply,stopDevice){
+ const el=(tag,text)=>{const n=d.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ const host=el("section"),notice=el("p",VOICE_DISCLOSURE),listen=el("button","Listen with Nova’s official voice"),status=el("p"),audio=el("audio");
+ host.hidden=true;listen.type="button";listen.disabled=true;status.setAttribute("role","status");audio.controls=true;audio.hidden=true;host.append(notice,listen,status,audio);
+ const session=clientOptions.session??pulseClerkSession,fetcher=clientOptions.fetchImpl??globalThis.fetch;
+ let scope=null,epoch=0,checked=false,available=false,checking=false,pending=false,controller=null;const uncertain=new Set();
+ const key=s=>s.owner+"\u0000"+s.id;
+ const active=()=>{try{return session();}catch{return null;}};
+ const valid=()=>Boolean(isReady()&&sameOwner(scope,active()));
+ const stop=()=>{try{audio.pause();audio.removeAttribute("src");audio.load();}catch{}audio.hidden=true;};
+ const clear=()=>{if(pending&&scope)uncertain.add(key(scope));epoch++;controller?.abort();controller=null;pending=false;checking=false;checked=false;available=false;scope=null;stop();host.hidden=true;listen.disabled=true;status.textContent="";};
+ async function request(body,timeout){
+  const e=epoch,s=scope,token=await s.getToken();if(e!==epoch||!valid()||typeof token!=="string"||!token)throw Error("Voice session changed.");
+  const operation=new AbortController();controller=operation;const timer=setTimeout(()=>operation.abort(),timeout);
+  try{
+   const res=await fetcher(AI_CORE+"/voice/speak",{method:"POST",headers:{authorization:"Bearer "+token,"content-type":"application/json"},body:JSON.stringify(body),cache:"no-store",credentials:"omit",redirect:"error",signal:operation.signal});
+   const data=await res.json();if(e!==epoch||!valid())throw Error("Voice session changed.");
+   return {ok:res.ok,data};
+  }finally{clearTimeout(timer);if(controller===operation)controller=null;}
+ }
+ async function check(){
+  if(!isReady()){clear();return;}
+  const next=active();if(!sameOwner(scope,next)){clear();scope=next;}if(!scope||checking)return;
+  const text=selectedReply();listen.disabled=!available||pending||!text||text.length>1600||uncertain.has(key(scope));
+  if(checked)return;
+  checked=true;checking=true;const e=epoch;
+  try{
+   const r=await request({persona:"nova",action:"status"},15000),p=r.data;
+   if(e!==epoch||!valid())return;
+   available=r.ok&&p?.identity==="nova"&&p?.voice==="official"&&p?.voiceProvider==="ElevenLabs"&&p?.available===true&&p?.notice===VOICE_NOTICE&&p?.disclosure===VOICE_DISCLOSURE;
+   host.hidden=!available;listen.disabled=!available||!selectedReply()||selectedReply().length>1600||uncertain.has(key(scope));
+   if(available&&uncertain.has(key(scope)))status.textContent="Previous playback outcome unconfirmed. Check account usage; no automatic retry.";
+  }catch{}finally{if(e===epoch)checking=false;}
+ }
+ listen.addEventListener("click",async()=>{
+  const text=selectedReply();if(!available||!valid()||pending||uncertain.has(key(scope))||!text||text.length>1600)return;
+  stopDevice();stop();pending=true;listen.disabled=true;status.textContent="Preparing Nova’s official voice…";const e=epoch,s=scope;
+  try{
+   const r=await request({persona:"nova",action:"speak",notice:VOICE_NOTICE,text},90000),p=r.data;
+   if(e!==epoch||!valid())return;
+   if(!r.ok||p?.identity!=="nova"||p?.voice!=="official"||p?.voiceProvider!=="ElevenLabs"||p?.model!==VOICE_MODEL||typeof p.audio!=="string"||!/^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/.test(p.audio)){
+    if(p?.providerAttempted!==false)uncertain.add(key(s));status.textContent="Nova official playback unavailable. Device read-aloud remains separate.";return;
+   }
+   audio.src=p.audio;audio.hidden=false;status.textContent=p.cacheHit?"Nova’s saved voice recording.":"Nova’s official voice recording.";
+   // User can replay the received audio locally without another provider request.
+   try{await audio.play();}catch{}
+  }catch{uncertain.add(key(s));if(e===epoch)status.textContent="Playback outcome unconfirmed. No automatic retry.";}
+  finally{if(e===epoch){pending=false;listen.disabled=uncertain.has(key(s))||!selectedReply()||selectedReply().length>1600;}}
+ });
+ return {host,check,clear,stop};
+}
+
 // Direct assistant presentation only. All request, consent, allowance,
 // identity, account-change and uncertain-outcome rules are the existing
 // shared controller's responsibility. Do not fork the Pulse-owned source.
@@ -134,9 +192,10 @@ export function mountNblAiNovaText(host,{clientOptions={}}={}){
  chat.append(thread,label,input,send);
  host.replaceChildren(status,check,notice,chat,equipment,el("p","Nova’s model supports text only. Shared AI tools run separately when your account is eligible; no social actions are included."));
  let previous=null;
- let shared=null;
+ let shared=null,officialVoice=null;
  const paint=state=>{
   shared?.ready(state.status==="ready"&&!state.uncertain&&state.consentActive);
+  if(officialVoice){if(state.status==="ready"&&state.consentActive&&!state.uncertain)void officialVoice.check();else officialVoice.clear();}
   status.textContent=state.message;check.disabled=state.busy;
   notice.hidden=!state.notice;disclosure.textContent=state.notice?.text??"";
   agreement.hidden=state.status!=="consent_required";accept.hidden=agreement.hidden;
@@ -151,12 +210,13 @@ export function mountNblAiNovaText(host,{clientOptions={}}={}){
  };
  const client=createPulseNovaResident({...clientOptions,onChange:paint});
  shared=mountSharedAiEquipment(d,clientOptions,()=>client.state.status==="ready"&&!client.state.uncertain&&client.state.consentActive);equipment.append(shared.host);
+ officialVoice=mountOfficialNovaVoice(d,clientOptions,()=>client.state.status==="ready"&&!client.state.uncertain&&client.state.consentActive,()=>[...client.state.turns].reverse().find(t=>t.role==="nova")?.text,()=>{if(currentUtterance){currentUtterance=null;globalThis.window?.speechSynthesis?.cancel();}});equipment.append(officialVoice.host);
  let boundClerk=null;
  const sync=()=>{const clerk=globalThis.window?.Clerk;if(clerk&&clerk!==boundClerk&&typeof clerk.addListener==="function"){boundClerk=clerk;clerk.addListener(()=>{input.value="";client.sync();shared?.sync();});}const result=client.sync();shared?.sync();return result;};
  const refresh=()=>{sync();return client.check();};
- const clear=()=>{input.value="";closeEquipment();shared?.clear();client.clearView();};
+ const clear=()=>{input.value="";closeEquipment();shared?.clear();officialVoice?.clear();client.clearView();};
  reader.addEventListener("click",async()=>{const epoch=equipmentEpoch;try{await loadPdf();if(epoch!==equipmentEpoch||!host.isConnected)return;if(globalThis.window?.NblDevicePdf?.supportsLocalOnly!==true)throw Error("Refresh this page to use the shared local PDF reader.");globalThis.window.NblDevicePdf.open({localOnly:true});readerOpen=true;}catch(error){if(epoch===equipmentEpoch)equipmentStatus.textContent=error?.message||"PDF reader unavailable.";}});
- readAloud.addEventListener("click",()=>{sync();const synth=globalThis.window?.speechSynthesis,Utterance=globalThis.window?.SpeechSynthesisUtterance,text=[...client.state.turns].reverse().find(t=>t.role==="nova")?.text;const voice=synth?.getVoices?.().find(v=>v.localService===true);if(!synth||!Utterance||!voice||!text){equipmentStatus.textContent="No on-device voice is available in this browser.";return;}if(currentUtterance){currentUtterance=null;synth.cancel();}const u=new Utterance(text);u.voice=voice;currentUtterance=u;u.onend=u.onerror=()=>{if(currentUtterance===u)currentUtterance=null;};synth.speak(u);equipmentStatus.textContent="Reading with an on-device voice, not Nova’s official voice.";});
+ readAloud.addEventListener("click",()=>{sync();officialVoice?.stop();const synth=globalThis.window?.speechSynthesis,Utterance=globalThis.window?.SpeechSynthesisUtterance,text=[...client.state.turns].reverse().find(t=>t.role==="nova")?.text;const voice=synth?.getVoices?.().find(v=>v.localService===true);if(!synth||!Utterance||!voice||!text){equipmentStatus.textContent="No on-device voice is available in this browser.";return;}if(currentUtterance){currentUtterance=null;synth.cancel();}const u=new Utterance(text);u.voice=voice;currentUtterance=u;u.onend=u.onerror=()=>{if(currentUtterance===u)currentUtterance=null;};synth.speak(u);equipmentStatus.textContent="Reading with an on-device voice, not Nova’s official voice.";});
  confirm.addEventListener("change",()=>{accept.disabled=!confirm.checked||client.state.busy;});
  check.addEventListener("click",()=>void refresh());
  accept.addEventListener("click",()=>{if(confirm.checked)void client.consent(true).then(s=>{if(s.consentActive&&!s.uncertain)void refresh();});});

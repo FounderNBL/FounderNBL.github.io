@@ -56,7 +56,7 @@ test("shared exact text controller retains authenticated scope, consent and no p
 });
 test("official header mounts direct website switch, Pulse remains external and uses same controller",()=>{
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
- assert.match(read("nbl-world-header.js"),/import\("\/nbl-ai-nova-switch\.mjs\?v=20270101-shared-equipment-v3"\)/);
+ assert.match(read("nbl-world-header.js"),/import\("\/nbl-ai-nova-switch\.mjs\?v=20270101-nova-official-voice"\)/);
  assert.match(read("nbl-ai-nova-switch.mjs"),/import \{createPulseNovaResident,pulseClerkSession\} from "\.\/pulse\/my-pulse-nova-resident\.mjs"/);
  assert.match(read("nbl-ai-nova-switch.mjs"),/input\.id="nblAiNovaText"/);
  assert.doesNotMatch(read("nbl-ai-nova-switch.mjs"),/pulse:view-change|socialApp|identityHandle/);
@@ -73,5 +73,14 @@ test("Nova opens existing independent reader and equipment without model or atta
  assert.match(pdf,/onAttach=options\.localOnly===true\?null:/);
  assert.match(pdf,/beans\.hidden=options\.localOnly===true/);
  assert.match(nova,/localService===true/);
- assert.match(nova,/closeEquipment\(\);shared\?\.clear\(\);client\.clearView\(\)/);
+ assert.match(nova,/closeEquipment\(\);shared\?\.clear\(\);officialVoice\?\.clear\(\);client\.clearView\(\)/);
+});
+
+test("official voice uses only an explicit signed stored Nova reply and verified ElevenLabs receipt",()=>{
+ const s=readFileSync(new URL("../nbl-ai-nova-switch.mjs",import.meta.url),"utf8");
+ assert.match(s,/persona:"nova",action:"status"/);
+ assert.match(s,/persona:"nova",action:"speak",notice:VOICE_NOTICE,text/);
+ assert.match(s,/p\?\.voiceProvider!=="ElevenLabs"/);
+ assert.match(s,/p\?\.model!==VOICE_MODEL/);
+ assert.match(s,/officialVoice\?\.clear\(\);client\.clearView\(\)/);
 });
