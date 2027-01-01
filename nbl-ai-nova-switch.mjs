@@ -37,6 +37,7 @@ export function mountNblAiNovaSwitch(panel,{beforeSwitch=()=>{},close=()=>{},mou
 // Separate user-operated tools; no input or output enters the Meta resident controller.
 const AI_CORE="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-core";
 const AI_NOTICE="nbl-shared-openai-equipment-v1";
+const AI_DISCLOSURE="Shared NBL equipment uses OpenAI, not Nova’s Meta model. Only the prompt and files you choose (or your own saved knowledge when selected) are processed. Provider retention may apply. Existing NBL membership and usage limits apply. Do not provide credentials or private child information. No chat history, posting or social permissions are included.";
 const AI_TOOLS=Object.freeze({web:"Web search",code:"Code / data analysis",artifact:"Create a file",image:"Create an image",file:"Analyze a file",knowledge:"Search saved knowledge"});
 const AI_MIMES=new Set(["image/png","image/jpeg","image/webp","image/gif","application/pdf","text/plain","text/markdown","text/csv","application/json"]);
 const sameOwner=(a,b)=>a&&b&&a.owner===b.owner&&a.id===b.id;
@@ -70,10 +71,10 @@ function mountSharedAiEquipment(d,clientOptions,isReady){
   try{
    const r=await request({persona:"nova",sharedEquipment:{action:"status"}},15000);
    if(e!==epoch||!r)return;
-   if(!r.ok||r.data?.identity!=="nbl_equipment"||r.data?.available!==true||r.data?.notice!==AI_NOTICE){status.textContent="Shared AI tools are not available for this account.";return;}
+   if(!r.ok||r.data?.identity!=="nbl_equipment"||r.data?.available!==true||r.data?.notice!==AI_NOTICE||r.data?.disclosure!==AI_DISCLOSURE){status.textContent="Shared AI tools are not available for this account.";return;}
    allowed=(Array.isArray(r.data.tools)?r.data.tools:[]).filter(x=>Object.hasOwn(AI_TOOLS,x));
    select.replaceChildren(...allowed.map(x=>{const option=el("option",AI_TOOLS[x]);option.value=x;return option;}));
-   notice.textContent=String(r.data.disclosure||"Selected inputs go to OpenAI, not Nova’s model. No history or social actions.");
+   notice.textContent=AI_DISCLOSURE;
    files.hidden=select.value!=="file";form.hidden=!allowed.length;status.textContent=allowed.length?"Choose a tool and enter only the input you want processed.":"No tools available.";
   }catch{if(e===epoch)status.textContent="Could not verify shared equipment."; }
   finally{if(e===epoch)open.disabled=false;}

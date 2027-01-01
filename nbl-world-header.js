@@ -3147,7 +3147,7 @@
   beansExperienceScript.async=true;
   document.body.appendChild(beansExperienceScript);
   // Direct NBL AI assistant switch. The shared Nova text controller—not the Pulse runtime—owns authorization.
-  void import("/nbl-ai-nova-switch.mjs?v=20270101-shared-equipment").then(({mountNblAiNovaSwitch})=>mountNblAiNovaSwitch(beansPanel,{beforeSwitch:()=>{setChatDrawerOpen(false);stopBeansSpeech();},close:()=>closeBeans()})).catch(()=>{});
+  void import("/nbl-ai-nova-switch.mjs?v=20270101-shared-equipment-v2").then(({mountNblAiNovaSwitch})=>mountNblAiNovaSwitch(beansPanel,{beforeSwitch:()=>{setChatDrawerOpen(false);stopBeansSpeech();},close:()=>closeBeans()})).catch(()=>{});
   // Account-bound Bag assistance is separate from the privacy-preserving
   // Beans appearance module. Never add network fetching to that module.
   const beansShoppingScript=document.createElement("script");
