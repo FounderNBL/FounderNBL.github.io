@@ -91,6 +91,8 @@ test('no new provider transport, persistence, automatic post, or messaging write
  assert.doesNotMatch(css,/display\s*:\s*none[^}]*#myPulseNovaResident/);
  assert.match(css,/@media\(max-width:350px\)/);
  assert.match(css,/focus-visible/);
+ assert.match(css,/--lane-purple:#6d28d9;--lane-ink:#5b21b6;--lane-line:#7c3aed;/); // Pulse purple lane, pinned
+ assert.doesNotMatch(css,/#1877f2/i); // never FB blue
  assert.match(css,/button\[aria-pressed="true"\]:not\(:disabled\)\{background:#6d28d9;color:white/);
  assert.match(html,/id="myPulseView"/);
  if(home) assert.match(html,/id="myPulseNovaResident"/);
