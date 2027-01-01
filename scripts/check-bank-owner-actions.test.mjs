@@ -45,7 +45,7 @@ const start=source.indexOf("function resetOwnerActions()"),end=source.indexOf("c
 function uiFixture(){
  const nodes=new Map(),el=k=>{if(!nodes.has(k))nodes.set(k,{disabled:true,textContent:""});return nodes.get(k);},say=(k,s)=>{el(k).textContent=s;};
  const s={key:"owner-A/session-1",ab:new AbortController()},state={active:s,confirm:true,loadCount:0,buyIds:[],reviewIds:[],quote:q};
- const sessionStorage=memory(),crypto={randomUUID:()=>id};
+ let counter=0;const sessionStorage=memory(),crypto={randomUUID:()=>counter++===0?id:id2};
  const api=()=>({getMoreQuote:async()=>{if(state.quote instanceof Error)throw state.quote;return state.quote;},purchaseGetMore:async k=>{state.buyIds.push(k);return state.buyHandler?state.buyHandler():purchase;},requestStatutoryReview:async k=>{state.reviewIds.push(k);return state.reviewHandler?state.reviewHandler():review;}});
  const f=new Function("el","say","live","api","sessionStorage","crypto","confirm","load","validGetMoreQuote","possibleLowBalance","createOwnerActionJournal","scope",
  source.slice(start,end)+";return {resetOwnerActions,refreshOwnerActions,purchaseWithBeanies,requestSmallBalanceReview};");
@@ -64,10 +64,33 @@ test("actual owner UI small-balance review keeps request, never claims payout, a
  const {ui,state,el,s}=uiFixture();await ui.refreshOwnerActions(s,{purchasedUnits:4,savingsUnits:0});assert.equal(el("redemption-review").disabled,false);
  await ui.requestSmallBalanceReview();assert.deepEqual(state.reviewIds,[id]);assert.match(el("redemption-review-status").textContent,/Review request recorded.*No new payout initiated/);
  state.reviewHandler=()=>({...review,state:"complete",replayed:true});await ui.requestSmallBalanceReview();assert.deepEqual(state.reviewIds,[id,id]);assert.match(el("redemption-review-status").textContent,/Existing review marked complete.*No new payout initiated/);
+ assert.equal(el("redemption-review").textContent,"Request small-balance review");
+ await ui.refreshOwnerActions(s,{purchasedUnits:4000,savingsUnits:0});assert.equal(el("get-more-credit").disabled,false);await ui.purchaseWithBeanies();assert.deepEqual(state.buyIds,[id2]);
+ await ui.refreshOwnerActions(s,{purchasedUnits:4,savingsUnits:0});
  let resolve;state.reviewHandler=()=>new Promise(r=>resolve=r);const inflight=ui.requestSmallBalanceReview();await new Promise(r=>setTimeout(r,0));state.active=null;ui.resetOwnerActions();resolve(review);await inflight;assert.match(el("redemption-review-status").textContent,/Sign in/);assert(el("redemption-review").disabled);
 });
 test("markup starts held; no payment path or transfer/savings action added",()=>{
  for(const id of ["get-more-credit","redemption-review"])assert.match(html,new RegExp('id="'+id+'" disabled'));
  assert.match(html,/mailto:founder@newbeansland\.org/);assert.match(html,/does not initiate a payout/);
  assert.match(source,/resetOwnerActions\(\);/);assert.match(source,/if\(!live\(s\)\|\|s\.ownerRun!==run\)return/);
+});
+
+test("exact server review rejection is bound to the request; uncertain or mismatched rejection is never terminal",async()=>{
+ for(const [data,status,terminal] of [
+ [{code:"LOW_BALANCE_NOT_ELIGIBLE",requestId:id,definitiveNoSideEffect:true},409,true],
+ [{code:"LOW_BALANCE_NOT_ELIGIBLE",requestId:id2,definitiveNoSideEffect:true},409,false],
+ [{code:"LOW_BALANCE_NOT_ELIGIBLE",requestId:id},409,false],
+ [{code:"SUPPORT_REVIEW_REQUIRED",requestId:id,definitiveNoSideEffect:true},409,false],
+ [{code:"LOW_BALANCE_NOT_ELIGIBLE",requestId:id,definitiveNoSideEffect:true},503,false]]){
+ const c=createBankClient({url:base,token:async()=>"fixture",fetchImpl:async()=>Response.json(data,{status})});
+ await assert.rejects(c.requestStatutoryReview(id),e=>(e.definitiveReviewRejection===true)===terminal);
+ }
+});
+test("actual review UI keeps ambiguous request; verified rejection clears it and enables a fresh funded purchase",async()=>{
+ const {ui,state,el,s}=uiFixture();await ui.refreshOwnerActions(s,{purchasedUnits:4,savingsUnits:0});
+ state.reviewHandler=()=>{throw Error("timeout");};await ui.requestSmallBalanceReview();assert.equal(el("redemption-review").textContent,"Check same review");
+ await ui.refreshOwnerActions(s,{purchasedUnits:4000,savingsUnits:0});assert(el("get-more-credit").disabled);
+ state.reviewHandler=()=>{throw Object.assign(Error("not eligible"),{definitiveReviewRejection:true});};await ui.requestSmallBalanceReview();
+ assert.deepEqual(state.reviewIds,[id,id]);assert.equal(el("redemption-review").textContent,"Request small-balance review");assert.match(el("redemption-review-status").textContent,/Review was not created/);
+ await ui.refreshOwnerActions(s,{purchasedUnits:4000,savingsUnits:0});assert.equal(el("get-more-credit").disabled,false);await ui.purchaseWithBeanies();assert.deepEqual(state.buyIds,[id2]);
 });

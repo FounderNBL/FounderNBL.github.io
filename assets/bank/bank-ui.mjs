@@ -1,4 +1,4 @@
-import {createBankClient,count,labels,validConfirmation,validBeaniesQuote,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "./bank-client.mjs?v=20261231-beanies-basic";
+import {createBankClient,count,labels,validConfirmation,validBeaniesQuote,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "./bank-client.mjs?v=20261231-beanies-basic-recovery";
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
 const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
 const equivalent=units=>{
@@ -178,7 +178,7 @@ async function load(s){
   void refreshBeaniesQuote(s);
   void refreshOwnerActions(s,b);
   const basic=r.basicReplies;
-  say("beanies-basic-balance",Number.isSafeInteger(basic?.remaining)&&basic.remaining>=0?"Basic Beanies replies remaining: "+count(basic.remaining)+(basic.needsReview===true?" (support review required; remaining replies are preserved).":"."):"Basic reply balance is not available yet.");
+  say("beanies-basic-balance",Number.isSafeInteger(basic?.remaining)&&basic.remaining>=0?"Basic Beanies replies remaining: "+count(basic.remaining)+(basic.needsReview===true?" (support review required; remaining replies are preserved. Use Contact NBL support below with your Get More receipt. Do not buy another bundle to unlock them).":"."):"Basic reply balance is not available yet.");
   const canReceive=typeof b.recipientCode==="string"&&!!b.recipientCode;
   say("receiving",canReceive?b.recipientCode:"");el("receive-panel").hidden=!canReceive;el("bank-data").hidden=false;
   el("moves").hidden=b.movesEnabled!==true;el("transfer-option").disabled=b.transfersEnabled!==true;
@@ -317,9 +317,17 @@ async function requestSmallBalanceReview(){
   const r=await api(s).requestStatutoryReview(id,s.ab.signal);if(!live(s))return;
   const amount=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(r.amountCents/100);
   s.reviewMessage=(r.state==="complete"?"Existing review marked complete":"Review request recorded")+" for "+amount+". No new payout initiated. Reference "+r.requestId+". Contact support for the outcome.";
-  s.ownerQuote=null;
- }catch(e){if(live(s))s.reviewMessage=(e.message||"Review could not be confirmed.")+" Check this same request or contact NBL support. No payout confirmed.";}
- finally{if(live(s)){s.ownerBusy=false;renderOwnerActions(s);}}
+  if(r.state==="complete"){
+      try{j.finishReview(id);}catch{s.reviewMessage+=" Keep this reference; contact support if it remains listed.";}
+      s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;void load(s);
+    }else s.ownerQuote=null;
+  }catch(e){if(live(s)){
+    if(e.definitiveReviewRejection===true){
+      try{j.finishReview(id);s.reviewMessage="Review was not created: current purchased balance is not eligible. No payout initiated.";s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;void load(s);}
+      catch{s.reviewMessage="Review rejection was verified, but request storage could not be cleared. Contact support.";}
+    }else s.reviewMessage=(e.message||"Review could not be confirmed.")+" Check this same request or contact NBL support. No payout confirmed.";
+  }}
+  finally{if(live(s)){s.ownerBusy=false;renderOwnerActions(s);}}
 }
 const checkout=async(plan,button)=>{
  const labels={nbl_basic:"NBL Basic at $24.99/month",nbl_plus:"NBL Plus at $40/month",founders_deluxe:"Founder’s Deluxe at $100/month",topup_500:"Get More replies at $9.99"};

@@ -23,6 +23,8 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
    if(name==="bank_confirm_move"&&typeof obj?.code==="string"&&Object.hasOwn(rejected,obj.code)&&reply.status===rejected[obj.code]){
     error.definitiveMoveRejection=true;
    }
+   // No side effect is proved only by the exact server response bound to this UUID.
+   if(name==="bank_statutory_redemption_request"&&reply.status===409&&obj?.code==="LOW_BALANCE_NOT_ELIGIBLE"&&obj.requestId===data.requestId&&obj.definitiveNoSideEffect===true)error.definitiveReviewRejection=true;
    throw error;
   }
   return obj;
@@ -89,5 +91,6 @@ export function createOwnerActionJournal({storage,scopeKey,randomUUID}){
  function pending(kind){const id=storage.getItem(key(kind));if(id!==null&&!validOwnerRequestId(id))throw Error("Saved request could not be verified. Contact support.");return id;}
  function begin(kind){const old=pending(kind);if(old)return old;const id=randomUUID();if(!validOwnerRequestId(id))throw Error("Request unavailable.");storage.setItem(key(kind),id);if(pending(kind)!==id)throw Error("Request could not be saved. Contact support.");return id;}
  function finishPurchase(id){if(pending("purchase")!==id)throw Error("Purchase receipt does not match saved request.");storage.removeItem(key("purchase"));}
- return Object.freeze({pending,begin,finishPurchase});
+ function finishReview(id){if(pending("review")!==id)throw Error("Review receipt does not match saved request.");storage.removeItem(key("review"));}
+ return Object.freeze({pending,begin,finishPurchase,finishReview});
 }
