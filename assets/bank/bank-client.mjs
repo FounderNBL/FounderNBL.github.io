@@ -47,12 +47,12 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
   return result;
  }
  return Object.freeze({
-  getMoreQuote:async s=>{const q=await call("bank_get_more_quote",{},s);if(!validGetMoreQuote(q))throw Error("Get More quote unavailable.");return {ok:true,offeringKey:q.offeringKey,amountCents:q.amountCents,units:q.units,replyUnits:q.replyUnits,taxMode:q.taxMode};},
+  getMoreQuote:async s=>{const q=await call("bank_get_more_quote",{},s);if(!validGetMoreQuote(q))throw Error("Get More quote unavailable.");return {ok:true,offeringKey:q.offeringKey,amountCents:q.amountCents,units:q.units,replyUnits:q.replyUnits,replyMode:q.replyMode,taxMode:q.taxMode};},
   purchaseGetMore:async(requestId,s)=>{
    if(!validOwnerRequestId(requestId))throw Error("Invalid purchase request.");
    const r=await call("bank_get_more_purchase",{requestId,expectedUnits:3996},s);
-   if(!validOwnerRequestId(r.receipt)||r.units!==3996||r.replyUnits!==500||typeof r.replayed!=="boolean")throw Error("Purchase receipt could not be verified. Check the same request.");
-   return {ok:true,receipt:r.receipt,units:3996,replyUnits:500,replayed:r.replayed};
+   if(!validOwnerRequestId(r.receipt)||r.units!==3996||r.replyUnits!==500||r.replyMode!=="basic"||typeof r.replayed!=="boolean")throw Error("Purchase receipt could not be verified. Check the same request.");
+   return {ok:true,receipt:r.receipt,units:3996,replyUnits:500,replyMode:"basic",replayed:r.replayed};
   },
   requestStatutoryReview:async(requestId,s)=>{
    if(!validOwnerRequestId(requestId))throw Error("Invalid review request.");
@@ -78,7 +78,7 @@ export const validConfirmation=(r,q)=>typeof r?.id==="string"&&r.kind===q.kind&&
 
 export const validBeaniesQuote=q=>q&&Number.isSafeInteger(q.amountCents)&&q.amountCents>=500&&q.amountCents<=100000&&q.units===q.amountCents*4&&q.taxMode==="none";
 
-export const validGetMoreQuote=q=>q?.ok===true&&q.offeringKey==="PACKAGE.CHAT.TOPUP_500"&&q.amountCents===999&&q.units===3996&&q.replyUnits===500&&q.taxMode==="none";
+export const validGetMoreQuote=q=>q?.ok===true&&q.offeringKey==="PACKAGE.CHAT.TOPUP_500"&&q.amountCents===999&&q.units===3996&&q.replyUnits===500&&q.replyMode==="basic"&&q.taxMode==="none";
 export const validOwnerRequestId=id=>typeof id==="string"&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
 export const possibleLowBalance=b=>Number.isSafeInteger(b?.purchasedUnits)&&b.purchasedUnits>0&&b.purchasedUnits<2000&&b.purchasedUnits%4===0&&b.savingsUnits===0;
 // Store only request UUIDs, scoped by current verified UI account/session; never tokens or balances.

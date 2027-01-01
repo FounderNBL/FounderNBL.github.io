@@ -1,8 +1,8 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
 import {createBankClient,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "../assets/bank/bank-client.mjs";
 const id="11111111-1111-4111-8111-111111111111",id2="22222222-2222-4222-8222-222222222222",receipt="33333333-3333-4333-8333-333333333333";
-const q={ok:true,offeringKey:"PACKAGE.CHAT.TOPUP_500",amountCents:999,units:3996,replyUnits:500,taxMode:"none"};
-const purchase={ok:true,receipt,units:3996,replyUnits:500,replayed:false};
+const q={ok:true,offeringKey:"PACKAGE.CHAT.TOPUP_500",amountCents:999,units:3996,replyUnits:500,replyMode:"basic",taxMode:"none"};
+const purchase={ok:true,receipt,units:3996,replyUnits:500,replyMode:"basic",replayed:false};
 const review={ok:true,requestId:id,state:"review",amountCents:1,replayed:false,payoutInitiated:false};
 const base="https://tvypdakofcrlvnwporhh.supabase.co";
 function memory(){const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};}
@@ -18,7 +18,7 @@ test("exact signed GET quote and POST actions use existing Bag endpoint, never c
  assert.deepEqual(JSON.parse(requests[2][1].body),{requestId:id,action:"bank_statutory_redemption_request"});
 });
 test("held, invalid amounts, mismatched review, payout flag and aborted scope fail closed",async()=>{
- for(const bad of [{...q,units:2997},{...q,taxMode:"exclusive"},{...q,replyUnits:501}])assert(!validGetMoreQuote(bad));
+ for(const bad of [{...q,units:2997},{...q,taxMode:"exclusive"},{...q,replyUnits:501},{...q,replyMode:"general"},{...q,replyMode:undefined}])assert(!validGetMoreQuote(bad));
  for(const bad of [{...review,requestId:id2},{...review,payoutInitiated:true},{...review,amountCents:500},{...review,state:"paid"}]){
   const c=createBankClient({url:base,token:async()=>"fixture",fetchImpl:async()=>Response.json(bad)});
   await assert.rejects(c.requestStatutoryReview(id),/could not be verified/);
@@ -58,7 +58,7 @@ test("actual owner UI holds initially, confirms once, reuses same ambiguous purc
  state.quote=q;await ui.refreshOwnerActions(s,{purchasedUnits:4000,savingsUnits:0});assert.equal(el("get-more-credit").disabled,false);
  state.confirm=false;await ui.purchaseWithBeanies();assert.deepEqual(state.buyIds,[]);
  state.confirm=true;state.buyHandler=()=>{throw Error("timeout");};await ui.purchaseWithBeanies();assert.deepEqual(state.buyIds,[id]);assert.equal(el("get-more-credit").textContent,"Check same purchase");
- state.buyHandler=null;await ui.purchaseWithBeanies();assert.deepEqual(state.buyIds,[id,id]);assert.match(el("get-more-credit-status").textContent,/500 replies added/);assert(el("get-more-credit").disabled);assert.equal(state.loadCount,1);
+ state.buyHandler=null;await ui.purchaseWithBeanies();assert.deepEqual(state.buyIds,[id,id]);assert.match(el("get-more-credit-status").textContent,/500 Basic replies added/);assert(el("get-more-credit").disabled);assert.equal(state.loadCount,1);
 });
 test("actual owner UI small-balance review keeps request, never claims payout, and discards late response after account switch",async()=>{
  const {ui,state,el,s}=uiFixture();await ui.refreshOwnerActions(s,{purchasedUnits:4,savingsUnits:0});assert.equal(el("redemption-review").disabled,false);
