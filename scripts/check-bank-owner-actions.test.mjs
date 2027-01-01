@@ -94,3 +94,16 @@ test("actual review UI keeps ambiguous request; verified rejection clears it and
  assert.deepEqual(state.reviewIds,[id,id]);assert.equal(el("redemption-review").textContent,"Request small-balance review");assert.match(el("redemption-review-status").textContent,/Review was not created/);
  await ui.refreshOwnerActions(s,{purchasedUnits:4000,savingsUnits:0});assert.equal(el("get-more-credit").disabled,false);await ui.purchaseWithBeanies();assert.deepEqual(state.buyIds,[id2]);
 });
+test("exclusive sales tax quote is shown separately and bound to saved purchase on retry",async()=>{
+ const quote={...q,taxMode:"exclusive",quoteId:id2,taxCents:89,totalCents:1088,units:4352,expiresAt:Date.now()+30000,state:"NY"};
+ assert(validGetMoreQuote(quote));assert(!validGetMoreQuote({...quote,totalCents:999}));assert(!validGetMoreQuote({...quote,expiresAt:1}));
+ const m=memory(),make=()=>createOwnerActionJournal({storage:m,scopeKey:"A",randomUUID:()=>id});
+ assert.equal(make().begin("purchase",quote),id);assert.deepEqual(make().purchaseBinding(),{quoteId:id2,units:4352});
+ const calls=[];const c=createBankClient({url:base,token:async()=>"fixture",fetchImpl:async(url,opts)=>{calls.push([url,opts]);return Response.json(opts.method==="GET"?quote:{...purchase,units:4352,quoteId:id2});}});
+ assert.deepEqual(await c.getMoreQuote(),quote);assert.equal((await c.purchaseGetMore(id,undefined,make().purchaseBinding())).units,4352);
+ assert.deepEqual(JSON.parse(calls[1][1].body),{requestId:id,expectedUnits:4352,quoteId:id2,action:"bank_get_more_purchase"});
+ const expired=createBankClient({url:base,token:async()=>"fixture",fetchImpl:async()=>Response.json({code:"TAX_QUOTE_EXPIRED",requestId:id,quoteId:id2,definitiveNoSideEffect:true},{status:409})});
+ await assert.rejects(expired.purchaseGetMore(id,undefined,make().purchaseBinding()),e=>e.definitiveTaxRejection===true);
+ const {ui,state,el,s}=uiFixture();state.quote=quote;await ui.refreshOwnerActions(s,{purchasedUnits:4000,savingsUnits:0});assert(el("get-more-credit").disabled);
+ await ui.refreshOwnerActions(s,{purchasedUnits:4352,savingsUnits:0});assert.equal(el("get-more-credit").disabled,false);assert.match(el("get-more-credit-status").textContent,/4,352.*service \$9\.99.*\$0\.89 tax.*\$10\.88/);
+});

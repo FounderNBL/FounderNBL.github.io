@@ -1,4 +1,4 @@
-import {createBankClient,count,labels,validConfirmation,validBeaniesQuote,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "./bank-client.mjs?v=20261231-beanies-basic-recovery";
+import {createBankClient,count,labels,validConfirmation,validBeaniesQuote,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "./bank-client.mjs?v=20270101-beanies-tax-held";
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
 const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
 const equivalent=units=>{
@@ -254,6 +254,11 @@ function journal(s){
  if(!live(s))throw Error("Sign in to continue.");
  return s.ownerJournal||(s.ownerJournal=createOwnerActionJournal({storage:sessionStorage,scopeKey:s.key,randomUUID:()=>crypto.randomUUID()}));
 }
+function ownerQuoteLabel(q){
+ const units=new Intl.NumberFormat("en-US").format(q.units);
+ const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+ return q.taxMode==="exclusive"?units+" purchased Beanies (service $9.99 + "+money(q.taxCents)+" tax = "+money(q.totalCents)+", "+q.state+") for 500 Basic text replies":units+" purchased Beanies for 500 Basic text replies";
+}
 function renderOwnerActions(s){
  if(!live(s))return;
  const buy=el("get-more-credit"),review=el("redemption-review");
@@ -262,9 +267,9 @@ function renderOwnerActions(s){
   const j=journal(s),pendingPurchase=j.pending("purchase"),pendingReview=j.pending("review");
   buy.textContent=pendingPurchase?"Check same purchase":"Get More with Beanies";
   review.textContent=pendingReview?"Check same review":"Request small-balance review";
-  const canBuy=validGetMoreQuote(s.ownerQuote)&&Number.isSafeInteger(s.ownerBalance?.purchasedUnits)&&s.ownerBalance.purchasedUnits>=3996&&s.ownerBalance.savingsUnits===0;
+  const canBuy=validGetMoreQuote(s.ownerQuote)&&Number.isSafeInteger(s.ownerBalance?.purchasedUnits)&&s.ownerBalance.purchasedUnits>=s.ownerQuote.units&&s.ownerBalance.savingsUnits===0;
   if(!s.ownerBusy){buy.disabled=!!pendingReview||!(pendingPurchase||canBuy);review.disabled=!!pendingPurchase||!(pendingReview||possibleLowBalance(s.ownerBalance));}
-  say("get-more-credit-status",s.purchaseMessage||(pendingPurchase?"A prior purchase needs confirmation. Check that same request.":pendingReview?"A redemption review is already recorded.":canBuy?"3,996 purchased Beanies for 500 Basic text replies. Confirm to continue.":validGetMoreQuote(s.ownerQuote)?"Not enough eligible purchased Beanies.":"Not available yet. An authorized quote is required."));
+  say("get-more-credit-status",s.purchaseMessage||(pendingPurchase?"A prior purchase needs confirmation. Check that same request.":pendingReview?"A redemption review is already recorded.":canBuy?ownerQuoteLabel(s.ownerQuote)+". Confirm to continue.":validGetMoreQuote(s.ownerQuote)?"Not enough eligible purchased Beanies.":"Not available yet. An authorized quote is required."));
   say("redemption-review-status",s.reviewMessage||(pendingReview?"A prior review can be checked again. No new payout will be initiated.":pendingPurchase?"Check the existing purchase before requesting a review.":possibleLowBalance(s.ownerBalance)?"Request review of this qualifying-size balance; eligibility and amount are server-confirmed.":"No eligible-size purchased balance is shown. Contact support for an eligibility review."));
  }catch{
   say("get-more-credit-status","Request storage is unavailable. Contact NBL support before using credits.");
@@ -289,18 +294,19 @@ async function purchaseWithBeanies(){
  try{
   j=journal(s);id=j.pending("purchase");
   if(j.pending("review"))return;
-  if(!id&&(!validGetMoreQuote(s.ownerQuote)||!Number.isSafeInteger(s.ownerBalance?.purchasedUnits)||s.ownerBalance.purchasedUnits<3996||s.ownerBalance.savingsUnits!==0))return;
-  if(!confirm(id?"Check this same purchase request? No second debit is intended.":"Use 3,996 purchased Beanies for 500 Basic Beans text replies? This is a one-time use of your credits, not a card charge or membership change."))return;
+  if(!id&&(!validGetMoreQuote(s.ownerQuote)||!Number.isSafeInteger(s.ownerBalance?.purchasedUnits)||s.ownerBalance.purchasedUnits<s.ownerQuote.units||s.ownerBalance.savingsUnits!==0))return;
+  if(!confirm(id?"Check this same purchase request? No second debit is intended.":"Use "+ownerQuoteLabel(s.ownerQuote)+"? This is a one-time use of your credits, not a card charge or membership change."))return;
   if(!live(s))return;
-  id=j.begin("purchase");
+  id=j.begin("purchase",s.ownerQuote);
  }catch{if(live(s)){s.purchaseMessage="Request could not be saved. Contact NBL support.";renderOwnerActions(s);}return;}
  s.ownerBusy=true;s.purchaseMessage="Checking your purchase…";renderOwnerActions(s);
  try{
-  const r=await api(s).purchaseGetMore(id,s.ab.signal);if(!live(s))return;
+  const r=await api(s).purchaseGetMore(id,s.ab.signal,j.purchaseBinding());if(!live(s))return;
   s.purchaseMessage="Verified: 500 Basic replies added. Receipt "+r.receipt+".";
   try{j.finishPurchase(id);}catch{s.purchaseMessage+=" Keep this receipt; contact support if the request remains listed.";}
   s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;s.ownerBusy=false;renderOwnerActions(s);void load(s);
- }catch(e){if(live(s)){s.purchaseMessage=(e.message||"Purchase could not be confirmed.")+" Check the same request or contact support.";}}
+ }catch(e){if(live(s)){if(e.definitiveTaxRejection===true){try{j.finishPurchase(id);s.purchaseMessage="No purchase was made. Your tax quote expired; review the updated total.";s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;void load(s);}catch{s.purchaseMessage="Quote rejection verified, but saved request needs support."}}
+  else s.purchaseMessage=(e.message||"Purchase could not be confirmed.")+" Check the same request or contact support.";}}
  finally{if(live(s)){s.ownerBusy=false;renderOwnerActions(s);}}
 }
 async function requestSmallBalanceReview(){
