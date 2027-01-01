@@ -15,3 +15,7 @@
 .nbl-ai-nova-resident textarea{width:100%;box-sizing:border-box;background:#271743;color:#fff;border:1px solid #a78bfa;border-radius:8px;padding:10px;font:inherit}
 .nbl-ai-account-link{color:#ddd6fe;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:420px){.nbl-ai-nova-head{gap:6px}.nbl-ai-nova-head img{width:46px}#nbl-beans-panel .nbl-ai-switch-button{padding:6px 9px}}
+
+.nbl-ai-shared-equipment,.nbl-ai-shared-equipment>div,.nbl-ai-shared-equipment>div>div{display:grid;gap:8px;min-width:0}
+.nbl-ai-shared-equipment select,.nbl-ai-shared-equipment input{max-width:100%;background:#271743;color:#fff;border:1px solid #a78bfa;border-radius:8px;padding:10px;font:inherit;min-height:44px;box-sizing:border-box}
+.nbl-ai-shared-equipment a{color:#ddd6fe;overflow-wrap:anywhere}

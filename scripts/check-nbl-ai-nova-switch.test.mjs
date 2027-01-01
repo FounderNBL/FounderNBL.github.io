@@ -56,11 +56,13 @@ test("shared exact text controller retains authenticated scope, consent and no p
 });
 test("official header mounts direct website switch, Pulse remains external and uses same controller",()=>{
  const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
- assert.match(read("nbl-world-header.js"),/import\("\/nbl-ai-nova-switch\.mjs\?v=20270101-paired-ai"\)/);
- assert.match(read("nbl-ai-nova-switch.mjs"),/import \{createPulseNovaResident\} from "\.\/pulse\/my-pulse-nova-resident\.mjs"/);
+ assert.match(read("nbl-world-header.js"),/import\("\/nbl-ai-nova-switch\.mjs\?v=20270101-shared-equipment"\)/);
+ assert.match(read("nbl-ai-nova-switch.mjs"),/import \{createPulseNovaResident,pulseClerkSession\} from "\.\/pulse\/my-pulse-nova-resident\.mjs"/);
  assert.match(read("nbl-ai-nova-switch.mjs"),/input\.id="nblAiNovaText"/);
  assert.doesNotMatch(read("nbl-ai-nova-switch.mjs"),/pulse:view-change|socialApp|identityHandle/);
- assert.doesNotMatch(read("nbl-ai-nova-switch.mjs"),/fetch\(|\/account\/summary|\/chat|\/messenger\//);
+ assert.doesNotMatch(read("nbl-ai-nova-switch.mjs"),/fetch\(|\/account\/summary|\/messenger\//);
+ assert.match(read("nbl-ai-nova-switch.mjs"),/fetcher\(AI_CORE\+"\/chat"/);
+ assert.match(read("nbl-ai-nova-switch.mjs"),/sharedEquipment:\{action:"run",notice:AI_NOTICE,tool,requestId:id,prompt:q,attachments\}/);
 });
 
 test("Nova opens existing independent reader and equipment without model or attachment authority",()=>{
@@ -71,5 +73,5 @@ test("Nova opens existing independent reader and equipment without model or atta
  assert.match(pdf,/onAttach=options\.localOnly===true\?null:/);
  assert.match(pdf,/beans\.hidden=options\.localOnly===true/);
  assert.match(nova,/localService===true/);
- assert.match(nova,/closeEquipment\(\);client\.clearView\(\)/);
+ assert.match(nova,/closeEquipment\(\);shared\?\.clear\(\);client\.clearView\(\)/);
 });

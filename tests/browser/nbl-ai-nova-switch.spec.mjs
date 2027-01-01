@@ -20,6 +20,8 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
   let payload={messages:[],conversations:[],meter:{},providers:[],knowledge:{}};
   if(p.endsWith("/nbl-core/account/summary"))payload={...payload,assistantCapabilities:{beans:{provider:"OpenAI",eligible:true},nova:{provider:"Meta",mode:"restricted-adult-text",eligible:true,providerDispatch:true}},novaEnrollment:{status:"consented",consentActive:true,notice:{version:"nova-adult-standard-text-v1",text:notice,digest}}};
   if(p.endsWith("/nbl-core/chat")&&body?.persona==="nova")payload={identity:"nova",speaker:"Nova",modelUsed:true,model:"muse-ember-1.1",source:"supabase-nbl-foundation-runtime",requestId:body.requestId,conversationId:"12345678-1234-4abc-8abc-123456789abc",message:"Scoped fictional reply",sources:[],actions:[]};
+  if(p.endsWith("/nbl-core/chat")&&body?.sharedEquipment?.action==="status")payload={identity:"nbl_equipment",available:true,notice:"nbl-shared-openai-equipment-v1",disclosure:"Only chosen prompt/files go to OpenAI.",tools:["web","file"]};
+  if(p.endsWith("/nbl-core/chat")&&body?.sharedEquipment?.action==="run")payload={identity:"nbl_equipment",provider:"openai",tool:body.sharedEquipment.tool,requestId:body.sharedEquipment.requestId,ephemeral:true,modelUsed:true,message:"Synthetic shared tool result",sources:[{title:"Example",url:"https://example.com/"}]};
   return route.fulfill({status:200,contentType:"application/json",headers,body:JSON.stringify(payload)});
  });
  await page.goto("/",{waitUntil:"domcontentloaded"});
@@ -45,7 +47,19 @@ test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or 
  expect(actual).toHaveLength(1);expect(actual[0].authorization).toBe("Bearer fixture.user_nblaiadulta");
  expect(actual[0].body.messages).toEqual([{role:"user",content:"Synthetic question"}]);
  expect(calls.some(c=>/\/pulse\/|\/messenger\/|checkout|generate|publish/.test(c.p))).toBe(false);
+ await nova.getByRole("button",{name:"Shared AI tools"}).click();
+ await expect(nova.getByLabel("Shared AI tool")).toBeVisible();
+ await nova.getByLabel("Shared AI tool").selectOption("web");
+ await nova.getByLabel("Prompt for NBL equipment").fill("Only this synthetic tool prompt");
+ await nova.getByRole("button",{name:"Run selected NBL tool"}).click();
+ await expect(nova.getByText("Synthetic shared tool result")).toBeVisible();
+ const equipment=calls.filter(c=>c.body?.sharedEquipment?.action==="run");
+ expect(equipment).toHaveLength(1);
+ expect(equipment[0].body).toEqual({persona:"nova",sharedEquipment:{action:"run",notice:"nbl-shared-openai-equipment-v1",tool:"web",requestId:expect.any(String),prompt:"Only this synthetic tool prompt",attachments:[]}});
+ expect(equipment[0].authorization).toBe("Bearer fixture.user_nblaiadulta");
+ await expect(nova.getByText("Nova: Scoped fictional reply")).toBeVisible();
  await page.evaluate(()=>window.__switchAiAccount("user_nblaiadultb"));
+ await expect(nova.getByText("Synthetic shared tool result")).toHaveCount(0);
  await expect(nova.getByText("Nova: Scoped fictional reply")).toHaveCount(0);
  await nova.getByRole("button",{name:"Switch to Beans",exact:true}).click();
  await expect(page.locator("#nbl-beans-input")).toBeVisible();await expect(nova).toBeHidden();
