@@ -1741,7 +1741,7 @@
 
   const speakBeansReply=async(text,{automatic=false}={})=>{
     const value=String(text||"").trim();
-    if(!value||(automatic&&(!beansVoiceMode||beansSpeechMuted||beansPanel.hidden)))return;
+    if(!value||(automatic&&(!beansVoiceMode||beansSpeechMuted||beansPanel.hidden||beansPanel.dataset.nblAiAssistant==="nova")))return;
     stopBeansSpeech();
     const generation=beansSpeechGeneration;
     const current=()=>generation===beansSpeechGeneration;
@@ -3146,6 +3146,8 @@
   beansExperienceScript.src += "&bag=20261118&mirror=20261228";
   beansExperienceScript.async=true;
   document.body.appendChild(beansExperienceScript);
+  // Direct NBL AI assistant switch. The shared Nova text controller—not the Pulse runtime—owns authorization.
+  void import("/nbl-ai-nova-switch.mjs?v=20270101-paired-ai").then(({mountNblAiNovaSwitch})=>mountNblAiNovaSwitch(beansPanel,{beforeSwitch:()=>{setChatDrawerOpen(false);stopBeansSpeech();},close:()=>closeBeans()})).catch(()=>{});
   // Account-bound Bag assistance is separate from the privacy-preserving
   // Beans appearance module. Never add network fetching to that module.
   const beansShoppingScript=document.createElement("script");

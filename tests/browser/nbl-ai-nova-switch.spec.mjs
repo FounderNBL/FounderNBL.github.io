@@ -1,0 +1,46 @@
+import {test,expect} from "@playwright/test";
+import {createHash} from "node:crypto";
+
+test("NBL AI website switches directly to scoped Nova text; no Pulse runtime or provider calls",async({page,baseURL})=>{
+ const calls=[],notice="Synthetic adult consent notice",digest=createHash("sha256").update(notice).digest("hex");
+ await page.addInitScript(()=>{
+  let userId="user_nbl_ai_adult_a";const listeners=[];
+  window.Clerk={load:async()=>{},addListener:fn=>{listeners.push(fn);return ()=>{};},
+   get isSignedIn(){return Boolean(userId);},get user(){return userId?{id:userId,primaryEmailAddress:{emailAddress:"test@example.test"}}:null;},
+   get session(){return userId?{id:"sess_"+userId,getToken:async()=>"fixture."+userId}:null;}
+  };
+  window.__switchAiAccount=id=>{userId=id;listeners.forEach(fn=>fn());};
+ });
+ await page.route("**/*",route=>new URL(route.request().url()).origin===new URL(baseURL).origin?route.continue():route.abort());
+ await page.route("https://tvypdakofcrlvnwporhh.supabase.co/**",async route=>{
+  const request=route.request(),p=new URL(request.url()).pathname;
+  const headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization,content-type,accept","Access-Control-Allow-Methods":"GET,POST,OPTIONS"};
+  if(request.method()==="OPTIONS")return route.fulfill({status:204,headers});
+  const body=request.postDataJSON();calls.push({p,body,authorization:request.headers().authorization});
+  let payload={messages:[],conversations:[],meter:{},providers:[],knowledge:{}};
+  if(p.endsWith("/nbl-core/account/summary"))payload={...payload,assistantCapabilities:{beans:{provider:"OpenAI",eligible:true},nova:{provider:"Meta",mode:"restricted-adult-text",eligible:true,providerDispatch:true}},novaEnrollment:{status:"consented",consentActive:true,notice:{version:"nova-adult-standard-text-v1",text:notice,digest}}};
+  if(p.endsWith("/nbl-core/chat")&&body?.persona==="nova")payload={identity:"nova",speaker:"Nova",modelUsed:true,model:"muse-ember-1.1",source:"supabase-nbl-foundation-runtime",requestId:body.requestId,conversationId:"12345678-1234-4abc-8abc-123456789abc",message:"Scoped fictional reply",sources:[],actions:[]};
+  return route.fulfill({status:200,contentType:"application/json",headers,body:JSON.stringify(payload)});
+ });
+ await page.goto("/",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Open Beans",exact:true}).click();
+ const novaSwitch=page.getByRole("button",{name:"Switch to Nova",exact:true});
+ await expect(novaSwitch).toBeVisible();
+ await novaSwitch.click();
+ const nova=page.getByRole("dialog",{name:"Nova",exact:true});
+ await expect(nova).toBeVisible();await expect(page.locator("#nbl-beans-input")).toBeHidden();
+ await expect(nova.getByRole("button",{name:"Send to Nova"})).toBeEnabled();
+ const box=await nova.boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize().width+1);
+ expect((await nova.getByRole("button",{name:"Send to Nova"}).boundingBox()).height).toBeGreaterThanOrEqual(44);
+ await nova.locator("#nblAiNovaText").fill("Synthetic question");
+ await nova.getByRole("button",{name:"Send to Nova"}).click();
+ await expect(nova.getByText("Nova: Scoped fictional reply")).toBeVisible();
+ const actual=calls.filter(c=>c.p.endsWith("/nbl-core/chat")&&c.body?.persona==="nova");
+ expect(actual).toHaveLength(1);expect(actual[0].authorization).toBe("Bearer fixture.user_nbl_ai_adult_a");
+ expect(actual[0].body.messages).toEqual([{role:"user",content:"Synthetic question"}]);
+ expect(calls.some(c=>/\/pulse\/|\/messenger\/|checkout|generate|publish/.test(c.p))).toBe(false);
+ await page.evaluate(()=>window.__switchAiAccount("user_nbl_ai_adult_b"));
+ await expect(nova.getByText("Nova: Scoped fictional reply")).toHaveCount(0);
+ await nova.getByRole("button",{name:"Switch to Beans",exact:true}).click();
+ await expect(page.locator("#nbl-beans-input")).toBeVisible();await expect(nova).toBeHidden();
+});

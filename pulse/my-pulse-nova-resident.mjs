@@ -112,7 +112,7 @@ export function createPulseNovaResident({session=pulseClerkSession,fetchImpl=glo
 }
 // Mount only in the existing explicitly named Nova access panel. No automatic
 // consent, status read, model call, post, external action or provider retry.
-export function mountPulseNovaResident(host,{clientOptions={}}={}){
+export function mountPulseNovaResident(host,{clientOptions={},surface="pulse"}={}){
  if(!host||host.dataset.nblNovaResident!=="held")return null;
  if(host.dataset.novaMounted==="true")return null;
  host.dataset.novaMounted="true";
@@ -125,9 +125,9 @@ export function mountPulseNovaResident(host,{clientOptions={}}={}){
  const accept=el("button","Accept Nova text consent");accept.type="button";
  const revoke=el("button","Withdraw Nova text consent");revoke.type="button";notice.append(disclosure,agreement,accept,revoke);
  const chat=el("div");chat.hidden=true;
- const thread=el("div");thread.setAttribute("aria-live","polite");const input=el("textarea");input.id="pulseNovaText";input.maxLength=6000;input.rows=3;const label=el("label","Ask Nova (text only)");label.htmlFor=input.id;
+ const thread=el("div");thread.setAttribute("aria-live","polite");const input=el("textarea");input.id=surface==="nbl-ai"?"nblAiNovaText":"pulseNovaText";input.maxLength=6000;input.rows=3;const label=el("label","Ask Nova (text only)");label.htmlFor=input.id;
  const send=el("button","Send to Nova");send.type="button";chat.append(thread,label,input,send);
- const guide=el("p","Social actions remain separate and require your exact approval. No automatic posting, media generation or purchases.");
+ const guide=el("p",surface==="nbl-ai"?"Nova text only. Creative equipment and social actions are not enabled here.":"Social actions remain separate and require your exact approval. No automatic posting, media generation or purchases.");
  host.replaceChildren(status,check,notice,chat,guide);
  let previousStatus=null;
  function paint(s){
@@ -151,10 +151,10 @@ export function mountPulseNovaResident(host,{clientOptions={}}={}){
  const sync=()=>{const clerk=globalThis.window?.Clerk;if(clerk&&clerk!==boundClerk&&typeof clerk.addListener==="function"){boundClerk=clerk;clerk.addListener(()=>{input.value="";client.sync();});}return client.sync();};const clear=()=>{input.value="";client.clearView();};
  d.addEventListener?.("visibilitychange",()=>{if(d.hidden)clear();else sync();});
  globalThis.addEventListener?.("pagehide",clear);
- d.addEventListener?.("pulse:view-change",e=>{if(e.detail?.view!=="mypulse")clear();else sync();});
+ if(surface==="pulse")d.addEventListener?.("pulse:view-change",e=>{if(e.detail?.view!=="mypulse")clear();else sync();});
  // If Clerk initializes after this module, the existing social shell DOM's
  // sign-in transition or a direct click still refreshes ownership.
- if(typeof MutationObserver!=="undefined"){const shell=d.querySelector("#socialApp");const handle=d.querySelector("#identityHandle");for(const node of [shell,handle])if(node)new MutationObserver(sync).observe(node,{attributes:true,attributeFilter:["hidden"],childList:true,characterData:true,subtree:node===handle});}
+ if(surface==="pulse"&&typeof MutationObserver!=="undefined"){const shell=d.querySelector("#socialApp");const handle=d.querySelector("#identityHandle");for(const node of [shell,handle])if(node)new MutationObserver(sync).observe(node,{attributes:true,attributeFilter:["hidden"],childList:true,characterData:true,subtree:node===handle});}
  sync();
  return client;
 }
