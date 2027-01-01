@@ -63,4 +63,4 @@ export const count=n=>Number.isSafeInteger(n)?new Intl.NumberFormat("en-US").for
 export const validConfirmation=(r,q)=>typeof r?.id==="string"&&r.kind===q.kind&&r.units===q.units&&
  (r.recipientCode??null)===(q.kind==="transfer"?q.recipient:null)&&Date.parse(r.expiresAt)>Date.now();
 
-export const validBeaniesQuote=q=>q&&Number.isSafeInteger(q.amountCents)&&q.amountCents>=500&&q.amountCents<=100000&&q.units===q.amountCents*3&&["none","exclusive"].includes(q.taxMode);
+export const validBeaniesQuote=q=>q&&Number.isSafeInteger(q.amountCents)&&q.amountCents>=500&&q.amountCents<=100000&&q.units===q.amountCents*4&&q.taxMode==="none";

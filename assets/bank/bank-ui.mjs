@@ -1,4 +1,4 @@
-import {createBankClient,count,labels,validConfirmation,validBeaniesQuote} from "./bank-client.mjs";
+import {createBankClient,count,labels,validConfirmation,validBeaniesQuote} from "./bank-client.mjs?v=20261231-beanies400";
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
 const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
 const equivalent=units=>{
