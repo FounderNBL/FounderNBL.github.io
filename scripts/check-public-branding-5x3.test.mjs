@@ -36,3 +36,5 @@ test("gallery uses seven rebranded notes, keeps all four original sheets exact a
 });
 
 test("approved gift-credit rate and purchase notice match the held Bank UI",()=>{for(const page of [account,terms]){assert.match(page,/TERMS AND CONDITIONS ARE APPLIED TO GIFT CERTIFICATES\/GIFT CARDS/);assert.match(page,/2,000 Beanies/);assert.match(page,/scam/i);assert.doesNotMatch(page,/300 (?:Beanies|NBL service units)|\$0\.75/)}assert.match(account,/Paid top-ups are not available yet/);assert.match(terms,/Paid packs remain unavailable/);});
+
+test("statutory cash-value request remains distinct from ordinary withdrawal and paid top-ups stay held",()=>{for(const page of [account,terms]){assert.match(page,/qualifying remaining balance of less than \$5 may be redeemed for its cash value upon request/);assert.match(page,/limited (?:legal|statutory redemption) right/)}assert.match(terms,/No mandatory consumer right is waived/);assert.match(account,/Paid top-ups are not available yet/);assert.match(terms,/Paid packs remain unavailable/);});
