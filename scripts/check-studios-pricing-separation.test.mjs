@@ -19,7 +19,8 @@ test("music remains a standalone free NBL playlist, with no Studios film-room or
 test("Studios now has an independent film/video door and protected creator",()=>{
  assert.match(home,/href="studios\.html"/);
  assert.match(studio,/<h1 id="studio-title">NBL Studios<\/h1>/);
- assert.match(studio,/NBL_Studio_Presents_The_City_Trailer\.mp4/);
+ assert.match(studio,/the-city-series-pitch-45s\.mp4/);
+ assert.match(studio,/the-city-original-preview-30s\.mp4/);
  assert.match(studio,/Coming Soon · NBL Studios Capability Preview/);
  assert.match(studio,/The City itself is still coming soon/);
  assert.match(studio,/Identity%20isn%27t%20something%20you%20wear\.mp4/);
@@ -72,7 +73,13 @@ test("NBL navigation shares pricing, Studios and music without duplicating authe
  assert.ok(header.includes('["pricing","Account & Pricing","/customer-bank.html",false]'));
  assert.match(header,/\["studio","NBL Music Productions","\/studio\/",false\]/);
  assert.match(home,/href="customer-bank.html"/);
- assert.doesNotMatch(studio+pricing,/nblworld\.com|sk_live_/);
+ // Public static film assets are CDN media only; never allow a World account or billing route.
+ const studioWithoutFilm=studio.replaceAll("https://nblworld.com/assets/film/the-city-series-pitch-45s.mp4","").replaceAll("https://nblworld.com/assets/film/the-city-original-preview-30s.mp4","");
+ assert.doesNotMatch(studioWithoutFilm+pricing,/nblworld\.com|sk_live_/);
+ const coming=read("coming-soon.html"),stories=read("stories.html");
+ for(const page of [coming,stories]) { assert.match(page,/the-city-series-pitch-45s\.mp4/); assert.match(page,/the-city-original-preview-30s\.mp4/); assert.doesNotMatch(page,/NBL_Studio_Presents_The_City_Trailer\.mp4/); }
+ assert.match(coming,/<video id="cityTrailer" controls playsinline/);
+ assert.doesNotMatch(coming,/id="cityTheme"|id="cityTrailer" muted/);
 });
 
 test("official homepage hero keeps the new approved artwork full-frame at every viewport",()=>{
