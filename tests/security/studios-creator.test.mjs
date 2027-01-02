@@ -19,10 +19,13 @@ test("NBL Studios creator preview remains independent and gated even when linked
 test("the creator uses NBL auth and the protected server-only generation door", () => {
   assert.match(js, /NBLAccountBridge/);
   assert.match(js, /getToken/);
-  for (const action of ['"models"', '"wallet"', '"generate"', '"status"']) {
+  for (const action of ['"models"', '"wallet"', '"generate_confirmed"', '"my_creation_status"']) {
     assert.ok(js.includes(action), "Missing studio action " + action);
   }
-  assert.match(js, /reference_image_credit_cost/);
+  assert.match(read("studio/nbl-video-intent.mjs"), /reference_image_credit_cost/);
+  assert.match(js,/rightsConfirmed|confirmedVideoBody/);
+  assert.match(js,/retainPendingVideo\(sessionStorage,attempt\)/);
+  assert.doesNotMatch(js,/request\(STUDIO_API,"generate"/);
   assert.match(js, /requires_start_image/);
   assert.doesNotMatch(js, /RUNWAY_API_KEY|SUPABASE_SERVICE_ROLE_KEY|sk_live_/);
   assert.doesNotMatch(js, /innerHTML|eval\(/);

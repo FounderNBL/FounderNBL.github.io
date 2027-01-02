@@ -1,3 +1,4 @@
+import {selectedHistoryKind} from "./nbl-video-intent.mjs";
 // Private history uses existing NBL account and Studios wallet; no new generation.
 const API="https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-studios";
 export function historyFocusId(search){
@@ -28,10 +29,14 @@ export async function mount(){
  const $=id=>document.getElementById(id),list=$("creationList"),balance=$("creationBalance"),account=$("creationAccount"),status=$("creationStatus"),refresh=$("creationRefresh"),more=$("creationMore"),sign=$("creationSign"),bridge=window.NBLAccountBridge;
  if(!bridge){account.textContent="Account connection unavailable. Refresh the page.";return;}
  let clerk;try{clerk=await bridge.getClerk();}catch{}if(!clerk){account.textContent="Sign-in service unavailable.";return;}
- const requestedJob=historyFocusId(window.location.search);
- if(requestedJob){
+ const requestedJob=historyFocusId(window.location.search),requestedKind=selectedHistoryKind(window.location.search);
+ if(requestedKind&&$("historyHeading"))$("historyHeading").textContent=requestedKind==="video"?"My Videos":requestedKind==="audio"?"My Audio":"My Images";
+ if(requestedJob||requestedKind){
   const signIn=new URL("https://accounts.newbeansland.org/sign-in");
-  signIn.searchParams.set("redirect_url","https://newbeansland.org/studio/my-creations.html?job="+requestedJob);
+  const target=new URL("https://newbeansland.org/studio/my-creations.html");
+  if(requestedJob)target.searchParams.set("job",requestedJob);
+  if(requestedKind)target.searchParams.set("kind",requestedKind);
+  signIn.searchParams.set("redirect_url",target.href);
   sign.href=signIn.href;
  }
  let owner="",epoch=0,next=null,loading=false,focusFound=false,delivery=null;
@@ -56,10 +61,11 @@ export async function mount(){
   if(!current(v,u)||loading)return;loading=true;refresh.disabled=true;more.hidden=true;status.textContent="Loading saved jobs…";
   try{
    const focus=offset===0?requestedJob:null;
-   const data=await creationRequest(await token(u),"my_creations",{offset,...(focus?{focusTaskId:focus}:{})});
+   const data=await creationRequest(await token(u),"my_creations",{offset,...(focus?{focusTaskId:focus}:{}),...(requestedKind?{kind:requestedKind}:{})});
    if(!current(v,u))return;
-   const jobs=Array.isArray(data.jobs)?data.jobs:[];jobs.forEach(job=>render(job,v,u));
-   if(focus&&!focusFound&&typeof data.focusJob?.taskId==="string"&&data.focusJob.taskId.toLowerCase()===focus)render(data.focusJob,v,u);
+   if(requestedKind&&data.kindFilter!==requestedKind)throw Error("Filtered video history is not released yet. Open All Creations.");
+   const jobs=Array.isArray(data.jobs)?data.jobs:[];jobs.filter(job=>!requestedKind||job.kind===requestedKind).forEach(job=>render(job,v,u));
+   if(focus&&!focusFound&&(!requestedKind||data.focusJob?.kind===requestedKind)&&typeof data.focusJob?.taskId==="string"&&data.focusJob.taskId.toLowerCase()===focus)render(data.focusJob,v,u);
    next=Number.isSafeInteger(data.nextOffset)?data.nextOffset:null;
    status.textContent=focus&&!focusFound?"Requested creation not found for this account.":list.children.length?"Showing your saved jobs.":"No saved creations yet.";
    more.hidden=next===null;
