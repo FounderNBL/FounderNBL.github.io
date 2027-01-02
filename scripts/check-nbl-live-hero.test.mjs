@@ -42,3 +42,17 @@ test("end, Escape, pagehide and outside click stop; failure retry and localizati
  f.document.documentElement.lang="es";f.document.fire("nbl:languagechange");assert.match(f.hint.textContent,/reintentar/);
  f.button.fire("click");f.video.fire("error");assert.equal(f.video.hidden,true);assert.equal(f.video.src,undefined);
 });
+
+
+test("one bottom Beans invitation with exact voiced commercial and no automatic playback",()=>{
+ const beta=html.match(/<section class="nbl-android-beta" id="android-beta"[\s\S]*?<\/section>/g);
+ assert.equal(beta?.length,1);
+ assert.ok(html.indexOf(beta[0])>html.indexOf('id="live-covers"'));
+ assert.ok(html.indexOf(beta[0])<html.indexOf('</main>'));
+ assert.match(beta[0],/<video data-nbl-commercial controls playsinline preload="none"/);
+ assert.ok(!/<video[^>]*\bautoplay\b/.test(beta[0]));
+ assert.ok(beta[0].includes('https://raw.githubusercontent.com/FounderNBL/FounderNBL.github.io/9558c4d1375f86bc8642e1939abd7e6f10b74b57/assets/site/homepage/nbl-beans-commercial-clean.mp4'));
+ assert.ok(beta[0].includes('Request a beta invite')&&beta[0].includes('play.google.com/apps/testing/org.newbeansland.nblchat'));
+ assert.match(readFileSync(new URL("../nbl-world-header.js",import.meta.url),"utf8"),/if\(room.key==="home"&&!document.querySelector\("\.nbl-beta-signup"\)&&!document.querySelector\("#android-beta"\)\)/);
+ assert.equal(createHash("sha256").update(readFileSync(new URL("../assets/site/homepage/nbl-beans-commercial-clean.mp4",import.meta.url))).digest("hex"),"3848db8756f6eccac81dbce19f58cd672fdf0bfada0c86bb3b626155c1375a7f");
+});
