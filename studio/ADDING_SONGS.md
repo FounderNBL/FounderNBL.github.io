@@ -2,16 +2,16 @@
 
 The public player is already data-driven. Adding one complete release entry to
 `catalog.js` automatically adds the song to the record list, player,
-previous/next controls, release details and same-site MP3 download button.
+previous/next controls and release details. Public catalog downloads remain closed until the paid entitlement service is verified. A public MP3 remains retrievable; do not put a new protected master in the public repository.
 
 ## One-song checklist
 
-1. Upload the final `.mp3` and its approved cover image to this repository.
+1. Keep the distribution master private, upload only the approved cover and a deliberately public preview if authorized. Do not add a full public MP3 when paid download access is intended.
 2. Copy the object below into `window.NBL_TRACKS` in `catalog.js`.
 3. Replace every placeholder with verified release information. Do not guess
    writers, producers, ownership, dates or featured artists.
 4. Keep `purchaseUrl` empty unless the Founder separately approves and verifies
-   a real purchase route. Keep `previewSeconds: 0` for a full free stream.
+   a real purchase route. Use the authorized preview duration for deliberately public previews; a private stream route is needed for complete restricted-master playback.
 5. Run `node --test scripts/check-nbl-music-free-library.test.mjs` before merge.
 
 ```js
@@ -29,13 +29,13 @@ previous/next controls, release details and same-site MP3 download button.
   album: "Verified album / catalog",
   description: "Approved public release description.",
   cover: "../path/to-approved-cover.png",
-  audio: "../path/to-final-song.mp3",
+  audio: "../path/to-approved-public-preview.mp3",
   video: "",
-  previewSeconds: 0,
+  previewSeconds: 45,
   purchaseUrl: "",
   badge: "ARTIST"
 }
 ```
 
 Do not add unfinished songs, private drafts or unverified rights to the public
-catalog. The player needs no code change when a valid entry is added.
+catalog. Do not claim a preview is a full stream; check the app's separate catalog admission before adding a preview-only track.

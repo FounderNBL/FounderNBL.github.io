@@ -27,14 +27,14 @@ test("Grey and People remain reachable only through existing hidden Beans side m
   assert.match(header,/brieflyShowBeansStatus\("Saved conversation restored/);
 });
 
-test("existing NBL music stays completely free and download is locally hosted",()=>{
+test("existing NBL music remains free to listen while download entitlement is held",()=>{
   assert.match(music,/id="downloadButton"/);
-  assert.match(music,/download hidden/);
+  assert.match(music,/id="downloadButton"[^>]*disabled/);
   assert.match(music,/id="detailsButton"/);
   assert.match(music,/id="trackFacts"/);
-  assert.match(player,/download\.hidden=!canDownload/);
-  assert.match(player,/src\.origin===location\.origin/);
-  assert.match(player,/download\.download=/);
+  assert.match(player,/download\.disabled=true/);
+  assert.match(player,/download\.removeAttribute\("href"\)/);
+  assert.doesNotMatch(player,/download\.href\s*=|download\.download\s*=/);
   assert.match(player,/showDetails\(track\)/);
   assert.match(catalog,/title: "Still Walking"/);
   assert.match(catalog,/title: "You Hear It Too"/);
