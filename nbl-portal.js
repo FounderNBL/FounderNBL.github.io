@@ -157,7 +157,7 @@
     const video=document.getElementById('clothingVideo');
     if(video){
       const source=video.querySelector('source');
-      const master='Identity%20isn%27t%20something%20you%20wear.mp4';
+      const master='https://raw.githubusercontent.com/FounderNBL/FounderNBL.github.io/69fefeefff0375661748776d226fcdce25435ec2/Identity%20isn%27t%20something%20you%20wear.mp4';
       if(source && source.getAttribute('src')!==master){
         source.setAttribute('src',master);
         video.load();

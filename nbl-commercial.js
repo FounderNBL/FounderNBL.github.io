@@ -15,7 +15,7 @@
     clothing:'NBL-Clothing%20(1).png?v=48ce5891',
     films:'NBL-Films%20(1).png?v=047cbdd6',
     music:'NBL-Music%20(2).png?v=246fee0f',
-    masterCommercial:'Identity%20isn%27t%20something%20you%20wear.mp4'
+    masterCommercial:'https://raw.githubusercontent.com/FounderNBL/FounderNBL.github.io/69fefeefff0375661748776d226fcdce25435ec2/Identity%20isn%27t%20something%20you%20wear.mp4'
   };
 
   // Replace every visible homepage division mark with the current approved upload.
