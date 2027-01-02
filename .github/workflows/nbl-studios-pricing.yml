@@ -7,6 +7,10 @@ on:
       - pricing.html
       - university.html
       - studio/index.html
+      - studio/player.js
+      - studio/nbl-music-member-download.mjs
+      - scripts/check-nbl-music-member-download.test.mjs
+      - scripts/check-nbl-music-browser-contract.test.mjs
       - studio/creator.html
       - studio/my-creations.html
       - studio/my-creations.mjs
@@ -26,6 +30,10 @@ on:
       - pricing.html
       - university.html
       - studio/index.html
+      - studio/player.js
+      - studio/nbl-music-member-download.mjs
+      - scripts/check-nbl-music-member-download.test.mjs
+      - scripts/check-nbl-music-browser-contract.test.mjs
       - studio/creator.html
       - studio/my-creations.html
       - studio/my-creations.mjs

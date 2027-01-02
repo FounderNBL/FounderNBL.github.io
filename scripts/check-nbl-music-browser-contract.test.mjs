@@ -4,6 +4,7 @@ import vm from "node:vm";
 import {readFileSync} from "node:fs";
 import * as core from "../studio/nbl-music-playback-core.mjs";
 import {mountMusicInsights} from "../studio/nbl-music-insights.mjs";
+import {musicAssetKey,requestMusicDownload} from "../studio/nbl-music-member-download.mjs";
 const source=readFileSync(new URL("../studio/player.js",import.meta.url),"utf8").replace(/^import[^\n]*\n/gm,"");
 class Element {
  constructor(tag="div"){this.tag=tag;this.children=[];this.dataset={};this.style={};this.attrs={};this.hidden=false;this.value="";this.listeners={};this.paused=true;this.duration=120;this.currentTime=0;this.clientWidth=500;this.clientHeight=300;this.classList={toggle(){},add(){},remove(){}}}
@@ -30,13 +31,13 @@ function fixture(storage={}){
  const window={NBL_TRACKS:tracks,devicePixelRatio:1,location:{search:""},matchMedia:()=>({matches:true}),addEventListener(){}};
  const location={href:"https://newbeansland.org/studio/",origin:"https://newbeansland.org"};
  function Option(text,value){this.text=text;this.value=value;}
- vm.runInNewContext(source,{...core,fmt:core.musicTime,mountMusicInsights:()=>({reset(){},replayIfEnded(){}}),window,document,location,URL,URLSearchParams,Option,navigator:{},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},requestAnimationFrame:()=>1,cancelAnimationFrame(){},console});
+ vm.runInNewContext(source,{...core,musicAssetKey,requestMusicDownload,fmt:core.musicTime,mountMusicInsights:()=>({reset(){},replayIfEnded(){}}),window,document,location,URL,URLSearchParams,Option,navigator:{},localStorage:{getItem:k=>storage[k]||null,setItem:(k,v)=>storage[k]=v},requestAnimationFrame:()=>1,cancelAnimationFrame(){},console});
  return {el,storage,tracks};
 }
 const tick=()=>new Promise(r=>setImmediate(r));
 test("website opens paused, searches, favorites and restores local list",async()=>{
  const f=fixture(),e=f.el;
- assert.equal(e.audio.paused,true);assert.equal(e.trackTitle.textContent,"Song One");
+ assert.equal(e.audio.paused,true);assert.equal(e.trackTitle.textContent,"Song One");assert.equal(e.downloadButton.disabled,true);assert.equal(e.downloadButton.href,undefined);
  e.musicSearch.value="SHIA";e.musicSearch.dispatch("input");
  assert.equal(e.trackList.children.length,1);assert.equal(e.trackList.children[0].children[0].dataset.trackId,"two");
  e.trackList.children[0].children[0].dispatch("click");await tick();

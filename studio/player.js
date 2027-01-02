@@ -1,5 +1,6 @@
 import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepeat,releaseFacts,normalizeWebLists} from "./nbl-music-playback-core.mjs";
 import {mountMusicInsights} from "./nbl-music-insights.mjs";
+import {musicAssetKey,requestMusicDownload} from "./nbl-music-member-download.mjs";
 (() => {
   const tracks = Array.isArray(window.NBL_TRACKS) ? window.NBL_TRACKS : [];
   const $ = (id) => document.getElementById(id);
@@ -51,7 +52,7 @@ import {mountMusicInsights} from "./nbl-music-insights.mjs";
   let sourceNode = null;
   let data = null;
   let raf = null;
-  let repeat="off",shuffle=false,queue=[],baseQueue=[],intent=0;
+  let repeat="off",shuffle=false,queue=[],baseQueue=[],intent=0,downloadEpoch=0;
   const query=$("musicSearch"),listFilter=$("playlistFilter"),favorite=$("favoriteButton"),queuePanel=$("queuePanel"),queueList=$("queueList");
   const allIds=tracks.map(t=>t.id);
   const insights=mountMusicInsights({audio,catalogIds:allIds});
@@ -164,7 +165,7 @@ import {mountMusicInsights} from "./nbl-music-insights.mjs";
 
   function load(i, autoplay = false, preserveQueue = false) {
     if (!tracks.length) return;
-    ++intent;
+    ++intent;++downloadEpoch;
     index = (i + tracks.length) % tracks.length;
     const track = tracks[index];
     insights.reset(track.id);
@@ -194,6 +195,9 @@ import {mountMusicInsights} from "./nbl-music-insights.mjs";
     purchase.hidden=true;
     purchase.removeAttribute("href");
     download.disabled=true;
+    download.textContent="Paid downloads · not open yet";
+    if(musicAssetKey(track)){download.disabled=false;download.textContent="Paid member download";}
+    download.setAttribute("aria-disabled",String(download.disabled));
     download.removeAttribute("href");
     download.removeAttribute("download");
     showDetails(track);
@@ -213,6 +217,21 @@ import {mountMusicInsights} from "./nbl-music-insights.mjs";
     if (autoplay) startPlayback();
   }
 
+  let downloadBusy=false;
+  download.addEventListener("click",async()=>{
+    const track=tracks[index],bridge=window.NBLAccountBridge,epoch=downloadEpoch;
+    if(downloadBusy||!musicAssetKey(track))return;
+    if(!bridge){notice.textContent="NBL account connection unavailable.";return;}
+    downloadBusy=true;download.disabled=true;download.setAttribute("aria-disabled","true");
+    try{
+      const href=await requestMusicDownload({track,getClerk:()=>bridge.getClerk(),getToken:()=>bridge.getToken(),isCurrent:()=>downloadEpoch===epoch&&tracks[index]?.id===track.id});
+      if(downloadEpoch!==epoch||tracks[index]?.id!==track.id)return;
+      const link=document.createElement("a");link.href=href;link.rel="noopener noreferrer";link.download="";link.hidden=true;
+      document.body.append(link);try{link.click();}finally{link.remove();}
+      notice.textContent="Protected download requested.";
+    }catch(error){if(downloadEpoch===epoch&&tracks[index]?.id===track.id)notice.textContent=error.message;}
+    finally{downloadBusy=false;download.disabled=!musicAssetKey(tracks[index]);download.setAttribute("aria-disabled",String(download.disabled));}
+  });
   async function startPlayback() {
     const track = tracks[index];
     if (!track?.audio || previewEnded) return;

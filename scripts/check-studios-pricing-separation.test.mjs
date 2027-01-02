@@ -109,3 +109,5 @@ test("Music production remains separate from free catalog, with account and expl
 import "./check-nbl-music-playback-core.test.mjs";
 import "./check-nbl-music-browser-contract.test.mjs";
 import "./check-nbl-music-insights.test.mjs";
+
+import "./check-nbl-music-member-download.test.mjs";
