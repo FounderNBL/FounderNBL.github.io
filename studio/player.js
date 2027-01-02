@@ -1,4 +1,5 @@
 import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepeat,releaseFacts,normalizeWebLists} from "./nbl-music-playback-core.mjs";
+import {mountMusicInsights} from "./nbl-music-insights.mjs";
 (() => {
   const tracks = Array.isArray(window.NBL_TRACKS) ? window.NBL_TRACKS : [];
   const $ = (id) => document.getElementById(id);
@@ -53,6 +54,7 @@ import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepea
   let repeat="off",shuffle=false,queue=[],baseQueue=[],intent=0;
   const query=$("musicSearch"),listFilter=$("playlistFilter"),favorite=$("favoriteButton"),queuePanel=$("queuePanel"),queueList=$("queueList");
   const allIds=tracks.map(t=>t.id);
+  const insights=mountMusicInsights({audio,catalogIds:allIds});
   const storageKey="nbl-music-playlists-v1";
   let lists=normalizeWebLists(null,allIds);
   try{lists=normalizeWebLists(JSON.parse(localStorage.getItem(storageKey)||"null"),allIds);}catch{}
@@ -165,6 +167,7 @@ import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepea
     ++intent;
     index = (i + tracks.length) % tracks.length;
     const track = tracks[index];
+    insights.reset(track.id);
     if(!preserveQueue)queue=queueForSelection(baseQueue.length?baseQueue:allIds,track.id,shuffle);
     previewEnded = false;
     audio.pause();
@@ -187,22 +190,12 @@ import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepea
       stage.classList.remove("video-active");
     }
 
-    if (track.purchaseUrl) {
-      purchase.href = track.purchaseUrl;
-      purchase.hidden = false;
-    } else {
-      purchase.hidden = true;
-    }
-    // Only offer direct free downloads of actual NBL-hosted recordings.
-    const src=track.audio?new URL(track.audio,location.href):null;
-    const canDownload=Boolean(src&&src.origin===location.origin&&/\.mp3$/i.test(src.pathname));
-    download.hidden=!canDownload;
-    if(canDownload){
-      download.href=src.href;
-      download.download=(track.title||"NBL-Music").replace(/[^a-z0-9 _-]/gi,"").trim()+".mp3";
-    }else{
-      download.removeAttribute("href");
-    }
+    // No public download or purchase link. Separate paid entitlement delivery must be verified before it opens.
+    purchase.hidden=true;
+    purchase.removeAttribute("href");
+    download.disabled=true;
+    download.removeAttribute("href");
+    download.removeAttribute("download");
     showDetails(track);
 
     setActiveRow();
@@ -224,6 +217,7 @@ import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepea
     const track = tracks[index];
     if (!track?.audio || previewEnded) return;
     const request=++intent;
+    insights.replayIfEnded();
     try {
       if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){ensureAudioGraph();if(audioContext?.state==="suspended")await audioContext.resume();}
       if(request!==intent)return;
@@ -291,7 +285,7 @@ import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepea
       seek.value = 0;
       currentTime.textContent = "0:00";
       notice.textContent = "Preview complete";
-      if (track.purchaseUrl) purchase.hidden = false;
+      purchase.hidden = true;
     }
   });
 

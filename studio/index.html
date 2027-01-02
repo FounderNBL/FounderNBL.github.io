@@ -22,7 +22,7 @@
       <div class="header-copy">
         <p class="eyebrow">NEW BEANSLAND · MUSIC</p>
         <h1>NBL Music Productions</h1>
-        <p>Official NBL Music Productions releases and playlists. Choose a record to play it, read its full release credits, or download the free MP3. No paid music services are offered here.</p>
+        <p>Official NBL Music Productions releases and playlists. Listen free, browse your playlists and read full release credits. Paid download access is not yet available.</p>
       </div>
     </header>
 
@@ -56,7 +56,7 @@
         <label class="volume">Volume <input id="volume" type="range" min="0" max="1" value="0.85" step="0.01" /></label>
         <span id="previewNotice" class="preview-notice" role="status" aria-live="polite"></span>
         <button id="detailsButton" class="details-toggle" type="button" aria-expanded="false" aria-controls="trackDetails">Song details</button>
-        <a id="downloadButton" class="action" href="#" download hidden>Download free MP3 ↓</a>
+        <button id="downloadButton" class="details-toggle" type="button" disabled aria-disabled="true">Paid downloads · not open yet</button>
         <a id="purchaseButton" class="action" href="#" hidden>Get this track</a>
       </div>
 
@@ -65,7 +65,7 @@
         <h3 id="trackDetailsTitle">Release details</h3>
         <p id="trackDetailsDescription"></p>
         <dl id="trackFacts"></dl>
-        <p class="details-foot">For these NBL-hosted songs, listening and downloading are free. No credits, checkout or music-production APIs are used.</p>
+        <p class="details-foot">Official releases are free to listen to. Paid download access is not yet available. Previously granted licenses remain subject to their original terms.</p>
       </section>
       <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
     </section>
@@ -78,22 +78,23 @@
       <div class="music-library-tools"><label for="musicSearch">Search songs, artists or albums</label><input id="musicSearch" type="search" placeholder="Search your NBL music" /><div class="music-list-row"><label for="playlistFilter">Library</label><select id="playlistFilter"><option value="all">All releases</option></select><button id="playListButton" type="button">▶ Play list</button></div><div class="music-list-row"><label for="saveTarget">Save songs to</label><select id="saveTarget"></select></div><form id="playlistForm" class="music-list-row"><label for="playlistName">New playlist</label><input id="playlistName" maxlength="80" placeholder="Playlist name" /><button type="submit">Create</button></form><p class="local-note">Favorites and playlists are saved in this browser only.</p></div><div id="trackList" class="track-list"></div>
     </section>
 
-    <section class="catalog-section" aria-label="Music production studio"><div class="section-heading"><p class="eyebrow">THE CONTROL ROOM</p><h2>Create your own record</h2></div><p>Record vocals, build a beat, mix tracks and preview video locally. Combine your own recordings with music you create through the existing AI tools. Listening below stays free.</p><p><a class="action" href="/studio/recording.html">Enter the recording studio →</a> <a class="action" href="/studio/music-create.html">AI music production desk →</a></p></section>
+    <section class="catalog-section" aria-label="Music production studio"><div class="section-heading"><p class="eyebrow">THE CONTROL ROOM</p><h2>Create your own record</h2></div><p>Record vocals, build a beat, mix tracks and preview video locally. Combine your own recordings with music you create through the existing AI tools. Listening to the public catalog stays free. Music creation uses available authorized Studio Credits.</p><p><a class="action" href="/studio/recording.html">Enter the recording studio →</a> <a class="action" href="/studio/music-create.html">AI music production desk →</a> <a class="action" href="/studio/my-creations.html">My saved creations →</a></p></section>
 
     <section class="catalog-section" aria-label="NBL Music artists">
       <div class="section-heading"><p class="eyebrow">NBL MUSIC ARTISTS</p><h2>Our Artists</h2></div>
       <p><strong>JMELO</strong> · Jamel Hawkins, human recording artist and Founder</p>
       <p><strong>SHIA</strong> · NBL virtual recording artist</p>
-      <p>Official NBL Music Productions identities and releases. Listening and authorized downloads remain free. <a href="/nbl-chat-legal.html#nbl-music-artist-rights">Artist rights, licensing &amp; permitted use</a></p>
+      <p>Official NBL Music Productions identities and releases. Listening remains free; downloads are limited to expressly authorized access. <a href="/nbl-chat-legal.html#nbl-music-artist-rights">Artist rights, licensing &amp; permitted use</a></p>
     </section>
     <footer>
       <p>© 2026 New Beansland™. Artist and writing credits remain attached to each release.</p>
       <p><a href="https://www.youtube.com/@JMeloNBLRecords" target="_blank" rel="noopener noreferrer">New Beansland music on YouTube</a></p>
     </footer>
+  <section class="catalog-section" aria-label="Optional listening statistics"><details><summary>Listening statistics</summary><p id="musicInsightsStatus" role="status" aria-live="polite">Listening statistics off. Music works normally.</p><p>Help us measure public NBL song plays. Google Analytics is optional; it receives public track IDs and playback milestones, not private song files, prompts or your NBL account identifier.</p><button id="musicInsightsEnable" type="button" class="details-toggle">I’m 18+ · Allow listening statistics</button> <button id="musicInsightsDisable" type="button" class="details-toggle" hidden>Turn off statistics</button> <a href="/privacy.html#nbl-music-listening-statistics">Privacy details</a></details></section>
   </main>
 
   <script>if(location.hash==="#movie-studio") location.replace("/studios.html");</script>
   <script src="./catalog.js"></script>
-  <script type="module" src="./player.js?v=20270102-musicparity"></script>
+  <script type="module" src="./player.js?v=20270102-listen-insights"></script>
 </body>
 </html>

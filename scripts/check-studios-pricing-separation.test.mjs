@@ -11,7 +11,7 @@ test("music remains a standalone free NBL playlist, with no Studios film-room or
  assert.match(music,/id="trackList"/);
  assert.doesNotMatch(music,/class="movie-section"/);
  assert.doesNotMatch(music,/id="movie-studio"/);
- assert.match(music,/No paid music services are offered here/);
+ assert.match(music,/Paid download access is not yet available/);
  assert.match(music,/location\.hash==="#movie-studio"\) location\.replace\("\/studios\.html"\)/);
  assert.match(catalog,/purchaseUrl:\s*""/);
  assert.doesNotMatch(catalog,/purchaseUrl:\s*"https?:/);
@@ -108,3 +108,4 @@ test("Music production remains separate from free catalog, with account and expl
 // Include the shared playback and executable browser contract in the existing source gate.
 import "./check-nbl-music-playback-core.test.mjs";
 import "./check-nbl-music-browser-contract.test.mjs";
+import "./check-nbl-music-insights.test.mjs";
