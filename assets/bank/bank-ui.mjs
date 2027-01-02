@@ -171,6 +171,10 @@ async function load(s){
   showAccountContext(founderSignal);
   if(founderSignal)showCompanyReport(null,"loading");
   void loadCompany(s,founderSignal);
+  if(founderSignal&&new URLSearchParams(location.search).get("verifyBankProvider")==="1"){
+   const box=document.getElementById("bank-provider-readiness");box.hidden=false;box.textContent="Checking Bank provider…";
+   void api(s).providerReadiness(s.ab.signal).then(p=>{if(live(s)&&run===sequence)box.textContent="Bank provider: "+(p.priceVerified&&p.registrationVerified?"price and NY registration verified":"not verified")+"; checkout "+(p.checkoutEnabled?"on":"off")+", replies "+(p.basicEnabled?"on":"off")+", tax "+(p.taxEnabled?"on":"off")+". No payment made."}).catch(()=>{if(live(s)&&run===sequence)box.textContent="Bank provider readiness could not be verified; no payment made.";});
+  }
   for(const button of document.querySelectorAll("[data-bank-billing-plan]"))
    button.disabled=typeof window.NBLBillingBridge?.checkout!=="function";
   el("membership-manage-billing").disabled=typeof window.NBLBillingBridge?.portal!=="function";
@@ -244,6 +248,7 @@ async function startBeaniesCheckout(){
  finally{if(live(s))s.topupBusy=false;}
 }
 function resetOwnerActions(){
+ const readiness=el("bank-provider-readiness");if(readiness){readiness.hidden=true;readiness.textContent="";}
  el("beanies-tax-form").hidden=true;
  for(const k of ["line1","line2","city","zip"])el("beanies-tax-"+k).value="";
  el("beanies-tax-confirm").checked=false;

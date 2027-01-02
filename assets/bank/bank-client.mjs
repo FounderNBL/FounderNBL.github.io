@@ -76,6 +76,7 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
    expectedUnits:quote.units,expectedTaxMode:quote.taxMode,expectedServiceRegion:quote.serviceRegion,confirmServiceEligibility:true},s),
   status:s=>call("bank_status",{},s),
   company:s=>call("company",{},s),
+  providerReadiness:s=>call("bank_provider_readiness",{},s),
   statement:({from,to,cursor},s)=>call("bank_statement",{from,to,cursor},s),
   receipt:(reference,s)=>call("bank_receipt",{reference},s),
   prepare:({kind,units,recipient,requestId},s)=>call("bank_prepare_move",{kind,units,...(kind==="transfer"?{recipient}:{}),requestId},s),
