@@ -1,3 +1,4 @@
+import {musicTime as fmt,musicMatches,queueForSelection,stepMusicQueue,nextRepeat,releaseFacts,normalizeWebLists} from "./nbl-music-playback-core.mjs";
 (() => {
   const tracks = Array.isArray(window.NBL_TRACKS) ? window.NBL_TRACKS : [];
   const $ = (id) => document.getElementById(id);
@@ -26,23 +27,16 @@
   const trackFacts = $("trackFacts");
   const trackList = $("trackList");
 
-  const trackFields = [
-    ["Song", "title"], ["Artist", "artist"], ["Album / catalog", "album"],
-    ["Songwriter / composer", "songwriter"], ["Beat & music producer", "producer"],
-    ["Record label", "label"], ["Master / copyright holder", "rightsHolder"],
-    ["Publisher", "publisher"], ["Release date", "releaseDate"]
-  ];
   function showDetails(track) {
     trackFacts.replaceChildren();
     detailsDescription.textContent=track.description||"NBL Music Productions release.";
-    for(const [label,key] of trackFields){
+    for(const [label,value] of releaseFacts(track)){
       const dt=document.createElement("dt"),dd=document.createElement("dd");
       dt.textContent=label;
-      dd.textContent=track[key]||"Not listed";
+      dd.textContent=value;
       trackFacts.append(dt,dd);
     }
-    details.hidden=false;
-    detailsButton.setAttribute("aria-expanded","true");
+    // Keep credits available without forcing the listener away from playback.
   }
   detailsButton.addEventListener("click",()=>{
     details.hidden=!details.hidden;
@@ -56,13 +50,20 @@
   let sourceNode = null;
   let data = null;
   let raf = null;
+  let repeat="off",shuffle=false,queue=[],baseQueue=[],intent=0;
+  const query=$("musicSearch"),listFilter=$("playlistFilter"),favorite=$("favoriteButton"),queuePanel=$("queuePanel"),queueList=$("queueList");
+  const allIds=tracks.map(t=>t.id);
+  const storageKey="nbl-music-playlists-v1";
+  let lists=normalizeWebLists(null,allIds);
+  try{lists=normalizeWebLists(JSON.parse(localStorage.getItem(storageKey)||"null"),allIds);}catch{}
+  const selectedList=()=>lists.find(p=>p.id===listFilter.value);
+  const chosenIds=()=>{const selected=selectedList();return tracks.filter(t=>(!selected||selected.trackIds.includes(t.id))&&musicMatches(t,query.value)).map(t=>t.id);};
+  function saveLists(){try{localStorage.setItem(storageKey,JSON.stringify(lists));}catch{notice.textContent="Browser storage unavailable; playlists are temporary.";}}
+  function renderLists(){const previous=listFilter.value;listFilter.replaceChildren(new Option("All releases","all"),...lists.map(p=>new Option(p.name,p.id)));listFilter.value=lists.some(p=>p.id===previous)?previous:"all";const target=$("saveTarget"),prior=target.value;target.replaceChildren(...lists.map(p=>new Option(p.name,p.id)));target.value=lists.some(p=>p.id===prior)?prior:"favorites";}
+  function toggleSaved(id,listId){const p=lists.find(x=>x.id===listId);if(!p||!allIds.includes(id))return;p.trackIds=p.trackIds.includes(id)?p.trackIds.filter(x=>x!==id):[...p.trackIds,id];saveLists();renderList();setActiveRow();}
+  function updateFavorite(){const isSaved=lists.find(p=>p.id==="favorites")?.trackIds.includes(tracks[index]?.id)||false;favorite.textContent=isSaved?"♥ Favorited":"♡ Favorite";favorite.setAttribute("aria-pressed",String(isSaved));}
+  function updateQueue(){queueList.replaceChildren();const id=tracks[index]?.id;const next=queue.slice(Math.max(0,queue.indexOf(id)+1));for(const songId of next){const t=tracks.find(x=>x.id===songId);if(!t)continue;const b=document.createElement("button");b.type="button";b.textContent=t.title+" · "+t.artist;b.addEventListener("click",()=>load(tracks.indexOf(t),true,true));queueList.append(b);}if(!next.length){const p=document.createElement("p");p.textContent=repeat==="all"?"Queue repeats":"End of queue";queueList.append(p);}}
 
-  const fmt = (seconds) => {
-    if (!Number.isFinite(seconds)) return "0:00";
-    const m = Math.floor(seconds / 60);
-    const s = Math.floor(seconds % 60).toString().padStart(2, "0");
-    return `${m}:${s}`;
-  };
 
   function ensureAudioGraph() {
     if (audioContext) return;
@@ -129,7 +130,7 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    raf = requestAnimationFrame(drawMotion);
+    raf = audio.paused||document.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches?null:requestAnimationFrame(drawMotion);
   }
 
   function syncVideo() {
@@ -138,31 +139,33 @@
   }
 
   function renderList() {
-    trackList.innerHTML = "";
+    trackList.replaceChildren();
+    const ids=chosenIds();
     tracks.forEach((track, i) => {
-      const row = document.createElement("button");
-      row.type = "button";
-      row.className = "track-row";
-      row.innerHTML = `
-        <img src="${track.cover || "../assets/brand/NBL-Studios.png"}" alt="" />
-        <span class="track-meta"><strong>${track.title}</strong><span>${track.artist}${track.credit ? ` • ${track.credit}` : ""}</span></span>
-        <span class="track-badge">${track.badge || "NBL"}</span>`;
-      row.addEventListener("click", () => {
-        load(i, true);
-        details.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
-      });
-      trackList.appendChild(row);
+      if(!ids.includes(track.id))return;
+      const row=document.createElement("div");row.className="track-list-entry";
+      const button=document.createElement("button");button.type="button";button.className="track-row";button.dataset.trackId=track.id;
+      const img=document.createElement("img");img.src=track.cover||"../assets/brand/NBL-Studios.png";img.alt="";
+      const meta=document.createElement("span");meta.className="track-meta";const strong=document.createElement("strong");strong.textContent=track.title;const sub=document.createElement("span");sub.textContent=track.artist;meta.append(strong,sub);
+      const badge=document.createElement("span");badge.className="track-badge";badge.textContent=track.badge||"NBL";
+      button.append(img,meta,badge);button.addEventListener("click",()=>{baseQueue=ids;load(i,true);});
+      const save=document.createElement("button");save.type="button";save.className="track-save";const p=lists.find(x=>x.id===$("saveTarget").value)||lists.find(x=>x.id==="favorites");const saved=p.trackIds.includes(track.id);save.textContent=saved?"✓":"＋";save.setAttribute("aria-label",(saved?"Remove from ":"Save to ")+p.name+": "+track.title);save.addEventListener("click",()=>toggleSaved(track.id,p.id));row.append(button,save);trackList.append(row);
     });
+    if(!ids.length){const p=document.createElement("p");p.textContent="No matching songs.";trackList.append(p);}
+    setActiveRow();
   }
 
   function setActiveRow() {
-    [...trackList.children].forEach((node, i) => node.classList.toggle("active", i === index));
+    trackList.querySelectorAll(".track-row").forEach(node=>{const yes=node.dataset.trackId===tracks[index]?.id;node.classList.toggle("active",yes);node.setAttribute("aria-current",yes?"true":"false");});
+    updateFavorite();updateQueue();
   }
 
-  function load(i, autoplay = false) {
+  function load(i, autoplay = false, preserveQueue = false) {
     if (!tracks.length) return;
+    ++intent;
     index = (i + tracks.length) % tracks.length;
     const track = tracks[index];
+    if(!preserveQueue)queue=queueForSelection(baseQueue.length?baseQueue:allIds,track.id,shuffle);
     previewEnded = false;
     audio.pause();
     video.pause();
@@ -206,7 +209,8 @@
     seek.value = 0;
     currentTime.textContent = "0:00";
     duration.textContent = "0:00";
-    play.textContent = "▶";
+    play.textContent = "▶";play.setAttribute("aria-label","Play");
+    if("mediaSession" in navigator&&typeof MediaMetadata!=="undefined"){try{navigator.mediaSession.metadata=new MediaMetadata({title:track.title,artist:track.artist,album:track.album||"NBL Music Productions",artwork:track.cover?[{src:new URL(track.cover,location.href).href}]:[]});}catch{}}
 
     if (!track.audio) {
       notice.textContent = "Audio file not attached yet";
@@ -219,29 +223,46 @@
   async function startPlayback() {
     const track = tracks[index];
     if (!track?.audio || previewEnded) return;
-    ensureAudioGraph();
-    if (audioContext?.state === "suspended") await audioContext.resume();
+    const request=++intent;
     try {
+      if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){ensureAudioGraph();if(audioContext?.state==="suspended")await audioContext.resume();}
+      if(request!==intent)return;
+      if(audio.error)audio.load();
       await audio.play();
+      if(request!==intent)return;
       if (!video.hidden) {
         video.currentTime = audio.currentTime;
         video.play().catch(() => {});
       }
-      play.textContent = "❚❚";
+      play.textContent = "❚❚";play.setAttribute("aria-label","Pause");
+      if(!raf&&!document.hidden&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)drawMotion();
     } catch (error) {
-      console.warn("Playback blocked or unavailable", error);
+      if(request===intent)notice.textContent="Playback unavailable. Press Play to retry.";
     }
   }
 
   function pausePlayback() {
-    audio.pause();
+    ++intent;audio.pause();
     video.pause();
-    play.textContent = "▶";
+    play.textContent = "▶";play.setAttribute("aria-label","Play");
+    if(raf){cancelAnimationFrame(raf);raf=null;}
   }
+  function advance(auto=false,back=false){const id=tracks[index]?.id;const nextId=stepMusicQueue(queue,id,{repeat,back,auto});if(!nextId){pausePlayback();notice.textContent="Queue complete";return;}if(nextId===id){audio.currentTime=0;startPlayback();return;}load(tracks.findIndex(t=>t.id===nextId),true,true);}
 
   play.addEventListener("click", () => audio.paused ? startPlayback() : pausePlayback());
-  prev.addEventListener("click", () => load(index - 1, true));
-  next.addEventListener("click", () => load(index + 1, true));
+  prev.addEventListener("click", () => advance(false,true));
+  next.addEventListener("click", () => advance());
+  $("shuffleButton").addEventListener("click",e=>{shuffle=!shuffle;e.currentTarget.setAttribute("aria-pressed",String(shuffle));queue=queueForSelection(baseQueue.length?baseQueue:allIds,tracks[index]?.id,shuffle);updateQueue();});
+  $("repeatButton").addEventListener("click",e=>{repeat=nextRepeat(repeat);e.currentTarget.textContent="Repeat: "+repeat;e.currentTarget.setAttribute("aria-label","Repeat "+repeat);updateQueue();});
+  favorite.addEventListener("click",()=>toggleSaved(tracks[index]?.id,"favorites"));
+  $("queueButton").addEventListener("click",e=>{queuePanel.hidden=!queuePanel.hidden;e.currentTarget.setAttribute("aria-expanded",String(!queuePanel.hidden));updateQueue();});
+  query.addEventListener("input",renderList);listFilter.addEventListener("change",renderList);$("saveTarget").addEventListener("change",renderList);
+  $("playlistForm").addEventListener("submit",e=>{e.preventDefault();const field=$("playlistName"),name=field.value.trim().slice(0,80);if(!name||lists.length>=199)return;const id="list-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);lists.push({id,name,trackIds:[]});saveLists();renderLists();$("saveTarget").value=id;listFilter.value="all";field.value="";renderList();});
+  $("playListButton").addEventListener("click",()=>{baseQueue=chosenIds();if(baseQueue.length)load(tracks.findIndex(t=>t.id===baseQueue[0]),true);else notice.textContent="Add or select songs before playing.";});
+  if("mediaSession" in navigator){for(const [action,fn] of Object.entries({play:()=>startPlayback(),pause:()=>pausePlayback(),previoustrack:()=>advance(false,true),nexttrack:()=>advance(),seekto:e=>{const cap=tracks[index]?.previewSeconds?Math.min(audio.duration,tracks[index].previewSeconds):audio.duration;if(Number.isFinite(cap)&&Number.isFinite(e.seekTime))audio.currentTime=Math.max(0,Math.min(cap,e.seekTime));}})){try{navigator.mediaSession.setActionHandler(action,fn);}catch{}}}
+  audio.addEventListener("play",()=>{play.textContent="❚❚";play.setAttribute("aria-label","Pause");if("mediaSession"in navigator)navigator.mediaSession.playbackState="playing";});
+  audio.addEventListener("pause",()=>{play.textContent="▶";play.setAttribute("aria-label","Play");if("mediaSession"in navigator)navigator.mediaSession.playbackState="paused";if(raf){cancelAnimationFrame(raf);raf=null;}});
+  audio.addEventListener("error",()=>{notice.textContent="Audio unavailable. Press Play to retry.";});
   volume.addEventListener("input", () => { audio.volume = Number(volume.value); });
   seek.addEventListener("input", () => {
     if (!Number.isFinite(audio.duration)) return;
@@ -274,11 +295,11 @@
     }
   });
 
-  audio.addEventListener("ended", () => load(index + 1, true));
+  audio.addEventListener("ended", () => advance(true));
   window.addEventListener("resize", resizeCanvas);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) video.pause(); });
+  document.addEventListener("visibilitychange", () => {if(document.hidden){video.pause();if(raf){cancelAnimationFrame(raf);raf=null;}}else if(!audio.paused){if(!video.hidden)video.play().catch(()=>{});if(!raf&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)drawMotion();}});
 
-  renderList();
+  renderLists();renderList();
   resizeCanvas();
   drawMotion();
   // Beans can deep-link to an already published NBL song. Do not auto-play:
@@ -287,5 +308,6 @@
   try { requestedTrack = new URLSearchParams(window.location.search).get("track") || ""; } catch {}
   const initialIndex = tracks.findIndex(track =>
     typeof track?.id === "string" && track.id === requestedTrack);
+  baseQueue=allIds;
   if (tracks.length) load(initialIndex >= 0 ? initialIndex : 0, false);
 })();
