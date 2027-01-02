@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "nbl-world-header.js"
+      - "nbl-ai-nova-switch.mjs"
+      - "nbl-ai-nova-switch.css"
+      - "scripts/check-nbl-ai-nova-switch.test.mjs"
       - "nbl-device-pdf.js"
       - "nbl-world-header.css"
       - "nbl-product-plans.js"
@@ -43,6 +46,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "nbl-world-header.js"
+      - "nbl-ai-nova-switch.mjs"
+      - "nbl-ai-nova-switch.css"
+      - "scripts/check-nbl-ai-nova-switch.test.mjs"
       - "nbl-device-pdf.js"
       - "nbl-world-header.css"
       - "nbl-product-plans.js"
@@ -137,7 +143,7 @@ jobs:
       - name: Check website Chat standard regressions
         run: |
           node scripts/check-website-chat-parity.mjs
-          node --test scripts/check-v12-beans-grey-visual.test.mjs scripts/check-beans-web-login-layout.test.mjs
+          node --test scripts/check-v12-beans-grey-visual.test.mjs scripts/check-beans-web-login-layout.test.mjs scripts/check-nbl-ai-nova-switch.test.mjs
       - name: Check website-only repair regressions
         run: node scripts/check-website-repair.mjs
       - name: Verify Clerk-primary member Chat, LOCKE/University and voice security rails

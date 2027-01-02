@@ -295,7 +295,7 @@ test.describe("New Beansland web app browser smoke", () => {
     await page.locator("[data-nbl-customize-tab='appearance']").click();
     await expect(page.locator("[data-nbl-customize-photo='chat']")).toHaveAttribute("accept","image/png,image/jpeg,image/webp,image/gif");
     await page.locator("[data-nbl-customize-color]").fill("#e6cda5");
-    await expect(page.locator(".nbl-beans-card")).toHaveCSS("--nbl-beans-chat-color","#e6cda5");
+    await expect(page.getByRole("dialog",{name:"Beans",exact:true})).toHaveCSS("--nbl-beans-chat-color","#e6cda5");
     await page.locator("[data-nbl-customize-close]").click();
     await expect(page.getByRole("button",{name:"Open Beans tools"})).toBeVisible();
     await page.getByRole("button",{name:"Open Beans tools"}).click();

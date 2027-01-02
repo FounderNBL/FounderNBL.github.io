@@ -1,0 +1,21 @@
+#nbl-beans-panel[data-nbl-ai-paired="true"] > .nbl-beans-card[hidden],
+#nbl-ai-nova-card [hidden]{display:none!important}
+#nbl-beans-panel .nbl-ai-switch-button{background:#6d28d9;color:#fff;border:1px solid #c4b5fd;border-radius:10px;min-height:44px;min-width:44px;padding:7px 12px;font:600 14px/1.2 system-ui;cursor:pointer}
+#nbl-beans-panel .nbl-ai-switch-button:focus-visible,#nbl-ai-nova-card button:focus-visible,#nbl-ai-nova-card textarea:focus-visible,#nbl-ai-nova-card a:focus-visible{outline:3px solid #f5d0fe;outline-offset:3px}
+#nbl-ai-nova-card{background:#170a33;color:#f8f5ff;border-color:#8b5cf6;display:flex;flex-direction:column;gap:14px;overflow:auto;box-sizing:border-box}
+.nbl-ai-nova-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px}
+.nbl-ai-nova-head img{width:clamp(46px,12vw,88px);height:auto;border-radius:12px}
+.nbl-ai-nova-head p{margin:0;color:#ddd6fe;font:600 14px system-ui}
+.nbl-ai-nova-head h2{margin:0;color:#fff;font:700 clamp(1.4rem,5vw,2.4rem)/1.1 system-ui}
+.nbl-ai-nova-resident{display:grid;gap:10px;min-width:0;overflow-wrap:anywhere}
+.nbl-ai-nova-resident>div{display:grid;gap:10px;min-width:0}
+.nbl-ai-nova-resident p{color:#f3e8ff;margin:0;line-height:1.45;white-space:pre-wrap}
+.nbl-ai-nova-resident button{background:#6d28d9;color:#fff;min-height:44px;padding:10px 14px;border:1px solid #c4b5fd;border-radius:10px;font-weight:600;cursor:pointer}
+.nbl-ai-nova-resident button:disabled{background:#40364c;color:#d1c6db;cursor:not-allowed}
+.nbl-ai-nova-resident textarea{width:100%;box-sizing:border-box;background:#271743;color:#fff;border:1px solid #a78bfa;border-radius:8px;padding:10px;font:inherit}
+.nbl-ai-account-link{color:#ddd6fe;text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:420px){.nbl-ai-nova-head{gap:6px}.nbl-ai-nova-head img{width:46px}#nbl-beans-panel .nbl-ai-switch-button{padding:6px 9px}}
+
+.nbl-ai-shared-equipment,.nbl-ai-shared-equipment>div,.nbl-ai-shared-equipment>div>div{display:grid;gap:8px;min-width:0}
+.nbl-ai-shared-equipment select,.nbl-ai-shared-equipment input{max-width:100%;background:#271743;color:#fff;border:1px solid #a78bfa;border-radius:8px;padding:10px;font:inherit;min-height:44px;box-sizing:border-box}
+.nbl-ai-shared-equipment a{color:#ddd6fe;overflow-wrap:anywhere}
