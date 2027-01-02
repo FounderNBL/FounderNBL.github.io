@@ -1,3 +1,4 @@
+import {videoQuote,videoAttempt,retainPendingVideo,pendingVideo,clearPendingVideo,definitelyNotSubmitted,confirmedVideoBody} from "./nbl-video-intent.mjs";
 (() => {
   "use strict";
   const STUDIO_API = "https://tvypdakofcrlvnwporhh.supabase.co/functions/v1/nbl-studios";
@@ -13,7 +14,7 @@
     output: $("output"), jobStatus: $("jobStatus"), refreshJob: $("refreshJob")
   };
   const mediaKind = "video";
-  let models = [];
+  let models = [],videoConfirmationReady=false,pending=null,pendingKey="";
   let token = null;
   let wallet = null;
   let founder = false;
@@ -38,7 +39,7 @@
     els.createStatus.className = "status " + style;
   }
 
-  async function request(url, action, data = {}, signed = false, expectedOwner = null) {
+  async function request(url, action, data = {}, signed = false, expectedOwner = null, requestId = null) {
     const headers = {"Content-Type": "application/json", "Accept": "application/json"};
     if (signed) {
       const bridge=window.NBLAccountBridge;
@@ -49,9 +50,9 @@
       if (!fresh) throw new Error("Sign in to your NBL account to continue.");
       headers.Authorization = "Bearer " + fresh;
     }
-    if (action === "generate") {
-      // Unique per deliberate click; protects credit reservation during retries.
-      headers["x-request-id"] = crypto.randomUUID();
+    if (action === "generate_confirmed") {
+      if(!requestId)throw Error("Missing recoverable request ID.");
+      headers["x-request-id"] = requestId;
     }
     const response = await fetch(url, {
       method: "POST", headers, cache: "no-store",
@@ -61,6 +62,9 @@
     if (!response.ok || body.ok === false) {
       const messages = {
         sign_in_required: "Sign in to create with NBL Studios.",
+        video_quote_changed:"The model price changed. No generation was submitted; refresh the quote.",
+        video_confirmation_required:"Exact video quote, account and rights confirmation required.",
+        submission_reconciliation_required:"This submission needs reconciliation. Check the existing job; do not generate a replacement.",
         insufficient_studio_credits: "Not enough Studio Credits for this generation.",
         start_image_required_for_model: "That model needs a starting image URL.",
         studios_generation_not_configured: "Studio generation isn't available right now.",
@@ -82,9 +86,7 @@
   }
 
   function priceFor(model) {
-    const base = Number(model?.studio_credit_cost || 0);
-    const extra = els.imageUrl.value.trim() ? Number(model?.reference_image_credit_cost || 0) : 0;
-    return base + extra;
+    return videoQuote(model,!!els.imageUrl.value.trim());
   }
 
   function selectedModel() {
@@ -94,7 +96,8 @@
   function updateControls() {
     if(uncertainCheckoutOwners.has(activeOwner))els.buy.disabled=true;
     const selected = selectedModel();
-    els.cost.textContent = selected ? String(priceFor(selected)) : "—";
+    const quote=priceFor(selected);
+    els.cost.textContent = quote===null ? "—" : String(quote);
     const needImage = selected?.requires_start_image === true;
     els.imageUrl.required = needImage;
     const withdraw=$("withdrawStill"); if(withdraw)withdraw.hidden=!(selected?.model_key==="muse_video_2_5"&&token&&accessKnown);
@@ -103,11 +106,11 @@
     if(label)label.textContent=guide?"Reference image URL (optional; guides the scene)":"Starting image URL (optional unless required by model)";
     els.modelInfo.textContent = selected
       ? ((selected.duration_seconds ? selected.duration_seconds + "-second clip · " : "") +
-         (founder ? (guide ? "Founder · 40 provider credits" : "Founder production access") : (selected.metadata?.priceLabel || priceFor(selected) + " NBL Studios Credits")) +
+         (founder ? (quote===null?"Founder · image required":"Founder · "+quote+" catalog credits (provider billed)") : (quote===null?"Starting image required":quote+" NBL Studios Credits")) +
          (needImage ? " · Starting image required" : ""))
       : "Choose a model to see its NBL Studios Credit cost.";
-    els.createButton.disabled = creating || !selected || !token || !accessKnown || (!founder && (!wallet || Number(wallet.balanceCredits) < priceFor(selected)));
-    if (!creating && selected && token && !founder && wallet && Number(wallet.balanceCredits) < priceFor(selected)) {
+    els.createButton.disabled = creating || !!pending || !videoConfirmationReady || !selected || quote===null || !$("videoRights").checked || !token || !accessKnown || (!founder && (!wallet || Number(wallet.balanceCredits) < quote));
+    if (!creating && !pending && selected && quote!==null && token && !founder && wallet && Number(wallet.balanceCredits) < quote) {
       setStatus("Your wallet needs more credits. Credit purchases are currently held for checkout verification.");
     }
   }
@@ -127,8 +130,9 @@
     try {
       const data = await request(STUDIO_API, "models");
       // Only video products belong in NBL Studios. Preserve the private image registry for other future products.
+      videoConfirmationReady=data.videoConfirmationVersion===1;
       models = Array.isArray(data.models) ? data.models.filter(model => model.media_kind === "video") : [];
-      els.catalogStatus.textContent = models.length + " available models";
+      els.catalogStatus.textContent = models.length + " catalog models"+(videoConfirmationReady?"":" · confirmed generation not yet released");
       renderModels();
     } catch (e) {
       els.catalogStatus.textContent = "Catalog unavailable. Please try later.";
@@ -166,8 +170,9 @@
       const clerk = await bridge.getClerk();
       token = await bridge.getToken();
       const owner = clerk?.isSignedIn ? String(clerk.user?.id||"") : "";
-      if(activeOwner!==owner){clearPoll();clearOutput();latestTask=null;latestStill=false;wallet=null;founder=false;accessKnown=false;els.balance.textContent="—";els.refreshJob.hidden=true;activeOwner=owner;}
-      if(clerk&&!ownerListenerSet){ownerListenerSet=true;clerk.addListener?.(()=>{if(String(clerk.isSignedIn?clerk.user?.id||"": "")!==activeOwner){clearPoll();clearOutput();latestTask=null;latestStill=false;token=null;wallet=null;founder=false;accessKnown=false;activeOwner="";els.balance.textContent="—";els.refreshJob.hidden=true;updateAccess();updateControls();void loadAccount();}});}
+      if(activeOwner!==owner){clearPoll();clearOutput();latestTask=null;latestStill=false;wallet=null;founder=false;accessKnown=false;pending=null;pendingKey="";els.balance.textContent="—";els.refreshJob.hidden=true;activeOwner=owner;}
+      if(owner){try{const a=await videoAttempt(owner,crypto.randomUUID());if(activeOwner===owner){pendingKey=a.key;pending=pendingVideo(sessionStorage,pendingKey);if(pending){latestTask=pending.taskId;latestStill=false;els.refreshJob.hidden=false;els.jobStatus.textContent="Recover an existing submission. Do not create a replacement until it is verified.";}}}catch{}}
+      if(clerk&&!ownerListenerSet){ownerListenerSet=true;clerk.addListener?.(()=>{if(String(clerk.isSignedIn?clerk.user?.id||"": "")!==activeOwner){clearPoll();clearOutput();latestTask=null;latestStill=false;token=null;wallet=null;founder=false;accessKnown=false;activeOwner="";pending=null;pendingKey="";els.balance.textContent="—";els.refreshJob.hidden=true;updateAccess();updateControls();void loadAccount();}});}
       if (!clerk?.isSignedIn || !token) {
         token=null; founder=false; accessKnown=false; updateAccess();
         els.accountStatus.textContent = "Sign in to see your credit wallet and submit creations.";
@@ -197,9 +202,10 @@
     try {
       clerk=await bridge.getClerk();
       if(!valid())return;
-      const result = await request(STUDIO_API, protectedJob?"still_job_status":"status", {taskId: t}, true,owner);
+      const result = await request(STUDIO_API, protectedJob?"still_job_status":"my_creation_status", {taskId: t}, true,owner);
       if(!valid())return;
       const state = (protectedJob?result.state:result.status) || "running";
+      if(pending?.taskId===t){clearPendingVideo(sessionStorage,pendingKey,t);pending=null;updateControls();}
       if (result.wallet) {
         wallet = result.wallet;
         els.balance.textContent = founder ? "Founder" : String(Number(wallet.balanceCredits || 0));
@@ -223,19 +229,32 @@
       els.jobStatus.textContent = e.reason === "generation_failed"
         ? "Generation failed. Any reserved credits should be refunded; refresh your wallet to confirm."
         : e.message;
-      if (e.reason === "generation_failed") await refreshWallet();
+      if (e.reason === "generation_failed"){if(pending?.taskId===t){clearPendingVideo(sessionStorage,pendingKey,t);pending=null;updateControls();}await refreshWallet();}
+      else if(pending?.taskId===t)els.jobStatus.textContent="Existing submission unconfirmed. Check again or open My Videos. No replacement is sent."
     }
   }
 
   async function submit(e) {
     e.preventDefault();
-    if (creating) return;
+    if (creating||pending||!videoConfirmationReady) return;
     const model = selectedModel(), submittedOwner=activeOwner;
-    if (!model || !token || !submittedOwner) return;
+    if (!model || !token || !submittedOwner||!$("videoRights").checked) return;
     const promptText = els.prompt.value.trim();
     if (!promptText) return setStatus("Describe your scene before creating.", "error");
     const promptImage = els.imageUrl.value.trim();
     if (promptImage && !/^https:\/\//i.test(promptImage)) return setStatus("Starting image URL must use HTTPS.", "error");
+    const quoted=priceFor(model);
+    if(quoted===null)return setStatus("Verify the model price and required starting image.","error");
+    if(!founder&&(!wallet||!Number.isSafeInteger(wallet.balanceCredits)||wallet.balanceCredits<quoted))return setStatus("Your wallet does not have the verified Studio Credits.","error");
+    let attempt=null;
+    const submitConfirmed=async()=>{
+      if(!window.confirm(founder?"Create this "+model.duration_seconds+" second video? Provider billing applies; catalog quote "+quoted+" credits.": "Create this "+model.duration_seconds+" second video for exactly "+quoted+" NBL Studios Credits?"))return {cancelled:true};
+      if(activeOwner!==submittedOwner)return {cancelled:true};
+      attempt=await videoAttempt(submittedOwner,crypto.randomUUID());
+      if(activeOwner!==submittedOwner)return {cancelled:true};
+      retainPendingVideo(sessionStorage,attempt);pendingKey=attempt.key;pending=attempt;latestTask=attempt.taskId;latestStill=false;
+      return request(STUDIO_API,"generate_confirmed",confirmedVideoBody({modelKey:model.model_key,promptText,promptImage,price:quoted,billingMode:founder?"provider":"studio"}),true,submittedOwner,attempt.requestId);
+    };
     creating = true;
     updateControls();
     setStatus(model.model_key==="muse_video_2_5"?"Checking Still consent and price…":"Submitting your creation…");
@@ -252,11 +271,13 @@
           if(result.cancelled){setStatus("Cancelled. No generation was submitted.");return;}
         }else{
           // Explicit held mode preserves the existing legacy product, never a retry after paid confirmation.
-          result=await request(STUDIO_API,"generate",{modelKey:model.model_key,promptText,...(promptImage?{promptImage}:{})},true,submittedOwner);
+          result=await submitConfirmed();
         }
-      }else result=await request(STUDIO_API,"generate",{modelKey:model.model_key,promptText,...(promptImage?{promptImage}:{})},true,submittedOwner);
+      }else result=await submitConfirmed();
       if(submittedOwner!==activeOwner)return;
-      if (!result.taskId) throw new Error("Generation was submitted without a task ID.");
+      if(result.cancelled){setStatus("Cancelled. No generation was submitted.");return;}
+      if (!result.taskId||attempt&&result.taskId!==attempt.taskId) throw new Error("Submission receipt could not be verified.");
+      if(attempt){clearPendingVideo(sessionStorage,attempt.key,attempt.taskId);pending=null;}
       latestTask = result.taskId;
       latestKind = mediaKind;
       latestStill=protectedStill;
@@ -279,6 +300,7 @@
       pollTimer = window.setTimeout(checkJob, 8000);
     } catch (error) {
       if(submittedOwner!==activeOwner)return;
+      if(attempt&&pending?.taskId===attempt.taskId){if(definitelyNotSubmitted(error.reason)){clearPendingVideo(sessionStorage,attempt.key,attempt.taskId);pending=null;latestTask=null;els.refreshJob.hidden=true;}else{els.refreshJob.hidden=false;els.jobStatus.textContent="Recover the existing submission in My Videos. No automatic replacement.";setStatus("Submission unconfirmed; check this existing job before generating again.","error");return;}}
       setStatus(error.message, "error");
       if (error.reason === "insufficient_studio_credits") await refreshWallet();
     } finally {
@@ -312,8 +334,11 @@
     }
   }
 
-  els.model.addEventListener("change", updateControls);
-  els.imageUrl.addEventListener("input", updateControls);
+  const clearRights=()=>{$("videoRights").checked=false;updateControls();};
+  els.model.addEventListener("change", clearRights);
+  els.imageUrl.addEventListener("input", clearRights);
+  els.prompt.addEventListener("input",clearRights);
+  $("videoRights").addEventListener("change", updateControls);
   els.form.addEventListener("submit", submit);
   els.refreshWallet.addEventListener("click", refreshWallet);
   els.refreshJob.addEventListener("click", checkJob);

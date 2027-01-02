@@ -88,3 +88,10 @@ test("late previous-account focus response cannot render after the new sign-in",
   assert.match(f.nodes.creationStatus.textContent,/not found for this account/);
  }finally{release?.();f.restore()}
 });
+
+test("My Videos requests only owner video jobs and rejects wrong media",async()=>{
+ const f=historyFixture();globalThis.window.location.search="?kind=video";
+ globalThis.fetch=async(url,req)=>{const body=JSON.parse(req.body);if(body.action==="wallet")return new Response(JSON.stringify({ok:true,wallet:{balanceCredits:0}}));assert.deepEqual(body,{offset:0,kind:"video",action:"my_creations"});return new Response(JSON.stringify({ok:true,kindFilter:"video",jobs:[historyJob(0),{...historyJob(1),kind:"audio"}],nextOffset:null}));};
+ try{await mount();assert.equal(f.nodes.creationList.children.length,1)}finally{f.restore()}
+});
+test("filter does not pretend to work against an older backend",async()=>{const f=historyFixture();globalThis.window.location.search="?kind=video";try{await mount();assert.equal(f.nodes.creationList.children.length,0);assert.match(f.nodes.creationStatus.textContent,/not released yet/)}finally{f.restore()}});

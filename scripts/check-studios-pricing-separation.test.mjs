@@ -113,3 +113,7 @@ import "./check-nbl-music-insights.test.mjs";
 import "./check-nbl-music-member-download.test.mjs";
 
 import "./check-nbl-music-preview-assets.test.mjs";
+
+import "./check-nbl-video-intent.test.mjs";
+import "./check-nbl-video-creator-browser.test.mjs";
+import "./check-nbl-video-promo.test.mjs";

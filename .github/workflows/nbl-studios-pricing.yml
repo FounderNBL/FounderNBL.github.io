@@ -15,6 +15,11 @@ on:
       - scripts/check-nbl-music-member-download.test.mjs
       - scripts/check-nbl-music-browser-contract.test.mjs
       - studio/creator.html
+      - studio/nbl-video-intent.mjs
+      - scripts/check-nbl-video-intent.test.mjs
+      - scripts/check-nbl-video-creator-browser.test.mjs
+      - scripts/check-nbl-video-promo.test.mjs
+      - tests/security/studios-creator.test.mjs
       - studio/my-creations.html
       - studio/my-creations.mjs
       - scripts/check-studios-my-creations.test.mjs
@@ -41,6 +46,11 @@ on:
       - scripts/check-nbl-music-member-download.test.mjs
       - scripts/check-nbl-music-browser-contract.test.mjs
       - studio/creator.html
+      - studio/nbl-video-intent.mjs
+      - scripts/check-nbl-video-intent.test.mjs
+      - scripts/check-nbl-video-creator-browser.test.mjs
+      - scripts/check-nbl-video-promo.test.mjs
+      - tests/security/studios-creator.test.mjs
       - studio/my-creations.html
       - studio/my-creations.mjs
       - scripts/check-studios-my-creations.test.mjs
