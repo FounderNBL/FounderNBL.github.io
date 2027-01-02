@@ -2,7 +2,7 @@
 const MEASUREMENT_ID="G-WD6BG3KRP5";
 const CONSENT_KEY="nbl-music-insights-consent-v1";
 const DENIED=Object.freeze({analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
-const EVENT_TYPES=new Set(["nbl_music_play_started","nbl_music_listen_30s","nbl_music_play_completed"]);
+const EVENT_TYPES=new Set(["nbl_music_preview_started","nbl_music_preview_30s","nbl_music_preview_completed"]);
 export function createListenMeter(report){
  let id=null,previous=null,seconds=0,started=false,qualified=false,completed=false,finished=false;
  const emit=name=>{if(id&&EVENT_TYPES.has(name))report(name,id);};
@@ -14,12 +14,12 @@ export function createListenMeter(report){
    if(previous){const delta=mediaTime-previous.media,wall=(wallMs-previous.wall)/1000;
     // Ignore jumps (including forward/backward seek) and long suspended callbacks.
     if(delta>0&&wall>0&&wall<=5&&delta<=wall*1.75+0.20){seconds+=Math.min(delta,wall+0.10);
-      if(!started&&seconds>=1){started=true;emit("nbl_music_play_started");}
-      if(!qualified&&seconds>=30){qualified=true;emit("nbl_music_listen_30s");}
+      if(!started&&seconds>=1){started=true;emit("nbl_music_preview_started");}
+      if(!qualified&&seconds>=30){qualified=true;emit("nbl_music_preview_30s");}
     }
    }previous={media:mediaTime,wall:wallMs};
   },
-  end(duration){if(!completed&&started&&Number.isFinite(duration)&&duration>0&&seconds>=duration*.9){completed=true;emit("nbl_music_play_completed");}finished=true;previous=null;},
+  end(duration){if(!completed&&started&&Number.isFinite(duration)&&duration>0&&seconds>=duration*.9){completed=true;emit("nbl_music_preview_completed");}finished=true;previous=null;},
   state(){return {id,seconds,started,qualified,completed,finished};}
  };
 }

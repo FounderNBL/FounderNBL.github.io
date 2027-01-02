@@ -11,7 +11,7 @@ previous/next controls and release details. Public catalog downloads remain clos
 3. Replace every placeholder with verified release information. Do not guess
    writers, producers, ownership, dates or featured artists.
 4. Keep `purchaseUrl` empty unless the Founder separately approves and verifies
-   a real purchase route. Use the authorized preview duration for deliberately public previews; a private stream route is needed for complete restricted-master playback.
+   a real purchase route. Physically cut the public preview file to 45 seconds. Keep previewSeconds:0 for legacy native compatibility and set previewDurationSeconds:45 to label the actual cut. Never serve a full master and rely on a client-side timer; full files use protected LOCKE delivery only.
 5. Run `node --test scripts/check-nbl-music-free-library.test.mjs` before merge.
 
 ```js
@@ -31,7 +31,8 @@ previous/next controls and release details. Public catalog downloads remain clos
   cover: "../path/to-approved-cover.png",
   audio: "../path/to-approved-public-preview.mp3",
   video: "",
-  previewSeconds: 45,
+  previewSeconds: 0, // physical 45-second preview; legacy app can play it
+  previewDurationSeconds: 45,
   purchaseUrl: "",
   badge: "ARTIST"
 }

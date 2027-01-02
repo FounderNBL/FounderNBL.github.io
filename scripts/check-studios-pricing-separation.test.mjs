@@ -111,3 +111,5 @@ import "./check-nbl-music-browser-contract.test.mjs";
 import "./check-nbl-music-insights.test.mjs";
 
 import "./check-nbl-music-member-download.test.mjs";
+
+import "./check-nbl-music-preview-assets.test.mjs";

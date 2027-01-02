@@ -178,7 +178,7 @@ import {musicAssetKey,requestMusicDownload} from "./nbl-music-member-download.mj
     title.textContent = track.title || "Untitled";
     artist.textContent = track.artist || "New Beansland";
     nowLabel.textContent = track.badge ? `NOW PLAYING • ${track.badge}` : "NOW PLAYING";
-    notice.textContent = track.previewSeconds ? `${track.previewSeconds}-second preview` : "";
+    notice.textContent = track.previewDurationSeconds===45 ? "45-second preview" : track.previewSeconds ? `${track.previewSeconds}-second preview` : "";
 
     if (track.video) {
       video.src = track.video;
