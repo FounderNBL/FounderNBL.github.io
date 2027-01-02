@@ -233,7 +233,7 @@ async function refreshBeaniesQuote(s){
 }
 async function startBeaniesCheckout(){
  const s=scope,q=s?.topupOffer;if(!live(s)||s.topupBusy||el("action-add").disabled||!validBeaniesQuote(q))return;
- if(!confirm("Buy "+count(q.units)+" noncash NBL service credits for "+beaniesPrice(q)+(q.taxMode==="exclusive"?" plus applicable tax":"")+"?"))return;
+ if(!confirm("Buy "+count(q.units)+" noncash NBL service credits for "+beaniesPrice(q)+"? I confirm I use NBL services in New York. No general cash-out or transfer; required refund rights preserved. Sales tax is calculated when you use the credits."))return;
  s.topupBusy=true;s.topupRequestId=s.topupRequestId||crypto.randomUUID();el("action-add").disabled=true;
  say("action-add-note","Preparing secure checkout…");
  try{
