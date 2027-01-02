@@ -9,7 +9,7 @@ test("approved still, same-size overlay, exact original clip, no autoplay/preloa
   assert.match(html,/<img class="hero-media" id="heroMedia" src="assets\/site\/homepage\/nbl-night-campus-unreasonable-doubts.png\?v=c6121393"[^>]*width="1672" height="941"/);
   assert.match(html,/<video data-nbl-hero-video playsinline preload="none" hidden aria-hidden="true"><\/video>/);
   assert.match(html,/data-video="\/assets\/site\/homepage\/nbl-home-hero-5cd8b.mp4" hidden/);
-  assert.match(html,/video:not\(\[data-nbl-commercial\]\):not\(\[data-nbl-hero-video\]\)/);
+  assert.match(html,/video:not\(\[data-nbl-commercial\]\):not\(\.nbl-cover-toggle video\):not\(\[data-nbl-hero-video\]\)/);
   assert.match(html,/\.nbl-hero-toggle video\{position:absolute;inset:0;width:100%;height:100%;object-fit:contain/);
   assert.equal(createHash("sha256").update(readFileSync(new URL("../assets/site/homepage/nbl-home-hero-5cd8b.mp4",import.meta.url))).digest("hex"),"b01d702b90cb22b93487a3227209e0e502a2d994f1cb83ff7bf76e68ae370d6e");
 });
