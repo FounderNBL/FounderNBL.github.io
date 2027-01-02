@@ -3157,7 +3157,7 @@
   document.body.classList.add("nbl-world-ready");
   setupNblAccountUi(header);
 
-  if(room.key==="home"&&!document.querySelector(".nbl-beta-signup")){
+  if(room.key==="home"&&!document.querySelector(".nbl-beta-signup")&&!document.querySelector("#android-beta")){
     const beta=document.createElement("section");
     beta.className="nbl-beta-signup";
     beta.setAttribute("aria-labelledby","nbl-beta-title");
