@@ -1,3 +1,4 @@
+import "./check-bank-resident-tax.test.mjs";
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";
 import {createBankClient,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "../assets/bank/bank-client.mjs";
 const id="11111111-1111-4111-8111-111111111111",id2="22222222-2222-4222-8222-222222222222",receipt="33333333-3333-4333-8333-333333333333";

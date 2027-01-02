@@ -1,4 +1,4 @@
-import {createBankClient,count,labels,validConfirmation,validBeaniesQuote,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "./bank-client.mjs?v=20270101-beanies-tax-held";
+import {createBankClient,count,labels,validConfirmation,validBeaniesQuote,validGetMoreQuote,possibleLowBalance,createOwnerActionJournal} from "./bank-client.mjs?v=20270102-resident-tax";
 const el=id=>document.getElementById(id), say=(id,s)=>{el(id).textContent=s;};
 const sayStatus=(text,state="")=>{const n=el("bank-status");n.textContent=text;if(state)n.dataset.state=state;else delete n.dataset.state;};
 const equivalent=units=>{
@@ -171,6 +171,10 @@ async function load(s){
   showAccountContext(founderSignal);
   if(founderSignal)showCompanyReport(null,"loading");
   void loadCompany(s,founderSignal);
+  if(founderSignal&&new URLSearchParams(location.search).get("verifyBankProvider")==="1"){
+   const box=document.getElementById("bank-provider-readiness");box.hidden=false;box.textContent="Checking Bank provider…";
+   void api(s).providerReadiness(s.ab.signal).then(p=>{if(live(s)&&run===sequence)box.textContent="Bank provider: "+(p.priceVerified&&p.registrationVerified?"price and NY registration verified":"not verified")+"; checkout "+(p.checkoutEnabled?"on":"off")+", replies "+(p.basicEnabled?"on":"off")+", tax "+(p.taxEnabled?"on":"off")+". No payment made."}).catch(()=>{if(live(s)&&run===sequence)box.textContent="Bank provider readiness could not be verified; no payment made.";});
+  }
   for(const button of document.querySelectorAll("[data-bank-billing-plan]"))
    button.disabled=typeof window.NBLBillingBridge?.checkout!=="function";
   el("membership-manage-billing").disabled=typeof window.NBLBillingBridge?.portal!=="function";
@@ -233,7 +237,7 @@ async function refreshBeaniesQuote(s){
 }
 async function startBeaniesCheckout(){
  const s=scope,q=s?.topupOffer;if(!live(s)||s.topupBusy||el("action-add").disabled||!validBeaniesQuote(q))return;
- if(!confirm("Buy "+count(q.units)+" noncash NBL service credits for "+beaniesPrice(q)+(q.taxMode==="exclusive"?" plus applicable tax":"")+"?"))return;
+ if(!confirm("Buy "+count(q.units)+" noncash NBL service credits for "+beaniesPrice(q)+"? I confirm I use NBL services in New York. No general cash-out or transfer; required refund rights preserved. Sales tax is calculated when you use the credits."))return;
  s.topupBusy=true;s.topupRequestId=s.topupRequestId||crypto.randomUUID();el("action-add").disabled=true;
  say("action-add-note","Preparing secure checkout…");
  try{
@@ -244,6 +248,12 @@ async function startBeaniesCheckout(){
  finally{if(live(s))s.topupBusy=false;}
 }
 function resetOwnerActions(){
+ const readiness=el("bank-provider-readiness");if(readiness){readiness.hidden=true;readiness.textContent="";}
+ el("beanies-tax-form").hidden=true;
+ for(const k of ["line1","line2","city","zip"])el("beanies-tax-"+k).value="";
+ el("beanies-tax-confirm").checked=false;
+ say("beanies-tax-status","");
+
  say("beanies-basic-balance","Basic reply balance is not available yet.");
  el("get-more-credit").disabled=true;el("get-more-credit").textContent="Get More with Beanies";
  el("redemption-review").disabled=true;el("redemption-review").textContent="Request small-balance review";
@@ -268,6 +278,8 @@ function renderOwnerActions(s){
   buy.textContent=pendingPurchase?"Check same purchase":"Get More with Beanies";
   review.textContent=pendingReview?"Check same review":"Request small-balance review";
   const canBuy=validGetMoreQuote(s.ownerQuote)&&Number.isSafeInteger(s.ownerBalance?.purchasedUnits)&&s.ownerBalance.purchasedUnits>=s.ownerQuote.units&&s.ownerBalance.savingsUnits===0;
+  el("beanies-tax-form").hidden=!!pendingPurchase||!!pendingReview||validGetMoreQuote(s.ownerQuote)||!Number.isSafeInteger(s.ownerBalance?.purchasedUnits)||s.ownerBalance.purchasedUnits<3996||s.ownerBalance.savingsUnits!==0;
+  el("beanies-tax-preview").disabled=!!s.taxBusy||!!s.ownerBusy;
   if(!s.ownerBusy){buy.disabled=!!pendingReview||!(pendingPurchase||canBuy);review.disabled=!!pendingPurchase||!(pendingReview||possibleLowBalance(s.ownerBalance));}
   say("get-more-credit-status",s.purchaseMessage||(pendingPurchase?"A prior purchase needs confirmation. Check that same request.":pendingReview?"A redemption review is already recorded.":canBuy?ownerQuoteLabel(s.ownerQuote)+". Confirm to continue.":validGetMoreQuote(s.ownerQuote)?"Not enough eligible purchased Beanies.":"Not available yet. An authorized quote is required."));
   say("redemption-review-status",s.reviewMessage||(pendingReview?"A prior review can be checked again. No new payout will be initiated.":pendingPurchase?"Check the existing purchase before requesting a review.":possibleLowBalance(s.ownerBalance)?"Request review of this qualifying-size balance; eligibility and amount are server-confirmed.":"No eligible-size purchased balance is shown. Contact support for an eligibility review."));
@@ -288,6 +300,25 @@ async function refreshOwnerActions(s,b){
  }catch{if(!live(s)||s.ownerRun!==run)return;s.ownerQuote=null;}
  renderOwnerActions(s);
 }
+async function quoteResidentTax(){
+ const s=scope;if(!live(s)||s.taxBusy||el("beanies-tax-form").hidden||!el("beanies-tax-confirm").checked)return;
+ const get=k=>el("beanies-tax-"+k).value.trim();
+ const address={country:"US",state:"NY",postal_code:get("zip"),city:get("city"),line1:get("line1"),...(get("line2")?{line2:get("line2")}:{})};
+ if(!address.city||!address.line1||!/^\d{5}(-\d{4})?$/.test(address.postal_code)){say("beanies-tax-status","Enter your complete current NY service address.");return;}
+ // No localStorage or sessionStorage for the address. Keep the same request ID in this session if a response is lost.
+ const key=JSON.stringify(address);
+ if(s.taxAttempt?.key!==key||Date.now()-s.taxAttempt.created>300000)s.taxAttempt={key,id:crypto.randomUUID(),created:Date.now()};
+ s.taxBusy=true;say("beanies-tax-status","Checking applicable tax…");renderOwnerActions(s);
+ try{
+  const q=await api(s).requestResidentTaxQuote(s.taxAttempt.id,address,s.ab.signal);if(!live(s))return;
+  const result=await api(s).getMoreQuote(s.ab.signal);if(!live(s)||result.quoteId!==q.quoteId||result.state!=="NY")throw Error("Tax quote could not be verified.");
+  s.ownerQuote=result;s.taxAttempt=null;
+  for(const k of ["line1","line2","city","zip"])el("beanies-tax-"+k).value="";
+  el("beanies-tax-confirm").checked=false;
+  say("beanies-tax-status","Tax quote ready. Review the total before purchasing.");
+ }catch(e){if(live(s))say("beanies-tax-status",e.message||"Tax quote unavailable; no purchase occurred.");}
+ finally{if(live(s)){s.taxBusy=false;renderOwnerActions(s);}}
+}
 async function purchaseWithBeanies(){
  const s=scope;if(!live(s)||s.ownerBusy||el("get-more-credit").disabled)return;
  let j,id;
@@ -302,7 +333,7 @@ async function purchaseWithBeanies(){
  s.ownerBusy=true;s.purchaseMessage="Checking your purchase…";renderOwnerActions(s);
  try{
   const r=await api(s).purchaseGetMore(id,s.ab.signal,j.purchaseBinding());if(!live(s))return;
-  s.purchaseMessage="Verified: 500 Basic replies added. Receipt "+r.receipt+".";
+  s.purchaseMessage="Verified: 500 Basic replies added. Receipt "+r.receipt+"."+(r.taxReportPending?" Tax reporting is pending on our side; no further purchase is needed.":"");
   try{j.finishPurchase(id);}catch{s.purchaseMessage+=" Keep this receipt; contact support if the request remains listed.";}
   s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;s.ownerBusy=false;renderOwnerActions(s);void load(s);
  }catch(e){if(live(s)){if(e.definitiveTaxRejection===true){try{j.finishPurchase(id);s.purchaseMessage="No purchase was made. Your tax quote expired; review the updated total.";s.ownerQuote=null;s.ownerBalance=null;s.ownerRun=(s.ownerRun||0)+1;void load(s);}catch{s.purchaseMessage="Quote rejection verified, but saved request needs support."}}
@@ -365,6 +396,7 @@ el("account-business").addEventListener("click",()=>setAccountView("business"));
 el("business-refresh").addEventListener("click",refreshCompany);
 el("action-add").addEventListener("click",startBeaniesCheckout);
 el("get-more-credit").addEventListener("click",purchaseWithBeanies);
+el("beanies-tax-preview").addEventListener("click",quoteResidentTax);
 el("redemption-review").addEventListener("click",requestSmallBalanceReview);
 el("action-save").addEventListener("click",()=>goMove("deposit"));
 el("action-transfer").addEventListener("click",()=>goMove("transfer"));
