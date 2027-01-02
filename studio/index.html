@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#02060b" />
   <title>NBL Music Productions | New Beansland™</title>
   <link rel="icon" href="/assets/brand/nbl-official-mark.png?v=9e7ecbb9" />
-  <link rel="stylesheet" href="./studio.css" />
+  <link rel="stylesheet" href="./studio.css?v=20270102-musicparity" />
   <link rel="stylesheet" href="/nbl-portal.css" data-nbl-portal-style />
   <script defer src="/nbl-portal.js"></script>
   <link rel="stylesheet" href="/nbl-world-header.css?v=20260930-billing-rc1s-tools">
@@ -26,7 +26,6 @@
       </div>
     </header>
 
-    <section class="catalog-section" aria-label="Music production studio"><div class="section-heading"><p class="eyebrow">THE CONTROL ROOM</p><h2>Create your own record</h2></div><p>Record vocals, build a beat, mix tracks and preview video locally. Combine your own recordings with music you create through the existing AI tools. Listening below stays free.</p><p><a class="action" href="/studio/recording.html">Enter the recording studio →</a> <a class="action" href="/studio/music-create.html">AI music production desk →</a></p></section>
     <section class="player-card" aria-label="NBL music player">
       <div class="visual-stage" id="visualStage">
         <canvas id="visualizer" aria-hidden="true"></canvas>
@@ -46,6 +45,7 @@
         <button id="nextButton" type="button" aria-label="Next track">⏭</button>
       </div>
 
+      <div class="playback-options" aria-label="Playback options"><button type="button" id="shuffleButton" aria-pressed="false">Shuffle</button><button type="button" id="repeatButton" aria-label="Repeat off">Repeat: off</button><button type="button" id="favoriteButton" aria-pressed="false">♡ Favorite</button><button type="button" id="queueButton" aria-expanded="false" aria-controls="queuePanel">Up next</button></div>
       <div class="timeline">
         <span id="currentTime">0:00</span>
         <input id="seek" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek" />
@@ -54,12 +54,13 @@
 
       <div class="utility-row">
         <label class="volume">Volume <input id="volume" type="range" min="0" max="1" value="0.85" step="0.01" /></label>
-        <span id="previewNotice" class="preview-notice"></span>
+        <span id="previewNotice" class="preview-notice" role="status" aria-live="polite"></span>
         <button id="detailsButton" class="details-toggle" type="button" aria-expanded="false" aria-controls="trackDetails">Song details</button>
         <a id="downloadButton" class="action" href="#" download hidden>Download free MP3 ↓</a>
         <a id="purchaseButton" class="action" href="#" hidden>Get this track</a>
       </div>
 
+      <section id="queuePanel" class="track-details" hidden aria-label="Play queue"><h3>Up next</h3><div id="queueList"></div></section>
       <section id="trackDetails" class="track-details" aria-labelledby="trackDetailsTitle" hidden>
         <h3 id="trackDetailsTitle">Release details</h3>
         <p id="trackDetailsDescription"></p>
@@ -74,8 +75,10 @@
         <p class="eyebrow">THE CATALOG</p>
         <h2>Records</h2>
       </div>
-      <div id="trackList" class="track-list"></div>
+      <div class="music-library-tools"><label for="musicSearch">Search songs, artists or albums</label><input id="musicSearch" type="search" placeholder="Search your NBL music" /><div class="music-list-row"><label for="playlistFilter">Library</label><select id="playlistFilter"><option value="all">All releases</option></select><button id="playListButton" type="button">▶ Play list</button></div><div class="music-list-row"><label for="saveTarget">Save songs to</label><select id="saveTarget"></select></div><form id="playlistForm" class="music-list-row"><label for="playlistName">New playlist</label><input id="playlistName" maxlength="80" placeholder="Playlist name" /><button type="submit">Create</button></form><p class="local-note">Favorites and playlists are saved in this browser only.</p></div><div id="trackList" class="track-list"></div>
     </section>
+
+    <section class="catalog-section" aria-label="Music production studio"><div class="section-heading"><p class="eyebrow">THE CONTROL ROOM</p><h2>Create your own record</h2></div><p>Record vocals, build a beat, mix tracks and preview video locally. Combine your own recordings with music you create through the existing AI tools. Listening below stays free.</p><p><a class="action" href="/studio/recording.html">Enter the recording studio →</a> <a class="action" href="/studio/music-create.html">AI music production desk →</a></p></section>
 
     <section class="catalog-section" aria-label="NBL Music artists">
       <div class="section-heading"><p class="eyebrow">NBL MUSIC ARTISTS</p><h2>Our Artists</h2></div>
@@ -91,6 +94,6 @@
 
   <script>if(location.hash==="#movie-studio") location.replace("/studios.html");</script>
   <script src="./catalog.js"></script>
-  <script src="./player.js"></script>
+  <script type="module" src="./player.js?v=20270102-musicparity"></script>
 </body>
 </html>

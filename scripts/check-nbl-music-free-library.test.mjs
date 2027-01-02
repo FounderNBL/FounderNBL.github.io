@@ -48,7 +48,7 @@ test("future songs use one catalog entry and inherit the complete player flow",(
   assert.ok(tracks.length>0);
   assert.match(catalog,/See ADDING_SONGS\.md/);
   assert.match(player,/tracks\.forEach\(\(track, i\) =>/);
-  assert.match(player,/audio\.addEventListener\("ended", \(\) => load\(index \+ 1, true\)\)/);
+  assert.match(player,/audio\.addEventListener\("ended", \(\) => advance\(true\)\)/);
   const ids=new Set();
   for(const track of tracks){
     for(const field of ["id","title","artist","credit","songwriter","producer","label","rightsHolder","publisher","releaseDate","album","cover","audio"]){
