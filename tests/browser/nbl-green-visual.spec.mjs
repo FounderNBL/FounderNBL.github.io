@@ -78,13 +78,13 @@ test("Three live covers are static until activated; only one may load at a time"
  const held=new Set();
  await page.route("**/*.mp4",async route=>{const url=route.request().url();if(!/(?:live-cover\.mp4|doctor-rocketship-live-cover\.mp4|doc-rock-islamic-digital\.mp4)$/.test(url))return route.continue();held.add(route);});
  await cards.nth(0).click();
- await expect(cards.nth(0).locator("video")).toHaveAttribute("src","assets/books/people-zoo/live-cover.mp4");
+ await expect(cards.nth(0).locator("video")).toHaveAttribute("src","https://raw.githubusercontent.com/FounderNBL/FounderNBL.github.io/775fd10112e9b902ab2be1efedcd74683a4dbac8/assets/books/people-zoo/live-cover.mp4");
  await expect(cards.nth(0)).toHaveAttribute("aria-pressed","true");
  await cards.nth(1).click();
  await expect(cards.nth(0)).toHaveAttribute("aria-pressed","false");
  expect(await cards.nth(0).locator("video").getAttribute("src")).toBeNull();
  await expect(cards.nth(0).locator("img")).toBeVisible();
- await expect(cards.nth(1).locator("video")).toHaveAttribute("src","doctor-rocketship-live-cover.mp4");
+ await expect(cards.nth(1).locator("video")).toHaveAttribute("src","https://raw.githubusercontent.com/FounderNBL/FounderNBL.github.io/775fd10112e9b902ab2be1efedcd74683a4dbac8/doctor-rocketship-live-cover.mp4");
  await cards.nth(1).click();
  await expect(cards.nth(1)).toHaveAttribute("aria-pressed","false");
  expect(await cards.nth(1).locator("video").getAttribute("src")).toBeNull();
