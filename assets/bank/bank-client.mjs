@@ -6,14 +6,15 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
   const bearer=await token();
   if(signal?.aborted)throw new DOMException("Aborted","AbortError");
   if(typeof bearer!=="string"||!bearer||/\s/.test(bearer))throw Error("Sign in to view your Account Center.");
-  const endpoint=new URL("/functions/v1/nbl-bag",base), post=["bank_prepare_move","bank_confirm_move","bank_get_more_purchase","bank_statutory_redemption_request"].includes(name);
-  if(!post){
+  const endpoint=new URL("/functions/v1/nbl-bag",base), residentTax=name==="resident_tax",post=residentTax||["bank_prepare_move","bank_confirm_move","bank_get_more_purchase","bank_statutory_redemption_request"].includes(name);
+  if(residentTax)endpoint.searchParams.set("view","resident_tax");
+  else if(!post){
    endpoint.searchParams.set("view",name);
    for(const [k,v] of Object.entries(data)) if(v)endpoint.searchParams.set(k,v);
   }
   const reply=await fetchImpl(endpoint.href,{method:post?"POST":"GET",cache:"no-store",redirect:"error",credentials:"omit",signal,
    headers:{Authorization:"Bearer "+bearer,Accept:"application/json",...(post?{"Content-Type":"application/json"}:{})},
-   ...(post?{body:JSON.stringify({...data,action:name})}:{})});
+   ...(post?{body:JSON.stringify(residentTax?data:{...data,action:name})}:{})});
   const obj=await reply.json().catch(()=>null);
   if(!reply.ok||obj?.ok!==true){
    const error=Error(Object.hasOwn(messages,obj?.code)?messages[obj.code]:"Account Center could not complete this request.");
@@ -50,6 +51,11 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
   return result;
  }
  return Object.freeze({
+  requestResidentTaxQuote:async(quoteId,address,s)=>{
+   if(!validOwnerRequestId(quoteId))throw Error("Invalid quote request.");
+   const q=await call("resident_tax",{quoteId,address,confirmServiceAddress:true},s);
+   if(q.quoteId!==quoteId||typeof q.replayed!=="boolean")throw Error("Quote could not be verified.");return q;
+  },
   getMoreQuote:async s=>{const q=await call("bank_get_more_quote",{},s);if(!validGetMoreQuote(q))throw Error("Get More quote unavailable.");return {ok:true,offeringKey:q.offeringKey,amountCents:q.amountCents,units:q.units,replyUnits:q.replyUnits,replyMode:q.replyMode,taxMode:q.taxMode,...(q.taxMode==="exclusive"?{quoteId:q.quoteId,taxCents:q.taxCents,totalCents:q.totalCents,expiresAt:q.expiresAt,state:q.state}:{})};},
   purchaseGetMore:async(requestId,s,binding=null)=>{
    if(!validOwnerRequestId(requestId))throw Error("Invalid purchase request.");
@@ -57,7 +63,7 @@ export function createBankClient({url,token,fetchImpl=globalThis.fetch}){
    if(binding&&!validPurchaseBinding(binding))throw Error("Invalid saved purchase quote.");
    const r=await call("bank_get_more_purchase",{requestId,expectedUnits:units,...(quoteId?{quoteId}:{})},s);
    if(!validOwnerRequestId(r.receipt)||r.units!==units||(quoteId?r.quoteId!==quoteId:r.quoteId!==undefined)||r.replyUnits!==500||r.replyMode!=="basic"||typeof r.replayed!=="boolean")throw Error("Purchase receipt could not be verified. Check the same request.");
-   return {ok:true,receipt:r.receipt,units,replyUnits:500,replyMode:"basic",replayed:r.replayed,...(quoteId?{quoteId}:{})};
+   return {ok:true,receipt:r.receipt,units,replyUnits:500,replyMode:"basic",replayed:r.replayed,...(quoteId?{quoteId,taxReportPending:r.taxReportPending===true}:{})};
   },
   requestStatutoryReview:async(requestId,s)=>{
    if(!validOwnerRequestId(requestId))throw Error("Invalid review request.");

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/assets/bank/bank.css">
 <script defer src="/nbl-product-plans.js"></script>
 <script defer src="/nbl-world-header.js"></script>
-<script type="module" src="/assets/bank/bank-ui.mjs?v=20270101-beanies-tax-held"></script>
+<script type="module" src="/assets/bank/bank-ui.mjs?v=20270102-resident-tax"></script>
 </head>
 <body>
 <a class="skip" href="#bank-main">Skip to Account Center</a>
@@ -83,6 +83,17 @@
       <p class="eyebrow">Purchased Beanies only</p><h2 id="beanies-owner-heading">Use your service credits</h2>
       <h3>Get More — 500 Basic Beans replies</h3>
       <p>3,996 Beanies ($9.99 service value), plus applicable sales tax shown before you confirm. 500 successful Basic text replies. Premium reasoning, code execution, web, image and file tools are separate. Existing dollar purchases and membership stay the same; no separate card payment.</p>
+      <fieldset id="beanies-tax-form" hidden>
+        <legend>New York service address</legend>
+        <p>For this NY public beta, enter the address where you use Beans. Stripe calculates the sales tax; nothing is purchased until you review and confirm the total.</p>
+        <label>Street address <input id="beanies-tax-line1" autocomplete="address-line1" maxlength="120"></label>
+        <label>Apt / unit (optional) <input id="beanies-tax-line2" autocomplete="address-line2" maxlength="120"></label>
+        <label>City <input id="beanies-tax-city" autocomplete="address-level2" maxlength="120"></label>
+        <label>NY ZIP code <input id="beanies-tax-zip" autocomplete="postal-code" maxlength="10"></label>
+        <label><input type="checkbox" id="beanies-tax-confirm"> This is my current NY service address; I authorize Stripe to calculate the tax.</label>
+        <button type="button" id="beanies-tax-preview">Review total with tax</button>
+        <p id="beanies-tax-status" role="status" aria-live="polite"></p>
+      </fieldset>
       <div class="membership-actions"><button type="button" id="get-more-credit" disabled aria-describedby="get-more-credit-status">Get More with Beanies</button></div>
       <p id="beanies-basic-balance" aria-live="polite">Basic reply balance is not available yet.</p>
       <p id="get-more-credit-status" role="status" aria-live="polite">Not available yet. An authorized quote is required.</p>
