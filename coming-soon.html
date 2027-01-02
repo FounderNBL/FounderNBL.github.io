@@ -28,7 +28,7 @@
     .city-media{margin:28px auto 0;padding-top:26px;border-top:1px solid var(--line)}
     .city-grid{display:grid;grid-template-columns:minmax(260px,430px) minmax(0,1fr);gap:28px;align-items:center;text-align:left}
     .city-video{position:relative;overflow:hidden;border:1px solid rgba(240,197,111,.55);border-radius:14px;background:#000;box-shadow:0 22px 55px rgba(0,0,0,.55)}
-    .city-video video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;cursor:pointer}
+    .city-video video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;cursor:pointer}
     .tap-hint{position:absolute;left:12px;right:12px;bottom:12px;padding:8px 10px;border:1px solid rgba(240,197,111,.5);border-radius:999px;color:#f7e9c8;background:rgba(2,6,11,.82);font-size:.68rem;font-weight:900;letter-spacing:.08em;text-align:center;text-transform:uppercase;pointer-events:none;transition:opacity .2s ease}
     body.city-playing .tap-hint{opacity:0}
     .city-copy h2{margin:0;color:var(--gold2);font:700 clamp(2rem,5vw,3.8rem)/.98 Georgia,"Times New Roman",serif;text-transform:uppercase}
@@ -53,13 +53,10 @@
     <section class="city-media" id="cityMedia" aria-labelledby="cityTrailerTitle" hidden>
       <div class="city-grid">
         <div class="city-video">
-          <video id="cityTrailer" muted playsinline preload="metadata" poster="NBL-Films%20(1).png?v=047cbdd6" tabindex="0" aria-label="The City official New Beansland trailer. Tap to play or pause.">
-            <source src="NBL_Studio_Presents_The_City_Trailer.mp4" type="video/mp4">
+          <video id="cityTrailer" controls playsinline preload="metadata" poster="NBL-Films%20(1).png?v=047cbdd6" aria-label="The City original series pitch">
+            <source src="https://nblworld.com/assets/film/the-city-series-pitch-45s.mp4" type="video/mp4">
+            <a href="https://nblworld.com/assets/film/the-city-series-pitch-45s.mp4">Open the pitch video</a>
           </video>
-          <span class="tap-hint">Tap trailer to play + hear theme</span>
-          <audio id="cityTheme" preload="auto" crossorigin="anonymous">
-            <source src="You%20hear%20it%20too.mp3" type="audio/mpeg">
-          </audio>
         </div>
         <div class="city-copy">
           <div class="city-brand-row" aria-label="New Beansland film and studio marks"><img src="NBL-Films%20(1).png?v=047cbdd6" alt="NBL Films"><img src="NBL-Studios%20(1).png?v=ef98576f" alt="NBL Studios"></div>
@@ -67,9 +64,8 @@
           <h2 id="cityTrailerTitle">The City</h2>
           <p class="tagline">Made here in NBL Studios as a preview of what New Beansland can create. The City is still coming soon.</p>
           <p class="theme">Theme: “You Hear It Too”</p>
-          <button class="play-button" id="cityPlay" type="button">Play Trailer + Theme</button>
-          <p class="city-status" id="cityStatus" aria-live="polite"></p>
-          <p class="city-note">The trailer stays muted because the full theme track is the soundtrack. One tap starts both together.</p>
+          <p class="city-note">45-second cinematic pitch with the original soundtrack built in.</p>
+          <p><a href="https://nblworld.com/assets/film/the-city-series-pitch-45s.mp4">Open the 45-second pitch</a> · <a href="https://nblworld.com/assets/film/the-city-original-preview-30s.mp4">Earlier 30-second preview</a></p>
         </div>
       </div>
     </section>
@@ -87,93 +83,11 @@
       document.title = 'The City | New Beansland';
       document.getElementById('roomKicker').textContent = 'New Beansland · TV & Film';
       document.getElementById('pageTitle').textContent = 'THE CITY';
-      document.getElementById('roomCopy').innerHTML = '<span class="room">The City</span> is still coming soon. This trailer was made here in NBL Studios as a preview of what New Beansland can create.';
+      document.getElementById('roomCopy').innerHTML = '<span class="room">The City</span> is still coming soon. Watch the official 45-second series pitch from NBL Studios. Production partnerships welcome.';
       document.getElementById('roomSeal').src = 'NBL-Films%20(1).png?v=047cbdd6';
       document.getElementById('roomSeal').alt = 'NBL Films';
       document.getElementById('cityMedia').hidden = false;
 
-      const video = document.getElementById('cityTrailer');
-      const audio = document.getElementById('cityTheme');
-      const button = document.getElementById('cityPlay');
-      const status = document.getElementById('cityStatus');
-      if (!video || !audio || !button) return;
-
-      let starting = false;
-      const videoTime = () => Math.max(0, Number.isFinite(video.currentTime) ? video.currentTime : 0);
-      const setAudioTime = () => {
-        const t = videoTime();
-        if (audio.readyState > 0) {
-          try { audio.currentTime = t; } catch (_err) {}
-        }
-        audio.playbackRate = video.playbackRate || 1;
-      };
-      const setLabel = () => {
-        const playing = !video.paused && !video.ended;
-        document.body.classList.toggle('city-playing', playing);
-        button.textContent = playing ? 'Pause Trailer' : (video.currentTime > .05 ? 'Resume Trailer + Theme' : 'Play Trailer + Theme');
-      };
-      const pauseBoth = () => {
-        video.pause();
-        audio.pause();
-        setLabel();
-      };
-      const resetBoth = () => {
-        video.pause();
-        audio.pause();
-        try { video.currentTime = 0; } catch (_err) {}
-        if (audio.readyState > 0) { try { audio.currentTime = 0; } catch (_err) {} }
-        status.textContent = '';
-        setLabel();
-      };
-      const startBoth = async () => {
-        if (starting) return;
-        starting = true;
-        status.textContent = 'Starting trailer + theme…';
-        if (video.ended) resetBoth();
-        video.muted = true;
-        setAudioTime();
-        try {
-          /* Both play calls happen from the same tap. This is deliberate for mobile browsers. */
-          const audioPromise = audio.play();
-          const videoPromise = video.play();
-          await Promise.all([audioPromise, videoPromise]);
-          status.textContent = 'Trailer + “You Hear It Too” playing.';
-        } catch (_err) {
-          pauseBoth();
-          status.textContent = 'The theme did not start. Tap Play Trailer + Theme again.';
-        } finally {
-          starting = false;
-          setLabel();
-        }
-      };
-      const toggle = () => {
-        if (!video.paused && !video.ended) pauseBoth();
-        else startBoth();
-      };
-
-      button.addEventListener('click', toggle);
-      video.addEventListener('click', toggle);
-      video.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          toggle();
-        }
-      });
-      video.addEventListener('pause', () => {
-        if (!starting) audio.pause();
-        setLabel();
-      });
-      video.addEventListener('seeking', setAudioTime);
-      video.addEventListener('ratechange', () => { audio.playbackRate = video.playbackRate || 1; });
-      video.addEventListener('timeupdate', () => {
-        if (!audio.paused && Math.abs((audio.currentTime || 0) - videoTime()) > .40) setAudioTime();
-      });
-      video.addEventListener('ended', resetBoth);
-      video.addEventListener('error', () => { status.textContent = 'The trailer file could not load. Refresh the page and try again.'; pauseBoth(); });
-      audio.addEventListener('error', () => { status.textContent = 'The theme track could not load. Refresh the page and try again.'; pauseBoth(); });
-      audio.addEventListener('loadedmetadata', () => { if (video.currentTime > 0) setAudioTime(); });
-      document.addEventListener('visibilitychange', () => { if (document.hidden) pauseBoth(); });
-      setLabel();
     })();
   </script>
 </body>
