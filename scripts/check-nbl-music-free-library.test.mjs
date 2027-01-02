@@ -39,7 +39,7 @@ test("existing NBL music remains free to listen while download entitlement is he
   assert.match(catalog,/title: "Still Walking"/);
   assert.match(catalog,/title: "You Hear It Too"/);
   assert.equal((catalog.match(/purchaseUrl: ""/g)||[]).length,2);
-  assert.equal((catalog.match(/previewSeconds: 0/g)||[]).length,2);
+  assert.equal((catalog.match(/previewDurationSeconds: 45/g)||[]).length,2);
   assert.doesNotMatch(player+music,/MUREKA_API_KEY|checkout\.stripe\.com|sk_live_/);
 });
 
@@ -58,10 +58,11 @@ test("future songs use one catalog entry and inherit the complete player flow",(
     assert.ok(!ids.has(track.id),`duplicate music id: ${track.id}`);
     ids.add(track.id);
     assert.equal(track.purchaseUrl,"",`${track.id} must not silently add checkout`);
-    assert.equal(track.previewSeconds,0,`${track.id} remains a full free stream`);
+    assert.equal(track.previewSeconds,0,`${track.id} legacy cap stays off because the physical file is clipped`);
+    assert.equal(track.previewDurationSeconds,45,`${track.id} advertises only a 45-second preview`);
     for(const mediaPath of [track.audio,track.cover]){
       assert.doesNotMatch(mediaPath,/^https?:/i,`${track.id} media must stay NBL-hosted`);
-      const decoded=decodeURIComponent(mediaPath).replace(/^\.\.\//,"");
+      const decoded=decodeURIComponent(mediaPath.split("?")[0]).replace(/^\.\.\//,"");
       assert.ok(existsSync(new URL("../"+decoded,import.meta.url)),`${track.id} media is missing: ${decoded}`);
     }
   }
